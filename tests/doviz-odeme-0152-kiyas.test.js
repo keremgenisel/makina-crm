@@ -13,6 +13,7 @@ import { acikKalemler } from "../src/lib/acikKalemler";
 import { yontemKirilimlari } from "../src/lib/odemeYontemi";
 import { odemeGirisiHazirla, hepsiniOde, formOdemeHedefleri } from "../src/lib/formOdemesi";
 import { girdi, H, HESAPLAR, PAYMENTS, SERVICES, PART_SALES, CEKLER, GIDERLER, K1, turler, turMap, tedarikciler } from "./fixtures/0059-veri";
+import { raporFirmaAyikla } from "./fixtures/0166-ayikla";
 
 const DOSYA = "tests/fixtures/0152-once.json";
 const veri = { payments: PAYMENTS, services: SERVICES, partSales: PART_SALES, yedekParcaSatislar: [], customers: [{ id: 1, name: "Kutu Gıda" }], dealers: [],
@@ -59,6 +60,7 @@ describe("Spec 0152 kıyas (döviz hareketsiz veri)", () => {
     const s = uret();
     if (process.env.YAZ_0152 === "1") { fs.writeFileSync(DOSYA, JSON.stringify(s, null, 1) + "\n"); return; }
     const a = JSON.parse(fs.readFileSync(DOSYA, "utf8"));
+    raporFirmaAyikla(s); raporFirmaAyikla(a); // spec 0166 ile: firma projeksiyonu çözülmüş unvan taşır (tests/fixtures/0166-ayikla.js)
     for (const k of Object.keys(a)) expect(s[k], k).toEqual(a[k]);
     expect(Object.keys(s)).toEqual(Object.keys(a));
   });

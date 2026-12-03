@@ -10,6 +10,7 @@
 // DÖNEM KİLİDİ (R26, Q1): her şey ay sonu itibarıyla. Ödeme ve mahsup hareketleri ay sonuna süzülüp kaleme uygulanır,
 // kasa aralıklı bakiyeyle, kart blokajı ve hatırlatıcı `bugun = ay sonu` ile, çek durumu geçmişinden.
 import { dovizKalemMi, kalemParaBirimi, kalemDovizKurusu, HEDEF, hesaplaGiderRaporu, odemeleriUygula, turHaritasi, davranisOf, kalemGiderTutari, odemeDurumu, KKEG_ETIKETI, KKEG_KISA, VERGI_MATRAHI_NOTU, kdvKarsilastir, ayinSonGunu, tl, kurus, DAVRANIS, PERSONEL_ETIKETI, kalemGorunenAd, ekOdemeTurToplamlari, stopajOzeti, tevkifatOzeti, sgkOzeti, kurumTarafAdi, VERGI_DAIRESI } from "./gider";
+import { firmaKimligi, donemSonuGunu } from "./firmaKimligi";
 import { odemeHatirlatmalari, gunFarki, gunFarkiMetni } from "./odemeHatirlatma";
 import { stopajBeyanAyari, stopajDonemOzetleri } from "./stopajDonemi";
 import { hesaplananKdvAylar } from "./giderKdv";
@@ -309,7 +310,8 @@ export const giderKasaRaporu = (girdi = {}, ay, { _onceki = true } = {}) => {
     }
   }
   const f = g.factory || {};
-  const firma = { name: f.name, evrakFirmaAdi: f.evrakFirmaAdi, adres: f.adres, city: f.city, country: f.country, phone: f.phone, email: f.email, web: f.web };
+  // Spec 0166 R16, AC-34: kimlik raporun ayının son gününde çözülür; rapor kabı çözülmüş unvanı okur.
+  const firma = { name: f.name, unvan: firmaKimligi(f, donemSonuGunu(ay), "Altuntaş Makina").evrakUnvani, adres: f.adres, city: f.city, country: f.country, phone: f.phone, email: f.email, web: f.web };
   return { ay, ayAdi: ayAdi(ay), bas, son, gider, kasa, onceki, firma };
 };
 

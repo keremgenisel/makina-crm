@@ -1303,6 +1303,31 @@ check("yetim dosya atlandı, geçerli + bayi dosyası korundu", (() => {
   check("spec 0157 AC-43: işlem kaleminin para birimi ve kuru JSON'da aynen döner", esit(p1.maliyetKalemleri, girdi.parts[1].maliyetKalemleri));
 }
 
+// ── Spec 0166: tarihli firma kimliği (AC-1, AC-7, AC-8, AC-43) ──
+{
+  const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+  const tabanFirma = { name: "Altuntaş Makina", evrakFirmaAdi: "Altuntaş Makina Sanayi", city: "Konya" };
+  dbmod.writeBlobToDb({ customers: [], factory: { ...tabanFirma } });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0166 AC-8 / AC-43: kimlik geçmişi yokken gövdede anahtar yok (null da değil)", b.factory && !("kimlikGecmisi" in b.factory));
+  dbmod.writeBlobToDb({ customers: [], factory: { ...tabanFirma, kimlikGecmisi: [] } });
+  b = dbmod.readBlobFromDb();
+  check("spec 0166 AC-8: boş liste NULL yazılır, okumada anahtar yok", !("kimlikGecmisi" in b.factory));
+  const liste = [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Makina Sanayi Ltd. Şti.", tur: "ltd" },
+    { from: "2028-06-01", unvan: "Altuntaş Makina A.Ş.", tur: "as" }];
+  dbmod.writeBlobToDb({ customers: [], factory: { ...tabanFirma, kimlikGecmisi: liste } });
+  const dbYol = dbmod.getDbPath();
+  dbmod.close();
+  const ham = new Database(dbYol);
+  const satir = ham.prepare(`SELECT kimlikGecmisi FROM factory WHERE id = 1`).get();
+  ham.close();
+  check("spec 0166 AC-1: kimlik geçmişi factory tablosunun JSON sütununda", esit(JSON.parse(satir?.kimlikGecmisi || "null"), liste));
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  check("spec 0166 AC-1 / AC-7: üç satır, üç şirket türü aynen döner", esit(b.factory.kimlikGecmisi, liste));
+  check("spec 0166 C4: firma kaydının unvan alanları yerinde", b.factory.name === "Altuntaş Makina" && b.factory.evrakFirmaAdi === "Altuntaş Makina Sanayi");
+}
+
 fs.rmSync(tmpDir, { recursive: true, force: true });
 if (fail) { console.error(`${fail} kontrol BASARISIZ`); process.exit(1); }
 console.log("TUM KONTROLLER GECTI");

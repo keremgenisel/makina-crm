@@ -354,7 +354,7 @@ CREATE TABLE IF NOT EXISTS teklifler (
   aliciTipi TEXT, dealer_id INTEGER, nihaiMusteriId INTEGER, uretilenKalemler TEXT
 );
 
-CREATE TABLE IF NOT EXISTS factory (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT, contact TEXT, phone TEXT, email TEXT, adres TEXT, country TEXT, city TEXT, ilce TEXT, note TEXT, bankaAdi TEXT, hesapAdi TEXT, swift TEXT, ibanTL TEXT, ibanEUR TEXT, ibanUSD TEXT, gtipNo TEXT, bankalar TEXT, evrakFirmaAdi TEXT, web TEXT, faturaFirmaAdi TEXT, haritaKonum TEXT);
+CREATE TABLE IF NOT EXISTS factory (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT, contact TEXT, phone TEXT, email TEXT, adres TEXT, country TEXT, city TEXT, ilce TEXT, note TEXT, bankaAdi TEXT, hesapAdi TEXT, swift TEXT, ibanTL TEXT, ibanEUR TEXT, ibanUSD TEXT, gtipNo TEXT, bankalar TEXT, evrakFirmaAdi TEXT, web TEXT, faturaFirmaAdi TEXT, haritaKonum TEXT, kimlikGecmisi TEXT);
 CREATE TABLE IF NOT EXISTS app_settings (id INTEGER PRIMARY KEY CHECK (id = 1), autoBackup INTEGER, backupFolder TEXT, frequency TEXT, lastBackup TEXT, kdvRate REAL, kdvRates TEXT, kaseResmi TEXT, pinnedPartIds TEXT, evrakFormConfig TEXT, calismaSaatleri TEXT, servisAlarm TEXT, krediKartiKomisyonlari TEXT, musteriSutunlari TEXT, analizGizliModeller TEXT, giderAyarlari TEXT, maliyetAyarlari TEXT, uretimdeOlmayanModeller TEXT, fiyatAyarlari TEXT, cinsSirasi TEXT);
 
 CREATE TABLE IF NOT EXISTS faturalar (
@@ -680,6 +680,8 @@ const USERS_TOKEN_VERSION_COLUMN = [["token_version", "INTEGER NOT NULL DEFAULT 
 const USERS_TOTP_COLUMNS = [["totp_secret", "TEXT"], ["totp_enabled", "INTEGER NOT NULL DEFAULT 0"], ["totp_recovery", "TEXT"], ["totp_last_code", "TEXT"]];
 const URETIM_FORMLARI_DONEM_COLUMNS = [["baslangicTarihi", "TEXT"], ["bitisTarihi", "TEXT"]];
 const URETIM_FORMLARI_KAPALI_COLUMN = [["kapali", "INTEGER"]];
+// Spec 0166 C2: tarihli firma kimliği ([{ from, unvan, tur }], JSON); boş liste NULL, okumada gövdeye yalnız dolu listede yazılır.
+const FACTORY_KIMLIK_COLUMN = [["kimlikGecmisi", "TEXT"]];
 const FACTORY_NEW_COLUMNS = [["bankaAdi", "TEXT"], ["hesapAdi", "TEXT"], ["swift", "TEXT"], ["ibanTL", "TEXT"], ["ibanEUR", "TEXT"], ["ibanUSD", "TEXT"], ["gtipNo", "TEXT"], ["bankalar", "TEXT"], ["evrakFirmaAdi", "TEXT"], ["web", "TEXT"], ["faturaFirmaAdi", "TEXT"], ["haritaKonum", "TEXT"]];
 // Çöp Kutusu (soft-delete): sonradan eklenen deletedAt sütunu — mevcut veritabanlarında bu
 // sütun olmadığı için, daha önce kaydedilen deletedAt değerleri SQLite'a hiç yazılmıyor ve
@@ -1112,11 +1114,12 @@ function populateAll(conn, data, skip = new Set()) {
   if (data.factory && !skip.has("factory")) {
     conn.prepare(`DELETE FROM factory`).run();
     const f = data.factory;
-    conn.prepare(`INSERT INTO factory (id, name, contact, phone, email, adres, country, city, ilce, note, bankaAdi, hesapAdi, swift, ibanTL, ibanEUR, ibanUSD, gtipNo, bankalar, evrakFirmaAdi, web, faturaFirmaAdi, haritaKonum) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    conn.prepare(`INSERT INTO factory (id, name, contact, phone, email, adres, country, city, ilce, note, bankaAdi, hesapAdi, swift, ibanTL, ibanEUR, ibanUSD, gtipNo, bankalar, evrakFirmaAdi, web, faturaFirmaAdi, haritaKonum, kimlikGecmisi) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(f.name ?? null, f.contact ?? null, f.phone ?? null, f.email ?? null, f.adres ?? null, f.country ?? null, f.city ?? null, f.ilce ?? null, f.note ?? null,
            f.bankaAdi ?? null, f.hesapAdi ?? null, f.swift ?? null, f.ibanTL ?? null, f.ibanEUR ?? null, f.ibanUSD ?? null, f.gtipNo ?? null,
            Array.isArray(f.bankalar) ? json(f.bankalar) : null, f.evrakFirmaAdi ?? null, f.web ?? null, f.faturaFirmaAdi ?? null,
-           f.haritaKonum ? json(f.haritaKonum) : null);
+           f.haritaKonum ? json(f.haritaKonum) : null,
+           Array.isArray(f.kimlikGecmisi) && f.kimlikGecmisi.length ? json(f.kimlikGecmisi) : null);
   }
 
   if (data.appSettings && !skip.has("appSettings")) {
@@ -1278,6 +1281,7 @@ function applyColumnMigrations(conn) {
   ensureColumns(conn, "giderler", GIDER_DOVIZ_COLUMNS); // spec 0153 C8
   ensureColumns(conn, "gider_tanimlari", GIDER_KISIT_COLUMNS);
   ensureColumns(conn, "factory", FACTORY_NEW_COLUMNS);
+  ensureColumns(conn, "factory", FACTORY_KIMLIK_COLUMN); // spec 0166
   ensureColumns(conn, "stock", STOCK_NEW_COLUMNS);
   ensureColumns(conn, "stock", STOCK_URETIM_COLUMN);
   ensureColumns(conn, "stock", STOCK_URETIM_DURUMU_COLUMN);
@@ -1780,9 +1784,12 @@ function readBlobFromDb() {
   const factoryRow = db.prepare(`SELECT * FROM factory WHERE id = 1`).get();
   let factory = null;
   if (factoryRow) {
-    const { id, ...rest } = factoryRow;
+    // Spec 0166 C2, AC-43: kimlik geçmişi `rest`'ten ayıklanır, yalnız dolu listede yazılır (null da değil).
+    const { id, kimlikGecmisi, ...rest } = factoryRow;
+    const kimlik = parseJsonCol(kimlikGecmisi, null);
     factory = {
       ...rest,
+      ...(Array.isArray(kimlik) && kimlik.length ? { kimlikGecmisi: kimlik } : {}),
       bankaAdi: rest.bankaAdi ?? "", hesapAdi: rest.hesapAdi ?? "", swift: rest.swift ?? "",
       ibanTL: rest.ibanTL ?? "", ibanEUR: rest.ibanEUR ?? "", ibanUSD: rest.ibanUSD ?? "",
       gtipNo: rest.gtipNo ?? "",

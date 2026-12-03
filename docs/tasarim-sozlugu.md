@@ -59,7 +59,7 @@ ekranların alt sekmeleri (`kip="sekme"`), tarih ön ayarları (özel aralığı
 - `sekme` kipini süzgeç için, `dugme` kipini gezinme için kullanmayın; ekran okuyucu yanlış model kurar.
 
 **Örnek:** `src/components/Giderler.jsx:308`
-**Örnek:** `src/components/Documents.jsx:1138`
+**Örnek:** `src/components/Documents.jsx:1139`
 **Örnek:** `src/components/Customers.jsx:544` (düğme kipi, içerik genişliği, sayı rozeti; spec 0165 ile yanında ikinci boyut, satış tipi çubuğu: iki bağımsız süzgeç ayrı `Segment` grubudur, ilk seçenekleri aynı erişilebilir adı taşımaz, "Hepsi" / "Tüm tipler")
 **Örnek:** `src/components/Stock.jsx:63` (sekme kipi)
 **Örnek:** `src/components/Notes.jsx:132` (düğme kipi, eşit genişlik)
@@ -141,9 +141,9 @@ Spec 0016 ile:
 - Form içindeki bölümler: kartla çevrelenmez, başlık `BolumBasligi` ile (spec 0015 R4).
 - Tablo satırı ya da liste öğesi.
 
-**Örnek:** `src/components/settings/SettingsCompany.jsx:109` (ayar, katlanabilir)
+**Örnek:** `src/components/settings/SettingsCompany.jsx:215` (ayar, katlanabilir)
 **Örnek:** `src/components/settings/SettingsKKKomisyon.jsx:54` (ayar, geniş)
-**Örnek:** `src/components/Documents.jsx:1133` (kart, etiket başlık)
+**Örnek:** `src/components/Documents.jsx:1134` (kart, etiket başlık)
 **Örnek:** `src/components/gider/DonemRaporu.jsx:44` (kart, başlık + alt satır)
 **Örnek:** `src/components/SimpleDealers.jsx:378` (başlıksız liste kabı)
 **Örnek:** `src/components/SimpleDealers.jsx:564` (detay bölümü, başlık)
@@ -194,7 +194,7 @@ girilmemiş bir dönem seçildiyse; **arama ya da süzgeç sonucu boşsa da** (s
 
 **Örnek:** `src/components/Giderler.jsx:375`
 **Örnek:** `src/components/Customers.jsx:587` (iki durum, sabit açıklama, spec 0016 R6)
-**Örnek:** `src/components/Documents.jsx:886` (ayrımlı ekran, yalnız başlık)
+**Örnek:** `src/components/Documents.jsx:887` (ayrımlı ekran, yalnız başlık)
 
 ## UyariSeridi
 

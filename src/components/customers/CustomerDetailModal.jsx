@@ -52,6 +52,7 @@ import { MakinaDurumuSecici } from "./DurumSecici";
 import { KalipDurumuSatiri, KalipDurumlariPenceresi, TeslimOnayi } from "./detail/KalipDurumlari";
 import { tamirDogrula, tamirListesiKur, tamirYaz, tamirSevkKur, tamirListesi } from "../../lib/kalipTamiri";
 import { DilSecPenceresi } from "../DilSecPenceresi";
+import { firmaKimligi } from "../../lib/firmaKimligi";
 // Spec 0146 A-R10/2: üstteki pencere açıkken detayın iki kapanma yolu (Modal onClose ve "Kapat") bu sabiti alır.
 const KAPANMAZ = () => {};
 
@@ -863,7 +864,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
   const kaseResmi = appSettings?.kaseResmi || "";
 
   const openSandikEtiket = () => setSandikModal({
-    gonderen: { ad: factory?.evrakFirmaAdi || factory?.name || "", tel: factory?.phone || "", email: factory?.email || "", web: factory?.web || "", adres: factory?.adres || "", city: factory?.city || "", country: factory?.country || "" },
+    gonderen: { ad: firmaKimligi(factory, "", "").evrakUnvani, tel: factory?.phone || "", email: factory?.email || "", web: factory?.web || "", adres: factory?.adres || "", city: factory?.city || "", country: factory?.country || "" },
     alici: {
       firmaAdi: detailView.name || "",
       adres: detailView.adres || "",
@@ -919,7 +920,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     if (!detailView) return;
     const html = stripAutoPrint(buildMachineReportHtml(detailView, detailHistory, partSales, makinaT(lang), kaseResmi, parts, factory, partTypeDefs, yedekParcaSatislar, dealers));
     const sablon = renderMailTemplate(appSettings?.mailTemplates, lang === "EN" ? "makinaRaporuEN" : "makinaRaporu", {
-      firma: detailView.name || "", firmaAdi: factory?.evrakFirmaAdi || factory?.name || "Altuntaş Makina",
+      firma: detailView.name || "", firmaAdi: firmaKimligi(factory, detailView.installDate, "Altuntaş Makina").evrakUnvani, // spec 0166 R17
     });
     setMailDraft({
       to: detailView.email || "",
@@ -934,7 +935,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     const cust = customers.find(c => c.id === sv.customerId);
     const html = stripAutoPrint(buildServiceFormHtml(sv, customers, kdvRates, { forEmail: true, translations: servisT(lang), kaseResmi, factory }));
     const sablon = renderMailTemplate(appSettings?.mailTemplates, lang === "EN" ? "servisFormuEN" : "servisFormu", {
-      firma: cust?.name || "", firmaAdi: factory?.evrakFirmaAdi || factory?.name || "Altuntaş Makina",
+      firma: cust?.name || "", firmaAdi: firmaKimligi(factory, sv.date, "Altuntaş Makina").evrakUnvani, // spec 0166 R17
     });
     setMailDraft({
       to: cust?.email || "",

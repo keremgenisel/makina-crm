@@ -8,6 +8,7 @@ import { hareketCopEtiketi } from "../src/lib/copKutusu";
 import { kasaHareketiMi } from "../src/lib/yedekKasa";
 import { giderKasaRaporu, buildGiderKasaRaporuHtml } from "../src/lib/giderRaporu";
 import { girdi, H, HESAPLAR, PAYMENTS, SERVICES, PART_SALES, CEKLER } from "./fixtures/0059-veri";
+import { raporFirmaAyikla } from "./fixtures/0166-ayikla";
 
 const DOSYA = "tests/fixtures/0151-once.json";
 const veri = { payments: PAYMENTS, services: SERVICES, partSales: PART_SALES, yedekParcaSatislar: [], customers: [{ id: 1, name: "Kutu Gıda" }], dealers: [],
@@ -41,6 +42,7 @@ describe("Spec 0151 kıyas (düzeltmesiz veri)", () => {
     const s = uret();
     if (process.env.YAZ_0151 === "1") { fs.writeFileSync(DOSYA, JSON.stringify(s, null, 1) + "\n"); return; }
     const a = JSON.parse(fs.readFileSync(DOSYA, "utf8"));
+    raporFirmaAyikla(s); raporFirmaAyikla(a); // spec 0166 ile: firma projeksiyonu çözülmüş unvan taşır (tests/fixtures/0166-ayikla.js)
     for (const k of Object.keys(a)) expect(s[k], k).toEqual(a[k]);
     expect(Object.keys(s)).toEqual(Object.keys(a));
   });

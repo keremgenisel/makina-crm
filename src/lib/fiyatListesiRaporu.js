@@ -3,9 +3,12 @@
 // Saf: React almaz, saat okumaz (tarih parametre). Fiyat tek okuma yolundan (`parcaSatisFiyati`); burada çarpım yoktur.
 import { belgeAcilis, bolum, detayTablo, not, gun } from "./raporSunumu";
 import { parseMoney } from "./utils";
+import { firmaKimligi, unvanliFirma } from "./firmaKimligi";
 import { parcaSatisFiyati, turetilmisFiyatSayisi, TURETILEMEDI } from "./parcaFiyati";
 
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// Spec 0166 triyaj (bulgu 1): belgeAcilis kaçışlamaz (raporSunumu sözleşmesi); firma bloğunun metin alanları burada kaçışlanır.
+const kacisliFirma = (f) => (f ? Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === "string" ? esc(v) : v])) : f);
 const tam = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 export const FIYAT_LISTESI_BASLIGI = "Fiyat Listesi";
 // 2026-11-15 Takım Yöneticisi isteği: "Kip" ve "Kâr katı" sütunları kalktı; liste yalnız parça, kod ve fiyat yazar.
@@ -22,7 +25,7 @@ export const fiyatListesiSatiri = (p, baglam) => {
 
 export const fiyatListesiHtml = (parcalar = [], baglam, { bugun, factory = null } = {}) => {
   const satirlar = (parcalar || []).filter(p => p && !p.deletedAt).map(p => fiyatListesiSatiri(p, baglam));
-  return `${belgeAcilis({ title: FIYAT_LISTESI_BASLIGI, baslik: FIYAT_LISTESI_BASLIGI.toLocaleUpperCase("tr-TR"), ust: "Yedek parça satış fiyatları (KDV hariç)", donem: gun(bugun), factory })}
+  return `${belgeAcilis({ title: FIYAT_LISTESI_BASLIGI, baslik: FIYAT_LISTESI_BASLIGI.toLocaleUpperCase("tr-TR"), ust: "Yedek parça satış fiyatları (KDV hariç)", donem: gun(bugun), factory: kacisliFirma(unvanliFirma(factory, firmaKimligi(factory, bugun, "Altuntaş Makina", bugun).evrakUnvani)) })}
   ${bolum("PARÇALAR", `${satirlar.length} parça`, detayTablo("Yürürlükteki fiyatlar", FIYAT_LISTESI_SUTUNLARI, satirlar, ["left", "left", "right"]) || not("Listede parça yok."))}
   ${not("Maliyete bağlı parçanın fiyatı bugünkü maliyetinden ve kâr katından türer; elle sabit parçada girilen fiyat yazılır. Dolar ve euro fiyatları bu listede yoktur.")}
 </body></html>`;

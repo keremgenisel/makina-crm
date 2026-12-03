@@ -17,6 +17,7 @@ import { SATIS_TEVKIFAT_EXPORT_HEAD, satisTevkifatExportHucreleri } from "../../
 import { IHRAC_EXPORT_HEAD, ihracKayitliExportHucreleri } from "../../lib/ihracKayitli";
 import { ISTISNA_EXPORT_HEAD, kdvIstisnasiExportHucreleri } from "../../lib/kdvIstisnasi";
 import { kalipListesiMetni, kalipDonusuParcalari } from "../../lib/kalipTamiri";
+import { firmaKimligi } from "../../lib/firmaKimligi";
 
 // Kredi kartı taksit/komisyon export yardımcıları (payments/servis/Extra Kalıp/Yedek Parça'da ortak).
 // taksit 1 = "Tek Çekim"; komisyon = kartKomisyonu.toplamKesinti (banka kesintisi). Kredi kartı değilse boş.
@@ -195,7 +196,7 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
   const { mailDraft: exportMailDraft, setMailDraft: setExportMailDraft, mailSendState: exportMailSendState, setMailSendState: setExportMailSendState, sendMail: sendExportMailDraft } = useMailSender(serverPermissions);
   const [acikGruplar, setAcikGruplar] = useState(() => new Set()); // rapor grupları akordeon
   const exportSablon = (label) => renderMailTemplate(appSettings?.mailTemplates, "disaAktarim", {
-    belge: label, firmaAdi: factory?.evrakFirmaAdi || factory?.name || "Altuntaş Makina",
+    belge: label, firmaAdi: firmaKimligi(factory, "", "Altuntaş Makina").evrakUnvani, // spec 0166 R17: dışa aktarma bugün
   });
   const openExportMailCSV = (rows, filename, label) => {
     const sablon = exportSablon(label);

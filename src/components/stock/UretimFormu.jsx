@@ -14,6 +14,7 @@ import { UretimSatirEkleModal } from "./UretimSatirEkleModal";
 import { musteriKalibiBekliyorMu, extraKalipBekliyorMu, uretimFormHaritasi, formSilinceDonenSayisi, formSilmeDonusMetni } from "../../lib/musteriDurumu";
 import { tamirSatirHaritasi, bekleyenTamirler, tamirSatiriKur, tamirAnahtari, tamirSatiriMi, tamirKaynakMetni, turAdi,
   bekleyenTamirDugmesi, TAMIR_YOK, TAMIR_EKLENDI, TAMIR_KAYNAK_TIPI } from "../../lib/kalipTamiri";
+import { firmaKimligi } from "../../lib/firmaKimligi";
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 // Spec 0118 Karar 37 (plan Ö3): kapalı dönemde ekleme yapan üç yolun (iki toplama düğmesi ve manuel pencere) tek metni.
@@ -176,7 +177,7 @@ export function UretimFormu({
   const { mailDraft, setMailDraft, mailSendState, setMailSendState, sendMail } = useMailSender(serverPermissions);
   const openMailForm = (f) => {
     const sablon = renderMailTemplate(appSettings?.mailTemplates, "uretimFormu", {
-      tarih: f.baslangicTarihi || "", firmaAdi: factory?.evrakFirmaAdi || factory?.name || "Altuntaş Makina",
+      tarih: f.baslangicTarihi || "", firmaAdi: firmaKimligi(factory, f.baslangicTarihi, "Altuntaş Makina").evrakUnvani, // spec 0166 R17
     });
     setMailDraft({
       to: "", subject: sablon.konu, text: sablon.metin,

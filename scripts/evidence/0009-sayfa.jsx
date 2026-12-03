@@ -471,6 +471,9 @@ function EvrakEkrani({ teklif, katalog }) {
     geoData={{}} loadingGeo={false} serverPermissions={null} dealers={DEALERS} yedekParcaSatislar={[]} onEvrakKaydet={bos} />;
 }
 
+// Spec 0166: iki kimlik satırlı firma (2020 şahıs, 2027 Ltd).
+const F166 = { name: "Altuntaş Makina", evrakFirmaAdi: "Altuntaş Makina Sanayi", city: "Konya",
+  kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Makina Sanayi Ltd. Şti.", tur: "ltd" }] };
 const ayarlar = (tab, o = {}) => (
   <Settings initialTab={tab} onInitialTabConsumed={bos} customers={MUSTERILER} services={[]} dealers={DEALERS} stock={[]} setStock={bos} setCustomers={bos}
     setServices={bos} setDealers={bos} version="3.39.0" appSettings={AYAR} setAppSettings={bos} customModels={[]} setCustomModels={bos}
@@ -1304,6 +1307,11 @@ const EKRANLAR = {
     ))}
   </div>, []],
   "ayarlar-company-acik": [ayarlar("company"), ["Firma Bilgileri"]],
+  // Spec 0166: tarihli firma kimliği. Sabit saat 2026-09-23: 01.01.2027 satırı "yürürlüğe girmedi".
+  "ayarlar-company-0166-dolu": [ayarlar("company", { factory: F166 }), []],
+  "ayarlar-company-0166-form": [ayarlar("company", { factory: { ...F166, kimlikGecmisi: [F166.kimlikGecmisi[1]] } }), ["dugme:Mevcut unvanı ilk kimlik satırı olarak ekle"]],
+  "ayarlar-company-0166-sil": [ayarlar("company", { factory: F166 }), ["dugme:Sil"]],
+  "bayiler-0166-fabrika": [<SimpleDealers dealers={BAYI_LISTE} setDealers={bos} factory={F166} setFactory={bos} partSales={[]} services={[]} customers={[]} showToast={bos} />, ["satir-son-dugme:1"]],
   // Spec 0016 (DoD + plan G7).
   "musteriler-bos-arama": [<Customers customers={MUSTERI_LISTE} setCustomers={bos} partSales={[]} services={[]} payments={[]} />, ["doldur:Müşteri ara...=zzz"]],
   "musteriler-bos-kayit": [<Customers customers={[]} setCustomers={bos} partSales={[]} services={[]} payments={[]} />, []],

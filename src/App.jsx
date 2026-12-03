@@ -1153,22 +1153,6 @@ export default function App() {
       // Kredi kartı komisyon tablosu yoksa (eski DB) varsayılan tabloyu kullan — spread undefined ile ezmesin.
       const kkK = data.appSettings?.krediKartiKomisyonlari;
       const krediKartiKomisyonlari = (kkK && typeof kkK === "object" && Array.isArray(kkK.satirlar)) ? kkK : DEFAULT_KK_KOMISYONLARI;
-      // Fabrika adı geçmişte değiştiyse (prevNames), tüm referansları güncel adla eşitle
-      if (data.factory?.name && Array.isArray(data.factory.prevNames) && data.factory.prevNames.length > 0) {
-        const fName = data.factory.name;
-        const prevNames = data.factory.prevNames;
-        const norm = (val) => prevNames.includes(val) ? fName : val;
-        if (Array.isArray(data.customers)) {
-          data.customers = data.customers.map(c => ({
-            ...c,
-            satisYapan: norm(c.satisYapan),
-            prevOwners: c.prevOwners?.map(o => ({ ...o, satisYapan: norm(o.satisYapan) })),
-          }));
-        }
-        if (Array.isArray(data.services)) {
-          data.services = data.services.map(s => ({ ...s, islemFirma: norm(s.islemFirma) }));
-        }
-      }
       // Eski konveyorSacId/bantSecimiId → genel tipSecimleri haritası (bir kez, kayıtta yoksa)
       if (Array.isArray(data.customers)) data.customers = data.customers.map(migrateTipSecimleri);
       if (Array.isArray(data.customers)) {
@@ -1209,7 +1193,9 @@ export default function App() {
       if (Array.isArray(data.calisanlar)) setCalisanlar(data.calisanlar);
       setStandardModels(safeStandardModels(data.standardModels));
       if (Array.isArray(data.customModels)) setCustomModels(data.customModels);
-      if (data.factory) setFactory(f => ({ ...f, ...data.factory }));
+      // Spec 0166 Karar 33: kimlik geçmişi açıkça alınır; başka bilgisayarın boşalttığı liste gövdede anahtarsız gelir ve yayılım
+      // bellekteki eski listeyi korurdu (sonraki kayıt onu geri yazardı).
+      if (data.factory) setFactory(f => ({ ...f, ...data.factory, kimlikGecmisi: data.factory.kimlikGecmisi }));
       if (Array.isArray(data.services)) setServices(data.services);
       if (Array.isArray(data.notes)) setNotes(data.notes);
       if (Array.isArray(data.parts)) setParts(data.parts);

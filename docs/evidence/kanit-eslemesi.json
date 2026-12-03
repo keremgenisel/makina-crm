@@ -5954,6 +5954,36 @@
         "rapor": "docs/evidence/0081-piksel-raporu.json",
         "ekran": "ayarlar-company-acik",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "ekran": "ayarlar-company",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
+      },
+      {
+        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "ekran": "ayarlar-company-acik",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
+      },
+      {
+        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "ekran": "ayarlar-company-0166-dolu",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
+      },
+      {
+        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "ekran": "ayarlar-company-0166-form",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
+      },
+      {
+        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "ekran": "ayarlar-company-0166-sil",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
       }
     ],
     "src/components/settings/SettingsDanger.jsx": [
@@ -6657,6 +6687,27 @@
       {
         "rapor": "docs/evidence/0095-taban-piksel-raporu.json",
         "ekran": "bayi-detay-ucretsiz",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "ekran": "bayiler-0166-fabrika",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R14"
+      },
+      {
+        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "ekran": "bayiler-liste",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "ekran": "bayi-formu",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "ekran": "bayi-detay",
         "beklenen": "ayni"
       }
     ],

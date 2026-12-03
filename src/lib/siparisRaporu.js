@@ -23,11 +23,14 @@ import {
   ISLEMLER_BASLIGI, ISLEMLER_TOPLAMI, GENEL_TOPLAM, sutunGenislikleri,
 } from "./siparisIhtiyaci";
 import { ALIM_ISLEM } from "./urunAgaci";
+import { firmaKimligi, unvanliFirma } from "./firmaKimligi";
 
 // PAY_FARK_NOTU 2026-11-15'ten beri basılmıyor; kıyas (0144-ayikla) ve "basılmaz" testleri buradan okur, bilerek dışa veriliyor.
 export { PAY_FARK_NOTU, FIYATLI_NUSHA, sutunGenislikleri };
 
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// Spec 0166 triyaj (bulgu 1): belgeAcilis kaçışlamaz (raporSunumu sözleşmesi); firma bloğunun metin alanları burada kaçışlanır.
+const kacisliFirma = (f) => (f ? Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === "string" ? esc(v) : v])) : f);
 const n = (x) => (x == null ? "—" : sayi(x));
 const kucuk = (t) => `<div style="font-size:9.5px;color:#64748b;">${t}</div>`;
 
@@ -185,7 +188,7 @@ export const siparisRaporuHtml = (sonuc, { bugun, factory = null, partiAd = null
     // Spec 0150 R3/2: elle düzenlenmiş parçanın işlem satırı da notu doğurur (işlem başka bölümde basılabilir).
     b.satirlar.some(x => x.duzenlendi || x.boySiparisleri?.some(y => y.elle)) || b.siparisFarklari?.some(f => f.elle) || b.islemler?.some(x => x.duzenlendi) ? not(esc(ELLE_NOTU)) : ""].join(""))}
 </div>`).join("");
-  return `${belgeAcilis({ title: SIPARIS_RAPOR_BASLIGI, baslik: SIPARIS_RAPOR_BASLIGI.toLocaleUpperCase("tr-TR"), ust: fiyatli ? `${girdi} · ${FIYATLI_NUSHA}` : girdi, donem: gun(bugun), factory, ekStil: SAYFA_STIL + GRUP_TABLO_STILI(fiyatli, kumeler, gruplar.some(g => g.ustHiza)) })}
+  return `${belgeAcilis({ title: SIPARIS_RAPOR_BASLIGI, baslik: SIPARIS_RAPOR_BASLIGI.toLocaleUpperCase("tr-TR"), ust: fiyatli ? `${girdi} · ${FIYATLI_NUSHA}` : girdi, donem: gun(bugun), factory: kacisliFirma(unvanliFirma(factory, firmaKimligi(factory, bugun, "Altuntaş Makina", bugun).evrakUnvani)), ekStil: SAYFA_STIL + GRUP_TABLO_STILI(fiyatli, kumeler, gruplar.some(g => g.ustHiza)) })}
   ${bolum("MODELLER", "", modeller)}
   ${bolumler}
 </body></html>`;

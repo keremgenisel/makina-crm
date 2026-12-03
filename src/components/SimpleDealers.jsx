@@ -15,7 +15,8 @@ import { bayiBagliSayilar, bayiBagliOzeti, yedekParcaBayiKaskad, yedekParcaBayin
 import { useFilteredList } from "../hooks/useFilteredList";
 import { usePagination } from "../hooks/usePagination";
 import { Icon, Field, Input, EMAIL_RE, PHONE_RE, Btn, Modal, ConfirmDialog, Pagination, CountryCityFields, LockConflict, AtesRozeti } from "./ui";
-import { Segment, HataMetni, KartBolum, BosDurum } from "./tasarim";
+import { Segment, HataMetni, KartBolum, BosDurum, Ipucu } from "./tasarim";
+import { FABRIKA_AD_UYARISI } from "../lib/firmaKimligi";
 import { useLock } from "../hooks/useLock";
 import { useKilitListesi } from "../hooks/useKilitListesi";
 import { DealerFilesSection } from "./DealerFilesSection";
@@ -218,10 +219,9 @@ export const SimpleDealers = ({ dealers, setDealers, factory, setFactory, geoDat
     if (modal === "factory") {
       const oldName = factory?.name;
       const newName = (form.name || "").trim() || oldName;
-      const prevNames = oldName && newName && oldName !== newName
-        ? [...new Set([...(factory?.prevNames || []), oldName])]
-        : (factory?.prevNames || []);
-      setFactory({ ...form, name: newName, prevNames });
+      // Spec 0166 R18: ölü ad geçmişi kalktı (sütunu yoktu, hiç kaydedilmiyordu). Kimlik geçmişi bu formda düzenlenmez; açılıştan
+      // sonra Ayarlar'da değişmiş olabileceği için güncel değer korunur.
+      setFactory(p => ({ ...form, kimlikGecmisi: p?.kimlikGecmisi, name: newName }));
       if (oldName && newName && oldName !== newName) {
         setCustomers?.(p => p.map(c => {
           const satisYapanEsleser = c.satisYapan === oldName;
@@ -840,6 +840,7 @@ export const SimpleDealers = ({ dealers, setDealers, factory, setFactory, geoDat
           <Field label="Firma Adı">
             <Input value={form.name || ""} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder="Bayi firma adı" />
             {modal !== "factory" && <HataMetni>{!form.name?.trim() ? "Firma adı girilmedi" : ""}</HataMetni>}
+            {modal === "factory" && <div data-testid="fabrika-ad-uyarisi"><Ipucu>{FABRIKA_AD_UYARISI}</Ipucu></div>}
           </Field>
           {modal !== "factory" && (
             <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>

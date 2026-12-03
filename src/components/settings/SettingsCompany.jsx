@@ -1,8 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Icon, Field, Input, Btn, Select, ImageUpload, ConfirmDialog } from "../ui";
 import { COUNTRIES, staticCities, CALISMA_SAATLERI_VARSAYILAN, HAFTA_GUNLERI } from "../../lib/constants";
 import { ILCELER } from "../../lib/map/ilceler";
-import { KartBolum } from "../tasarim";
+import { KartBolum, HataMetni, Ipucu } from "../tasarim";
+import { useBugun } from "../../hooks/useBugun";
+import { gunMetni } from "../../lib/gecerlilik";
+import {
+  firmaKimligi, kimlikListesi, kimlikListesiYeniUstte, kimlikSatiriDogrula, kimlikListesiYaz, kimlikSilmeOnayMetni, mevcutUnvanEklenebilirMi,
+  kayitEvrakUnvani, yururlugeGirmediMi, sirketTuruAdi, SIRKET_TURLERI, KIMLIK_BASLIGI, KIMLIK_ACIKLAMA, BUGUN_GECERLI_ETIKETI, KIMLIK_YOK_IBARESI,
+  YURURLUGE_GIRMEDI, MEVCUT_UNVAN_DUGMESI, KIMLIK_EKLE_DUGMESI, KIMLIK_FATURA_IPUCU, KIMLIK_EVRAK_NOTU, KIMLIK_TUR_YOK,
+} from "../../lib/firmaKimligi";
 
 const emptyBank = () => ({
   id: String(Date.now() + Math.random()),
@@ -21,6 +28,103 @@ const migrateBankalar = (factory) => {
     ibanUSD: factory?.ibanUSD || "",
   };
   return (b.bankaAdi || b.hesapAdi || b.swift || b.ibanTL || b.ibanEUR || b.ibanUSD) ? [b] : [emptyBank()];
+};
+
+// ── Spec 0166: tarihli firma kimliği (R6–R10/3). Liste Firma Bilgileri'nin "Kaydet"inden bağımsız, anında yazılır (Karar 38). ──
+export const FirmaKimligiBolumu = ({ factory, setFactory, flash }) => {
+  const bugun = useBugun();
+  const [duzen, setDuzen] = useState(null); // null | { haricFrom, from, unvan, tur }
+  const [hata, setHata] = useState(null);
+  const [silinecek, setSilinecek] = useState(null);
+  const liste = kimlikListesiYeniUstte(factory);
+  const dolu = kimlikListesi(factory).length > 0;
+  const guncel = firmaKimligi(factory, bugun, "", bugun);
+  const ac = (giris) => { setDuzen(giris); setHata(null); };
+  const kaydet = () => {
+    const v = kimlikSatiriDogrula(duzen, factory, duzen.haricFrom);
+    if (v.hata) { setHata(v.hata); return; }
+    setFactory(p => ({ ...p, kimlikGecmisi: kimlikListesiYaz(p, { haricFrom: duzen.haricFrom, satir: v.satir }) }));
+    setDuzen(null); setHata(null);
+    flash?.("ok", "Kimlik satırı kaydedildi.");
+  };
+  const sil = () => {
+    const from = silinecek.from;
+    setFactory(p => ({ ...p, kimlikGecmisi: kimlikListesiYaz(p, { haricFrom: from }) }));
+    setSilinecek(null);
+    flash?.("ok", "Kimlik satırı silindi.");
+  };
+  const td = { padding: "6px 8px", borderBottom: "1px solid var(--n200, #e2e8f0)", fontSize: 13, verticalAlign: "top" };
+  const th = { ...td, fontWeight: 700, fontSize: 11.5, color: "var(--n500, #64748b)", textAlign: "left" };
+  return (
+    <KartBolum title={KIMLIK_BASLIGI} icon="settings" collapsible defaultOpen testId="firma-kimligi">
+      <div className="section-desc">{KIMLIK_ACIKLAMA}</div>
+      <div data-testid="bugun-gecerli-kimlik" style={{ fontSize: 13, marginBottom: 10 }}>
+        <span style={{ color: "var(--n500, #64748b)" }}>{BUGUN_GECERLI_ETIKETI}: </span>
+        <strong>{guncel.evrakUnvani || "—"}</strong>
+        <span style={{ color: "var(--n500, #64748b)" }}> · {guncel.tur ? sirketTuruAdi(guncel.tur) : KIMLIK_TUR_YOK}</span>
+      </div>
+      {dolu
+        ? <div data-testid="kimlik-evrak-notu"><Ipucu>{KIMLIK_EVRAK_NOTU}</Ipucu></div>
+        : <div data-testid="kimlik-yok"><Ipucu>{KIMLIK_YOK_IBARESI}</Ipucu></div>}
+      {dolu && (
+        <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 10 }} data-testid="kimlik-listesi">
+          <thead><tr><th style={th}>Başlangıç</th><th style={th}>Unvan</th><th style={th}>Şirket türü</th><th style={th} /></tr></thead>
+          <tbody>
+            {liste.map(s => (
+              <tr key={s.from} data-testid="kimlik-satiri">
+                <td style={td}>{gunMetni(s.from)}</td>
+                <td style={td}>{s.unvan}{yururlugeGirmediMi(s, bugun) && (
+                  <span data-testid="yururluge-girmedi" style={{ marginLeft: 8, fontSize: 11.5, color: "var(--n400, #94a3b8)" }}>{YURURLUGE_GIRMEDI}</span>)}</td>
+                <td style={td}>{sirketTuruAdi(s.tur) || KIMLIK_TUR_YOK}</td>
+                <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
+                  <Btn small variant="ghost" aria-label={`${gunMetni(s.from)} kimlik satırını düzenle`}
+                    onClick={() => ac({ haricFrom: s.from, from: s.from, unvan: s.unvan, tur: s.tur })}><Icon name="edit" size={13} /> Düzenle</Btn>
+                  <Btn small variant="ghost" aria-label={`${gunMetni(s.from)} kimlik satırını sil`} onClick={() => setSilinecek(s)}><Icon name="trash" size={13} /> Sil</Btn>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {duzen ? (
+        <div data-testid="kimlik-formu" style={{ marginTop: 12, padding: 12, border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "160px 1fr 200px", gap: 12 }}>
+            <Field label="Başlangıç Tarihi">
+              <Input type="date" value={duzen.from} onChange={e => setDuzen(p => ({ ...p, from: e.target.value }))} />
+              <HataMetni>{hata?.from}</HataMetni>
+            </Field>
+            <Field label="Unvan">
+              <Input value={duzen.unvan} onChange={e => setDuzen(p => ({ ...p, unvan: e.target.value }))} placeholder="Altuntaş Makina Sanayi Ltd. Şti." />
+              <HataMetni>{hata?.unvan}</HataMetni>
+            </Field>
+            <Field label="Şirket Türü">
+              <Select value={duzen.tur || ""} onChange={e => setDuzen(p => ({ ...p, tur: e.target.value || null }))}>
+                <option value="">— Seçin —</option>
+                {SIRKET_TURLERI.map(t => <option key={t} value={t}>{sirketTuruAdi(t)}</option>)}
+              </Select>
+              <HataMetni>{hata?.tur}</HataMetni>
+            </Field>
+          </div>
+          <div data-testid="kimlik-fatura-ipucu"><Ipucu>{KIMLIK_FATURA_IPUCU}</Ipucu></div>
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 10 }}>
+            <Btn variant="ghost" onClick={() => { setDuzen(null); setHata(null); }}>Vazgeç</Btn>
+            <Btn onClick={kaydet} testId="kimlik-kaydet"><Icon name="check" size={14} /> Kaydet</Btn>
+          </div>
+        </div>
+      ) : (
+        <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+          <Btn variant="ghost" onClick={() => ac({ haricFrom: null, from: "", unvan: "", tur: null })}><Icon name="plus" size={14} /> {KIMLIK_EKLE_DUGMESI}</Btn>
+          {mevcutUnvanEklenebilirMi(factory) && (
+            <Btn variant="ghost" testId="mevcut-unvan-ekle" onClick={() => ac({ haricFrom: null, from: "", unvan: kayitEvrakUnvani(factory), tur: null })}>
+              {MEVCUT_UNVAN_DUGMESI}</Btn>)}
+        </div>
+      )}
+      {silinecek && (
+        <ConfirmDialog title="Kimlik satırı silinsin mi?" message={kimlikSilmeOnayMetni(factory, silinecek)}
+          onConfirm={sil} onCancel={() => setSilinecek(null)} />
+      )}
+    </KartBolum>
+  );
 };
 
 export const SettingsCompany = ({ factory, setFactory, appSettings, setAppSettings, setCustomers, setServices, flash }) => {
@@ -43,6 +147,8 @@ export const SettingsCompany = ({ factory, setFactory, appSettings, setAppSettin
     });
   }, [appSettings?.calismaSaatleri]);
 
+  // Spec 0166: kimlik satırı eklemek kaydedilmemiş Firma Bilgileri formunu sıfırlamasın; form yalnız öteki alanlar değişince yenilenir.
+  const firmaAlanlari = useMemo(() => (factory ? JSON.stringify({ ...factory, kimlikGecmisi: undefined }) : ""), [factory]);
   useEffect(() => {
     if (!factory) return;
     setForm({
@@ -59,7 +165,7 @@ export const SettingsCompany = ({ factory, setFactory, appSettings, setAppSettin
       gtipNo: factory.gtipNo || "",
       bankalar: migrateBankalar(factory),
     });
-  }, [factory]);
+  }, [firmaAlanlari]);
 
   const save = () => {
     setFactory(prev => ({
@@ -157,6 +263,8 @@ export const SettingsCompany = ({ factory, setFactory, appSettings, setAppSettin
           <Field label="GTIP No (Gümrük Tarife)"><Input {...f("gtipNo")} placeholder="8438 50 00 00 00" /></Field>
         </div>
       </KartBolum>
+
+      <FirmaKimligiBolumu factory={factory} setFactory={setFactory} flash={flash} />
 
       <KartBolum title="Çalışma Saatleri" icon="service" collapsible>
         <div className="section-desc">

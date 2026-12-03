@@ -10,6 +10,7 @@ import { acikKalemler } from "../src/lib/acikKalemler";
 import { hareketCopEtiketi } from "../src/lib/copKutusu";
 import { giderKasaRaporu, buildGiderKasaRaporuHtml } from "../src/lib/giderRaporu";
 import { HAREKETLER, HESAPLAR, GIDERLER, ZENGIN, AYAR, BUGUN, VERI, turler, girdi } from "./fixtures/0155-veri.js";
+import { raporFirmaAyikla } from "./fixtures/0166-ayikla";
 
 const DOSYA = "tests/fixtures/0155-once.json";
 const js = (x) => JSON.parse(JSON.stringify(x, (k, v) => (v instanceof Map ? Object.fromEntries(v) : v)));
@@ -38,6 +39,7 @@ describe("Spec 0155 kıyas (tedarikçi avansı olmayan veri)", () => {
     const s = uret();
     if (process.env.YAZ_0155 === "1") { fs.writeFileSync(DOSYA, JSON.stringify(s) + "\n"); return; }
     const a = JSON.parse(fs.readFileSync(DOSYA, "utf8"));
+    raporFirmaAyikla(s); raporFirmaAyikla(a); // spec 0166 ile: firma projeksiyonu çözülmüş unvan taşır (tests/fixtures/0166-ayikla.js)
     for (const k of Object.keys(a)) expect(s[k], k).toEqual(a[k]);
     expect(Object.keys(s)).toEqual(Object.keys(a));
     // Altın boş değil: çalışan avansı, mahsup, hesapsız avans ve döviz ödeme veride.

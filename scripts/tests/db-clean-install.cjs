@@ -368,6 +368,14 @@ check("temiz kurulumda appSettings krediKartiKomisyonlari kolonu oluştu", (() =
     && b.appSettings?.maliyetAyarlari?.varsayilanAdet === 120);
 }
 
+// Spec 0166 (DoD): temiz kurulumda factory.kimlikGecmisi sütunu oluşur, ilk oturumda yazılır ve okunur.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ customers: [], factory: { name: "F", kimlikGecmisi: [{ from: "2027-01-01", unvan: "F Ltd. Şti.", tur: "ltd" }] } }); } catch (e) { h = e; }
+  const f = dbmod.readBlobFromDb().factory;
+  check("spec 0166: temiz kurulumda kimlik geçmişi yazılır ve okunur", h === null && f?.kimlikGecmisi?.[0]?.tur === "ltd" && f.kimlikGecmisi[0].unvan === "F Ltd. Şti.");
+}
+
 // users.permissions (ensureColumns ile gelir) — kullanıcı yazma/okuma çökmemeli
 let userHata = null;
 try { dbmod.createUser("admin", "hash", "user", JSON.stringify({ customerActions: [] })); }

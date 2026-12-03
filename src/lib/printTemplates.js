@@ -1,6 +1,7 @@
 import LOGO from "../assets/logo.avif?inline";
 import { sayi, st, gecenAyEki, altBaslik, gun, detayTablo, rozet, rozetSatiri, bolum, belgeAcilis } from "./raporSunumu";
-import { today, todayTR, fmtTR, fmtCur, parseMoney, fmtKalipCapi, kalipText, stripAutoPrint, parcaAdi, parcaGruplari, numberToWordsEN, disServisMi, islemFirmaGoster, satisFirmaGoster, satisKdvBolumu, UCRETSIZ_IBARESI } from "./utils";
+import { today, todayTR, fmtTR, fmtCur, parseMoney, fmtKalipCapi, kalipText, stripAutoPrint, parcaAdi, parcaGruplari, numberToWordsEN, disServisMi, islemFirmaGoster, satisFirmaGoster, satisKdvBolumu, UCRETSIZ_IBARESI, fabrikaSatisiMi } from "./utils";
+import { firmaKimligi, unvanliFirma, donemSonuGunu } from "./firmaKimligi";
 import { COUNTRY_EN } from "./constants";
 import { tamirListesi, tamirEtiketIcerigi, sevkTarihi, sevkTeslimSekli, kalipListesiMetni, kalipDonusuParcalari, kalipDonusuMetni } from "./kalipTamiri";
 import { IHRAC_RAPOR_BASLIK, IHRAC_RAPOR_SATIRLARI, IHRAC_RAPOR_DIPNOTU, IHRAC_KDV_OZETI_DIPNOTU, ihracRaporAdet,
@@ -58,9 +59,10 @@ const kalipTextEN = (c) => {
 // Evrak başlığında logo altındaki firma bilgi bloğu (Ayarlar > Firma Bilgileri'nden gelir):
 // firma adı (kalın), adres, "Şehir, Ülke", telefon · e-posta. Alanlar çağıran tarafından
 // escape edilmiş olmalı (escDeep) — burada tekrar escape edilmez.
+// Spec 0166 Karar 32: unvan çağıranda belgenin tarihiyle çözülür (firmaKimligi) ve `unvan` anahtarıyla gelir.
 const firmaBlok = (f, nameSize = 13, textSize = 9) => {
   if (!f) return "";
-  const ad = f.evrakFirmaAdi || f.name || "";
+  const ad = f.unvan || "";
   const adres = f.adres || f.address || "";
   const loc = [f.city, f.country].filter(Boolean).join(", ");
   const iletisim = [f.phone, f.email].filter(Boolean).join("  ·  ");
@@ -375,7 +377,7 @@ export function buildServiceFormHtml(sv, customers, kdvRates, { forEmail = false
   <div class="header">
     <div>
       <img src="${LOGO}" alt="Altuntaş Makina" style="height:34px;display:block" />
-      ${firmaBlok(factory ? escDeep(factory) : null, 11, 8.5)}
+      ${firmaBlok(factory ? escDeep(unvanliFirma(factory, firmaKimligi(factory, sv.date, "").evrakUnvani)) : null, 11, 8.5)}
       <div class="sub" style="margin-top:4px">${esc(L.title)}</div>
     </div>
     <div class="right">
@@ -504,7 +506,8 @@ export function buildMachineReportHtml(detailView, detailHistory, partSales, tra
     [L.notLabel, detailView.aciklama || "—"],
   ].map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("");
 
-  const raporFactoryName = factory?.name || "Altuntaş Makina";
+  // Spec 0166 C11, Karar 31: "Satış Yapan" bir karşılaştırma etiketidir (unvan değil): atıf anahtarı factory.name ile, eski varsayılanı
+  // da tanıyan fabrikaSatisiMi'den.
   const svcRows = detailHistory.length === 0
     ? `<tr><td colspan="5" style="text-align:center">${esc(L.servisYok)}</td></tr>`
     : detailHistory.map(sv =>
@@ -513,7 +516,7 @@ export function buildMachineReportHtml(detailView, detailHistory, partSales, tra
 
   const givenParts = (partSales || []).filter(ps => ps.customerId === detailView.id).sort((a, b) => (a.tarih || "").localeCompare(b.tarih || ""));
   const partRows = givenParts.map(ps =>
-    `<tr><td>${esc(fmtTR(ps.tarih))}</td><td>${esc(ps.ad)}${ps.olcu ? ` (${esc(ps.olcu)})` : ""}${(ps.satisFirma && ps.satisFirma !== raporFactoryName) ? `<br><span style="color:#555">${esc(L.satisYapanLabel)}: ${esc(satisFirmaGoster(ps))}</span>` : ""}</td></tr>`
+    `<tr><td>${esc(fmtTR(ps.tarih))}</td><td>${esc(ps.ad)}${ps.olcu ? ` (${esc(ps.olcu)})` : ""}${!fabrikaSatisiMi(ps.satisFirma, factory?.name) ? `<br><span style="color:#555">${esc(L.satisYapanLabel)}: ${esc(satisFirmaGoster(ps))}</span>` : ""}</td></tr>`
   ).join("");
 
   // Bu makinaya tahsis edilmiş yedek parça satışları (bayi üzerinden tahsis edildiyse belirtilir).
@@ -535,6 +538,7 @@ export function buildMachineReportHtml(detailView, detailHistory, partSales, tra
   yedekParcaTahsisleri.sort((a, b) => String(a.tarih || "").localeCompare(String(b.tarih || "")));
   // Bayi üzerinden gelmeyen (müşterinin doğrudan aldığı) satırlarda "Doğrudan" yerine fabrikanın
   // firma adını yaz (satış firma seçicideki "Fabrika" karşılığı).
+  // Spec 0166 C11, Karar 31: gerekçeli istisna; atıf anahtarı factory.name basılır, tarihli unvan değil (geçişte ad değişmez).
   const fabrikaKaynakAd = factory?.name || factory?.evrakFirmaAdi || L.kaynakDogrudan;
   const yedekParcaRows = yedekParcaTahsisleri.map(r =>
     `<tr><td>${esc(fmtTR(r.tarih))}</td><td>${esc(r.ad)}</td><td>${esc(r.miktar)}</td><td>${r.bayi ? `${esc(L.kaynakBayi)}: ${esc(r.bayi)}` : esc(fabrikaKaynakAd)}</td></tr>`
@@ -565,7 +569,7 @@ export function buildMachineReportHtml(detailView, detailHistory, partSales, tra
   <div class="header">
     <div>
       <img src="${LOGO}" alt="Altuntaş Makina" style="height:34px;display:block" />
-      ${firmaBlok(factory ? escDeep(factory) : null, 11, 8.5)}
+      ${firmaBlok(factory ? escDeep(unvanliFirma(factory, firmaKimligi(factory, detailView?.installDate, "").evrakUnvani)) : null, 11, 8.5)}
       <div class="sub" style="margin-top:4px">${esc(L.subBaslik)}</div>
     </div>
     <div class="right">
@@ -721,7 +725,7 @@ export function buildSandikEtiketiHtml(gonderen, alici, translations = {}) {
 const etiketGonderen = (factory) => {
   const f = factory || {};
   return {
-    ad: f.evrakFirmaAdi || f.name || "Altuntaş Makina",
+    ad: firmaKimligi(f, "", "Altuntaş Makina").evrakUnvani, // spec 0166 AC-15: etiket anlık, bugünün kimliği
     adres: f.adres || f.address || "",
     city: f.city || "", country: f.country || "",
     phone: f.phone || "", email: f.email || "",
@@ -1091,7 +1095,7 @@ export function buildPrintHtml(form, factory, translations = {}, kaseResmi = "",
   const fmt2 = (val) => { const s = n(val); return s ? `${s} ${curLabel}` : "—"; };
   const fmt2TL = (val) => { const num = parseMoney(val); return num ? `${num.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL` : ""; };
 
-  const companyName = f.evrakFirmaAdi || f.name || "ALTUNTAŞ MAKİNA SANAYİ";
+  const companyName = firmaKimligi(f, form.tarih, "ALTUNTAŞ MAKİNA SANAYİ").evrakUnvani; // spec 0166 R3
   const companyAddr = f.adres || "Topçular mah. Keresteciler sit. İşgören sok. No:33/2-3 Eyüp / İSTANBUL";
   const companyLoc = [f.city, f.country].filter(Boolean).join(", "); // Şehir, Ülke sırası
   const companyPhone = f.phone || "";
@@ -1104,7 +1108,7 @@ export function buildPrintHtml(form, factory, translations = {}, kaseResmi = "",
     <tr>
       <td style="vertical-align:top;padding-right:20px;">
         <img src="${LOGO}" style="height:56px;object-fit:contain;display:block;" alt="logo" />
-        ${firmaBlok({ name: companyName, adres: companyAddr, city: f.city, country: f.country, phone: companyPhone, email: companyEmail, web: f.web })}
+        ${firmaBlok({ unvan: companyName, adres: companyAddr, city: f.city, country: f.country, phone: companyPhone, email: companyEmail, web: f.web })}
       </td>
       <td style="text-align:right;vertical-align:middle;white-space:nowrap;">
         <div style="display:inline-block;background:${BRAND};color:#fff;padding:7px 16px;border-radius:6px;text-align:center;">
@@ -1455,7 +1459,9 @@ export function buildFaturaHtml(fatura, factory, total, logoB64, kaseResmi = "",
   const f = factory || {};
   // Yurt dışı faturaya özel firma adı: yalnızca burada kullanılır (teklif/proforma etkilenmez).
   // Boş ise normal evrak firma adına düşer (geriye dönük uyumlu).
-  const faturaFirma = f.faturaFirmaAdi || f.evrakFirmaAdi || f.name || "Altuntaş Makina";
+  // Spec 0166 R10/2: zincir okuma yolunda çözülür, kimlik faturanın tarihinden.
+  const faturaKimligi = firmaKimligi(f, fatura.tarih, "Altuntaş Makina");
+  const faturaFirma = faturaKimligi.faturaUnvani;
   const cur = fatura.currency || "USD";
   const fmt2 = (n) => (parseMoney(n) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const amountWords = numberToWordsEN(total, cur);
@@ -1514,7 +1520,7 @@ export function buildFaturaHtml(fatura, factory, total, logoB64, kaseResmi = "",
   const packingText = packingParts.join(" / ");
 
   const logo = logoB64 ? `<img src="${logoB64}" style="height:56px;object-fit:contain;" alt="logo">` : "";
-  const fromLines = [f.evrakFirmaAdi || f.name || "Altuntaş Makina", f.adres || f.address || "", [f.city, f.country].filter(Boolean).join(", "), f.phone || "", f.email || ""].filter(Boolean).join("<br>");
+  const fromLines = [faturaKimligi.evrakUnvani, f.adres || f.address || "", [f.city, f.country].filter(Boolean).join(", "), f.phone || "", f.email || ""].filter(Boolean).join("<br>");
   const toLines = [
     fatura.firma || "—",
     !isH("alici", "adres") && fatura.adres ? fatura.adres.replace(/\n/g, "<br>") : "",
@@ -1545,7 +1551,7 @@ export function buildFaturaHtml(fatura, factory, total, logoB64, kaseResmi = "",
   </style></head><body>
   <table style="width:100%;margin-bottom:16px;">
     <tr>
-      <td style="vertical-align:top;">${logo}${firmaBlok({ ...f, evrakFirmaAdi: faturaFirma }, 12)}</td>
+      <td style="vertical-align:top;">${logo}${firmaBlok(unvanliFirma(f, faturaFirma), 12)}</td>
       <td style="text-align:right;vertical-align:top;">
         <div style="font-size:22px;font-weight:900;letter-spacing:2px;color:#1a1a1a;">${L.title}</div>
         <div style="margin-top:4px;font-size:10px;">
@@ -1778,7 +1784,7 @@ export function buildAylikRaporHtml(rapor, factory) {
       </div>
     </div>`;
 
-  return `${belgeAcilis({ title: `Aylık Rapor ${rapor.ayEtiketi}`, baslik: "Aylık Faaliyet Raporu", ust: rapor.ayEtiketi, donem: rapor.donem, factory, sonSatir: `Oluşturma: ${rapor.olusturmaTarihi}` })}
+  return `${belgeAcilis({ title: `Aylık Rapor ${rapor.ayEtiketi}`, baslik: "Aylık Faaliyet Raporu", ust: rapor.ayEtiketi, donem: rapor.donem, factory: unvanliFirma(factory, firmaKimligi(factory, donemSonuGunu(rapor.ay), "Altuntaş Makina").evrakUnvani), sonSatir: `Oluşturma: ${rapor.olusturmaTarihi}` })}
 
   ${ozetKutusu}
 
