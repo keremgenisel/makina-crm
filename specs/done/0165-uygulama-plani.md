@@ -1,7 +1,7 @@
 # 0165 uygulama planı: Müşteri listesinde satış tipi süzgeci
 
-Spec: `specs/0165-musteri-satis-tipi-suzgeci.md` (plan turu Karar 1–9). Taban: `d4995a00`.
-Takım Yöneticisi 2026-12-03'te planı ve bütün önerileri onayladı.
+Spec: `specs/done/0165-musteri-satis-tipi-suzgeci.md` (plan turu Karar 1–9). Taban: `d4995a00`.
+Takım Yöneticisi 2026-12-03'te planı ve bütün önerileri onayladı. Tamamlandı: commit `8676bda1`.
 
 ## 1. Dosyalar
 

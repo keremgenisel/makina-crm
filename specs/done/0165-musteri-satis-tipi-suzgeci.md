@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulamada (plan onaylandı 2026-12-03, `specs/0165-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `8676bda1`; plan `specs/done/0165-uygulama-plani.md`) |
 | **Sahip** | Analist yazdı; geliştirme: Claude |
 | **Onaylayan** | Takım Yöneticisi |
 | **Etkilenen alanlar** | Müşteriler ekranı (`src/components/Customers.jsx`); süzme kancası `src/hooks/useFilteredList.js` (yalnız var olan `ikinciFiltre` yuvası kullanılır); satış tipi listesi `src/lib/satisTipi.js` |
@@ -179,10 +179,10 @@ Bugünkü davranış ve tuzaklar, kodda ölçüldü.
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 1 + plan turu | Plan turu Karar 1–9 |
+| **Düzeltme turu sayısı** | 1 | Triyaj 2026-12-03 |
+| **Bulgu gerçek/gürültü oranı** | 2 / 0 | Memo'nun elle bağımlılık listesi gün dönümünde bayat sayı veriyordu (gerçek); ölü kapı yorumla belgelendi |
+| **Regresyon sayısı** | 0 | Dört eski ekran kıyası yeni çubuğu ayıklayacak şekilde güncellendi ("spec 0165 ile") |
+| **Kaçan hata** | 0 | |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** Testler bileşeni her çizimde yeni `[]` alan varsayılan prop'larla çizince memo'lar her çizimde yeniden hesaplanır ve bayat bağımlılık listesi görünmez; memo'lu bir hesap test edilirken prop'lar gerçek App'teki gibi kararlı verilmeli.
