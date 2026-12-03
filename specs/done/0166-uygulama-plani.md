@@ -1,6 +1,7 @@
 # 0166 Uygulama Planı: tarihli firma kimliği
 
-Spec: `specs/0166-tarihli-firma-kimligi.md` (revizyon 3). Plan turu kararları spec'te Karar 30–40.
+Spec: `specs/done/0166-tarihli-firma-kimligi.md` (revizyon 3). Plan turu kararları spec'te Karar 30–40.
+Takım Yöneticisi 2026-12-03'te planı ve bütün önerileri onayladı. Tamamlandı: commit `363b4e7a`.
 
 ## 1. Dosyalar
 

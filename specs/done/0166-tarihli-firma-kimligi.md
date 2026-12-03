@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulamada (plan onaylandı 2026-12-03, `specs/0166-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `363b4e7a`; plan `specs/done/0166-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-03 plan turu) |
-| **Sahip** | Analist yazdı; geliştirme: plan `specs/0166-uygulama-plani.md` |
+| **Sahip** | Analist yazdı; geliştirme: Claude |
 | **Onaylayan** | Takım Yöneticisi |
 | **QA turu** | 2026-12-03: 29 bulgu (5 Bloklayıcı / 10 Önemli / 14 Küçük), hepsi onaylandı |
 | **Düzeltilen iddialar** | 4 ("on yedi okuma", "desen her yerde aynı", "çıktı kurucuları saat okumaz", üretim formunun anteti) |
@@ -354,10 +354,10 @@ Takım Yöneticisi planın bütün önerilerini kabul etti.
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 3 | QA turu (rev. 2) + plan turu Karar 30–40 |
+| **Düzeltme turu sayısı** | 1 | Triyaj 2026-12-03 |
+| **Bulgu gerçek/gürültü oranı** | 4 / 0 | Sipariş ve fiyat listesinde firma bloğu kaçışsızdı; makina e-postası testi tarihi ayırt etmiyordu; Bayiler penceresinin liste koruması davranış testsizdi; silme onayı metninin iki kenarı |
+| **Regresyon sayısı** | 0 | Gider/kasa raporu firma projeksiyonu değişti; üç eski kıyas `0166-ayikla.js` ile, `kalip-sevki-0117` taraması "spec 0166 ile" |
+| **Kaçan hata** | 0 | |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** Yükleme yolunun `{ ...f, ...data }` yayılımı, gövdede anahtarı olmayan (boşaltılmış) bir alanı bellekteki eski değerle korur; var olup olmama arasında gidip gelen her alan yükleme yolunda açıkça alınmalı (0091'in dersi, firmada tekrarlandı). Ayrıca "çağıran kaçışlar" sözleşmeli ortak kaba yeni bir serbest metin girerken bütün çağıranlar tek tek ölçülmeli.

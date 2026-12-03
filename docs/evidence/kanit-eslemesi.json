@@ -5956,34 +5956,29 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "rapor": "docs/evidence/0166-taban-piksel-raporu.json",
         "ekran": "ayarlar-company",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "rapor": "docs/evidence/0166-taban-piksel-raporu.json",
         "ekran": "ayarlar-company-acik",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "rapor": "docs/evidence/0166-taban-piksel-raporu.json",
         "ekran": "ayarlar-company-0166-dolu",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "rapor": "docs/evidence/0166-taban-piksel-raporu.json",
         "ekran": "ayarlar-company-0166-form",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "rapor": "docs/evidence/0166-taban-piksel-raporu.json",
         "ekran": "ayarlar-company-0166-sil",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R6"
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/SettingsDanger.jsx": [
@@ -6690,10 +6685,9 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0166-piksel-raporu.json",
+        "rapor": "docs/evidence/0166-taban-piksel-raporu.json",
         "ekran": "bayiler-0166-fabrika",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0166 R14"
+        "beklenen": "ayni"
       },
       {
         "rapor": "docs/evidence/0166-piksel-raporu.json",
