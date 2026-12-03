@@ -39,6 +39,7 @@ import { GiderTurManager } from "../../src/components/settings/GiderTurManager";
 import * as M88 from "../../tests/fixtures/0088-veri.js";
 import * as V97 from "../../tests/fixtures/0097-veri.js";
 import * as V136 from "../../tests/fixtures/0136-veri.js";
+import * as V165 from "../../tests/fixtures/0165-veri.js";
 import { partiGenelPaylari as pgp136, partiKapanisGoruntusu as pkg136, modelMaliyetleri as mm136 } from "../../src/lib/makinaStandartMaliyet";
 import * as F34 from "../../tests/fixtures/0134-veri.js";
 import * as V142 from "../../tests/fixtures/0142-veri.js";
@@ -2135,6 +2136,11 @@ const EKRANLAR = {
   "arama-0149-tek": [aramaEkrani({ parts: PARCA_0149, customers: MUSTERI_0149, onGoKatalog: bos }), ["baslik:Genel arama (Ctrl+K)", `${ARAMA_KUTU}=ayna`]],
   "arama-0149-iki": [aramaEkrani({ parts: PARCA_0149, customers: MUSTERI_0149, onGoKatalog: bos }), ["baslik:Genel arama (Ctrl+K)", `${ARAMA_KUTU}=ayna 532`]],
   "musteriler-0106-suzgec": [musteri0106(), ["etiket:Teslim Bekleyenler (3)"]],
+  // Spec 0165: satış tipi süzgeci (veri tests/fixtures/0165-veri.js). Seçili tip, birinci süzgeçle birlikte, sıfırlı seçenek (boş durum), gruplu.
+  "musteriler-0165-tip": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Faturasız Yurtiçi (5)"]],
+  "musteriler-0165-birlikte": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Garantisi Bitenler (5)", "etiket:KDV İstisnalı (3)"]],
+  "musteriler-0165-bos": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Faturasız Yurtdışı (0)"]],
+  "musteriler-0165-gruplu": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["Firmaya Göre Grupla", "etiket:Faturalı Yurtiçi (5)"]],
   "musteri-formu-0106-durum": [musteri0106({ initialDetailId: 867 }), ["~Düzenle", "kaydir:Kalıp Ölçüleri"]],
   "musteri-detay-0106-kalip": [musteri0106({ initialDetailId: 862 }), ["kaydir:Kalıp Verildi"]],
   // Spec 0110: detay penceresinin kalıp kartı kaydırılmadan (0106 ekranı zaman çizelgesine kayıyor); OX CO'nun dört kalıbı.

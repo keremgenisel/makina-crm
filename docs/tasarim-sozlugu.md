@@ -60,7 +60,7 @@ ekranların alt sekmeleri (`kip="sekme"`), tarih ön ayarları (özel aralığı
 
 **Örnek:** `src/components/Giderler.jsx:308`
 **Örnek:** `src/components/Documents.jsx:1138`
-**Örnek:** `src/components/Customers.jsx:533` (düğme kipi, içerik genişliği, sayı rozeti)
+**Örnek:** `src/components/Customers.jsx:544` (düğme kipi, içerik genişliği, sayı rozeti; spec 0165 ile yanında ikinci boyut, satış tipi çubuğu: iki bağımsız süzgeç ayrı `Segment` grubudur, ilk seçenekleri aynı erişilebilir adı taşımaz, "Hepsi" / "Tüm tipler")
 **Örnek:** `src/components/Stock.jsx:63` (sekme kipi)
 **Örnek:** `src/components/Notes.jsx:132` (düğme kipi, eşit genişlik)
 **Örnek:** `src/components/PartSaleForm.jsx:338` (form içi, düğme kipi, eşit genişlik)
@@ -193,7 +193,7 @@ girilmemiş bir dönem seçildiyse; **arama ya da süzgeç sonucu boşsa da** (s
 - Form içindeki boş satır listeleri (Evrak formunun satırları gibi): formun kendi işidir.
 
 **Örnek:** `src/components/Giderler.jsx:375`
-**Örnek:** `src/components/Customers.jsx:568` (iki durum, sabit açıklama, spec 0016 R6)
+**Örnek:** `src/components/Customers.jsx:587` (iki durum, sabit açıklama, spec 0016 R6)
 **Örnek:** `src/components/Documents.jsx:886` (ayrımlı ekran, yalnız başlık)
 
 ## UyariSeridi

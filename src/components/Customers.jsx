@@ -9,7 +9,8 @@ import { grupKimlikleri, today, fmtTR, trLower, kelimelerEslesir, uid, bumpId, f
 import { fiyatBaglamiKur } from "../lib/parcaFiyati";
 import { ilkSatisOdemeleri } from "../lib/makinaOdeme";
 import { satisTevkifatUygula, satisTevkifatDogrula } from "../lib/satisTevkifat";
-import { ihracKayitliUygula, ihracKayitliDogrula, satisTipiSecimi, satisTipiPilStili } from "../lib/ihracKayitli";
+import { ihracKayitliUygula, ihracKayitliDogrula } from "../lib/ihracKayitli";
+import { satisTipiSecimi, satisTipiPilStili, SATIS_TIPI_SUZGEC_DEGERLERI, SATIS_TIPI_SUZGEC_HEPSI, SATIS_TIPI_SUZGEC_HEPSI_ETIKETI, satisTipiSayilari } from "../lib/satisTipi";
 import { kdvIstisnasiUygula, kdvIstisnasiDogrula } from "../lib/kdvIstisnasi";
 import { cekDogrula, yeniCek, musterininCiroluTahsilatlari } from "../lib/cek";
 import { satisKuruUygula, uretimTarihiDamgala, partiDamgala, makinaDurumuDamgala, MAKINA_DURUMU_KAYNAK } from "../lib/satisKaydi";
@@ -63,6 +64,8 @@ export const Customers = ({
   const draftKey = modal === "add" ? "customer:new" : modal?.edit ? `customer:${modal.edit.id}` : null;
   const { draft, restoreDraft, discardDraft, clearDraft } = useFormDraft(draftKey, modal ? form : null, setForm);
   const [listFilter, setListFilter] = useState(initialFilter || "all");
+  // Spec 0165 R1, R10: satış tipi süzgeci ekranın geçici durumu (kaydedilmez; sekmeden dönünce sıfırlanır).
+  const [tipSuzgeci, setTipSuzgeci] = useState(SATIS_TIPI_SUZGEC_HEPSI);
   useEffect(() => { setListFilter(initialFilter || "all"); }, [initialFilter]);
   const [groupByFirm, setGroupByFirm] = useState(false);
   const [detailViewId, setDetailViewId] = useState(null);
@@ -132,7 +135,7 @@ export const Customers = ({
     ? new Map(customers.map(c => [c.id, satirDurumu(c, { ...durumBaglami, borclu: debtorIds.has(c.id) })]))
     : new Map()), [isCustomer, customers, durumBaglami, debtorIds]);
 
-  const { search, setSearch, page, setPage, filtered: searched, perPage: PER_PAGE } = useFilteredList(customers, {
+  const { search, setSearch, page, setPage, filtered: searched, perPage: PER_PAGE, oncesi } = useFilteredList(customers, {
     // Menüdeki genel arama gibi, makinanın eski sahiplerinin adıyla da eşleşsin.
     // Spec 0149 R8/3: kelimeler bu alanların herhangi birinde geçer (R2); alan kümesi aynı (C3).
     searchFn: (c, sorgu) => {
@@ -147,7 +150,15 @@ export const Customers = ({
       if (listFilter === TESLIM_SUZGECI.deger) return !!satirDurumlari.get(c.id)?.teslimBekliyor;
       return true;
     },
+    // Spec 0165 C1, C3, R2, R13: ikinci boyut kancanın yuvasıyla; tip tek okuma yolundan. "Tüm tipler"de yuva verilmez (birebir eski).
+    // Triyaj (bulgu 2): `isCustomer` kapısı savunmadır; çubuk yalnız müşteride çizilir, Bayiler'de seçim hep "Tüm tipler" kalır.
+    ikinciFiltre: isCustomer && tipSuzgeci !== SATIS_TIPI_SUZGEC_HEPSI ? (c => satisTipiSecimi(c) === tipSuzgeci) : undefined,
   });
+  // Spec 0165 C2, R4, Karar 4: rozet sayıları kancanın `oncesi` kümesinden (arama + birinci süzgeç), tek geçişte. Triyaj (bulgu 1):
+  // memo yok; elle yazılmış bağımlılık listesi `oncesi`'nin bütün girdilerini (arama, birinci süzgeç, borç, teslim durumu ve
+  // garanti süzgeçlerinin okuduğu bugünün tarihi) taşımak zorunda kalıyordu ve kararlı prop'larla bayat sayı veriyordu. Sayım
+  // tek geçiştir, kancanın her çizimdeki süzme turuyla aynı ölçekte.
+  const tipSayilari = isCustomer ? satisTipiSayilari(oncesi) : null;
   const filtered = groupByFirm
     ? (() => {
         const seen = new Set();
@@ -539,6 +550,14 @@ export const Customers = ({
             ...(isCustomer ? [{ value: "serial-pending", label: "Seri No Bekleyen", sayi: customers.filter(c => c.seriNoBekliyor && !c.serialNo).length }] : []),
             ...(isCustomer ? [{ value: TESLIM_SUZGECI.deger, label: TESLIM_SUZGECI.etiket, sayi: customers.filter(c => satirDurumlari.get(c.id)?.teslimBekliyor).length }] : []),
           ]} />
+        {/* Spec 0165 R1, R3, R7, R8, R9, C5: ikinci boyut; yalnız müşterilerde, sıfırlı seçenek de çizilir, değişince sayfa 1. */}
+        {isCustomer && (
+          <Segment kip="dugme" genislik="icerik" ariaLabel="Satış tipi süzgeci" value={tipSuzgeci} onChange={v => { setTipSuzgeci(v); setPage(1); }}
+            options={[
+              { value: SATIS_TIPI_SUZGEC_HEPSI, label: SATIS_TIPI_SUZGEC_HEPSI_ETIKETI, sayi: oncesi.length },
+              ...SATIS_TIPI_SUZGEC_DEGERLERI.map(t => ({ value: t, label: t, sayi: tipSayilari.get(t) || 0 })),
+            ]} />
+        )}
         {isCustomer && (
           <button onClick={() => { setGroupByFirm(g => !g); setPage(1); }}
             style={{

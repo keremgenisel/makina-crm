@@ -43,3 +43,17 @@ export const ISTISNA_PIL_STILI = { bg: "var(--purBg, #f5f3ff)", fg: "var(--pur70
 const BILINMEYEN_PIL_STILI = { bg: "var(--n150, #f1f5f9)", fg: "var(--n600, #475569)" };
 export const satisTipiPilStili = (secim) => (secim === ISTISNA_SECENEK ? ISTISNA_PIL_STILI
   : secim === IHRAC_SECENEK ? IHRAC_PIL_STILI : SALE_TYPE_STYLE[secim] || BILINMEYEN_PIL_STILI);
+
+// Spec 0165 C4, R5: müşteri listesinin satış tipi süzgecinin seçenekleri. Form seçicisinin listesi DEĞİL (satisTipiSecenekleri'nin
+// istisna kapısı varsayılan kapalı, "KDV İstisnalı"yı düşürür); okuma kümesinin (satisTipiSecimi'nin dönebildiği her değer) tamamı,
+// pil sırasıyla. Yeni bir işaret eklenirse buraya da eklenir; tests/satis-tipi-suzgeci-0165.test.js kapsamayı zorlar (AC-28).
+export const SATIS_TIPI_SUZGEC_DEGERLERI = [...SALE_TYPES, IHRAC_SECENEK, ISTISNA_SECENEK];
+// Karar 1: ilk seçenek "Tüm tipler" (birinci çubuğun "Hepsi"siyle aynı erişilebilir adı taşımasın).
+export const SATIS_TIPI_SUZGEC_HEPSI = "tum-tipler";
+export const SATIS_TIPI_SUZGEC_HEPSI_ETIKETI = "Tüm tipler";
+// Karar 4: rozet sayıları tek geçişte; kayıt başına bir kez okunur.
+export const satisTipiSayilari = (kayitlar = []) => {
+  const m = new Map(SATIS_TIPI_SUZGEC_DEGERLERI.map(t => [t, 0]));
+  for (const k of kayitlar) { const t = satisTipiSecimi(k); m.set(t, (m.get(t) || 0) + 1); }
+  return m;
+};

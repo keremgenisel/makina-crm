@@ -6,6 +6,7 @@
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from "vitest";
 import { render, screen, cleanup, fireEvent, within, act } from "@testing-library/react";
 import fs from "node:fs";
+import { tipCubuguAyikla, ayiklanan0165 } from "../fixtures/0165-ayikla";
 
 const yakalanan = vi.hoisted(() => ({ satirlar: {} }));
 vi.mock("../../src/components/settings/csvUtils", async (orijinal) => {
@@ -27,7 +28,8 @@ const DOSYA = "tests/fixtures/0164-once.json";
 beforeAll(() => { Element.prototype.scrollIntoView = vi.fn(); vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-10-09T10:00:00") }); });
 afterAll(() => vi.useRealTimers());
 afterEach(cleanup);
-const metin = (el) => el.textContent.replace(/\s+/g, " ").trim();
+// Spec 0165 ile (Karar 2): müşteri listesinin satış tipi çubuğu ayıklanır (tests/fixtures/0165-ayikla.js).
+const metin = (el) => tipCubuguAyikla(el).textContent.replace(/\s+/g, " ").trim();
 
 const ciktilar = async (v) => {
   const sonuc = {};
@@ -97,5 +99,6 @@ describe("Spec 0164 AC-50 / AC-60: istisnasız veride bütün çıktılar spec �
       });
     }
     if (process.env.YAZ_0164 !== "1") expect(ekli).toBe(2);
+    expect(ayiklanan0165()).toBeGreaterThan(0); // spec 0165 ile: satış tipi çubuğu ayıklaması iş yapıyor
   });
 });
