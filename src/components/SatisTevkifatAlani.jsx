@@ -1,8 +1,9 @@
 // Spec 0079: tevkifatlı satış faturası alanı (makina, servis, Extra Kalıp, yedek parça formları). Kapı, doğrulama ve metinler
 // lib/satisTevkifat.js'ten; bu dosya yalnız çizer. Kutu yalnız faturalı yurtiçide çizilir (R2) ve varsayılan kapalıdır (R1, R3).
 import { HataMetni, Ipucu, UyariSeridi } from "./tasarim";
-import { fmtCur, ihracKayitliEtkinMi } from "../lib/utils";
+import { fmtCur, ihracKayitliEtkinMi, kdvIstisnaliEtkinMi } from "../lib/utils";
 import { IHRAC_TEVKIFAT_NEDENI } from "../lib/ihracKayitli";
+import { ISTISNA_TEVKIFAT_NEDENI } from "../lib/kdvIstisnasi";
 import {
   TEVKIFAT_ORANLARI, satisTevkifatOranEtiketi, satisTevkifatSecilebilirMi, satisTevkifatDogrula,
   SATIS_TEVKIFAT_NOTU_TAHSIL, SATIS_TEVKIFAT_NOTU_CIRO, SATIS_TEVKIFAT_NOTU_SINIR, SATIS_TEVKIFAT_KART_UYARISI,
@@ -28,13 +29,15 @@ export const SatisTevkifatAlani = ({ form, setForm, saleType, hataGoster = true,
   ) : null;
   // Spec 0114 R7, R7/3: ihraç kayıtlı teslimde kutu çizilir ama pasif ve İŞARETSİZDİR (seçim formun tevkifatını temizlemiştir);
   // nedeni yanında yazar, oran seçicisi ve üç not çizilmez. "Pasif ama işaretli" kutu çizilmez (C4).
-  if (ihracKayitliEtkinMi(form, saleType)) return (
+  // Spec 0164 AC-20: KDV istisnalı satışta da aynı pasif kutu, kendi nedeniyle (istisna önce, R6/3).
+  const pasifNeden = kdvIstisnaliEtkinMi(form, saleType) ? ISTISNA_TEVKIFAT_NEDENI : ihracKayitliEtkinMi(form, saleType) ? IHRAC_TEVKIFAT_NEDENI : null;
+  if (pasifNeden) return (
     <div data-testid="satis-tevkifat" style={{ marginBottom: 12 }}>
       <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, color: "var(--n500, #64748b)" }}>
         <input type="checkbox" aria-label="Bu fatura tevkifatlı" checked={false} disabled readOnly style={{ width: 16, height: 16 }} />
         Bu fatura tevkifatlı
       </label>
-      <div data-testid="satis-tevkifat-pasif-nedeni"><Ipucu>{IHRAC_TEVKIFAT_NEDENI}</Ipucu></div>
+      <div data-testid="satis-tevkifat-pasif-nedeni"><Ipucu>{pasifNeden}</Ipucu></div>
       {kartUyarisiBlok}
     </div>
   );

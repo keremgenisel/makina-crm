@@ -10,6 +10,7 @@ import { fiyatBaglamiKur } from "../lib/parcaFiyati";
 import { ilkSatisOdemeleri } from "../lib/makinaOdeme";
 import { satisTevkifatUygula, satisTevkifatDogrula } from "../lib/satisTevkifat";
 import { ihracKayitliUygula, ihracKayitliDogrula, satisTipiSecimi, satisTipiPilStili } from "../lib/ihracKayitli";
+import { kdvIstisnasiUygula, kdvIstisnasiDogrula } from "../lib/kdvIstisnasi";
 import { cekDogrula, yeniCek, musterininCiroluTahsilatlari } from "../lib/cek";
 import { satisKuruUygula, uretimTarihiDamgala, partiDamgala, makinaDurumuDamgala, MAKINA_DURUMU_KAYNAK } from "../lib/satisKaydi";
 import { uretimFormHaritasi, extraKalipGrupla, satirDurumu, TESLIM_SUZGECI, DURUM_SUTUNU } from "../lib/musteriDurumu";
@@ -320,12 +321,12 @@ export const Customers = ({
       if (!d.kayit) { showToast(`İlk ödeme çeki: ${Object.values(d.hatalar)[0]}`); return; }
     }
     // Spec 0079 R6: oran seçilmemiş ya da geçersiz tevkifat kaydedilmez (formda HataMetni de yazar).
-    const tevkifatHata = satisTevkifatDogrula(form, form.faturali) || ihracKayitliDogrula(form, form.faturali); // spec 0114 R12
+    const tevkifatHata = kdvIstisnasiDogrula(form, form.faturali) || satisTevkifatDogrula(form, form.faturali) || ihracKayitliDogrula(form, form.faturali); // spec 0164 R6/2: en dar kural önce; // spec 0114 R12
     if (tevkifatHata) { showToast(tevkifatHata, "err"); return; }
     {
       // fromTeklifId kayıtta kalır: teklifin kullanıldığının kalıcı kanıtı (satisTamam kaybolsa bile)
       const { _manualSerial, _stokSerisiz, _ilkOdemeSatirlari, _kitTipler, _makinaDurumuKaynak, ...temiz } = form; // spec 0109 R12, R18
-      const clean = ihracKayitliUygula(satisTevkifatUygula(temiz, form, temiz.faturali), form, temiz.faturali); // spec 0079 R5, spec 0114 R6/2: ekleme kolu
+      const clean = kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula(temiz, form, temiz.faturali), form, temiz.faturali), form, temiz.faturali); // spec 0164 C3; // spec 0079 R5, spec 0114 R6/2: ekleme kolu
       // Faturasız satışta fatura bedeli kavramı yok → hayalet değer kalmasın (kaynak temizliği).
       if (!isFaturali(clean.faturali)) clean.faturaBedeli = "";
       bumpId(customers, services, partSales, payments);
@@ -375,10 +376,10 @@ export const Customers = ({
       doAdd();
       return;
     } else {
-      const tevkifatHata = satisTevkifatDogrula(form, form.faturali) || ihracKayitliDogrula(form, form.faturali); // spec 0079 R6, spec 0114 R12
+      const tevkifatHata = kdvIstisnasiDogrula(form, form.faturali) || satisTevkifatDogrula(form, form.faturali) || ihracKayitliDogrula(form, form.faturali); // spec 0164 R6/2: en dar kural önce; // spec 0079 R6, spec 0114 R12
       if (tevkifatHata) { showToast(tevkifatHata, "err"); return; }
       const { _manualSerial, _stokSerisiz, _ilkOdemeSatirlari, _kitTipler, _makinaDurumuKaynak, ...temiz } = form; // spec 0109 R12, R18
-      const clean = ihracKayitliUygula(satisTevkifatUygula(temiz, form, temiz.faturali), form, temiz.faturali); // spec 0079 R5, spec 0114 R6/2: düzenleme kolu
+      const clean = kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula(temiz, form, temiz.faturali), form, temiz.faturali), form, temiz.faturali); // spec 0164 C3; // spec 0079 R5, spec 0114 R6/2: düzenleme kolu
       // Faturalı → Faturasız çevrilince eski fatura bedeli kayıtta kalmasın (kaynak temizliği).
       if (!isFaturali(clean.faturali)) clean.faturaBedeli = "";
       const wasSerialPending = modal?.edit?.seriNoBekliyor && !modal.edit.serialNo;

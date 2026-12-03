@@ -15,6 +15,7 @@ import { useMailSender, MailComposeModal } from "../MailCompose";
 import { cekBilgisi, tahsilatHaritasi, yonOf, CEK_DURUM_AD, CEK_TUR_AD } from "../../lib/cek";
 import { SATIS_TEVKIFAT_EXPORT_HEAD, satisTevkifatExportHucreleri } from "../../lib/satisTevkifat";
 import { IHRAC_EXPORT_HEAD, ihracKayitliExportHucreleri } from "../../lib/ihracKayitli";
+import { ISTISNA_EXPORT_HEAD, kdvIstisnasiExportHucreleri } from "../../lib/kdvIstisnasi";
 import { kalipListesiMetni, kalipDonusuParcalari } from "../../lib/kalipTamiri";
 
 // Kredi kartı taksit/komisyon export yardımcıları (payments/servis/Extra Kalıp/Yedek Parça'da ortak).
@@ -232,7 +233,7 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
     }
   };
   const exportCustomers = async (mode = "download") => {
-    const head = ["Firma", "Telefon", "E-posta", "Ülke", "Şehir", "Adres", "Model", "Makina Kalıp Çapı", "Seri No", "Kalıplar", "Satış Tarihi", "Garanti Bitiş", "Satış Yapan", "Satış Tipi", "Para Birimi", "Fabrika Satış Bedeli", "Fatura Bedeli", "KDV", "Komisyon", "Extra Kalıp", "Kalan Borç", "2. El mi?", "Yetkili1 Ad", "Yetkili1 Telefon", "Yetkili2 Ad", "Yetkili2 Telefon", "Ödeme Planı", "Kaynak Teklif No", "Brüt Kg", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD];
+    const head = ["Firma", "Telefon", "E-posta", "Ülke", "Şehir", "Adres", "Model", "Makina Kalıp Çapı", "Seri No", "Kalıplar", "Satış Tarihi", "Garanti Bitiş", "Satış Yapan", "Satış Tipi", "Para Birimi", "Fabrika Satış Bedeli", "Fatura Bedeli", "KDV", "Komisyon", "Extra Kalıp", "Kalan Borç", "2. El mi?", "Yetkili1 Ad", "Yetkili1 Telefon", "Yetkili2 Ad", "Yetkili2 Telefon", "Ödeme Planı", "Kaynak Teklif No", "Brüt Kg", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD, ...ISTISNA_EXPORT_HEAD]; // spec 0164 R18: sona
     const curName = { TRY: "TL", USD: "USD", EUR: "EUR" };
     const kdvRates = appSettings?.kdvRates ?? DEFAULT_KDV_RATES;
     const rows = [head, ...customers.map(c => [
@@ -249,6 +250,7 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
       c.brutKg ?? "",
       ...satisTevkifatExportHucreleri(c.faturali, c.faturaBedeli, c.installDate, kdvRates, c), // spec 0079 R32
       ...ihracKayitliExportHucreleri(c.faturali, c.faturaBedeli, c.installDate, kdvRates, c), // spec 0114 R34
+      ...kdvIstisnasiExportHucreleri(c.faturali, c), // spec 0164 R18
     ])];
     try {
       if (mode === "email") { const b64 = await xlsxToBase64(rows, "Müşteriler"); openExportMailXLSXBase64(b64, "musteriler.xlsx", "Müşteri Listesi"); return; }
@@ -291,7 +293,7 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
     }
   };
   const exportPartSales = async (mode = "download") => {
-    const head = ["Müşteri", "Tür", "Kalıp/Parça Adı", "Ölçü", "Tarih", "Satış Yapan Firma", "Dış Firma Yetkili", "Dış Firma Telefon", "Dış Firma Ülke", "Dış Firma Şehir", "Para Birimi", "Ücret", "Ürün Fiyatı (Komisyon Hariç)", "Ücretsiz mi?", "Fatura Tipi", "Ödendi mi?", "Ödeme Yöntemi", "Çek Durumu", "Taksit Sayısı", "Kredi Kartı Komisyonu", "Komisyon Müşteriye Yansıtıldı", "Kaynak Teklif No", "Üretim Formuna Gönder", "Kargo Durumu", "Kargo Firma", "Kargo Takip No", "Farklı Teslimat Adresi", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD];
+    const head = ["Müşteri", "Tür", "Kalıp/Parça Adı", "Ölçü", "Tarih", "Satış Yapan Firma", "Dış Firma Yetkili", "Dış Firma Telefon", "Dış Firma Ülke", "Dış Firma Şehir", "Para Birimi", "Ücret", "Ürün Fiyatı (Komisyon Hariç)", "Ücretsiz mi?", "Fatura Tipi", "Ödendi mi?", "Ödeme Yöntemi", "Çek Durumu", "Taksit Sayısı", "Kredi Kartı Komisyonu", "Komisyon Müşteriye Yansıtıldı", "Kaynak Teklif No", "Üretim Formuna Gönder", "Kargo Durumu", "Kargo Firma", "Kargo Takip No", "Farklı Teslimat Adresi", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD, ...ISTISNA_EXPORT_HEAD]; // spec 0164 R18
     const kdvRates = appSettings?.kdvRates ?? DEFAULT_KDV_RATES;
     const curName = { TRY: "TL", USD: "USD", EUR: "EUR" };
     const rows = [head, ...partSales.map(p => {
@@ -309,7 +311,8 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
         p.uretimFormGonder ? "Evet" : "Hayır",
         p.kargoDurum || "", p.kargoFirma || "", p.kargoTakipNo || "", teslimatAdresi,
         ...(p.ucretsizMi ? ["", ""] : satisTevkifatExportHucreleri(p.faturaTipi, p.ucret, p.tarih, kdvRates, p)), // spec 0079 R32
-        ...(p.ucretsizMi ? ["", ""] : ihracKayitliExportHucreleri(p.faturaTipi, p.ucret, p.tarih, kdvRates, p))]; // spec 0114 R34
+        ...(p.ucretsizMi ? ["", ""] : ihracKayitliExportHucreleri(p.faturaTipi, p.ucret, p.tarih, kdvRates, p)), // spec 0114 R34
+        ...kdvIstisnasiExportHucreleri(p.faturaTipi, p)]; // spec 0164 R18 (ücretsizde boş)
     })];
     try {
       if (mode === "email") { const b64 = await xlsxToBase64(rows, "Kalıp Satışları"); openExportMailXLSXBase64(b64, "extra-kalip-satislari.xlsx", "Extra Kalıp Satışları"); return; }

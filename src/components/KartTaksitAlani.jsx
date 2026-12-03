@@ -109,7 +109,8 @@ export const KartYansitmaOzeti = ({ netTaban = 0, taksit, ayar, kdvOrani = 0, ta
       {sat(satisLabel, a.satis, { color: "var(--grn800,#065f46)", style: { fontWeight: 600 } })}
       {sat("Kredi kartı komisyonu (bankaya)", a.komisyon, { plus: true, color: "var(--red700,#b91c1c)" })}
       {kdvOrani > 0 && sat(`KDV matrahı (kalem + komisyon)`, a.kdvMatrah, { color: "var(--n500,#64748b)", style: { fontSize: 12 } })}
-      {kdvOrani > 0 && sat(tahsilKdvOrani === kdvOrani ? `KDV (%${kdvOrani})` : `Tahsil edilen KDV (%${kdvOrani}, tevkifat düşülmüş)`, a.kdv, { plus: true, color: "var(--grn800,#065f46)" })}
+      {/* Spec 0164 R17/3: tahsil oranı sıfırken (KDV istisnası, ihraç kayıtlı) etiket nötrdür; "tevkifat düşülmüş" gerekçesi yanlış olurdu. */}
+      {kdvOrani > 0 && sat(tahsilKdvOrani === kdvOrani ? `KDV (%${kdvOrani})` : !tahsilKdvOrani ? "Tahsil edilen KDV" : `Tahsil edilen KDV (%${kdvOrani}, tevkifat düşülmüş)`, a.kdv, { plus: true, color: "var(--grn800,#065f46)" })}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 13px", fontSize: 13.5, fontWeight: 800, color: "var(--amb800,#92400e)", background: "var(--ambBg, #fffbeb)", borderTop: "1px solid var(--n200,#e2e8f0)" }}>
         <span>Müşteriden çekilecek kart tutarı</span><b>{fmtCur(a.kartTutari, currency)}</b>
       </div>

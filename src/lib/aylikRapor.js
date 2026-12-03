@@ -9,7 +9,7 @@ import {
   normalizeSaleType, cekBekliyorMu, odemeGelirTarihi, tahsilEdilecekKdv, tahsilKdvOrani, satisKdvBolumu, yedekParcaBedeli, satisUcretsizMi,
 } from "./utils";
 import { SALE_TYPES, CURRENCIES } from "./constants";
-import { IHRAC_SECENEK, satisTipiSecimi } from "./ihracKayitli";
+import { IHRAC_SECENEK, ISTISNA_SECENEK, satisTipiSecimi } from "./satisTipi"; // spec 0164 R1/2: paylaşılan yaprak modül
 import { yansitilanKomisyon, kartTahsilEdildiMi } from "./krediKarti";
 import { sahipsizHaric } from "./sahipsiz";
 import { satisTahsilatKalemleri } from "./satisTahsilat";
@@ -26,7 +26,9 @@ const TEKLIF_DURUM_ETIKET = { taslak: "Taslak", gonderildi: "Gönderildi", onayl
 // Tarihe göre eskiden yeniye sıralama (ISO "YYYY-MM-DD" string karşılaştırması; tarihsiz en sona).
 const tariheGore = (a, b) => (a.tarih || "9999").localeCompare(b.tarih || "9999");
 // Spec 0114 Karar 45: kutu detayının satırları (firma, tür, ilk tarih, para birimi başına tutarlar), eskiden yeniye.
-const detaySirali = (harita) => [...harita.values()].map(d => ({ firma: d.firma, tur: d.tur, tarih: d.tarih, ...d.tutarlar })).sort(tariheGore);
+// Spec 0164 R12/5: metin alanları (teşvik belgesi numarası) para sözlüğünden AYRI tutulur ve yalnız varken yayılır; tevkifat ve
+// ihraç detaylarının satırları bu yüzden birebir aynı kalır (AC-63).
+const detaySirali = (harita) => [...harita.values()].map(d => ({ firma: d.firma, tur: d.tur, tarih: d.tarih, ...d.tutarlar, ...(d.metinler || {}) })).sort(tariheGore);
 // Fatura tipi kırılımı biriktirici: kaydı 4 SALE_TYPES'tan birine (net/KDV/adet) ekler.
 // Spec 0114 Karar 44 (R33'ü ters çevirir): ihraç kayıtlı kayıt kendi satırına ("İhraç Kayıtlı") düşer; satış tipi kayıtta yine
 // "Faturalı Yurtiçi"dir, ayrım yalnız rapordadır. Satır yalnız işaretli kayıt varken basılır.
@@ -37,7 +39,8 @@ const ftEkle = (map, faturaTipiRaw, cur, net, kdv, adetInc, kayit = null) => {
   if (kdv) paraEkle(map[t].kdv, cur, kdv);
   map[t].adet += adetInc || 0;
 };
-const FT_SIRA = [SALE_TYPES[0], IHRAC_SECENEK, ...SALE_TYPES.slice(1)];
+// Spec 0164 R12/2: istisnalı kayıt da kendi satırına ("KDV İstisnalı"); listede olmayan tip ftSirali'nın süzmesinde düşerdi.
+const FT_SIRA = [SALE_TYPES[0], IHRAC_SECENEK, ISTISNA_SECENEK, ...SALE_TYPES.slice(1)];
 const ftSirali = (map) => FT_SIRA.filter(t => map[t]).map(t => ({ faturaTipi: t, ...map[t] }));
 // Teslim şekli / genel anahtarlı kırılım biriktirici (kargo/fabrikaTeslim… → net/KDV/adet).
 const kovaEkle = (map, key, cur, net, kdv) => {
@@ -91,14 +94,28 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   // Spec 0114 Karar 45: iki kutunun firma firma detayı (kime, ne kadar). Satır kutunun sayım anahtarıyla birikir: bir parti ya da
   // bir servis tek satırdır (aynı servisin işçilik ve anlaşmalı parça payı birleşir). Tutarlar kutunun kendi kuralıyla.
   const tevDetay = new Map(), ihrDetay = new Map();
-  const detayEkle = (harita, anahtar, etiket, tarih, cur, alanlar) => {
+  // Spec 0164 R12–R14: istisnalı teslimler aynı turdan; sayım anahtarı 0114 ile aynı (bir fatura bir teslim). Matrah makinada
+  // faturaBedeli, Extra Kalıp'ta ucret (kdvBol'un `bedel`'i). Numaralı anahtarlar kümesi numarasız sayısını ikinci geçişsiz verir.
+  const istisnaKayitlari = new Set(), istisnaNumarali = new Set(), istMatrah = {}, istDetay = new Map();
+  const detayEkle = (harita, anahtar, etiket, tarih, cur, alanlar, metinler = null) => {
     if (!harita.has(anahtar)) harita.set(anahtar, { firma: etiket?.firma || "—", tur: etiket?.tur || "", tarih: tarih || "", tutarlar: {} });
     const d = harita.get(anahtar);
     if (tarih && (!d.tarih || tarih < d.tarih)) d.tarih = tarih;
     for (const [ad, v] of Object.entries(alanlar)) { d.tutarlar[ad] = d.tutarlar[ad] || {}; paraEkle(d.tutarlar[ad], cur, v); }
+    // Spec 0164 R12/5: metin alanı; anahtar başına ilk dolu değer kazanır.
+    if (metinler) { d.metinler = d.metinler || {}; for (const [ad, v] of Object.entries(metinler)) if (!d.metinler[ad]) d.metinler[ad] = v || ""; }
   };
   const kdvBol = (tip, bedel, tarih, kayit, cur, anahtar, etiket = null) => {
     const b = satisKdvBolumu(tip, bedel, tarih, kdvRates, kayit);
+    if (b.kdvIstisnali) {
+      // AC-42: tanınmayan para birimi Finans'ın kuralıyla TL kovasına düşer (ihraç kutusu emsali).
+      const k = CURRENCIES.includes(cur) ? cur : "TRY";
+      const no = String(kayit?.tesvikBelgeNo ?? "").trim();
+      istisnaKayitlari.add(anahtar);
+      if (no) istisnaNumarali.add(anahtar);
+      detayEkle(istDetay, anahtar, etiket, tarih, k, { matrah: parseMoney(bedel) }, { belgeNo: no });
+      paraEkle(istMatrah, k, parseMoney(bedel));
+    }
     if (b.ihracKayitli) {
       ihracKayitlari.add(anahtar);
       detayEkle(ihrDetay, anahtar, etiket, tarih, CURRENCIES.includes(cur) ? cur : "TRY", { matrah: parseMoney(bedel), ertelenenKdv: b.ertelenenKdv });
@@ -600,6 +617,9 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
     // R29/2: tahsil edilecek fatura toplamı matraha eşittir (KDV tahsil edilmez); kutu tahakkuk esaslıdır.
     ...(ihracKayitlari.size ? { ihracKayitliTeslim: { adet: ihracKayitlari.size, matrah: ihrMatrah, toplamKdv: ihrToplamKdv, ertelenenKdv: ihrErtelenen, faturaToplami: { ...ihrMatrah },
       detay: detaySirali(ihrDetay) } } : {}),
+    // Spec 0164 R12–R14: istisnalı teslim yoksa anahtar hiç yok (kıyas testleri buna dayanır).
+    ...(istisnaKayitlari.size ? { kdvIstisnaliTeslim: { adet: istisnaKayitlari.size, matrah: istMatrah,
+      numarasiz: istisnaKayitlari.size - istisnaNumarali.size, detay: detaySirali(istDetay) } } : {}),
   };
 };
 

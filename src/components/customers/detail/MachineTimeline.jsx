@@ -10,6 +10,8 @@ import { yansitilanKomisyon } from "../../../lib/krediKarti";
 import { satisTevkifatRozeti } from "../../../lib/satisTevkifat";
 import { ihracRozetGosterilirMi, satisTipiPilStili } from "../../../lib/ihracKayitli";
 import { IhracKayitliRozeti } from "../../IhracKayitliOzet";
+import { KdvIstisnasiRozeti } from "../../KdvIstisnasiAlani";
+import { kdvIstisnaRozetGosterilirMi } from "../../../lib/kdvIstisnasi";
 import { Icon, Btn, AtesRozeti } from "../../ui";
 import { KartBolum, BosDurum } from "../../tasarim";
 import { kalipDurumuTuret, extraKalipAnahtari, KALIP_DURUMU_ETIKETI } from "../../../lib/musteriDurumu";
@@ -47,6 +49,8 @@ const TahsilatGunuMetni = ({ kayitlar }) => {
 
 const TevkifatRozeti = ({ kayit, tip, bedel, tarih, kdvRates, currency, blok = false, servis = false }) => {
   const b = satisKdvBolumu(tip, bedel, tarih, kdvRates, kayit);
+  // Spec 0164 R9, AC-26–AC-29: istisna dalı önce (kapının sırası); ücretsiz kayıtta rozet yok.
+  if (b.kdvIstisnali) return servis || !kdvIstisnaRozetGosterilirMi(kayit, tip) ? null : <KdvIstisnasiRozeti blok={blok} belgeNo={kayit?.tesvikBelgeNo} />;
   if (b.ihracKayitli) return servis || !ihracRozetGosterilirMi(kayit, tip) ? null : <IhracKayitliRozeti blok={blok} ertelenenMetni={fmtCur(b.ertelenenKdv, currency)} />;
   if (!b.tevkifatli) return null;
   const rozet = (

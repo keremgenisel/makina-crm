@@ -60,10 +60,10 @@ ekranların alt sekmeleri (`kip="sekme"`), tarih ön ayarları (özel aralığı
 
 **Örnek:** `src/components/Giderler.jsx:308`
 **Örnek:** `src/components/Documents.jsx:1138`
-**Örnek:** `src/components/Customers.jsx:532` (düğme kipi, içerik genişliği, sayı rozeti)
+**Örnek:** `src/components/Customers.jsx:533` (düğme kipi, içerik genişliği, sayı rozeti)
 **Örnek:** `src/components/Stock.jsx:63` (sekme kipi)
 **Örnek:** `src/components/Notes.jsx:132` (düğme kipi, eşit genişlik)
-**Örnek:** `src/components/PartSaleForm.jsx:334` (form içi, düğme kipi, eşit genişlik)
+**Örnek:** `src/components/PartSaleForm.jsx:338` (form içi, düğme kipi, eşit genişlik)
 
 ### Ne zaman açılır liste? (spec 0042 R10)
 
@@ -148,7 +148,7 @@ Spec 0016 ile:
 **Örnek:** `src/components/SimpleDealers.jsx:378` (başlıksız liste kabı)
 **Örnek:** `src/components/SimpleDealers.jsx:564` (detay bölümü, başlık)
 **Örnek:** `src/components/customers/detail/CustomerFilesSection.jsx:102` (denetimli katlanma, eylem yuvası)
-**Örnek:** `src/components/customers/detail/MachineTimeline.jsx:106` (eylem yuvası, alt başlık)
+**Örnek:** `src/components/customers/detail/MachineTimeline.jsx:110` (eylem yuvası, alt başlık)
 
 ## BolumBasligi
 
@@ -167,7 +167,7 @@ Satış / Finans); bir form bölümünün başında, yanında düğmeler olan ba
 - Tablo başlıkları ve alan etiketleri: bölüm başlığı değildir.
 - Kenarlıksız bir `KartBolum` ile taklit edilmez.
 
-**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:178`
+**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:179`
 **Örnek:** `src/components/stock/MakinaStokTab.jsx:296` (düğmeli başlık satırında, alt boşluk 0)
 
 ## BosDurum
@@ -193,7 +193,7 @@ girilmemiş bir dönem seçildiyse; **arama ya da süzgeç sonucu boşsa da** (s
 - Form içindeki boş satır listeleri (Evrak formunun satırları gibi): formun kendi işidir.
 
 **Örnek:** `src/components/Giderler.jsx:375`
-**Örnek:** `src/components/Customers.jsx:567` (iki durum, sabit açıklama, spec 0016 R6)
+**Örnek:** `src/components/Customers.jsx:568` (iki durum, sabit açıklama, spec 0016 R6)
 **Örnek:** `src/components/Documents.jsx:886` (ayrımlı ekran, yalnız başlık)
 
 ## UyariSeridi
@@ -254,7 +254,7 @@ Alanın hemen altında kırmızı hata metni. `role="alert"`, boş içerikte hi�
 - Uyarı için başka bir varyant (simgeli, amber) yazılmaz; eski `Warn` spec 0015'te kaldırıldı.
 
 **Örnek:** `src/components/CalisanManager.jsx:220`
-**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:143` (canlı doğrulama, form açılır açılmaz görünür)
+**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:144` (canlı doğrulama, form açılır açılmaz görünür)
 
 ## Ipucu
 
@@ -267,7 +267,7 @@ Alanın altında küçük gri açıklama. Boş içerikte çizilmez.
 - Uyarı niteliğinde bilgi için: `UyariSeridi`.
 
 **Örnek:** `src/components/CalisanManager.jsx:238`
-**Örnek:** `src/components/PartSaleForm.jsx:381` (seçimin sonucunu anlatan cümle)
+**Örnek:** `src/components/PartSaleForm.jsx:385` (seçimin sonucunu anlatan cümle)
 
 ---
 

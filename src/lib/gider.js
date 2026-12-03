@@ -1446,7 +1446,9 @@ export const borcOzeti = (giderler = [], { turler = [], tedarikciler = [], yurur
 // eklenmez. Verilmezse çıktı birebir eskidir (0075'in üçüncü parametre deseni).
 // Spec 0114 C11, R18: ihraç kayıtlı teslimde ertelenen KDV (TL) beşinci KONUMLU parametre değil adlandırılmış seçenektir;
 // bilgi alanı `ertelenenKdv` üretir, farka girmez. Seçenek verilmeyen çağrının çıktısı birebir eskidir.
-export const kdvKarsilastir = (hesaplananKdvObj = {}, indirilecekTL = 0, tevkifatTL, satisTevkifatTL, { ertelenenKdvTL } = {}) => {
+// Spec 0164 R15/2: KDV istisnalı teslimlerin matrahı (TL) aynı seçenek nesnesinde `istisnaMatrahiTL`; bilgi alanı `istisnaMatrahi`
+// üretir, farka girmez (tam istisna: indirilecek KDV azalmaz, fark eksiye dönerse devreden büyür, R16).
+export const kdvKarsilastir = (hesaplananKdvObj = {}, indirilecekTL = 0, tevkifatTL, satisTevkifatTL, { ertelenenKdvTL, istisnaMatrahiTL } = {}) => {
   const hesaplanan = kurus(hesaplananKdvObj?.TRY);
   const ind = kurus(indirilecekTL);
   const fark = hesaplanan - ind;
@@ -1457,6 +1459,7 @@ export const kdvKarsilastir = (hesaplananKdvObj = {}, indirilecekTL = 0, tevkifa
   if (tevkifatTL !== undefined) sonuc.tevkifatKdv2 = tl(kurus(tevkifatTL));
   if (satisTevkifatTL !== undefined) sonuc.satisTevkifatAlici = tl(kurus(satisTevkifatTL));
   if (ertelenenKdvTL !== undefined) sonuc.ertelenenKdv = tl(kurus(ertelenenKdvTL));
+  if (istisnaMatrahiTL !== undefined) sonuc.istisnaMatrahi = tl(kurus(istisnaMatrahiTL));
   return sonuc;
 };
 export const kdvObjTopla = (...objs) => {

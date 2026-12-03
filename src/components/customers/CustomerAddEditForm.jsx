@@ -14,6 +14,7 @@ import { kartYansitmaAyrim, makinaKartOdemesi, kartTahsilEdildiMi } from "../../
 import { SatisTevkifatAlani, SatisTevkifatOzetSatirlari } from "../SatisTevkifatAlani";
 import { SatisTipiSecici } from "../SatisTipiSecici";
 import { IhracKayitliOzetSatirlari } from "../IhracKayitliOzet";
+import { KdvIstisnasiAlani, KdvIstisnasiOzetSatirlari } from "../KdvIstisnasiAlani";
 import { satisTevkifatOzeti, makinaKartTabaniEskiMi } from "../../lib/satisTevkifat";
 
 // Spec 0109 R1, R1/2, R5–R7, R17: makina durumunun ön doldurması ve temizliği. Ön doldurma koşulsuz ezer ve işareti ONDOLDU yapar.
@@ -519,7 +520,9 @@ export const CustomerAddEditForm = ({
         )}
         <Field label="Satış Tipi">
           {/* Spec 0114 R3, R5, R22/2: beş seçenek ortak seçiciden; faturaBedeli temizliği formun kendi yan etkisi olarak burada. */}
-          <SatisTipiSecici kayit={form} alan="faturali" onSec={a => setForm(p => ({ ...p, ...a, ...(isFaturali(a.faturali) ? {} : { faturaBedeli: "" }) }))} />
+          <SatisTipiSecici kayit={form} alan="faturali" istisnaDahil onSec={a => setForm(p => ({ ...p, ...a, ...(isFaturali(a.faturali) ? {} : { faturaBedeli: "" }) }))} />
+          {/* Spec 0164 R4, R5: dayanak ibaresi ve teşvik belgesi numarası yalnız "KDV İstisnalı" seçiliyken. */}
+          <KdvIstisnasiAlani form={form} setForm={setForm} saleType={form.faturali} />
         </Field>
       </div>
 
@@ -539,13 +542,14 @@ export const CustomerAddEditForm = ({
             </div>
             {isYurtIci(form.faturali) && (
               <div style={{ fontSize: 12, color: "var(--grn800, #065f46)", background: "var(--grnBg3, #d1fae5)", padding: "7px 12px", borderRadius: 8, marginTop: 8, fontWeight: 600 }}>
-                {!tevOzet.tevkifatli && !tevOzet.ihracKayitli && <>
+                {!tevOzet.tevkifatli && !tevOzet.ihracKayitli && !tevOzet.kdvIstisnali && <>
                 KDV (%{getKdvRateForDate(form.installDate, kdvRates)}): <b>{fmtCur(faturaKdvEfektif, form.currency)}</b>
                 {"  ·  "}KDV dahil toplam: <b>{fmtCur(parseMoney(form.faturaBedeli) + faturaKdvEfektif, form.currency)}</b>
                 </>}
                 {(ilkKom + mevcutKom) > 0 && <span style={{ fontWeight: 400, color: "var(--grn700, #15803d)" }}> · komisyon dahil matrah</span>}
                 <SatisTevkifatOzetSatirlari ozet={tevOzet} currency={form.currency || "TRY"} />
                 <IhracKayitliOzetSatirlari ozet={tevOzet} currency={form.currency || "TRY"} />
+                <KdvIstisnasiOzetSatirlari ozet={tevOzet} currency={form.currency || "TRY"} />
               </div>
             )}
             <Ipucu>

@@ -414,6 +414,12 @@ const MUSTERI_0114 = MUSTERILER.map(c => (c.id === 500 ? { ...c, ...IK14 } : c))
 const KALIP_0114 = KALIP_0079.map(p => ({ ...tevsiz(p), ...IK14 }));
 const YP_0114 = YP_0079.map(s => ({ ...tevsiz(s), ...IK14 }));
 const SATIS_0114 = { ...SATIS, customers: MUSTERI_0114, services: [], partSales: KALIP_0114, yedekParcaSatislar: YP_0114 };
+// Spec 0164: KDV istisnası (yatırım teşvik belgesi). Kutu Gıda'nın makina ve Extra Kalıp satışı istisnalı (0079 kümesinin
+// tevkifatsız hâli), numaralı; eski kod alanları yok sayar (önce çekimi aynı sayfayla).
+const KI64 = { kdvIstisnali: true, tesvikBelgeNo: "TB-2026/123" };
+const MUSTERI_0164 = MUSTERILER.map(c => (c.id === 500 ? { ...tevsiz(c), ...KI64 } : c));
+const KALIP_0164 = KALIP_0079.map(p => ({ ...tevsiz(p), ...KI64 }));
+const SATIS_0164 = { ...SATIS, customers: MUSTERI_0164, services: [], partSales: KALIP_0164, yedekParcaSatislar: [] };
 // Spec 0060 R1, R2: taksitli stopajlı kira, taksitsiz stopajlı kira, tek hedefli taksitli kalem, dört hedefli personel.
 let n0060 = 9600;
 const k0060 = (f) => giderKalemDogrula(f, { turMap: turHaritasi(TURLER), tedarikciler: TED, uid: () => ++n0060 }).kayit;
@@ -2003,6 +2009,32 @@ const EKRANLAR = {
   "stok-yedek-0114": [<Stock factory={{ name: "Altuntaş Makina" }} stock={[]} setStock={bos} customers={MUSTERI_0114} setCustomers={bos} parts={[{ id: 7, ad: "Rulman" }]}
     dealers={DEALERS} yedekParcaSatislar={YP_0114} defaultSubTab="yedeksatis" showToast={bos} />, ["~Kutu Gıda"]],
   "finans-0114-kdv": [<FINANS musteriler={MUSTERI_0114} />, ["Göster", "kaydir:KDV Karşılaştırması"]],
+  // Spec 0164: istisna seçili Extra Kalıp formu (dayanak, numara, kalıp notu, KDV kutusu), boş numara uyarısı, uzun numara hatası,
+  // eski tabanlı kart uyarısı (nötr metin), yansıtmalı kart özetinin nötr KDV etiketi (R17/3; ihraç kayıtlıda da), makina formu,
+  // müşteri detayı (rozet, KDV hücresi, Kalan Borç satırı), müşteri listesi pili, Finans ve Giderler'in KDV kartı.
+  "kalip-formu-0164-istisna": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı"
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], ...KI64 }} />, ["kaydir:Teşvik belgesi numarası"]],
+  "kalip-formu-0164-bos-numara": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı"
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], kdvIstisnali: true }} />, ["kaydir:Teşvik belgesi numarası"]],
+  "kalip-formu-0164-uzun-numara": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı"
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], kdvIstisnali: true, tesvikBelgeNo: "TB-".padEnd(55, "9") }} />, ["kaydir:Teşvik belgesi numarası"]],
+  "kalip-formu-0164-ozet": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı"
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], ...KI64 }} />, ["kaydir:Tahsil edilecek fatura toplamı"]],
+  "kalip-formu-0164-kart-uyari": [<FormEkrani Bilesen={PartSaleForm} title="Kaydı Düzenle" krediKartiKomisyonlari={KK_0079}
+    ilk={{ id: 7904, customerId: 500, tur: "Kalıp", tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", ad: "Hamburger", ucret: "8000", fabrikaTeslim: false,
+      kaliplar: [], odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kartKomisyonu: { taksit: 1, oran: 3.15, toplamKesinti: 312, blokajGun: 0, yansitildi: false }, ...KI64 }} />, ["kaydir:Bu fatura tevkifatlı"]],
+  "kalip-formu-0164-kart": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı" krediKartiKomisyonlari={KK_0079}
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kkYansit: true, ...KI64 }} />, ["kaydir:Müşteriden çekilecek kart tutarı"]],
+  "kalip-formu-0164-kart-ihrac": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı" krediKartiKomisyonlari={KK_0079}
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kkYansit: true, ...IK14 }} />, ["kaydir:Müşteriden çekilecek kart tutarı"]],
+  "musteri-formu-0164": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["~Düzenle", "kaydir:Teşvik belgesi numarası"]],
+  "musteri-detay-0164": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={KALIP_0164} services={[]} payments={[]} yedekParcaSatislar={[]} dealers={DEALERS}
+    parts={[{ id: 7, ad: "Rulman" }]} setServices={bos} setPartSales={bos} setYedekParcaSatislar={bos} calisanlar={CAL} initialDetailId={500} />, ["kaydir:Makina Geçmişi"]],
+  "musteri-detay-0164-borc": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={KALIP_0164} services={[]} payments={[]} yedekParcaSatislar={[]} dealers={DEALERS}
+    parts={[{ id: 7, ad: "Rulman" }]} setServices={bos} setPartSales={bos} setYedekParcaSatislar={bos} calisanlar={CAL} initialDetailId={500} />, ["kaydir:Kalan Borç"]],
+  "musteriler-0164-pil": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={[]} services={[]} payments={[]} />, []],
+  "finans-0164-kdv": [<FINANS musteriler={MUSTERI_0164} />, ["Göster", "kaydir:KDV Karşılaştırması"]],
+  "giderler-0164-kdv": [<GiderEkrani satis={SATIS_0164} />, ["tikla:KDV Karşılaştırması", "kaydir:KDV Karşılaştırması"]],
   // Spec 0095: garanti içi ücretsiz verme (form, garanti uyarısı, Stok satırı, kargo detay penceresi, bayi ve müşteri detayı).
   "yedek-parca-formu-ucretsiz": [<FormEkrani Bilesen={YedekParcaSatisForm} title="Yeni Yedek Parça Satışı" customers={MUSTERI_0095_AKTIF}
     ilk={{ aliciTipi: "musteri", musteriId: 500, currency: "TRY", tarih: "2026-10-20", faturaTipi: "Faturalı Yurtiçi", fabrikaTeslim: false, ucretsizMi: true, satirlar: [{ partId: 7, miktar: 2, birimFiyat: 750 }] }} />, ["kaydir:Garanti içi, ücretsiz verildi"]],

@@ -5,6 +5,8 @@ import { COUNTRY_EN } from "./constants";
 import { tamirListesi, tamirEtiketIcerigi, sevkTarihi, sevkTeslimSekli, kalipListesiMetni, kalipDonusuParcalari, kalipDonusuMetni } from "./kalipTamiri";
 import { IHRAC_RAPOR_BASLIK, IHRAC_RAPOR_SATIRLARI, IHRAC_RAPOR_DIPNOTU, IHRAC_KDV_OZETI_DIPNOTU, ihracRaporAdet,
   IHRAC_DETAY_BASLIK, IHRAC_DETAY_SUTUNLARI, TEVKIFAT_DETAY_BASLIK, TEVKIFAT_DETAY_SUTUNLARI } from "./ihracKayitli";
+import { ISTISNA_RAPOR_BASLIK, ISTISNA_RAPOR_MATRAH, ISTISNA_RAPOR_DIPNOTU, ISTISNA_KDV_OZETI_DIPNOTU, istisnaRaporAdet, istisnaNumarasizMetni,
+  ISTISNA_DETAY_BASLIK, ISTISNA_DETAY_SUTUNLARI } from "./kdvIstisnasi";
 
 // TIRNAK da kaçırılır: bu değerler yalnız metin düğümlerinde değil, HTML ÖZNİTELİĞİ içinde
 // de kullanılıyor (ör. alt="${esc(...)}"). Tırnak kaçmazsa öznitelikten çıkılıp olay
@@ -1720,6 +1722,15 @@ export function buildAylikRaporHtml(rapor, factory) {
     ${st(IHRAC_RAPOR_SATIRLARI.faturaToplami, paraSatir(ihr.faturaToplami))}
   </table>${detayTablo(IHRAC_DETAY_BASLIK, IHRAC_DETAY_SUTUNLARI, (ihr.detay || []).map(d => [d.firma, d.tur, gun(d.tarih), paraSatir(d.matrah), paraSatir(d.ertelenenKdv)]), ["left", "left", "left", "right", "right"])}
   <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">${IHRAC_RAPOR_DIPNOTU}</div>`)}` : "";
+  // Spec 0164 R12–R14, R23: KDV istisnalı teslim yoksa kutu ve koşullu dipnot hiç basılmaz (rapor birebir eski). Rakamlar motorun
+  // kdvIstisnaliTeslim nesnesinden; detayın belge numarası metin alanıdır (R12/5), girilmemişse "—".
+  const ist = rapor.kdvIstisnaliTeslim;
+  const istisnaDipnot = ist ? `<div style="font-size:9.5px;color:#64748b;margin-top:4px;">${ISTISNA_KDV_OZETI_DIPNOTU}</div>` : "";
+  const istisnaKutusu = ist ? `
+  ${bolum(ISTISNA_RAPOR_BASLIK, istisnaRaporAdet(ist.adet), `<table>
+    ${st(ISTISNA_RAPOR_MATRAH, paraSatir(ist.matrah))}
+  </table>${ist.numarasiz > 0 ? `<div data-istisna-numarasiz style="font-size:10px;color:#b45309;margin-top:6px;">${istisnaNumarasizMetni(ist.numarasiz)}</div>` : ""}${detayTablo(ISTISNA_DETAY_BASLIK, ISTISNA_DETAY_SUTUNLARI, (ist.detay || []).map(d => [d.firma, d.tur, gun(d.tarih), paraSatir(d.matrah), d.belgeNo || "—"]), ["left", "left", "left", "right", "left"])}
+  <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">${ISTISNA_RAPOR_DIPNOTU}</div>`)}` : "";
   const netKdvBaslik = (net, kdv) => `Net <b style="color:#fff;">${paraSatir(net)}</b> · KDV ${paraSatir(kdv)}`;
   const komVar = Object.values(rapor.bankaKomisyonuTutar || {}).some(v => v > 0);
 
@@ -1869,7 +1880,7 @@ export function buildAylikRaporHtml(rapor, factory) {
     ${st("Anlaşmalı servis parçası KDV'si", paraSatir(rapor.kdvKalemleri?.anlasmaliParca))}
     <tr><td style="padding:6px 8px 3px 0;font-size:12px;font-weight:800;border-top:2px solid #1a1a1a;">BU AY DOĞAN TOPLAM KDV</td><td style="padding:6px 0 3px;font-weight:800;font-size:13px;text-align:right;border-top:2px solid #1a1a1a;">${paraSatir(rapor.toplamKdv)}</td></tr>
   </table>
-  <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">Yalnızca Faturalı Yurtiçi işlemler KDV doğurur; faturasız ve yurtdışı işlemler bu toplama girmez. Beyanname öncesi kontrol amaçlıdır.</div>${tevkifatDipnot}${ihracDipnot}`)}${tevkifatKutusu}${ihracKutusu}
+  <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">Yalnızca Faturalı Yurtiçi işlemler KDV doğurur; faturasız ve yurtdışı işlemler bu toplama girmez. Beyanname öncesi kontrol amaçlıdır.</div>${tevkifatDipnot}${ihracDipnot}${istisnaDipnot}`)}${tevkifatKutusu}${ihracKutusu}${istisnaKutusu}
 
   ${bolum("VERİLEN TEKLİFLER", "", `
     ${rozetSatiri(rozet(rapor.ayEtiketi, ""))}

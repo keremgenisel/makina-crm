@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS customers (
   tipSecimleri TEXT,
   satisKuru REAL, uretimTarihi TEXT, partiId INTEGER,
   tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER, ihracKayitli INTEGER,
+  kdvIstisnali INTEGER, tesvikBelgeNo TEXT,
   makinaDurumu TEXT
 );
 
@@ -198,6 +199,7 @@ CREATE TABLE IF NOT EXISTS part_sales (
   yontem TEXT, vadeTarihi TEXT, tahsilEdildi INTEGER, taksitSayisi INTEGER, kartKomisyonu TEXT,
   tahsilatTarihi TEXT, teklifKalemId TEXT, hesapId INTEGER,
   tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER, ihracKayitli INTEGER,
+  kdvIstisnali INTEGER, tesvikBelgeNo TEXT,
   kalipDurumu TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_partsales_customer ON part_sales(customer_id);
@@ -653,6 +655,13 @@ const YEDEK_PARCA_UCRETSIZ_COLUMN = [["ucretsizMi", "INTEGER"]];
 const IHRAC_KAYITLI_COLUMN = [["ihracKayitli", "INTEGER"]];
 const ihracYaz = (g) => (g?.ihracKayitli === true ? 1 : null);
 const ihracOku = (v) => (toBool(v) ? { ihracKayitli: true } : {});
+// Spec 0164 C5, C6: KDV istisnası işareti ve teşvik belgesi numarası (customers, part_sales). Kapalı değer null yazılır,
+// okumada gövdeye hiç yazılmaz (sunucu karşılaştırması yokluk ile null'ı ayırır). Göç yok.
+const KDV_ISTISNA_COLUMNS = [["kdvIstisnali", "INTEGER"], ["tesvikBelgeNo", "TEXT"]];
+const istisnaYaz = (g) => (g?.kdvIstisnali === true
+  ? { kdvIstisnali: 1, tesvikBelgeNo: (g.tesvikBelgeNo != null && String(g.tesvikBelgeNo).trim()) || null }
+  : { kdvIstisnali: null, tesvikBelgeNo: null });
+const istisnaOku = (v, no) => (toBool(v) ? { kdvIstisnali: true, ...(no ? { tesvikBelgeNo: no } : {}) } : {});
 const ucretsizOku = (ucretsizMi) => (toBool(ucretsizMi) ? { ucretsizMi: true } : {});
 // Spec 0076 R33: kısmen indirilebilen gider (binek araç). İki tablo, dört nokta tablo başına; kapalı kalemde iki sütun null
 // yazılır ve okumada blob'a hiç yazılmaz. Tanımda oran boş olabilir ("ayardaki oran", R8/3): bayrak açık, oran yok.
@@ -715,12 +724,12 @@ function populateAll(conn, data, skip = new Set()) {
       contact, aciklama, model, serialNo, kalipCapi, seriNoBekliyor, satisYapan, installDate, warrantyEnd, faturali,
       faturaBedeli, fabrikaSatisBedeli, komisyon, currency, kalanBorc, isResale, prevOwners, kalip, kalipSayisi, extraKalipFiyati, deletedAt, bantlar,
       konveyorSacId, bantSecimiId, sourceStockId, fromTeklifId, odemePlani, brutKg, tipSecimleri, satisKuru, uretimTarihi, partiId,
-      tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli)
+      tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo)
     VALUES (@id, @name, @phone, @email, @adres, @city, @ilce, @country, @yetkili1Ad, @yetkili1Tel, @yetkili2Ad, @yetkili2Tel,
       @contact, @aciklama, @model, @serialNo, @kalipCapi, @seriNoBekliyor, @satisYapan, @installDate, @warrantyEnd, @faturali,
       @faturaBedeli, @fabrikaSatisBedeli, @komisyon, @currency, @kalanBorc, @isResale, @prevOwners, @kalip, @kalipSayisi, @extraKalipFiyati, @deletedAt, @bantlar,
       @konveyorSacId, @bantSecimiId, @sourceStockId, @fromTeklifId, @odemePlani, @brutKg, @tipSecimleri, @satisKuru, @uretimTarihi, @partiId,
-      @tevkifatli, @tevkifatPay, @tevkifatPayda, @makinaDurumu, @ihracKayitli)
+      @tevkifatli, @tevkifatPay, @tevkifatPayda, @makinaDurumu, @ihracKayitli, @kdvIstisnali, @tesvikBelgeNo)
   `);
   const insertKalip = conn.prepare(`
     INSERT INTO customer_kaliplar (customer_id, ad, olcu, fiyat, part_sale_id, sort_order, uretimFormGonder, uretimFormId, kalipDurumu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -760,6 +769,7 @@ function populateAll(conn, data, skip = new Set()) {
         ...tevkifatYaz(c),
         makinaDurumu: c.makinaDurumu || null,
         ihracKayitli: ihracYaz(c),
+        ...istisnaYaz(c), // spec 0164
       });
       (c.kaliplar || []).forEach((k, idx) => {
         insertKalip.run(c.id, k.ad ?? null, k.olcu ?? null, k.fiyat ?? null, k.partSaleId ?? null, idx, toInt(k.uretimFormGonder), k.uretimFormId ?? null, k.kalipDurumu || null);
@@ -813,13 +823,13 @@ function populateAll(conn, data, skip = new Set()) {
         kargoDurum, kargoFirma, kargoTakipNo, kargoTarih, kargoSorumlusu, panoDusmeZamani, panoGizli, olusturmaZamani, fabrikaTeslim, teslimSekli,
         teslimatFarkli, teslimatAd, teslimatTel, teslimatAdres, teslimatUlke, teslimatSehir, teslimatIlce,
         yontem, vadeTarihi, tahsilEdildi, taksitSayisi, kartKomisyonu, tahsilatTarihi, teklifKalemId, hesapId,
-        tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli)
+        tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo)
       VALUES (@id, @customer_id, @tur, @ad, @olcu, @tarih, @ucret, @currency, @odendi, @faturaTipi, @ucretsizMi, @batchId, @deletedAt, @teklifId, @uretimFormGonder, @uretimFormId,
         @satisFirma, @satisFirmaAd, @satisFirmaYetkili, @satisFirmaTel, @satisFirmaUlke, @satisFirmaSehir,
         @kargoDurum, @kargoFirma, @kargoTakipNo, @kargoTarih, @kargoSorumlusu, @panoDusmeZamani, @panoGizli, @olusturmaZamani, @fabrikaTeslim, @teslimSekli,
         @teslimatFarkli, @teslimatAd, @teslimatTel, @teslimatAdres, @teslimatUlke, @teslimatSehir, @teslimatIlce,
         @yontem, @vadeTarihi, @tahsilEdildi, @taksitSayisi, @kartKomisyonu, @tahsilatTarihi, @teklifKalemId, @hesapId,
-        @tevkifatli, @tevkifatPay, @tevkifatPayda, @kalipDurumu, @ihracKayitli)
+        @tevkifatli, @tevkifatPay, @tevkifatPayda, @kalipDurumu, @ihracKayitli, @kdvIstisnali, @tesvikBelgeNo)
     `);
     for (const p of data.partSales) {
       stmt.run({
@@ -841,6 +851,7 @@ function populateAll(conn, data, skip = new Set()) {
         ...tevkifatYaz(p),
         kalipDurumu: p.kalipDurumu || null,
         ihracKayitli: ihracYaz(p),
+        ...istisnaYaz(p), // spec 0164
       });
     }
   }
@@ -1262,6 +1273,7 @@ function applyColumnMigrations(conn) {
   // Spec 0079 R33: tevkifatlı satış faturası (gelir tarafı), dört tablo.
   for (const t of ["customers", "services", "part_sales", "yedek_parca_satis"]) ensureColumns(conn, t, TEVKIFAT_COLUMNS);
   for (const t of ["customers", "part_sales", "yedek_parca_satis"]) ensureColumns(conn, t, IHRAC_KAYITLI_COLUMN); // spec 0114
+  for (const t of ["customers", "part_sales"]) ensureColumns(conn, t, KDV_ISTISNA_COLUMNS); // spec 0164 (X1: yedek parçaya eklenmez)
   ensureColumns(conn, "giderler", GIDER_KISIT_COLUMNS); // spec 0076 R33
   ensureColumns(conn, "giderler", GIDER_DOVIZ_COLUMNS); // spec 0153 C8
   ensureColumns(conn, "gider_tanimlari", GIDER_KISIT_COLUMNS);
@@ -1597,9 +1609,10 @@ function readBlobFromDb() {
   // Spec 0079 R33/1: üç tevkifat sütunu ayrılır ve yalnız açıkken geri yazılır; ham yayılsaydı her müşteri
   // `tevkifatli: null, …` taşır, alanı tanımayan istemcinin blob'u sürekli "değişmiş" görünürdü.
   // Spec 0106 C2/2: makina durumu ayrılır ve yalnız doluyken geri yazılır (stok okumasının 0100 deseni).
-  const customers = db.prepare(`SELECT * FROM customers`).all().map(({ tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, ...c }) => ({
+  const customers = db.prepare(`SELECT * FROM customers`).all().map(({ tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, ...c }) => ({
     ...c,
     ...ihracOku(ihracKayitli), // spec 0114 C5
+    ...istisnaOku(kdvIstisnali, tesvikBelgeNo), // spec 0164 C5
     ...(makinaDurumu ? { makinaDurumu } : {}),
     ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda),
     kalipCapi: parseJsonCol(c.kalipCapi, undefined),
@@ -1689,8 +1702,8 @@ function readBlobFromDb() {
 
   const partSales = db.prepare(`SELECT * FROM part_sales`).all().map((row) => {
     // Spec 0106 C2/2: kalıp durumu ayrılır, yalnız doluyken geri yazılır.
-    const { customer_id, odendi, ucretsizMi, uretimFormGonder, panoGizli, fabrikaTeslim, teslimatFarkli, tahsilEdildi, kartKomisyonu, tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, ...rest } = row;
-    return { ...rest, ...(kalipDurumu ? { kalipDurumu } : {}), ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...ihracOku(ihracKayitli), customerId: customer_id, odendi: toBool(odendi), ucretsizMi: toBool(ucretsizMi), uretimFormGonder: toBool(uretimFormGonder), panoGizli: toBool(panoGizli), fabrikaTeslim: toBool(fabrikaTeslim), teslimatFarkli: toBool(teslimatFarkli), tahsilEdildi: toBool(tahsilEdildi), kartKomisyonu: parseJsonCol(kartKomisyonu, null) };
+    const { customer_id, odendi, ucretsizMi, uretimFormGonder, panoGizli, fabrikaTeslim, teslimatFarkli, tahsilEdildi, kartKomisyonu, tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, ...rest } = row;
+    return { ...rest, ...(kalipDurumu ? { kalipDurumu } : {}), ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...ihracOku(ihracKayitli), ...istisnaOku(kdvIstisnali, tesvikBelgeNo), customerId: customer_id, odendi: toBool(odendi), ucretsizMi: toBool(ucretsizMi), uretimFormGonder: toBool(uretimFormGonder), panoGizli: toBool(panoGizli), fabrikaTeslim: toBool(fabrikaTeslim), teslimatFarkli: toBool(teslimatFarkli), tahsilEdildi: toBool(tahsilEdildi), kartKomisyonu: parseJsonCol(kartKomisyonu, null) };
   });
 
   // Bayiye yedek parça (kargo) satışı + makina tahsisleri (child tablo, satis_id'ye göre gruplanır).

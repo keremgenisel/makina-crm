@@ -99,6 +99,7 @@ dbmod.writeBlobToDb({
     faturali: "Faturalı Yurtiçi", faturaBedeli: 600000,
     tevkifatli: true, tevkifatPay: 5, tevkifatPayda: 10, // spec 0079 AC-29
     ihracKayitli: true, // spec 0114 AC-49 (veritabanı katmanı tip ve tevkifatla birlikteliği denetlemez; kural motorda)
+    kdvIstisnali: true, tesvikBelgeNo: "TB-2026/123", // spec 0164 AC-51 (veritabanı katmanı birlikteliği denetlemez; kural motorda)
     odemePlani: [{ id: 1, vadeTarihi: "2026-08-30", tutar: 100000, odemeId: null }],
     tipSecimleri: { konveyor: "9", bant: "8", filtre_1: "5" },
     city: "İstanbul", ilce: "Kadıköy",
@@ -205,7 +206,7 @@ dbmod.writeBlobToDb({
   uretimPartileri: [{ id: 95, ad: "2026-1", baslangicAy: "2026-01", bitisAy: "2026-03", aciklama: "70 makina", kapanmaZamani: "2026-04-01T10:00:00", kapanisOrtaklari: { "2026-01": 100000, "2026-02": 150050 } },
     { id: 96, ad: "Açık", baslangicAy: "2026-08", bitisAy: null, aciklama: "", deletedAt: "2026-10-01T09:00:00.000Z" }], // spec 0068 R9b: çöpteki parti
   standartGiderler: [{ id: 91, grupId: 91, ad: "Kira", tutar: 20000, baslangicAy: "2026-01", bitisAy: "2026-06" }, { id: 92, grupId: 91, ad: "Kira", tutar: 25000, baslangicAy: "2026-07", bitisAy: null }],
-  partSales: [{ id: 600, customerId: 500, tur: "Kalıp", ad: "Adana", olcu: "55x125", ucret: 100, odendi: false, tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, // spec 0079 AC-29, spec 0114 AC-49
+  partSales: [{ id: 600, customerId: 500, tur: "Kalıp", ad: "Adana", olcu: "55x125", ucret: 100, odendi: false, tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, // spec 0079 AC-29, spec 0114 AC-49, spec 0164 AC-51 (numarasız)
     hesapId: 98, teklifId: 101, teklifKalemId: "k-kalip-1", uretimFormGonder: true, uretimFormId: 88,
     satisFirma: "Diğer", satisFirmaAd: "Aracı Firma", satisFirmaYetkili: "Mehmet Demir", satisFirmaTel: "05559876543", satisFirmaUlke: "Türkiye", satisFirmaSehir: "İzmir",
     kargoDurum: "Kargoya Verildi", kargoFirma: "Yurtiçi", kargoTakipNo: "KL-1", kargoTarih: "2026-07-20", kargoSorumlusu: "Ahmet", panoDusmeZamani: "2026-07-25T08:00", panoGizli: true, olusturmaZamani: "2026-07-20T14:35:10", fabrikaTeslim: true, teslimSekli: "fabrika",
@@ -533,6 +534,29 @@ check("spec 0114 AC-49 / AC-50: ihracKayitli customers/part_sales/yedek_parca_sa
   const eskiIstemci = JSON.parse(JSON.stringify(blob));
   for (const k of ["customers", "partSales", "yedekParcaSatislar"]) eskiIstemci[k].forEach(x => { if (x.ihracKayitli !== true) delete x.ihracKayitli; });
   return var_ && yok && !degisenBolumler(blob, eskiIstemci).some(k => ["customers", "partSales", "yedekParcaSatislar"].includes(k));
+})());
+// Spec 0164 AC-51, AC-52, C5: işaret ve belge numarası iki tabloda roundtrip eder; numarasız kayıtta numara anahtarı, kapalı
+// kayıtta iki anahtar da HİÇ yok; alanı bilmeyen istemcinin gövdesi bölümü değişmiş göstermez.
+check("spec 0164 AC-51 / AC-52: kdvIstisnali ve tesvikBelgeNo customers/part_sales'ta roundtrip; kapalıda alan yok", (() => {
+  const b = (k, id) => (blob[k] || []).find(x => x.id === id);
+  const m = b("customers", 500), k = b("partSales", 600);
+  const var_ = m?.kdvIstisnali === true && m.tesvikBelgeNo === "TB-2026/123" && k?.kdvIstisnali === true && !("tesvikBelgeNo" in k);
+  const yok = [b("customers", 501), b("yedekParcaSatislar", 651), b("services", 2)].every(x => !!x && !("kdvIstisnali" in x) && !("tesvikBelgeNo" in x));
+  const { degisenBolumler } = require(path.join(root, "electron", "serverAuth.cjs"));
+  const eskiIstemci = JSON.parse(JSON.stringify(blob));
+  for (const t of ["customers", "partSales"]) eskiIstemci[t].forEach(x => { if (x.kdvIstisnali !== true) { delete x.kdvIstisnali; delete x.tesvikBelgeNo; } });
+  return var_ && yok && !degisenBolumler(blob, eskiIstemci).some(t => ["customers", "partSales"].includes(t));
+})());
+check("spec 0164 AC-51: iki tabloda iki sütun; yedek parça ve servis tablosunda yok (X1)", (() => {
+  const dbPath = dbmod.getDbPath();
+  dbmod.close();
+  const c = new Database(dbPath);
+  const ad = (t) => c.prepare(`PRAGMA table_info(${t})`).all().map(x => x.name);
+  const ok = ["customers", "part_sales"].every(t => ad(t).includes("kdvIstisnali") && ad(t).includes("tesvikBelgeNo"))
+    && !ad("yedek_parca_satis").includes("kdvIstisnali") && !ad("services").includes("kdvIstisnali");
+  c.close();
+  dbmod.migrateFromJsonIfNeeded();
+  return ok;
 })());
 check("spec 0114 AC-49: üç tabloda ihracKayitli sütunu, servis tablosunda yok", (() => {
   const dbPath = dbmod.getDbPath();

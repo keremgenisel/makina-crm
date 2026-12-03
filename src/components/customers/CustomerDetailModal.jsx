@@ -24,7 +24,8 @@ import { Icon, Field, Input, EMAIL_RE, PHONE_RE, Select, MoneyInput, Btn, SoftBt
 import { HataMetni, KartBolum, BosDurum, BolumBasligi, UyariSeridi } from "../tasarim";
 import { tahsilatHesapDurumu, paraBirimiUyumluMu, SATIS_KAYNAK, tahsilatGunuYaz, tahsilatGunuNedeni, tahsilatGunuFormHatasi, tahsilatGunuFormu, topluTahsilatGunuFormu } from "../../lib/satisTahsilat";
 import { satisTevkifatUygula, satisTevkifatDogrula, kartTabanKaydi, kartTabanIsaretle, satisTevkifatBorcMetni } from "../../lib/satisTevkifat";
-import { ihracKayitliFormu, ihracKayitliBorcMetni, ihracKdvHucreMetni } from "../../lib/ihracKayitli";
+import { ihracKayitliFormu, ihracKayitliBorcMetni, ihracKdvHucreMetni, ihracKayitliDogrula } from "../../lib/ihracKayitli";
+import { kdvIstisnasiFormu, kdvIstisnasiDogrula, ISTISNA_BORC_METNI, ISTISNA_KDV_HUCRE_METNI } from "../../lib/kdvIstisnasi";
 import { TahsilatHesapPenceresi, TahsilatHesapAlani, OdemeSatiriHesap, makinaTahsilatDurumu, uyumluHesapId } from "../kasa/TahsilatHesap";
 import { cekDogrula, yeniCek, tahsilatSilinebilirMi, CEK_TURLERI, CEK_DURUM_AD } from "../../lib/cek";
 import { CustomerFilesSection } from "./detail/CustomerFilesSection";
@@ -473,6 +474,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
       kartTarihi: ps.kartKomisyonu?.bazTarih || "",
       faturaTipi: ps.faturaTipi || normalizeSaleType(cust?.faturali),
       ...ihracKayitliFormu({ ...ps, faturaTipi: ps.faturaTipi || normalizeSaleType(cust?.faturali) }), // spec 0114 AC-7
+      ...kdvIstisnasiFormu({ ...ps, faturaTipi: ps.faturaTipi || normalizeSaleType(cust?.faturali) }), // spec 0164 R24, AC-77: işaret ve belge numarası
       satisFirma: ps.satisFirma || factoryName, satisFirmaAd: ps.satisFirmaAd || "", satisFirmaYetkili: ps.satisFirmaYetkili || "",
       satisFirmaTel: ps.satisFirmaTel || "", satisFirmaUlke: ps.satisFirmaUlke || "", satisFirmaSehir: ps.satisFirmaSehir || "",
       // Servis ve Kargo Panosu (kargo takibi) alanları — düzenlemede "panoya gönder" toggle'ı seçili
@@ -502,7 +504,9 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     const selectedCust = customers.find(c => c.id === Number(pkForm.customerId));
     const satirlar = (pkForm.kaliplar || []).filter(k => k.ad);
     if (!selectedCust || satirlar.length === 0) return;
-    const tevkifatHata = satisTevkifatDogrula(pkForm, pkForm.faturaTipi) || tahsilatGunuFormHatasi(pkForm, yerelBugun()); // spec 0079 R6, spec 0131 Karar 19
+    // Spec 0164 R6/2: dört yazıcıda aynı zincir, en dar kural (istisna) başta.
+    const tevkifatHata = kdvIstisnasiDogrula(pkForm, pkForm.faturaTipi) || satisTevkifatDogrula(pkForm, pkForm.faturaTipi) || ihracKayitliDogrula(pkForm, pkForm.faturaTipi)
+      || tahsilatGunuFormHatasi(pkForm, yerelBugun()); // spec 0079 R6, spec 0131 Karar 19
     if (tevkifatHata) { showToast(tevkifatHata, "err"); return; }
     // Ortak alanlar tek kaynaktan (spec 0006 C3): Evrak'tan üretilen Extra Kalıp ile aynı kayıt.
     const ortak = kalipSatisOrtak(pkForm, selectedCust.id, today());
@@ -1030,6 +1034,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
               detailBorcFromPrevOwner={detailBorcFromPrevOwner}
               tevkifatBorcMetni={makinaKdv.tevkifatli ? satisTevkifatBorcMetni(detailView, fmtCur(makinaKdv.tevkifat, detailView.currency)) : ""}
               ihracBorcMetni={makinaKdv.ihracKayitli ? ihracKayitliBorcMetni(fmtCur(makinaKdv.ertelenenKdv, detailView.currency)) : ""}
+              istisnaBorcMetni={makinaKdv.kdvIstisnali ? ISTISNA_BORC_METNI : ""}
             />
 
 
@@ -1121,8 +1126,10 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
                 ["Fatura Bedeli", faturaBedeliOf(detailView) ? fmtCur(faturaBedeliOf(detailView), detailView.currency) : ""],
                 // Spec 0079 R18, R27: tahsil edilecek KDV; tevkifatlı satışta toplam ve alıcının beyan edeceği kısım da yazılır.
                 // Spec 0114 triyaj 2 (Karar 42): ihraç kayıtlı makinada tahsil edilecek KDV sıfır yazılır, faturadaki ham KDV alt satırda.
-                ["KDV Miktarı", makinaKdv.bizKdv > 0 || (makinaKdv.ihracKayitli && makinaKdv.toplamKdv > 0) ? fmtCur(makinaKdv.bizKdv, detailView.currency) : "",
-                  makinaKdv.tevkifatli ? `Toplam ${fmtCur(makinaKdv.toplamKdv, detailView.currency)} · alıcı beyan eder ${fmtCur(makinaKdv.tevkifat, detailView.currency)}`
+                // Spec 0164 R11/2: istisnalı makinada iki rakam da sıfırdır; hücre sıfırı nedeniyle yazar ("veri yok" ile "KDV yok" ayrı).
+                ["KDV Miktarı", makinaKdv.bizKdv > 0 || makinaKdv.kdvIstisnali || (makinaKdv.ihracKayitli && makinaKdv.toplamKdv > 0) ? fmtCur(makinaKdv.bizKdv, detailView.currency) : "",
+                  makinaKdv.kdvIstisnali ? ISTISNA_KDV_HUCRE_METNI
+                  : makinaKdv.tevkifatli ? `Toplam ${fmtCur(makinaKdv.toplamKdv, detailView.currency)} · alıcı beyan eder ${fmtCur(makinaKdv.tevkifat, detailView.currency)}`
                     : makinaKdv.ihracKayitli && makinaKdv.toplamKdv > 0 ? ihracKdvHucreMetni(fmtCur(makinaKdv.toplamKdv, detailView.currency)) : ""],
                 ["Komisyon", detailView.komisyon ? fmtCur(detailView.komisyon, detailView.currency) : ""],
                 ["Toplam Servis", detailServisNet > 0 ? fmtCur(detailServisNet, detailMainCur) : "", detailServisKdv > 0 ? `KDV: ${fmtCur(detailServisKdv, detailMainCur)}` : ""],

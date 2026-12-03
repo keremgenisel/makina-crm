@@ -5,8 +5,17 @@ import { Icon, Btn, Modal } from "../ui";
 import { KartBolum } from "../tasarim";
 import { downloadCSV, IMPORT_HEADERS } from "./csvUtils";
 import { PARCA_AKTARMA_BASLIKLARI, PARCA_SABLON_ORNEGI, parcaSatirlariniCoz, parcaIceAktarmaUygula } from "../../lib/parcaAktarma";
+import { kdvIstisnasiUygula } from "../../lib/kdvIstisnasi";
 import { SET_ICERIGI_BASLIGI, SET_ICERIGI_BICIMI, icerikYazilacakMetni, icerikYazildiMetni } from "../../lib/urunAgaci";
 
+
+// Var olan müşteri kaydını içe aktarılan satırla birleştirir. Spec 0164 R7 (triyaj bulgu 2): satır istisna alanlarını taşımaz;
+// birleştirilen kayıt tek yazıcıdan geçer, böylece tip faturalı yurtiçi olmaktan çıkınca işaret ve belge numarası silinir ve
+// sonraki bir içe aktarma tipi geri çevirdiğinde istisna kimse seçmeden geri gelmez. Tip faturalı yurtiçi kalırsa ikisi korunur.
+export const iceAktarmaBirlestir = (mevcut, yeni) => {
+  const k = { ...mevcut, ...yeni };
+  return kdvIstisnasiUygula(k, k, k.faturali);
+};
 
 export const SettingsImport = ({ customers, setCustomers, setServices, flash, parts = [], setParts, partTypeDefs = [], setPartTypeDefs = null, malzemeler = [], fiyatAyarlari = null }) => {
   // CSV ayrıştırıcı (tırnak içi ; ve satır sonu destekli, ayraç ; veya ,)
@@ -229,7 +238,7 @@ export const SettingsImport = ({ customers, setCustomers, setServices, flash, pa
       const guncelMap = new Map();
       impCustomers.forEach(c => { const { _mevcut, ...clean } = c; guncelMap.set(c.id, clean); });
       // Önce mevcutları güncelle
-      const guncellenmis = p.map(c => guncelMap.has(c.id) ? { ...c, ...guncelMap.get(c.id) } : c);
+      const guncellenmis = p.map(c => guncelMap.has(c.id) ? iceAktarmaBirlestir(c, guncelMap.get(c.id)) : c);
       // Sonra yeni olanları (mevcut listede id'si olmayan) başa ekle
       const mevcutIds = new Set(p.map(c => c.id));
       const yeniler = impCustomers.filter(c => !mevcutIds.has(c.id)).map(c => { const { _mevcut, ...clean } = c; return clean; });

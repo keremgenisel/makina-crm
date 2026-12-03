@@ -433,7 +433,13 @@ export const satisTevkifati = (kayit) => {
 // ikisinin eşdeğerliğini sabitler). Başka tipte saklı kalmış işaret yok sayılır (R6). İşaret tevkifatı yener (R12): KDV'nin
 // tamamı ertelenir, tahsil edilecek KDV sıfırdır. `tevkifatli: false` kalır, tevkifat rozeti ve özeti çizilmez.
 export const ihracKayitliEtkinMi = (kayit, saleType) => kayit?.ihracKayitli === true && isFaturali(saleType) && isYurtIci(saleType);
+// Spec 0164 R3/2, R6/3: yatırım teşvik belgeli satışta KDV istisnası (KDV Kanunu 13/d). Kapı aynı ifadedir (kdvIstisnasi.js
+// `kdvIstisnasiSecilebilirMi` bu dosyayı içe aldığı için burada da yazılır, test eşdeğerliği sabitler). İstisna dalı ihraç dalının
+// ÖNÜNDE sınanır: iki dalın parası aynıdır (tahsil edilecek KDV sıfır), fark yalnız rozet ve rapor kutusudur. Fatura KDV'siz
+// kesildiği için toplamKdv de sıfırdır; varsayımsal KDV hiçbir yerde saklanmaz (X5). calcKDV'nin kendisi değişmez (ham, etiket).
+export const kdvIstisnaliEtkinMi = (kayit, saleType) => kayit?.kdvIstisnali === true && isFaturali(saleType) && isYurtIci(saleType);
 export const satisKdvBolumu = (saleType, bedel, tarih, kdvRates = DEFAULT_KDV_RATES, kayit = null) => {
+  if (kdvIstisnaliEtkinMi(kayit, saleType)) return { toplamKdv: 0, tevkifat: 0, bizKdv: 0, tevkifatli: false, kdvIstisnali: true };
   const toplam = calcKDV(saleType, bedel, tarih, kdvRates);
   if (ihracKayitliEtkinMi(kayit, saleType)) return { toplamKdv: toplam, tevkifat: 0, bizKdv: 0, tevkifatli: false, ihracKayitli: true, ertelenenKdv: toplam };
   const t = satisTevkifati(kayit);
@@ -449,6 +455,7 @@ export const tahsilEdilecekKdv = (saleType, bedel, tarih, kdvRates = DEFAULT_KDV
 // KDV oranıyla yapılır (yüzde). Etiket oranı ham calcKDV(tip, 100, …) kalır; ikisi karıştırılırsa kartla ödenen tevkifatlı
 // makinada borçtan düşen tutar borcu aşar. Çarpım sırası (oran × kalan pay / payda) 20 × 3/10 gibi oranlarda float artığı bırakmaz.
 export const tahsilKdvOrani = (saleType, tarih, kdvRates = DEFAULT_KDV_RATES, kayit = null) => {
+  if (kdvIstisnaliEtkinMi(kayit, saleType)) return 0; // spec 0164 R17: kart tabanı ve ödeme ayrıştırması KDV'siz
   if (ihracKayitliEtkinMi(kayit, saleType)) return 0; // spec 0114 R11: kart tabanı ve ödeme ayrıştırması KDV'siz
   const oran = calcKDV(saleType, 100, tarih, kdvRates);
   const t = satisTevkifati(kayit);

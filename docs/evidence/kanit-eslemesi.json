@@ -12574,6 +12574,18 @@
         "rapor": "docs/evidence/0114-taban-piksel-raporu.json",
         "ekran": "kalip-formu-0114-kart-uyari",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0164-piksel-raporu.json",
+        "ekran": "kalip-formu-0079-kart-uyari",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0164 R17/2"
+      },
+      {
+        "rapor": "docs/evidence/0164-piksel-raporu.json",
+        "ekran": "kalip-formu-0114-kart-uyari",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0164 R17/2"
       }
     ],
     "src/components/gider/StopajDonemleri.jsx": [
@@ -15044,6 +15056,43 @@
       {
         "rapor": "docs/evidence/0161-taban-piksel-raporu.json",
         "ekran": "kilit-cins-sira",
+        "beklenen": "ayni"
+      }
+    ],
+    "src/components/KdvIstisnasiAlani.jsx": [
+      {
+        "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
+        "ekran": "kalip-formu-0164-istisna",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
+        "ekran": "kalip-formu-0164-bos-numara",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
+        "ekran": "kalip-formu-0164-uzun-numara",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
+        "ekran": "kalip-formu-0164-ozet",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0164",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
+        "ekran": "musteri-detay-0164",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
+        "ekran": "musteri-detay-0164-borc",
         "beklenen": "ayni"
       }
     ]

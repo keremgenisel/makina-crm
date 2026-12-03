@@ -3,39 +3,16 @@
 // işaret ayrı alandır (R1, C1: SALE_TYPES dört değerde kalır). Kapı, seçim çevrimi, tek yazıcı, doğrulama ve bütün ekran
 // metinleri burada; hesabın kendisi utils.js `satisKdvBolumu`'ndadır (C3, tek kapı). Gider motoruna bağlanmaz, React almaz (R5/2).
 // Tevkifatla karıştırmayın (C4): tevkifatta KDV'nin bir kısmını alıcı beyan eder, burada KDV'nin tamamı ertelenir.
-import { SALE_TYPES, SALE_TYPE_STYLE } from "./constants";
-import { isFaturali, isYurtIci, normalizeSaleType, satisKdvBolumu, satisUcretsizMi } from "./utils";
+import { isFaturali, isYurtIci, satisKdvBolumu, satisUcretsizMi } from "./utils";
 import { TEVKIFAT_ALANLARI } from "./satisTevkifat";
-
-const FY = "Faturalı Yurtiçi";
-export const IHRAC_SECENEK = "İhraç Kayıtlı";
-export const IHRAC_ALANI = "ihracKayitli";
+// Spec 0164 R1/2: satış tipi seçicisinin dört paylaşılan fonksiyonu ve seçenek adı yaprak modüle (lib/satisTipi.js) taşındı;
+// bugünkü çağrı yerleri dokunulmasın diye burada yeniden dışa verilir. Bu modül kdvIstisnasi.js'i içe ALMAZ (C13).
+export { IHRAC_SECENEK, IHRAC_ALANI, satisTipiSecenekleri, satisTipiSecimi, satisTipiUygula, satisTipiPilStili } from "./satisTipi";
 
 // R6: işaret ancak satış tipi faturalı yurtiçi iken anlamlıdır (utils.js `ihracKayitliEtkinMi` ile aynı ifade, test sabitler).
 export const ihracKayitliSecilebilirMi = (saleType) => isFaturali(saleType) && isYurtIci(saleType);
 const tipOf = (kayit) => kayit?.faturaTipi ?? kayit?.faturali;
 const etkinMi = (kayit, saleType = tipOf(kayit)) => kayit?.ihracKayitli === true && ihracKayitliSecilebilirMi(saleType);
-
-// R3, R4: seçicinin seçenekleri. Servis formu `ihracDahil: false` ile dört seçenek görür.
-export const satisTipiSecenekleri = (ihracDahil = true) => (ihracDahil ? [...SALE_TYPES, IHRAC_SECENEK] : [...SALE_TYPES]);
-
-// R5: kayıttan ya da form durumundan beş değerli seçim. Tip `faturaTipi` (Extra Kalıp, yedek parça, servis) ya da `faturali`
-// (makina); boş tip faturalı yurtiçidir (normalizeSaleType, plan Ö-10).
-export const satisTipiSecimi = (kayit) => (etkinMi(kayit) ? IHRAC_SECENEK : normalizeSaleType(tipOf(kayit)));
-
-// R5, R7/2 (1. katman), R22/2: seçimden form anahtarları. Yalnız satış tipi ve işaret; "İhraç Kayıtlı" seçilince formun üç
-// tevkifat anahtarı da temizlenir (pasif kutu kullanıcıyı kilitlemesin, AC-56). Formun kendi yan etkileri (müşteri formunun
-// faturaBedeli temizliği) formda kalır. `alan` formun tip anahtarıdır (plan Ö-3).
-export const satisTipiUygula = (secim, alan = "faturaTipi") => (secim === IHRAC_SECENEK
-  ? { [alan]: FY, ihracKayitli: true, tevkifatli: false, tevkifatPay: null, tevkifatPayda: null }
-  : { [alan]: secim, ihracKayitli: false });
-
-// Satış tipi pilinin rengi (müşteri listesinin Fatura sütunu, Makina Geçmişi'nin satış olayı). Seçim satisTipiSecimi'nden
-// gelir: işaretli makinada pil "İhraç Kayıtlı" yazar ve rozetle aynı teal tonunu alır (yeni token yok, R26/3); dört tip bugünkü
-// SALE_TYPE_STYLE renginde, tanınmayan değer gri.
-const IHRAC_PIL_STILI = { bg: "var(--tealBg, #f0fdfa)", fg: "var(--teal2, #0f766e)" };
-const BILINMEYEN_PIL_STILI = { bg: "var(--n150, #f1f5f9)", fg: "var(--n600, #475569)" };
-export const satisTipiPilStili = (secim) => (secim === IHRAC_SECENEK ? IHRAC_PIL_STILI : SALE_TYPE_STYLE[secim] || BILINMEYEN_PIL_STILI);
 
 // R6/2, C12: alanın TEK yazıcısı. Kayıttan önce siler, yalnız kapı açık, form işaretli ve satış ücretsiz değilken `true` yazar
 // (kapalı değer yazılmaz, C5). İşaret açıkken tevkifat alanları da silinir (R7/2, 2. katman). Ücretsiz yedek parçada fatura yoktur

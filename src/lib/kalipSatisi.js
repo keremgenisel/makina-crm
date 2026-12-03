@@ -3,6 +3,7 @@ import { tahsilatGunuYaz, tahsilatGunuFormHatasi } from "./satisTahsilat";
 import { satisTevkifatUygula, satisTevkifatDogrula, kartTabanKaydi, kartTabanIsaretle } from "./satisTevkifat";
 import { kartKomisyonuSnapshot, kartYansitmaAyrim } from "./krediKarti";
 import { ihracKayitliUygula, ihracKayitliDogrula } from "./ihracKayitli";
+import { kdvIstisnasiUygula, kdvIstisnasiDogrula } from "./kdvIstisnasi";
 // Extra Kalıp satışı ortak kayıt yolu (spec 0006 C3). Müşteri detayındaki Extra Kalıp formu ve Evrak'tan
 // üretim AYNI alanları üretir; iki yol ayrışmasın diye kayıt kuruluşu burada tek kaynaktır.
 
@@ -10,7 +11,9 @@ import { ihracKayitliUygula, ihracKayitliDogrula } from "./ihracKayitli";
 // Spec 0079 R5, R6/1, R7: tevkifat bütün kalemlere aynı yazılır (bir fatura, bir tevkifat); kapı kapalıysa alanlar silinir.
 // Spec 0114 R6/2: ihraç kayıtlı işaret tek yazıcıdan (ihracKayitliUygula), tevkifatın arkasından.
 // Spec 0131 R1, R8: tahsilat günü tek yazıcıdan (yeni kayıt; düzenlemede kalipGuncelle eski kayda göre yeniden yazar).
-export const kalipSatisOrtak = (f, customerId, bugun) => tahsilatGunuYaz(ihracKayitliUygula(satisTevkifatUygula(kalipSatisOrtakAlanlar(f, customerId, bugun), f, f.faturaTipi), f, f.faturaTipi),
+// Spec 0164 C3, R19/2: KDV istisnası ve teşvik belgesi numarası tek yazıcıdan, ihracın arkasından; parti tek faturadır, bütün
+// kalıp satırları aynı işareti ve numarayı alır.
+export const kalipSatisOrtak = (f, customerId, bugun) => tahsilatGunuYaz(kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula(kalipSatisOrtakAlanlar(f, customerId, bugun), f, f.faturaTipi), f, f.faturaTipi), f, f.faturaTipi),
   { bugun: yerelBugun(), gun: f.tahsilatTarihi });
 // Spec 0131 R3, Karar 19: formdaki gün geçersizse kayıt yapılmaz (güvenlik ağı; form da engeller).
 export const kalipTahsilatGunuHatasi = (f) => tahsilatGunuFormHatasi(f, yerelBugun());
@@ -86,7 +89,7 @@ export const kalipKartHesabi = (f, tarih, kkAyar, kdvRates) => {
   };
 };
 // Düzenleme kolu (R5/1): birleştirilen kayıttan tevkifat alanları formun durumuna göre yazılır ya da silinir.
-export const kalipGuncelle = (eski, alanlar, f) => tahsilatGunuYaz(ihracKayitliUygula(satisTevkifatUygula({ ...eski, ...alanlar }, f, f.faturaTipi), f, f.faturaTipi),
+export const kalipGuncelle = (eski, alanlar, f) => tahsilatGunuYaz(kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula({ ...eski, ...alanlar }, f, f.faturaTipi), f, f.faturaTipi), f, f.faturaTipi),
   { eski, bugun: yerelBugun(), gun: f.tahsilatTarihi });
 
 export const KALIP_MUSTERI_SECILMEDI = "Kalıbın gideceği müşteriyi ve makinayı seçin.";
@@ -99,7 +102,8 @@ export const kalipSatisiEkle = (f, { customers = [], setPartSales, setCustomers,
   if (!musteri) return { hata: KALIP_MUSTERI_SECILMEDI };
   const satirlar = (f.kaliplar || []).filter(k => k.ad);
   if (!satirlar.length) return { hata: "En az bir kalıp ekleyin." };
-  const tevkifatHata = satisTevkifatDogrula(f, f.faturaTipi) || ihracKayitliDogrula(f, f.faturaTipi); // spec 0079 R6, spec 0114 R12
+  // Spec 0164 R6/2: en dar kural (istisna) zincirin başında.
+  const tevkifatHata = kdvIstisnasiDogrula(f, f.faturaTipi) || satisTevkifatDogrula(f, f.faturaTipi) || ihracKayitliDogrula(f, f.faturaTipi); // spec 0079 R6, spec 0114 R12
   if (tevkifatHata) return { hata: tevkifatHata };
   const gunHata = kalipTahsilatGunuHatasi(f);
   if (gunHata) return { hata: gunHata };
