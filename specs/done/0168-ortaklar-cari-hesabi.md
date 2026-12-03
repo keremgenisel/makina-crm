@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulamada (plan onaylandı 2026-12-03, `specs/0168-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `6c3957b2`; plan `specs/done/0168-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-03 plan turu) |
-| **Sahip** | Analist yazdı; geliştirme: plan `specs/0168-uygulama-plani.md` |
+| **Sahip** | Analist yazdı; geliştirme: Claude |
 | **Onaylayan** | Takım Yöneticisi |
 | **Etkilenen alanlar** | Kasa ekranı (`src/components/Kasa.jsx`, yeni bölüm `kasa/OrtakCarileri.jsx`); hareket motoru `src/lib/kasa.js`; yeni küçük liste `ortaklar` (Ayarlar › Firma); `electron/db.cjs` `hesap_hareketleri` yeni alan |
 | **Bağımlı spec'ler** | 0155 (tedarikçi avansı: bu işin birebir emsali), 0024 (kasa ve hareket modeli), 0073 (hareket düzenleme), 0052 (Kasa sekme izni), 0166 (şirket türü) |

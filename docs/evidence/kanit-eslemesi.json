@@ -11260,10 +11260,9 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "kasa-0168-hareket-listesi",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R24"
+        "beklenen": "ayni"
       }
     ],
     "src/components/gider/OdemeKayitPenceresi.jsx": [
@@ -15320,62 +15319,53 @@
     ],
     "src/components/kasa/OrtakCarileri.jsx": [
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "kasa-0168-ortak",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R22"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "kasa-0168-ortak-bos",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R27"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "kasa-0168-ortak-form",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R6"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "kasa-0168-stopaj-ode",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R16"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "kasa-0168-ekstre",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R11"
+        "beklenen": "ayni"
       }
     ],
     "src/components/kasa/TemettuPenceresi.jsx": [
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "kasa-0168-temettu",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R13"
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/OrtakManager.jsx": [
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "ayarlar-ortaklar-0168",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "ayarlar-ortaklar-0168-bos",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "rapor": "docs/evidence/0168-taban-piksel-raporu.json",
         "ekran": "ayarlar-ortaklar-0168-uyari",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R4"
+        "beklenen": "ayni"
       }
     ]
   }

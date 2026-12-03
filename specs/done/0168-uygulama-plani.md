@@ -1,6 +1,6 @@
 # 0168 Uygulama Planı: Ortaklar cari hesabı, temettü ve huzur hakkı
 
-Spec: `specs/0168-ortaklar-cari-hesabi.md` (revizyon 3). Plan turu kararları spec'te Karar 32–44. Taban: `cd811315`.
+Spec: `specs/done/0168-ortaklar-cari-hesabi.md` (revizyon 3). Takım Yöneticisi 2026-12-03'te planı ve bütün önerileri onayladı. Tamamlandı: commit `6c3957b2`. Plan turu kararları spec'te Karar 32–44. Taban: `cd811315`.
 
 ## 1. Dosyalar
 
