@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulamada (plan onaylandı 2026-12-03, `specs/0167-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `c8ca620d`; plan `specs/done/0167-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-03 plan turu) |
-| **Sahip** | Analist yazdı; geliştirme: plan `specs/0167-uygulama-plani.md` |
+| **Sahip** | Analist yazdı; geliştirme: Claude |
 | **Onaylayan** | Takım Yöneticisi |
 | **QA turu** | 2026-12-03: 33 bulgu (5 Bloklayıcı / 11 Önemli / 17 Küçük), hepsi onaylandı |
 | **Düzeltilen iddialar** | 3 (gelir kırılımının tek para birimli sanılması, gider ödemesinin kur farkı, gizlilik taramasının ekrana uygulanabilirliği) |
@@ -445,10 +445,10 @@ Takım Yöneticisi planın bütün önerilerini kabul etti.
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 3 | QA turu (rev. 2) + plan turu Karar 34–44; uygulamada Karar 45 |
+| **Düzeltme turu sayısı** | 1 | Triyaj 2026-12-03 |
+| **Bulgu gerçek/gürültü oranı** | 7 / 0 | Kapatma girdi ve vergi kuralı, okumada kilit, birleştirme apply bekçisi, eksik testler, geri almada çakışma, donmuş düzeltmeler görünmüyordu, sabit ve biçim |
+| **Regresyon sayısı** | 0 | Yirmi civarı eski test yeni sekme, bölüm ve sayılar için "spec 0167 ile" güncellendi |
+| **Kaçan hata** | 0 | |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** Ekranın kilidini dönem seçilince almak okumayı da kilitliyordu; çok kullanıcılı ekranlarda kilit yazma anında alınmalı (0128 deseni). Ayrıca yeni bir birleştirme anahtarı için App'teki apply satırının bekçisi yoktu; artık tarama bütün anahtarları kapsıyor.

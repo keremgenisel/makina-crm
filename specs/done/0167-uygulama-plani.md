@@ -1,6 +1,6 @@
 # 0167 Uygulama Planı: Kâr ve Vergi
 
-Spec: `specs/0167-kar-ve-vergi.md` (revizyon 3). Plan turu kararları spec'te Karar 34–44. Taban: `0d549edb`.
+Spec: `specs/done/0167-kar-ve-vergi.md` (revizyon 3). Takım Yöneticisi 2026-12-03'te planı ve bütün önerileri onayladı. Tamamlandı: commit `c8ca620d`. Plan turu kararları spec'te Karar 34–44. Taban: `0d549edb`.
 
 ## 1. Dosyalar
 
