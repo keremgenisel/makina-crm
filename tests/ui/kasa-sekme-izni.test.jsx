@@ -68,12 +68,12 @@ describe("Spec 0052: izin ekranı", () => {
     kasaAkordeonu();
     expect(screen.getByText("Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme")).toBeTruthy();
     expect(screen.getByText("Hesaplar arası virman")).toBeTruthy();
-    expect(screen.getByText("Çalışana avans ver ve sil")).toBeTruthy();
+    expect(screen.getByText("Avans ver ve sil (çalışan ve tedarikçi)")).toBeTruthy();
     expect(screen.getByLabelText("Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme").checked).toBe(true);
     expect(screen.getByTestId("kasa-etkisiz-ipucu").textContent).toBe("Kasa sekmesi olmayan kullanıcıda bu eylemler kullanılmaz.");
     // Kutular işaretlenebilir; Kasa açılınca ipucu kalkar, izinler hazırdır.
-    fireEvent.click(screen.getByLabelText("Çalışana avans ver ve sil"));
-    expect(screen.getByLabelText("Çalışana avans ver ve sil").checked).toBe(true);
+    fireEvent.click(screen.getByLabelText("Avans ver ve sil (çalışan ve tedarikçi)"));
+    expect(screen.getByLabelText("Avans ver ve sil (çalışan ve tedarikçi)").checked).toBe(true);
     fireEvent.click(kasaKutusu());
     expect(screen.queryByTestId("kasa-etkisiz-ipucu")).toBeNull();
   });

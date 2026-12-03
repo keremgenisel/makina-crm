@@ -156,7 +156,7 @@ describe("Spec 0105: kaynak taramaları", () => {
     expect(ALAN_IZINLERI.customers).toBeUndefined();
     expect(Object.keys(KILIT_ALANLARI)).toEqual(["customer", "dealer", "note", "teklif", "fatura", "yedek_parca", "part_sale", "partstock", "stock",
       "stok-seri", "uretim_formu", "gider", "cek", "kasa_hesap", "tedarikci", "uretim_partisi", "calisan", "ayar", "maliyet_ayar",
-      "vergi_donemi"]); // spec 0167 ile: Kâr ve Vergi dönemin kilit alanını ekledi
+      "vergi_donemi", "ortak_cari"]); // spec 0167 ile: Kâr ve Vergi dönemin kilit alanını ekledi; spec 0168 ile ortak cari
     expect(MERGE_KEYS).toContain("customers");
     expect(oku("src/lib/merge.js")).toMatch(/\.\.\.\(c\.partiId != null \? \{ partiId: remapRef\(maps\.uretimPartileri, c\.partiId\) \} : \{\}\),/);
     const db = oku("electron/db.cjs");

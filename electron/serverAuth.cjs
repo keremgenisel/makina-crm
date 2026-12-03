@@ -13,6 +13,8 @@ const BLOB_SECTIONS = [
   "parts", "partStock", "partStockLog", "gorusmeler", "dosyalar", "kalipDefs", "standardModels",
   "customModels", "factory", "appSettings", "teklifler", "faturalar", "uretimFormlari",
   "partTypeDefs", "calisanlar", "yedekParcaSatislar",
+  // Ortaklar listesi (spec 0168)
+  "ortaklar",
   // Gider kaydı (spec 0001)
   "giderler", "giderTanimlari", "giderTurleri", "tedarikciler",
   // Üretim partisi (spec 0022)
@@ -54,6 +56,7 @@ const SECTION_GROUP = {
   kalipDefs: "settings",
   partTypeDefs: "settings",
   calisanlar: "settings",
+  ortaklar: "settings", // spec 0168 R2, Karar 40
   // Spec 0132 C5/2: katalog emsali; stockActions seçilmez (0087 C7'nin bilinen sınırı büyümesin).
   malzemeler: "settings",
   standardModels: "settings",
@@ -129,6 +132,7 @@ const BOLUM_SEKMELERI = {
   kalipDefs:      ["settings"],
   partTypeDefs:   ["settings"],
   calisanlar:     ["settings"],
+  ortaklar:       ["settings"], // spec 0168
   // Spec 0132 C5/2 (AC-77): Makina Maliyeti malzemeyi yalnız okur; ikinci sekme yazılmaz.
   malzemeler:     ["settings"],
   // Spec 0088 C9: Makina Maliyeti ekranı modelin kâr katsayısını ve Extra Kalıp liste fiyatını yazar.
@@ -600,14 +604,15 @@ const ALAN_IZINLERI = {
 // Spec 0024: bir hareketin izni türüne bağlı. Var olan hareketi düzenlemek de (tutar, hesap, hedef) aynı izni ister.
 // Spec 0024 B (B3): avans kendi iznine (`avans`) bağlı; mahsup bir gider borcunu kapattığı için `gider_odeme`.
 // Spec 0151 R10/2 (Karar 3): bakiye düzeltmesi hesap yönetimi iznine (`kasa_hesap`) bağlı; varsayılan gider_odeme dalına düşmez.
-function hareketIzni(r) { return r?.tur === "virman" ? "virman" : r?.tur === "avans" ? "avans" : r?.tur === "duzeltme" ? "kasa_hesap" : "gider_odeme"; }
+// Spec 0168 R25, Karar 40: ortak cari hareketi ve temettü stopajı `ortak_cari` (tanınmayan tür gider_odeme'ye düşerdi).
+function hareketIzni(r) { return r?.tur === "virman" ? "virman" : r?.tur === "avans" ? "avans" : r?.tur === "duzeltme" ? "kasa_hesap" : r?.tur === "ortakCari" || r?.tur === "temettuStopaji" ? "ortak_cari" : "gider_odeme"; }
 const KAYIT_DUZENLE_IZINLERI = { kasaHesaplari: () => "kasa_hesap", hesapHareketleri: hareketIzni, kasaKapsamDisi: () => "kasa_hesap", vergiDonemleri: () => "gider_tanim" }; // spec 0167 Karar 41
 
 // Spec 0052 triyaj bulgu 1: hesap bakiyesini yalnız Kasa ekranından değiştiren kayıtlar Kasa sekmesi ister (önkoşul
 // Giderler + Finans, ON_KOSUL_SEKMELERI ile aynı). Virman ve avans hareketi ile verilen (kendi) çek eklenemez, silinemez,
 // düzenlenemez; ödeme ve mahsup Giderler'de kalır (R8), çünkü gider formundan ve ödeme penceresinden de yazılır.
 // Güncellenmemiş PC'de Kasa ekranı açık kalsa da (R17) bu yazımlar sunucuda reddedilir.
-const KASA_SEKMELI_HAREKETLER = new Set(["virman", "avans", "duzeltme"]); // spec 0151 R10/2, P5
+const KASA_SEKMELI_HAREKETLER = new Set(["virman", "avans", "duzeltme", "ortakCari", "temettuStopaji"]); // spec 0151 R10/2, P5; spec 0168 R25
 const kasaSekmesiVar = (perms) => Array.isArray(perms?.tabs) && ["kasa", ...ON_KOSUL_SEKMELERI.kasaHesaplari].every(t => perms.tabs.includes(t));
 const KASA_SEKMELI_KAYITLAR = {
   hesapHareketleri: (r) => KASA_SEKMELI_HAREKETLER.has(r?.tur),

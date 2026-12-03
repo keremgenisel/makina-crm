@@ -9,7 +9,7 @@ export const BOLUM_ADLARI = {
   partStock: "Parça Stoğu", partStockLog: "Stok Hareketleri", gorusmeler: "Görüşmeler", dosyalar: "Dosyalar",
   kalipDefs: "Kalıp Tanımları", standardModels: "Standart Modeller", customModels: "Özel Modeller", malzemeler: "Malzemeler",
   factory: "Firma Bilgileri", appSettings: "Uygulama Ayarları", teklifler: "Teklifler", faturalar: "Faturalar",
-  uretimFormlari: "Üretim Formları", partTypeDefs: "Parça Tipleri", calisanlar: "Firma Çalışanları",
+  uretimFormlari: "Üretim Formları", partTypeDefs: "Parça Tipleri", calisanlar: "Firma Çalışanları", ortaklar: "Ortaklar",
   yedekParcaSatislar: "Yedek Parça Satışları",
   giderler: "Giderler",
   giderTanimlari: "Tekrarlayan Giderler",

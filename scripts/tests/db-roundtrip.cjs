@@ -1364,6 +1364,50 @@ check("yetim dosya atlandı, geçerli + bayi dosyası korundu", (() => {
   check("spec 0167 AC-84 (db): bölümü göndermeyen yazım dönem listesini silmez", b.vergiDonemleri.length === 1 && b.vergiDonemleri[0].id === 802);
 }
 
+// ── Spec 0168: ortaklar listesi ve ortak cari hareketleri (C9, Karar 32, 37; AC-12, AC-31, AC-61) ──
+{
+  const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+  dbmod.writeBlobToDb({ customers: [] });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0168 AC-31: ortaksız gövdede ortaklar boş liste", esit(b.ortaklar, []));
+  const ortaklar = [{ id: 71, ad: "Ali Ortak", payOrani: 60 }, { id: 72, ad: "Veli Ortak" }];
+  const oc = { id: 970, tur: "ortakCari", tarih: "2026-11-10", tutar: 4050, yon: "giren", ortakCariId: 71, hesapId: 2, dovizTutar: 100, kur: 40.5, paraBirimi: "USD", aciklama: "Sermaye" };
+  const st = { id: 971, tur: "temettuStopaji", tarih: "2026-11-20", tutar: 1500, ortakCariId: 72, hesapId: null, odendi: false, vade: "2026-12-26", kaynak: "temettu:5", aciklama: "Temettü · 2025" };
+  const stOd = { id: 972, tur: "temettuStopaji", tarih: "2026-12-01", tutar: 900, ortakCariId: 71, hesapId: 1, odendi: true, vade: "2026-12-26", kaynak: "temettu:5", aciklama: "Temettü · 2025" };
+  const av = { id: 973, tur: "avans", tarih: "2026-11-10", tutar: 100, calisanId: 5, hesapId: null };
+  dbmod.writeBlobToDb({ customers: [], ortaklar, hesapHareketleri: [oc, st, stOd, av] });
+  const dbYol = dbmod.getDbPath();
+  dbmod.close();
+  const ham = new Database(dbYol);
+  const meta = ham.prepare(`SELECT value FROM meta WHERE key = 'ortaklar'`).get();
+  const avR = ham.prepare(`SELECT ortakCariId, vade, odendi FROM hesap_hareketleri WHERE id = 973`).get();
+  ham.close();
+  check("spec 0168 C9: ortaklar meta JSON satırında", esit(JSON.parse(meta?.value || "null"), ortaklar));
+  check("spec 0168 C9: ortak dışı harekette üç yeni sütun NULL", avR && avR.ortakCariId === null && avR.vade === null && avR.odendi === null);
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  const sirali = (o) => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+  const bul = (id) => b.hesapHareketleri.find(m => m.id === id);
+  check("spec 0168 AC-1: ortaklar birebir döner", esit(b.ortaklar, ortaklar));
+  const okunan = bul(970) || {};
+  check("spec 0168 AC-12: döviz ortak hareketi kuru ve yönüyle birebir döner", Object.keys(oc).every(k => esit(okunan[k], oc[k])));
+  check("spec 0168 Karar 32: ödenmemiş stopaj odendi false ve vadesiyle döner", bul(971)?.odendi === false && bul(971)?.vade === "2026-12-26" && bul(971)?.ortakCariId === 72);
+  check("spec 0168 Karar 32: ödenmiş stopaj odendi true döner", bul(972)?.odendi === true && bul(972)?.hesapId === 1);
+  check("spec 0168 C9: ortak dışı hareketin gövdesinde yeni anahtar yok", !("ortakCariId" in bul(973)) && !("vade" in bul(973)) && !("odendi" in bul(973)));
+  dbmod.writeBlobToDb({ customers: [] });
+  b = dbmod.readBlobFromDb();
+  check("spec 0168 AC-61: bölümü göndermeyen yazım ortak listesini silmez", esit(b.ortaklar, ortaklar));
+  dbmod.writeBlobToDb({ customers: [], ortaklar: [] });
+  dbmod.close();
+  const ham2 = new Database(dbYol);
+  const meta2 = ham2.prepare(`SELECT value FROM meta WHERE key = 'ortaklar'`).get();
+  ham2.close();
+  check("spec 0168 Karar 37: boş liste meta satırını siler", meta2 === undefined);
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  check("spec 0168 Karar 37: boş listede gövde boş dizi", esit(b.ortaklar, []));
+}
+
 fs.rmSync(tmpDir, { recursive: true, force: true });
 if (fail) { console.error(`${fail} kontrol BASARISIZ`); process.exit(1); }
 console.log("TUM KONTROLLER GECTI");

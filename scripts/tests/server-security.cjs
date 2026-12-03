@@ -104,6 +104,8 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
   dbmod.createUser("kasasiz",     bcrypt.hashSync("kasa1234", 10), "user", KASASIZ);
   dbmod.createUser("kasafinsiz",  bcrypt.hashSync("kasa1234", 10), "user", KASA_FINANSSIZ);
   dbmod.createUser("tasiyici",    bcrypt.hashSync("tasi1234", 10), "user", TASIYICI);
+  // Spec 0168 R25 (AC-30): ortak cari izinli Kasa kullanıcısı (ortak listesi için Ayarlar sekmesi yok).
+  dbmod.createUser("ortakci", bcrypt.hashSync("ortak123", 10), "user", JSON.stringify({ tabs: ["gider", "finance", "kasa"], giderActions: ["ortak_cari"], customerActions: [] }));
   // Spec 0151 P10 (AC-41): Kasa sekmeli, ödeme/virman/avans izinli ama kasa_hesap'sız kullanıcı.
   dbmod.createUser("duzeltmesiz", bcrypt.hashSync("duz12345", 10), "user", JSON.stringify({ tabs: ["gider", "finance", "kasa"], giderActions: ["gider_odeme", "virman", "avans"], customerActions: [] }));
   dbmod.createUser("tahsilatci",  bcrypt.hashSync("tahsil123", 10), "user", TAHSILATCI);
@@ -458,6 +460,31 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
     g = await gUst(duzTok);
     check("spec 0151 AC-41: kasa_hesap'sız kullanıcı düzeltmeyi geri alamaz → 403",
       (await postData({ ...g, dataVersion: undefined, hesapHareketleri: g.hesapHareketleri.map(h => { if (h.id !== 9173) return h; const { deletedAt: _d, ...r } = h; return r; }) }, g.dataVersion, duzTok)).status === 403);
+  }
+  // Spec 0168 R25, C9 (AC-30, AC-61): ortak cari hareketi ortak_cari + Kasa sekmesiyle; ortak listesi Ayarlar sekmesiyle;
+  // bölümü göndermeyen yazım ortak listesini silmez.
+  {
+    const gA = await gUst(adminTok);
+    check("spec 0168 C9: admin ortak listesini yazar → 200",
+      (await postData({ ...gA, dataVersion: undefined, ortaklar: [{ id: 9180, ad: "Ali Ortak", payOrani: 100 }] }, gA.dataVersion, adminTok)).status === 200);
+    const oc = { id: 9181, tur: "ortakCari", tarih: "2026-09-06", tutar: 500, yon: "cikan", ortakCariId: 9180, hesapId: 9043 };
+    const ocTok = (await login("ortakci", "ortak123")).body.token;
+    let g = await gUst(ocTok);
+    check("spec 0168 AC-30: ortak_cari'li Kasa kullanıcısı ortak cari hareketi yazar → 200; yön ve bağ geri okunur",
+      (await postData({ ...g, dataVersion: undefined, hesapHareketleri: [...g.hesapHareketleri, oc] }, g.dataVersion, ocTok)).status === 200
+      && (await gUst(adminTok)).hesapHareketleri.find(h => h.id === 9181)?.ortakCariId === 9180);
+    g = await gUst(ocTok);
+    check("spec 0168 Karar 40: Ayarlar sekmesi olmayan kullanıcı ortak listesini yazamaz → 403",
+      (await postData({ ...g, dataVersion: undefined, ortaklar: [...(g.ortaklar || []), { id: 9182, ad: "Yeni" }] }, g.dataVersion, ocTok)).status === 403);
+    const duzTok = (await login("duzeltmesiz", "duz12345")).body.token;
+    g = await gUst(duzTok);
+    check("spec 0168 AC-30: ortak_cari izni olmayan kullanıcı ortak cari hareketi yazamaz → 403",
+      (await postData({ ...g, dataVersion: undefined, hesapHareketleri: [...g.hesapHareketleri, { ...oc, id: 9183 }] }, g.dataVersion, duzTok)).status === 403);
+    g = await gUst(adminTok);
+    const { ortaklar: _o, ...bolumsuz } = g;
+    await postData({ ...bolumsuz, dataVersion: undefined }, g.dataVersion, adminTok);
+    check("spec 0168 AC-61: ortaklar bölümünü göndermeyen yazım listeyi silmez",
+      (await gUst(adminTok)).ortaklar?.[0]?.ad === "Ali Ortak");
   }
   // Spec 0152 C6 (DoD): bozdurma yeni izin istemez; virman izni + Kasa sekmesiyle yazılır ve iki bacak sunucudan geri okunur.
   {

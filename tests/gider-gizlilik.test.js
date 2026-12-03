@@ -393,3 +393,15 @@ describe("Spec 0167: Kâr ve Vergi çalışan ayrıntısı taşımaz", () => {
     for (const y of [V.AD, "Ayşe Gizlitepe", "31.111", "17.777", "28.888", "4.444", "2.345", "Eylül primi"]) expect(html, y).not.toContain(y);
   });
 });
+
+// Spec 0168 C7 (AC-28, AC-57): ortağın adı ve ortak başına kırılım hiçbir yazdırma ve dışa aktarma çıktısına girmez. Çıktı
+// kurucuları ortak listesini ve ortak bağını okumaz (rapor iki adsız toplu satırı hareketOzeti'nden alır); gerçek rapor çıktısı
+// ayırt edici adla tests/gider-kasa-raporu-0168.test.js'te taranır.
+describe("Spec 0168: ortak cari çıktılara adsız girer", () => {
+  const CIKTI = ["src/lib/printTemplates.js", "src/lib/aylikRapor.js", "src/components/settings/SettingsExport.jsx", "src/lib/giderRaporu.js",
+    "src/lib/raporSunumu.js", "src/lib/karVergiRaporu.js", "src/lib/siparisRaporu.js", "src/lib/fiyatListesiRaporu.js"];
+  it("AC-28 / AC-57: çıktı kurucuları ortaklar listesini ve ortakCariId bağını okumaz", () => {
+    const kod = (f) => oku(f).split("\n").filter(l => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join("\n");
+    for (const f of CIKTI) expect(kod(f), f).not.toMatch(/\bortaklar\b|ortakCariId|ortakCariBakiyeleri|ortakCariEkstresi/);
+  });
+});

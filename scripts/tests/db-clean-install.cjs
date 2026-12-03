@@ -322,6 +322,14 @@ check("temiz kurulumda appSettings krediKartiKomisyonlari kolonu oluştu", (() =
   check("spec 0167: temiz kurulumda vergi dönemi ve vergi ayarı yazıldı", h === null && b.vergiDonemleri?.[0]?.girdiler?.mali?.kkeg === "1" && b.appSettings?.vergiAyarlari?.tablolar?.[0]?.kurum?.genel === 25);
 }
 
+// Spec 0168 C9: temiz kurulumda ortaklar ve ortak cari sütunları var, yazılır ve okunur.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ parts: [], ortaklar: [{ id: 71, ad: "Ali" }], hesapHareketleri: [{ id: 72, tur: "temettuStopaji", tarih: "2026-11-20", tutar: 10, ortakCariId: 71, hesapId: null, odendi: false, vade: "2026-12-26" }] }); } catch (e) { h = e; }
+  const b = dbmod.readBlobFromDb();
+  check("spec 0168: temiz kurulumda ortaklar ve stopaj hareketi yazıldı", h === null && b.ortaklar?.[0]?.ad === "Ali" && b.hesapHareketleri?.[0]?.vade === "2026-12-26" && b.hesapHareketleri?.[0]?.odendi === false);
+}
+
 // Spec 0100 AC-38 (C2): temiz kurulumda stok satırının üretim durumu ilk oturumda yazılır; durumsuz satırda alan yok.
 {
   let h = null;

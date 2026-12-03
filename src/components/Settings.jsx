@@ -14,6 +14,7 @@ import { SettingsMusteri } from "./settings/SettingsMusteri";
 import { SettingsFiyat } from "./settings/SettingsFiyat";
 import { SettingsCinsSira } from "./settings/SettingsCinsSira";
 import { SettingsVergi } from "./settings/SettingsVergi";
+import { OrtakManager } from "./settings/OrtakManager";
 import { SettingsServisPanosu } from "./settings/SettingsServisPanosu";
 import { SettingsBackup } from "./settings/SettingsBackup";
 import { SettingsSecurity } from "./settings/SettingsSecurity";
@@ -54,7 +55,7 @@ import { SettingsGider } from "./settings/SettingsGider";
 // (visibleGroups), grup adından bağımsız — öğeleri taşımak izinleri etkilemez.
 const SETTINGS_GROUPS = [
   { grup: "Uygulama", items: [{ id: "app", label: "Uygulama", icon: "settings" }, { id: "musteri", label: "Müşteri Görünümü", icon: "customers" }, { id: "servispano", label: "Servis ve Kargo Panosu", icon: "service" }] },
-  { grup: "Firma", items: [{ id: "company", label: "Firma Bilgileri", icon: "machine" }, { id: "calisanlar", label: "Firma Çalışanları", icon: "customers" }, { id: "vergi", label: "Vergi Ayarları", icon: "vergi" }] },
+  { grup: "Firma", items: [{ id: "company", label: "Firma Bilgileri", icon: "machine" }, { id: "calisanlar", label: "Firma Çalışanları", icon: "customers" }, { id: "ortaklar", label: "Ortaklar", icon: "customers" }, { id: "vergi", label: "Vergi Ayarları", icon: "vergi" }] },
   { grup: "Güvenlik", items: [{ id: "security", label: "Uygulama Şifresi", icon: "lock" }, { id: "securitystatus", label: "Güvenlik Durumu", icon: "lock" }] },
   { grup: "Sunucu", items: [{ id: "server", label: "Sunucu Bağlantısı", icon: "settings" }, { id: "securitylog", label: "Kullanıcı Geçmişi", icon: "lock" }, { id: "auditlog", label: "İşlem Geçmişi", icon: "notes" }] },
   { grup: "Entegrasyonlar", items: [{ id: "eposta", label: "E-posta Ayarları", icon: "mail" }, { id: "mailsablon", label: "E-posta Şablonları", icon: "mail" }, { id: "sentmail", label: "Gönderilen E-postalar", icon: "mail" }] },
@@ -83,6 +84,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
   malzemeler = [], setMalzemeler = null, rawMalzemeler = null, rates = null, ratesErr = false,
   // Spec 0167: vergi dönemleri (yedek ve çöp kutusu; yazıcı yalnız Kâr ve Vergi yetkisiyle).
   vergiDonemleri = [], setVergiDonemleri = null,
+  ortaklar = [], setOrtaklar = null, // spec 0168
   appUpd = null, onCheckUpdate = null, onStartUpdate = null,
   initialTab = null, onInitialTabConsumed = null, // genel arama: doğrudan bir bölümü aç (ör. Firma Çalışanları)
 }) => {
@@ -218,6 +220,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
       {settingsTab === "app" && <SettingsApp version={version} flash={flash} appUpd={appUpd} onCheckUpdate={onCheckUpdate} onStartUpdate={onStartUpdate} />}
       {settingsTab === "musteri" && <SettingsMusteri appSettings={appSettings} setAppSettings={setAppSettings} flash={flash} />}
       {settingsTab === "fiyat" && <SettingsFiyat appSettings={appSettings} setAppSettings={setAppSettings} flash={flash} />}
+      {settingsTab === "ortaklar" && <OrtakManager ortaklar={ortaklar} setOrtaklar={setOrtaklar} hesapHareketleri={hesapHareketleri || []} serverPermissions={serverPermissions} showToast={showToast} /> /* spec 0168 R2 */}
       {settingsTab === "vergi" && <SettingsVergi appSettings={appSettings} setAppSettings={setAppSettings} flash={flash} /> /* spec 0167 R1 */}
       {settingsTab === "cinssira" && <SettingsCinsSira appSettings={appSettings} setAppSettings={setAppSettings} flash={flash} /> /* spec 0161 R3/7 */}
       {settingsTab === "servispano" && <SettingsServisPanosu appSettings={appSettings} setAppSettings={setAppSettings} flash={flash} />}
@@ -243,6 +246,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
           cekler={cekler} setCekler={setCekler}
           malzemeler={rawMalzemeler ?? malzemeler} setMalzemeler={setMalzemeler}
           vergiDonemleri={vergiDonemleri} setVergiDonemleri={setVergiDonemleri}
+          ortaklar={ortaklar} setOrtaklar={setOrtaklar}
           version={version} appSettings={appSettings} setAppSettings={setAppSettings} flash={flash}
         />
       )}
@@ -429,7 +433,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
          setGiderTurleri={setGiderTurleri}
          rawKasaHesaplari={kasaHesaplari} setKasaHesaplari={setKasaHesaplari} kasaVeriYetki={kasaVeriYetki} setUretimPartileri={setUretimPartileri}
          rawMalzemeler={rawMalzemeler ?? malzemeler} setMalzemeler={setMalzemeler}
-         rawVergiDonemleri={vergiDonemleri} setVergiDonemleri={setVergiDonemleri}
+         rawVergiDonemleri={vergiDonemleri} setVergiDonemleri={setVergiDonemleri} ortaklar={ortaklar}
          serverPermissions={serverPermissions}/>
       )}
       </>)}

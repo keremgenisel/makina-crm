@@ -224,7 +224,7 @@ describe("Spec 0138: kaynak taramaları", () => {
     const liste = db.slice(db.indexOf("const TABLES_WITH_TRASH = ["), db.indexOf("];", db.indexOf("const TABLES_WITH_TRASH = [")));
     expect((liste.replace(/\/\/[^\n]*/g, "").match(/"[a-z_]+"/g) || []).length).toBe(24);
     expect((kod("src/App.jsx").match(/purgeOldTrash\(/g) || []).length).toBe(28);
-    expect(require_("../electron/serverAuth.cjs").BLOB_SECTIONS).toHaveLength(34);
+    expect(require_("../electron/serverAuth.cjs").BLOB_SECTIONS).toHaveLength(35); // spec 0168 ile: ortaklar
     expect(db).not.toMatch(/data\.disIslemler/); // R24: kimlik sayacının yedek hesabı dış işlem okumaz
   });
   it("AC-45 / R19: iki ağırlık yardımcısı ve neden sabitleri kaynakta yok", () => {

@@ -88,7 +88,7 @@ describe("Spec 0058: kapsam dışı kayıtlarının yedeği", () => {
     fireEvent.click(screen.getByRole("button", { name: /Evet, Geri Yükle/ }));
     await waitFor(() => expect(p.setKasaKapsamDisi).toHaveBeenCalledWith(KD_YEDEK));
     const kaynak = readFileSync("src/components/settings/SettingsBackup.jsx", "utf-8");
-    expect(kaynak).toMatch(/hesapHareketleri, cekler, kasaKapsamDisi, (vergiDonemleri, )?appSettings/); // spec 0167 ile: vergi dönemleri araya girdi // yedeğe yazılır
+    expect(kaynak).toMatch(/hesapHareketleri, cekler, kasaKapsamDisi, (vergiDonemleri, )?(ortaklar, )?appSettings/ /* spec 0168 ile */); // spec 0167 ile: vergi dönemleri araya girdi // yedeğe yazılır
     expect(readFileSync("src/App.jsx", "utf-8")).toMatch(/setKasaKapsamDisi=\{kasaSekmesi \? setKasaKapsamDisi : null\}/);
   });
 });

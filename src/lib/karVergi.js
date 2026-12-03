@@ -134,6 +134,9 @@ export const UST_SINIR_HATASI = "Dilimin üst sınırı sıfırdan büyük bir s
 export const TABLO_TARIH_HATASI = "Geçerlilik başlangıcı takvimde var olan bir gün olmalı.";
 export const tabloAyniTarihHatasi = (t) => `${gunMetni(t)} tarihinde başlayan bir oran tablosu zaten var.`;
 const oranGecerli = (v) => { const n = say(v); return n === null || (Number.isFinite(n) && n >= 0 && n <= 100); };
+// Spec 0168 R14, Karar 34: temettü stopaj oranı aynı tarihli tabloda (`temettuStopaji`); kira stopajından ayrı kavram.
+export const TEMETTU_STOPAJ_ETIKETI = "Temettü stopaj oranı";
+export const temettuStopajOrani = (ayar, gun) => { const v = oranTablosuSec(ayar, gun).tablo?.temettuStopaji; return v == null || v === "" ? null : Number(v); };
 export const KURUM_ALANLARI = Object.freeze([{ id: "genel", ad: "Genel oran" }, { id: "ihracat", ad: "İhracat kazancı oranı" }, { id: "uretim", ad: "Üretim kazancı oranı" }, { id: "asgari", ad: "Yurt içi asgari vergi oranı" }]);
 export const tabloDogrula = (t, tablolar = [], haricFrom = null) => {
   const hata = {};
@@ -154,8 +157,10 @@ export const tabloDogrula = (t, tablolar = [], haricFrom = null) => {
     else if (v !== null) kurum[id] = v;
   }
   // AC-6: dilimler üst sınıra göre sıralanır, sınırsız dilim sonda.
+  const ts = say(t?.temettuStopaji);
+  if (!oranGecerli(t?.temettuStopaji)) hata.temettuStopaji = ORAN_HATASI;
   const sirali = [...dilimler].sort((a, b) => (a.ustSinir === null ? 1 : b.ustSinir === null ? -1 : a.ustSinir - b.ustSinir));
-  return Object.keys(hata).length ? { hata, tablo: null } : { hata: null, tablo: { from, sahis: sirali, kurum } };
+  return Object.keys(hata).length ? { hata, tablo: null } : { hata: null, tablo: { from, sahis: sirali, kurum, ...(ts != null ? { temettuStopaji: ts } : {}) } };
 };
 export const vergiTablolari = (ayar) => (Array.isArray(ayar?.tablolar) ? ayar.tablolar.filter(t => t && gecerliGunMu(t.from)) : [])
   .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));

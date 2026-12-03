@@ -296,7 +296,7 @@ CREATE TABLE IF NOT EXISTS hesap_hareketleri (
   id INTEGER PRIMARY KEY,
   tur TEXT, tarih TEXT, tutar REAL, yontem TEXT, hesapId INTEGER, karsiHesapId INTEGER, giderId INTEGER, taksitId INTEGER,
   tamKapatir INTEGER, kaynak TEXT, gocKaynak TEXT, aciklama TEXT, calisanId INTEGER, deletedAt TEXT, yon TEXT,
-  dovizTutar REAL, kur REAL, paraBirimi TEXT, karsiTutar REAL, karsiParaBirimi TEXT, tedarikciId INTEGER
+  dovizTutar REAL, kur REAL, paraBirimi TEXT, karsiTutar REAL, karsiParaBirimi TEXT, tedarikciId INTEGER, ortakCariId INTEGER, vade TEXT, odendi INTEGER
 );
 -- Spec 0058 R11, C2: kasa iş listesinden kapsam dışı bırakılan kayıtlar; tek liste, kayda kimlikle bağlı.
 CREATE TABLE IF NOT EXISTS kasa_kapsam_disi (
@@ -456,6 +456,8 @@ const HAREKET_YON_COLUMN = [["yon", "TEXT"]];
 // Spec 0152 R2/2, R10/2, P4 (C5): döviz ödeme ve bozdurmanın beş alanı; yalnız döviz harekette dolu, okumada boşken gövdeye yazılmaz.
 // Spec 0155 C6: tedarikçi avansı ve mahsubunun tedarikçisi (çalışan yerine); boşken okumada gövdeye yazılmaz.
 const HAREKET_TEDARIKCI_COLUMN = [["tedarikciId", "INTEGER"]];
+// Spec 0168 C1, Karar 32: ortak cari hareketinin ortağı; temettü stopajının vadesi ve ödendi işareti. Boşken gövdede yok.
+const HAREKET_ORTAK_CARI_COLUMNS = [["ortakCariId", "INTEGER"], ["vade", "TEXT"], ["odendi", "INTEGER"]];
 const HAREKET_DOVIZ_COLUMNS = [["dovizTutar", "REAL"], ["kur", "REAL"], ["paraBirimi", "TEXT"], ["karsiTutar", "REAL"], ["karsiParaBirimi", "TEXT"]];
 // Spec 0049: bağsız alınan çekin kendi alanları (tutar, para birimi, vade, alınma tarihi, kimden/müşteri) ve verilen çekin
 // alacaklısı, banka hesabı, açıklaması. Bağlı çekte bu alanlar boştur (bilgi tahsilattan okunur, Q2).
@@ -1014,6 +1016,11 @@ function populateAll(conn, data, skip = new Set()) {
 
   // Firma çalışanları (servis panosu teknisyen seçici + servis formu). Küçük {id, ad} listesi;
   // partTypeDefs gibi meta'da tek JSON satırı (ayrı tablo/kolon migration gerekmez).
+  // Spec 0168 R1, R3, Karar 37: ortaklar listesi (calisanlar emsali, meta JSON; çöpe girmez). Boş liste satırı siler.
+  if (Array.isArray(data.ortaklar) && !skip.has("ortaklar")) {
+    if (data.ortaklar.length) conn.prepare(`INSERT INTO meta (key, value) VALUES ('ortaklar', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(JSON.stringify(data.ortaklar));
+    else conn.prepare(`DELETE FROM meta WHERE key = 'ortaklar'`).run();
+  }
   if (Array.isArray(data.calisanlar) && !skip.has("calisanlar")) {
     conn.prepare(`INSERT INTO meta (key, value) VALUES ('calisanlar', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(JSON.stringify(data.calisanlar));
   }
@@ -1071,11 +1078,12 @@ function populateAll(conn, data, skip = new Set()) {
   }
   if (Array.isArray(data.hesapHareketleri) && !skip.has("hesapHareketleri")) {
     conn.prepare(`DELETE FROM hesap_hareketleri`).run();
-    const stmt = conn.prepare(`INSERT INTO hesap_hareketleri (id, tur, tarih, tutar, yontem, hesapId, karsiHesapId, giderId, taksitId, tamKapatir, kaynak, gocKaynak, aciklama, calisanId, cekId, deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const stmt = conn.prepare(`INSERT INTO hesap_hareketleri (id, tur, tarih, tutar, yontem, hesapId, karsiHesapId, giderId, taksitId, tamKapatir, kaynak, gocKaynak, aciklama, calisanId, cekId, deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId, ortakCariId, vade, odendi)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     for (const m of data.hesapHareketleri) stmt.run(m.id, m.tur ?? null, m.tarih ?? null, m.tutar ?? null, m.yontem ?? null, m.hesapId ?? null, m.karsiHesapId ?? null,
       m.giderId ?? null, m.taksitId ?? null, toInt(m.tamKapatir), m.kaynak ?? null, m.gocKaynak ?? null, m.aciklama ?? null, m.calisanId ?? null, m.cekId ?? null, m.deletedAt ?? null, m.yon || null,
-      m.dovizTutar ?? null, m.kur ?? null, m.paraBirimi || null, m.karsiTutar ?? null, m.karsiParaBirimi || null, m.tedarikciId ?? null);
+      m.dovizTutar ?? null, m.kur ?? null, m.paraBirimi || null, m.karsiTutar ?? null, m.karsiParaBirimi || null, m.tedarikciId ?? null,
+      m.ortakCariId ?? null, m.vade || null, m.odendi == null ? null : toInt(m.odendi));
   }
   if (Array.isArray(data.kasaKapsamDisi) && !skip.has("kasaKapsamDisi")) {
     conn.prepare(`DELETE FROM kasa_kapsam_disi`).run();
@@ -1164,7 +1172,7 @@ function populateAll(conn, data, skip = new Set()) {
 
   const nextId = typeof data.nextId === "number"
     ? data.nextId
-    : maxIdAcross([data.customers, data.dealers, data.services, data.stock, data.partSales, data.payments, data.kalipDefs, data.partStock, data.partStockLog, data.uretimFormlari, data.yedekParcaSatislar, data.giderler, data.giderTanimlari, data.tedarikciler, data.uretimPartileri, data.kasaHesaplari, data.hesapHareketleri, data.cekler, data.kasaKapsamDisi, data.malzemeler, data.vergiDonemleri]) + 1;
+    : maxIdAcross([data.customers, data.dealers, data.services, data.stock, data.partSales, data.payments, data.kalipDefs, data.partStock, data.partStockLog, data.uretimFormlari, data.yedekParcaSatislar, data.giderler, data.giderTanimlari, data.tedarikciler, data.uretimPartileri, data.kasaHesaplari, data.hesapHareketleri, data.cekler, data.kasaKapsamDisi, data.malzemeler, data.vergiDonemleri, data.ortaklar]) + 1;
   conn.prepare(`INSERT INTO meta (key, value) VALUES ('nextId', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(String(nextId));
 }
 
@@ -1228,6 +1236,7 @@ function applyColumnMigrations(conn) {
   ensureColumns(conn, "hesap_hareketleri", HAREKET_YON_COLUMN);
   ensureColumns(conn, "hesap_hareketleri", HAREKET_DOVIZ_COLUMNS);
   ensureColumns(conn, "hesap_hareketleri", HAREKET_TEDARIKCI_COLUMN);
+  ensureColumns(conn, "hesap_hareketleri", HAREKET_ORTAK_CARI_COLUMNS); // spec 0168
   ensureColumns(conn, "cekler", CEKLER_0049_COLUMNS);
   ensureColumns(conn, "customer_kaliplar", KALIPLAR_URETIM_COLUMNS);
   ensureColumns(conn, "yedek_parca_satis", YEDEK_PARCA_COLUMNS);
@@ -1832,6 +1841,8 @@ function readBlobFromDb() {
 
   const calisanlarRow = db.prepare(`SELECT value FROM meta WHERE key = 'calisanlar'`).get();
   const calisanlar = calisanlarRow ? parseJsonCol(calisanlarRow.value, []) : [];
+  const ortaklarRow = db.prepare(`SELECT value FROM meta WHERE key = 'ortaklar'`).get(); // spec 0168
+  const ortaklar = ortaklarRow ? parseJsonCol(ortaklarRow.value, []) : [];
 
   // ── Gider kaydı (spec 0001) ──
   const giderTurleriRow = db.prepare(`SELECT value FROM meta WHERE key = 'giderTurleri'`).get();
@@ -1884,7 +1895,7 @@ function readBlobFromDb() {
   // Spec 0078 C4: boş deletedAt blob'a yazılmaz (sunucu karşılaştırması null ile yokluğu ayırır).
   const kasaHesaplari = db.prepare(`SELECT * FROM kasa_hesaplari`).all().map(({ kapali, deletedAt, ...rest }) => ({ ...rest, kapali: toBool(kapali), ...bosOlmayan({ deletedAt }) }));
   // Spec 0151 C4/2: `yon` yalnız doluyken gövdeye (düzeltmesiz hareketin gövdesi spec öncesiyle birebir, AC-24).
-  const hesapHareketleri = db.prepare(`SELECT * FROM hesap_hareketleri`).all().map(({ tamKapatir, deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId, ...rest }) => ({ ...rest, tamKapatir: toBool(tamKapatir), ...bosOlmayan({ deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId }) }));
+  const hesapHareketleri = db.prepare(`SELECT * FROM hesap_hareketleri`).all().map(({ tamKapatir, deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId, ortakCariId, vade, odendi, ...rest }) => ({ ...rest, tamKapatir: toBool(tamKapatir), ...bosOlmayan({ deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId, ortakCariId, vade }), ...(odendi == null ? {} : { odendi: toBool(odendi) }) }));
   const kasaKapsamDisi = db.prepare(`SELECT * FROM kasa_kapsam_disi`).all();
   // Spec 0049: boş kalan yeni alanlar blob'a hiç yazılmaz; eski (bağlı) çek kaydı okununca 0040'taki şekliyle aynı kalır
   // (sunucunun kayıt karşılaştırması null ile yokluğu ayırır).
@@ -1911,7 +1922,7 @@ function readBlobFromDb() {
   }));
 
   return {
-    customers, dealers, stock, kalipDefs, partTypeDefs, calisanlar, standardModels, customModels, factory,
+    customers, dealers, stock, kalipDefs, partTypeDefs, calisanlar, ortaklar, standardModels, customModels, factory,
     services, notes, parts, partSales, payments, gorusmeler, dosyalar, teklifler, appSettings, nextId,
     partStock, partStockLog, faturalar, uretimFormlari, yedekParcaSatislar,
     giderler, giderTanimlari, giderTurleri, tedarikciler, uretimPartileri, kasaHesaplari, hesapHareketleri, cekler, kasaKapsamDisi,

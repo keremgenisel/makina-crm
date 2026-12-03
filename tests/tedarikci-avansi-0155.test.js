@@ -272,10 +272,10 @@ describe("Spec 0155: kaynak taramaları", () => {
   });
   it("AC-41 (C6): tedarikciId dört noktada; okuma boş değeri gövdeye yazmaz", () => {
     const db = yorumsuz("electron/db.cjs");
-    expect(db).toMatch(/karsiParaBirimi TEXT, tedarikciId INTEGER\n\);/);
+    expect(db).toMatch(/karsiParaBirimi TEXT, tedarikciId INTEGER(, ortakCariId INTEGER, vade TEXT, odendi INTEGER)?\n\);/ /* spec 0168 ile */);
     expect(db).toMatch(/ensureColumns\(conn, "hesap_hareketleri", HAREKET_TEDARIKCI_COLUMN\)/);
-    expect(db).toMatch(/karsiParaBirimi, tedarikciId\)\n\s+VALUES/);
-    expect(db).toMatch(/bosOlmayan\(\{ deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId \}\)/);
+    expect(db).toMatch(/karsiParaBirimi, tedarikciId(, ortakCariId, vade, odendi)?\)\n\s+VALUES/);
+    expect(db).toMatch(/bosOlmayan\(\{ deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId(, ortakCariId, vade)? \}\)/ /* spec 0168 ile */);
   });
   it("AC-57 / C2/2: açık avans tek okuyucudan; ekranlarda tedarikçi avansı toplanmaz", () => {
     for (const f of dosyalar("src/components")) {

@@ -36,8 +36,8 @@ export const tahsilatHesapKapisi = (izinler, perdeIndi) => !perdeIndi && makeCan
 // Spec 0052 R11: Kasa ekranının eylemleri. Spec 0098 R13/2 (C5): iki ayrı küme. `KASA_EYLEM_IDLERI` Kasa akordeonuna YERLEŞİMİ
 // belirler (0066 AC-12'nin eşitliği korunur); `KASA_ETKISIZ_IDLERI` "Kasa sekmesi olmayanda etkisiz" ipucusunun kapsamıdır ve
 // tahsilat hesabı ona girmez (Kasa'sız kullanıcıda işe yarayan kutudur).
-export const KASA_EYLEM_IDLERI = new Set(["kasa_hesap", "virman", "avans", TAHSILAT_HESAP_ID]);
-export const KASA_ETKISIZ_IDLERI = new Set(["kasa_hesap", "virman", "avans"]);
+export const KASA_EYLEM_IDLERI = new Set(["kasa_hesap", "virman", "avans", "ortak_cari", TAHSILAT_HESAP_ID]); // spec 0168 R25
+export const KASA_ETKISIZ_IDLERI = new Set(["kasa_hesap", "virman", "avans", "ortak_cari"]);
 export const KASA_ETKISIZ_IPUCU = "Kasa sekmesi olmayan kullanıcıda bu eylemler kullanılmaz.";
 
 export function parseTabPerms(permissions) {
@@ -268,7 +268,8 @@ export const GIDER_ACTION_GROUPS = [
   { grup: "Hesaplar ve hareketler", items: [
     { id: "kasa_hesap", label: "Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme" }, // spec 0058 R9
     { id: "virman",     label: "Hesaplar arası virman" },
-    { id: "avans",      label: "Çalışana avans ver ve sil" },
+    { id: "avans",      label: "Avans ver ve sil (çalışan ve tedarikçi)" }, // spec 0168 R25/2
+    { id: "ortak_cari", label: "Ortak cari hareketi ve temettü gir, düzenle ve sil" }, // spec 0168 R25
   ]},
 ];
 

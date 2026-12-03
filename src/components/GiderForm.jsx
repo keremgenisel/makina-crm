@@ -15,6 +15,7 @@ import { CIRO_YONTEMI } from "../lib/cek";
 import { OdemeGirisi, mahsupKilitliHatasi } from "./gider/OdemeGirisi";
 import { DavranisRozeti, tl2, OdemeSatirlari, STOPAJ_KDV_NOTU, STOPAJ_AYRI_KALEM_NOTU, TEVKIFAT_AYRI_KALEM_NOTU, TEVKIFAT_KDV_DAHIL_NOTU, TEVKIFAT_ALT_SINIR_NOTU, KisitAlani, KapsamAlani, EkOdemeSatirlari, hedefAdi, hedefBasligi, cokHedefliMi, tutarMetni } from "./gider/GiderAlanlari";
 import { Segment, HataMetni, Ipucu, KartBolum, UyariSeridi } from "./tasarim";
+import { ORTAK_CARI_METIN } from "../lib/ortakCari";
 
 // Gider kalemi formu (spec 0001 R1, R5, R6, R14, R18, R20, R21; plan K14, K18, K19, K24, K25, K29, K38).
 // Tek form: ekle ve düzenle. Tür davranışı alanları açar: kira → brüt/net yön, stopaj, hesap özeti;
@@ -359,6 +360,8 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
             {/* Spec 0074 R24, C2: SGK bu kaleme girmez; aylık SGK kendi türündeki kalemle girilir ve ödenir (çift sayım yok). */}
             <div data-testid="personel-sgk-notu">{PERSONEL_SGK_NOTU}</div>
           </div>
+          {/* Spec 0168 R18, Karar 42: ortağa ödenen huzur hakkı personel giderine girer (temettü değildir). */}
+          <div data-testid="huzur-hakki-ipucu" style={{ marginBottom: 12 }}><Ipucu>{ORTAK_CARI_METIN.huzurHakkiIpucu}</Ipucu></div>
           <Field label="Çalışan *">
             <Select value={form.calisanId} onChange={e => calisanSec(e.target.value)}>
               <option value="">Çalışan seçin</option>

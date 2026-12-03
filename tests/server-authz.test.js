@@ -1837,7 +1837,7 @@ describe("Spec 0138: dış işlem bölümü sunucuda yok", () => {
   it("AC-32: BLOB_SECTIONS, SECTION_GROUP ve BOLUM_SEKMELERI dış işlemi tanımaz; gövdedeki bölüm değişen sayılmaz", () => {
     const sa = require("../electron/serverAuth.cjs");
     expect(sa.BLOB_SECTIONS).not.toContain("disIslemler");
-    expect(sa.BLOB_SECTIONS).toHaveLength(34); // spec 0167 ile: vergiDonemleri
+    expect(sa.BLOB_SECTIONS).toHaveLength(35); // spec 0167 ile: vergiDonemleri; spec 0168 ile: ortaklar
     expect(sa.degisenBolumler({ parts: [] }, { parts: [], disIslemler: [{ id: 1, ad: "X" }] })).toEqual([]);
     const ayarsiz = JSON.stringify({ tabs: ["gider"] });
     expect(yazmaYetkisiVar(ayarsiz, "user", sa.degisenBolumler({}, { disIslemler: [{ id: 1 }] }), {}, {}).ok).toBe(true);
@@ -1960,5 +1960,35 @@ describe("Spec 0167: Kâr ve Vergi sunucu kapısı", () => {
     expect(BLOB_SECTIONS).toContain("vergiDonemleri");
     expect(SECTION_GROUP.vergiDonemleri).toBe("giderActions");
     expect(BOLUM_SEKMELERI.vergiDonemleri).toEqual(["karvergi"]);
+  });
+});
+
+// ── Spec 0168 R25, Karar 40 (AC-30, AC-41 sunucu): ortak cari hareketi ve temettü stopajı `ortak_cari` izni ve Kasa sekmesiyle;
+// ortak listesi Ayarlar sekmesiyle. Hareketin yazımı (ekleme, düzenleme, silme) tek eşlemeden (hareketIzni).
+describe("Spec 0168: ortak cari sunucu kapısı", () => {
+  const izin = (ids, tabs = ["dashboard", "gider", "finance", "kasa"]) => JSON.stringify({ tabs, giderActions: ids, customerActions: [] });
+  const oc = { id: 980, tur: "ortakCari", tarih: "2026-11-10", tutar: 5000, yon: "cikan", ortakCariId: 71, hesapId: 51 };
+  const st = { id: 981, tur: "temettuStopaji", tarih: "2026-11-10", tutar: 900, ortakCariId: 71, hesapId: null, odendi: false, vade: "2026-12-26", kaynak: "temettu:1" };
+  const ok = (eski, yeni, perms) => eylemDenetimi({ hesapHareketleri: eski }, { hesapHareketleri: yeni }, perms, "user").ok;
+  it("AC-30: ortak_cari + Kasa sekmesiyle eklenir, düzenlenir, silinir; izinsiz ya da Kasa'sız reddedilir", () => {
+    for (const m of [oc, st]) {
+      expect(ok([], [m], izin(["ortak_cari"])), m.tur).toBe(true);
+      expect(ok([m], [{ ...m, tutar: 6000 }], izin(["ortak_cari"])), m.tur).toBe(true);
+      expect(ok([m], [{ ...m, deletedAt: "2026-11-11T00:00:00Z" }], izin(["ortak_cari"])), m.tur).toBe(true);
+      expect(ok([], [m], izin(["avans", "gider_odeme"])), m.tur).toBe(false);
+      expect(ok([], [m], izin(["ortak_cari"], ["dashboard", "gider", "finance"])), m.tur).toBe(false);
+    }
+  });
+  it("Karar 40 / C9: ortaklar bölümü Ayarlar sekmesiyle yazılır", () => {
+    const db = { ortaklar: [] }, yeni = { ortaklar: [{ id: 71, ad: "Ali" }] };
+    const yaz = (p) => { const d = degisenBolumler(db, yeni); const y = yazmaYetkisiVar(p, "user", d, db, yeni); return y.ok && eylemDenetimi(db, yeni, p, "user").ok; };
+    expect(yaz(JSON.stringify({ tabs: ["settings"] }))).toBe(true);
+    expect(yaz(JSON.stringify({ tabs: ["kasa", "gider", "finance"] }))).toBe(false);
+    expect(BLOB_SECTIONS).toContain("ortaklar");
+    expect(SECTION_GROUP.ortaklar).toBe("settings");
+    expect(BOLUM_SEKMELERI.ortaklar).toEqual(["settings"]);
+  });
+  it("AC-61: ortaklar bölümünü göndermeyen eski istemcinin gövdesi bölümü değişmiş saymaz", () => {
+    expect(degisenBolumler({ ortaklar: [{ id: 71, ad: "Ali" }] }, { customers: [] })).not.toContain("ortaklar");
   });
 });

@@ -1156,6 +1156,22 @@ function Gider155() {
     kasaHesaplari={V155.HESAP} kasaYetki hesapHareketleri={h} setHesapHareketleri={setH} rates={{ usd: 41, eur: 45 }} ratesErr={false} cekler={[]} setCekler={bos} payments={[]}
     satisVerisi={{ customers: [], services: [], partSales: [], payments: [], teklifler: [], dealers: [], yedekParcaSatislar: [] }} factory={{ name: "Altuntaş Makina" }} />;
 }
+// Spec 0168: ortaklar cari hesabı. Üç ortak (biri hareketsiz), TL ve USD hareket, hesapsız hareket, temettü ve ödenmemiş stopajı.
+const ORTAK168 = [{ id: 71, ad: "Ali Ortak", payOrani: 60 }, { id: 72, ad: "Veli Ortak", payOrani: 40 }, { id: 73, ad: "Hareketsiz Ortak" }];
+const HESAP168 = [{ id: 1, ad: "Ziraat", tur: "banka", paraBirimi: "TRY", acilisBakiyesi: 250000, acilisTarihi: "2026-01-01", kapali: false },
+  { id: 2, ad: "Dolar", tur: "banka", paraBirimi: "USD", acilisBakiyesi: 5000, acilisTarihi: "2026-01-01", kapali: false }];
+const HAREKET168 = [
+  { id: 1681, tur: "ortakCari", tarih: "2026-10-02", tutar: 50000, yon: "giren", ortakCariId: 71, hesapId: 1, aciklama: "Sermaye avansı" },
+  { id: 1682, tur: "ortakCari", tarih: "2026-10-15", tutar: 12000, yon: "cikan", ortakCariId: 71, hesapId: 1, aciklama: "Şahsi çekiş" },
+  { id: 1683, tur: "ortakCari", tarih: "2026-10-20", tutar: 4100, dovizTutar: 100, kur: 41, paraBirimi: "USD", yon: "giren", ortakCariId: 71, hesapId: 2 },
+  { id: 1684, tur: "ortakCari", tarih: "2026-11-05", tutar: 3000, yon: "cikan", ortakCariId: 72, hesapId: null },
+  { id: 1685, tur: "ortakCari", tarih: "2026-11-20", tutar: 34000, yon: "cikan", ortakCariId: 72, hesapId: 1, kaynak: "temettu:1680", aciklama: "Temettü · 2025" },
+  { id: 1686, tur: "temettuStopaji", tarih: "2026-11-20", tutar: 6000, ortakCariId: 72, hesapId: null, odendi: false, vade: "2026-12-26", kaynak: "temettu:1680", aciklama: "Temettü · 2025" },
+];
+const VERGI168 = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: null, oran: 20 }], kurum: { genel: 25 }, temettuStopaji: 15 }] };
+const kasa168 = (o = {}) => <Kasa kasaHesaplari={HESAP168} setKasaHesaplari={bos} hesapHareketleri={HAREKET168} setHesapHareketleri={bos} payments={[]} customers={[]}
+  giderler={[]} giderTurleri={[]} tedarikciler={[]} calisanlar={[]} yururlukAy="2026-01" baslangicHesapId={1} serverPermissions={null} showToast={bos}
+  rates={{ usd: 41, eur: 45 }} ratesErr={false} ortaklar={ORTAK168} vergiAyarlari={VERGI168} {...o} />;
 // Spec 0163: kitte yetim kalan parça satırı. Veri tests/fixtures/0163-veri.js (motor ve ekran testleriyle aynı).
 function Maliyet0163() {
   return <MakinaMaliyeti aktifKullanici="kerem" giderler={[]} giderTurleri={[]} setGiderTurleri={bos} tedarikciler={[]} stock={[]} customers={[]}
@@ -1748,6 +1764,18 @@ const EKRANLAR = {
   // Spec 0156 C10: sayfalama kalktığı için "giderler-0062-ekstre-sayfa2" silindi.
   "ekstre-0156-kapali": [ekstre156(), []],
   "kasa-0155-tedarikci-avans": [kasa155(), ["kaydir:Tedarikçi avansları"]],
+  // Spec 0168: Kasa › Ortak carileri, hareket formu, temettü penceresi, stopaj işareti, ekstre, boş durum.
+  "kasa-0168-ortak": [kasa168(), ["kaydir:Ortak carileri"]],
+  "kasa-0168-ortak-bos": [kasa168({ ortaklar: [], hesapHareketleri: [] }), ["kaydir:Ortak carileri"]],
+  "kasa-0168-ortak-form": [kasa168(), ["etiket:Ali Ortak hareket gir"]],
+  "kasa-0168-temettu": [kasa168(), ["Temettü Dağıt", "doldur:Dağıtılacak toplam brüt=100.000", "dugme:Pay oranına göre öner"]],
+  "kasa-0168-stopaj-ode": [kasa168(), ["etiket:Veli Ortak stopajı ödendi"]],
+  "kasa-0168-ekstre": [kasa168(), ["etiket:Ali Ortak ekstre"]],
+  "kasa-0168-hareket-listesi": [kasa168(), []],
+  "ayarlar-ortaklar-0168": [ayarlar("ortaklar", { ortaklar: ORTAK168, hesapHareketleri: HAREKET168 }), []],
+  "ayarlar-ortaklar-0168-bos": [ayarlar("ortaklar"), []],
+  "ayarlar-ortaklar-0168-uyari": [ayarlar("ortaklar", { ortaklar: [{ id: 71, ad: "Ali Ortak", payOrani: 60 }, { id: 72, ad: "Veli Ortak", payOrani: 30 }] }), []],
+  "ayarlar-vergi-0168": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VERGI168 } }), []],
   "kasa-0155-avans-formu": [kasa155(), ["dugme:Tedarikçi Avansı Ver", "sec:Tedarikçi=11", "sec:Avans hesabı=2", "doldur:Avans tutarı=500"]],
   "kasa-0155-geri-odeme": [kasa155(), ["dugme:Geri ödeme gir"]],
   "kasa-0155-ekstre": [<Gider155 />, ["Tedarikler ve Ekstre", "satirbaslik:Demir Bant>Ekstre", "etiket:18/09/2026 Avans", "etiket:25/09/2026 Avanstan mahsup"]],

@@ -22,6 +22,8 @@ import { KartBolum, BosDurum, UyariSeridi, HataMetni, Ipucu, Segment } from "./t
 import { hedefEtiketi, cokHedefliMi, taksitAdi, tutarMetni } from "./gider/GiderAlanlari";
 import { CalisanAvanslari, AvansFormu } from "./kasa/CalisanAvanslari";
 import { TedarikciAvanslari, tedarikciAvansIzi } from "./kasa/TedarikciAvanslari";
+import { OrtakCarileri, OrtakCariFormu, ortakCariIzi } from "./kasa/OrtakCarileri";
+import { ORTAK_CARI_TUR, TEMETTU_STOPAJ_TUR, ORTAK_CARI_YON, ORTAK_CARI_METIN, temettuHareketiMi, temettuIslemKimlikleri, TEMETTU_ISLEM_SILME_NOTU } from "../lib/ortakCari";
 import { OdemeKayitPenceresi } from "./gider/OdemeKayitPenceresi";
 import { GiderKasaRaporuDugmesi } from "./rapor/GiderKasaRaporuDugmesi";
 import { CekPortfoyu } from "./cek/CekPortfoyu";
@@ -202,6 +204,8 @@ export const Kasa = ({
   giderler = [], giderTurleri = [], tedarikciler = [], tumTedarikciler = null, serverPermissions = null, showToast = () => {},
   // Spec 0024 B: çalışan avansları (silinmişler dahil, C8) ve ekstre kapsamı için yürürlük ayı.
   calisanlar = [], yururlukAy = null,
+  // Spec 0168: ortaklar listesi ve vergi ayarı (temettü stopaj oranı).
+  ortaklar = [], vergiAyarlari = undefined,
   // Spec 0064 R14, R15: anlık işlemlerde "başkasının kilidinde mi" denetimi için oturumdaki kullanıcı.
   aktifKullanici = "",
   // Spec 0040: çek portföyü görünümü.
@@ -283,6 +287,12 @@ export const Kasa = ({
     }
     // Spec 0155 R1/3, R22/2 (AC-47, AC-64): tedarikçi avansı tedarikçinin adını ve döviz ibaresini yazar.
     if (s.tur === "avans" && m?.tedarikciId != null) return { tur: m.yon === AVANS_YON.GIREN ? "Avans geri ödemesi" : "Tedarikçi avansı", metin: [tedAdi(m.tedarikciId), dovizOdemeIbaresi(m), m.aciklama].filter(Boolean).join(" · ") };
+    // Spec 0168 R24 (AC-14): ortak cari hareketi ortağın adıyla.
+    if (m?.tur === ORTAK_CARI_TUR || m?.tur === TEMETTU_STOPAJ_TUR) {
+      const o = ortaklar.find(x => String(x.id) === String(m.ortakCariId));
+      return { tur: m.tur === TEMETTU_STOPAJ_TUR ? ORTAK_CARI_METIN.stopajTurAdi : m.yon === ORTAK_CARI_YON.GIREN ? ORTAK_CARI_METIN.koydu : ORTAK_CARI_METIN.cekti,
+        metin: [o ? o.ad : "Silinmiş ortak", dovizOdemeIbaresi(m), m.aciklama].filter(Boolean).join(" · ") };
+    }
     if (s.tur === "avans") {
       const c = calisanlar.find(x => String(x.id) === String(m.calisanId));
       return { tur: "Avans", metin: [c ? `${c.ad}${c.deletedAt ? " (silinmiş)" : ""}` : "Silinmiş çalışan", m.aciklama].filter(Boolean).join(" · ") };
@@ -329,6 +339,7 @@ export const Kasa = ({
       if (sat.kaynak === SATIS_KAYNAK.KALIP) return ["part_sale", sat.kayit.id];
       return ["yedek_parca", sat.kayit.id];
     }
+    if (sat?.tur === ORTAK_CARI_TUR || sat?.tur === TEMETTU_STOPAJ_TUR) return ["ortak_cari", sat.ortakCariId]; // spec 0168 C10
     return sat?.tur === "avans" ? (sat.tedarikciId != null ? ["tedarikci", sat.tedarikciId] : ["calisan", sat.calisanId]) : ["gider", sat?.giderId];
   };
   // R16, AC-24: kapatılan hesap yeni harekette seçilemez, geçmişi durur; yeniden açılabilir.
@@ -414,6 +425,7 @@ export const Kasa = ({
   // R21 (Q6): işlem geçmişinde tahsilatta "tür · firma", ödemede tedarikçi ya da tür; avansta çalışan adı yazılmaz.
   const kapsamAdi = (sat) => {
     if (sat.kaynak && sat.kayit) return [sat.turAdi, sat.firma].filter(Boolean).join(" · ");
+    if (sat.tur === ORTAK_CARI_TUR || sat.tur === TEMETTU_STOPAJ_TUR) return ORTAK_CARI_METIN.turAdi; // spec 0168 (adsız iz)
     if (sat.tur === "avans") return sat.tedarikciId != null ? `Tedarikçi avansı · ${tedAdi(sat.tedarikciId)}` : "Avans";
     const k = giderById.get(String(sat.giderId));
     return k ? (tedById.get(String(k.tedarikciId))?.ad || turById.get(String(k.turId))?.ad || "Gider ödemesi") : "Gider ödemesi";
@@ -461,27 +473,30 @@ export const Kasa = ({
   // ── Spec 0073: hareketlerin düzenlenmesi ve silinmesi (R1, R2, R10–R15, R20–R22) ──
   // R13: dört türün bugünkü izni (mahsup ödemeyle aynı); Kasa ekranının kendisi sekme ve önkoşul kapısıdır (App).
   // Spec 0151 R10/2: bakiye düzeltmesi `kasa_hesap` ile (varsayılan ödeme dalına düşmez).
-  const hareketYetkisi = (m) => !!setHesapHareketleri && (m.tur === "virman" ? canDo("virman") : m.tur === "avans" ? canDo("avans") : m.tur === DUZELTME_TUR ? canDo("kasa_hesap") : canDo("gider_odeme"));
+  const hareketYetkisi = (m) => !!setHesapHareketleri && (m.tur === "virman" ? canDo("virman") : m.tur === "avans" ? canDo("avans") : m.tur === DUZELTME_TUR ? canDo("kasa_hesap")
+    : m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR ? canDo("ortak_cari") : canDo("gider_odeme")); // spec 0168 R25
   // R14: anlık silmenin kilit alanı (pencerenin aldığı kilitle aynı kayıt).
-  const hareketKilidi = (m) => (m.tur === "virman" || m.tur === DUZELTME_TUR ? ["kasa_hesap", m.hesapId] : m.tur === "avans" ? (m.tedarikciId != null ? ["tedarikci", m.tedarikciId] : ["calisan", m.calisanId]) : ["gider", m.giderId]);
+  const hareketKilidi = (m) => (m.tur === "virman" || m.tur === DUZELTME_TUR ? ["kasa_hesap", m.hesapId] : m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR ? ["ortak_cari", m.ortakCariId] : m.tur === "avans" ? (m.tedarikciId != null ? ["tedarikci", m.tedarikciId] : ["calisan", m.calisanId]) : ["gider", m.giderId]);
   const hareketDurumu = (m) => hareketDuzenlemeDurumu(m, { giderVar: (id) => giderById.has(String(id)) });
   const [duzenlenecek, setDuzenlenecek] = useState(null); // düzenleme penceresi açık hareket
   const [silinecekHareket, setSilinecekHareket] = useState(null); // onay bekleyen ödeme / avans
   // R14: ödeme ve mahsup penceresi açıkken kalemin `gider` kilidi (Giderler'in ödeme penceresiyle aynı alan).
   const duzenKalemi = duzenlenecek && (duzenlenecek.tur === "odeme" || duzenlenecek.tur === "mahsup") ? giderById.get(String(duzenlenecek.giderId)) || null : null;
   const { lockConflict: odemeKilidi, forceAcquire: odemeKilidiDevral } = useLock("gider", duzenKalemi?.id ?? null);
-  const hareketAdi = (m) => (m.tur === DUZELTME_TUR ? hesapById.get(String(m.hesapId))?.ad || "Silinmiş hesap" : m.tur === "virman" ? `${hesapById.get(String(m.hesapId))?.ad || ""} → ${hesapById.get(String(m.karsiHesapId))?.ad || ""}`
+  const hareketAdi = (m) => (m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR ? ortaklar.find(x => String(x.id) === String(m.ortakCariId))?.ad || "Silinmiş ortak" : m.tur === DUZELTME_TUR ? hesapById.get(String(m.hesapId))?.ad || "Silinmiş hesap" : m.tur === "virman" ? `${hesapById.get(String(m.hesapId))?.ad || ""} → ${hesapById.get(String(m.karsiHesapId))?.ad || ""}`
     : m.tur === "avans" ? (m.tedarikciId != null ? tumTedById.get(String(m.tedarikciId))?.ad || "" : calisanlar.find(c => String(c.id) === String(m.calisanId))?.ad || "")
       : (() => { const k = giderById.get(String(m.giderId)); return k ? k.aciklama || k.calisanAd || "" : ""; })());
   // R21: hesabı (virmanda kaynak hesabı) değişen satır seçili listeden çıkar; bildirim nereye gittiğini söyler.
   const duzenlemeBildirimi = (g, onceki) => {
-    const temel = g.tur === "virman" ? "Virman güncellendi." : g.tur === "avans" ? "Avans güncellendi." : g.tur === "mahsup" ? "Mahsup güncellendi." : "Ödeme güncellendi.";
+    const temel = g.tur === ORTAK_CARI_TUR ? "Ortak cari hareketi güncellendi." : g.tur === "virman" ? "Virman güncellendi." : g.tur === "avans" ? "Avans güncellendi." : g.tur === "mahsup" ? "Mahsup güncellendi." : "Ödeme güncellendi.";
     if (String(g.hesapId ?? "") === String(onceki.hesapId ?? "")) return temel;
     return g.hesapId == null ? `${temel} Hareket hesapsız kaldı.` : `${temel} Hareket “${hesapById.get(String(g.hesapId))?.ad || ""}” hesabına taşındı.`;
   };
   const hareketGuncelle = (g, onceki) => {
     // R14 (Q7, AC-45): virmanın yeni kaynak hesabı başkasının kilidindeyse kayıt reddedilir (eski kaynak pencerede kilitli).
     if (g.tur === "virman" && String(g.hesapId) !== String(onceki.hesapId) && kilitliMi("kasa_hesap", g.hesapId)) return;
+    // Spec 0168 triyaj (bulgu 6, AC-56): ortak cari hareketi yazımı eski ve (değiştiyse) yeni ortağın kilidine bakar.
+    if (g.tur === ORTAK_CARI_TUR && (kilitliMi("ortak_cari", onceki.ortakCariId) || (String(g.ortakCariId) !== String(onceki.ortakCariId) && kilitliMi("ortak_cari", g.ortakCariId)))) return;
     odemeGirisiYaz({ guncellenenler: [g] }, { setHesapHareketleri, setCekler, uid });
     hareketDuzenlemeKaydi({ serverPermissions, guncellenen: g, onceki, ad: hareketAdi(g) });
     setDuzenlenecek(null);
@@ -500,12 +515,18 @@ export const Kasa = ({
       const d = avansSilinebilirMi(m, hesapHareketleri, giderler);
       if (!d.ok) { showToast("Bu avansa mahsup yapılmış; önce mahsupları silin.", "err"); return; }
     }
-    odemeGirisiYaz({ silinenler: [m.id] }, { setHesapHareketleri, setCekler, uid });
+    // Spec 0168 triyaj (bulgu 1a): temettü işleminin net ve stopaj hareketleri birlikte çöpe gider.
+    odemeGirisiYaz({ silinenler: temettuIslemKimlikleri(hesapHareketleri, m) }, { setHesapHareketleri, setCekler, uid });
     // Spec 0151 R10/4 (AC-39, AC-48): düzeltmenin kendi iz adı, bildirimi ve para birimi.
     if (m.tur === DUZELTME_TUR) {
       const h = hesapById.get(String(m.hesapId));
       logAction({ serverPermissions, action: "silindi", entity: "kasa_hareketi", entityId: m.id, entityName: hareketAdi(m), detail: { tutar: m.tutar, yon: m.yon, tarih: m.tarih, paraBirimi: h?.paraBirimi || "TRY" } });
       showToast(`${DUZELTME_TUR_ADI} silindi.`);
+      return;
+    }
+    if (m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR) { // spec 0168 R26
+      logAction({ serverPermissions, action: "silindi", entity: "ortak_cari", entityId: m.id, entityName: hareketAdi(m), detail: ortakCariIzi(m, hareketAdi(m)) });
+      showToast("Ortak cari hareketi silindi.");
       return;
     }
     const k = m.tur === "avans" ? null : giderById.get(String(m.giderId));
@@ -687,6 +708,10 @@ export const Kasa = ({
       <TedarikciAvanslari bugun={bugun} aktifKullanici={aktifKullanici} tedarikciler={tedarikciler} tumTedarikciler={tumTedarikciler} hesapHareketleri={hesapHareketleri} setHesapHareketleri={setHesapHareketleri}
         kasaHesaplari={kasaHesaplari} giderler={giderler} giderTurleri={giderTurleri} yururlukAy={yururlukAy} canDo={canDo} serverPermissions={serverPermissions} showToast={showToast} rates={rates} ratesErr={ratesErr} />
 
+      {/* Spec 0168 R22: Ortak carileri avans bölümlerinin kardeşi. */}
+      <OrtakCarileri bugun={bugun} aktifKullanici={aktifKullanici} ortaklar={ortaklar} hesapHareketleri={hesapHareketleri} setHesapHareketleri={setHesapHareketleri}
+        kasaHesaplari={kasaHesaplari} vergiAyarlari={vergiAyarlari} canDo={canDo} serverPermissions={serverPermissions} showToast={showToast} />
+
       {/* Spec 0083 R6, R7: hesabı belirtilmemiş kayıtlar bloğu (deneme şeridi dahil, sekiz parça, iç sırası aynen) sayfanın
           sonunda, Çalışan avanslarından sonra. Kullanıcı Kasa'ya bakiyeler için gelir; blok bakiye tablosunun önüne geçmez. */}
       {/* Spec 0056 R3 (AC-2, AC-31): deneme dönemi geçici bir hâldir; bitiş ayardan. */}
@@ -694,6 +719,7 @@ export const Kasa = ({
       <UyariSeridi aile="bilgi" testId="hesapsiz-notu">
         {HESAPSIZ_NOTU}
         {hesapsiz.avansAdet > 0 && <> <b>{hesapsiz.avansAdet}</b> avans hesapsız.</>}
+        {hesapsiz.ortakCariAdet > 0 && <span data-testid="hesapsiz-ortak-sayisi"> <b>{hesapsiz.ortakCariAdet}</b> ortak cari hareketi hesapsız.</span>}
       </UyariSeridi>
       {/* Spec 0051 R7, AC-6, AC-18, AC-25: eşik altında kalanlar nedene göre; tarihsiz kayıtlar listede kalır. */}
       {esik && esikBilgisi && (esikBilgisi.gizli.toplam > 0 || esikBilgisi.tarihsiz > 0 || hepsiniGoster) && (
@@ -722,7 +748,7 @@ export const Kasa = ({
             {/* Spec 0151 R4/3 (AC-46): hesabı bulunamayan bakiye düzeltmesi ayrıca sayılır. */}
             {hesapsiz.duzeltmeAdet > 0 && <span data-testid="hesapsiz-duzeltme-sayisi"> · hesabı silinmiş <b>{hesapsiz.duzeltmeAdet}</b> {DUZELTME_TUR_ADI.toLocaleLowerCase("tr-TR")}</span>}</span>
           {/* Spec 0058 R19: ödeme (ve hesapsız avans) listesi; tahsilat listesinin eşi. */}
-          {(hesapsiz.adet + hesapsiz.avansAdet + (hesapsiz.duzeltmeAdet || 0) > 0 || odemeListesiAcik) && <Btn small variant="ghost" onClick={() => setOdemeListesiAcik(a => !a)}>{odemeListesiAcik ? "Ödemeleri gizle" : "Ödemeleri göster"}</Btn>}
+          {(hesapsiz.adet + hesapsiz.avansAdet + (hesapsiz.duzeltmeAdet || 0) + (hesapsiz.ortakCariAdet || 0) > 0 || odemeListesiAcik) && <Btn small variant="ghost" onClick={() => setOdemeListesiAcik(a => !a)}>{odemeListesiAcik ? "Ödemeleri gizle" : "Ödemeleri göster"}</Btn>}
         </div>
         <div data-testid="hesapsiz-tahsilat-satiri" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span>Hesabı belirtilmemiş tahsilatlar: <b>{hesapsizTahsilat.adet}</b></span>
@@ -850,6 +876,8 @@ export const Kasa = ({
       {virmanAcik && <VirmanFormu rates={rates} ratesErr={ratesErr} hesaplar={kasaHesaplari} onKaydet={virmanKaydet} onClose={() => setVirmanAcik(false)} />}
       {/* Spec 0073 C1: düzenleme, o türü ekleyen pencerenin kendisidir (yeni kipi). */}
       {duzenlenecek?.tur === "virman" && <VirmanFormu rates={rates} ratesErr={ratesErr} hesaplar={kasaHesaplari} hareket={duzenlenecek} onKaydet={g => hareketGuncelle(g, duzenlenecek)} onClose={() => setDuzenlenecek(null)} />}
+      {duzenlenecek?.tur === ORTAK_CARI_TUR && <OrtakCariFormu ortaklar={ortaklar} hesaplar={kasaHesaplari} hareket={duzenlenecek} bugun={bugun}
+        onKaydet={g => hareketGuncelle(g, duzenlenecek)} onClose={() => setDuzenlenecek(null)} />}
       {duzenlenecek?.tur === "avans" && <AvansFormu calisanlar={calisanlar} hesaplar={kasaHesaplari} hareket={duzenlenecek} hareketler={hesapHareketleri} giderler={giderler}
         taraf={duzenlenecek.tedarikciId != null ? "tedarikci" : "calisan"} tedarikciler={tumTedarikciler || tedarikciler} rates={rates} ratesErr={ratesErr}
         onKaydet={g => hareketGuncelle(g, duzenlenecek)} onClose={() => setDuzenlenecek(null)} />}
@@ -868,6 +896,11 @@ export const Kasa = ({
         silinecekHareket.tur === DUZELTME_TUR ? (
           <ConfirmDialog title={`${DUZELTME_TUR_ADI} silinsin mi?`}
             message={`${silinecekHareket.tarih ? fmtTR(silinecekHareket.tarih) : "Tarihsiz"} tarihli ${para(silinecekHareket.tutar, hareketPb(silinecekHareket))} ${DUZELTME_TUR_ADI.toLocaleLowerCase("tr-TR")} çöp kutusuna taşınacak; hesabın bakiyesi düzeltmeden önceki hâline döner.`}
+            confirmLabel="Sil" onConfirm={() => hareketSil(silinecekHareket)} onCancel={() => setSilinecekHareket(null)} />
+        ) :
+        (silinecekHareket.tur === ORTAK_CARI_TUR || silinecekHareket.tur === TEMETTU_STOPAJ_TUR) ? (
+          <ConfirmDialog title="Ortak cari hareketi silinsin mi?"
+            message={`${silinecekHareket.tarih ? fmtTR(silinecekHareket.tarih) : "Tarihsiz"} tarihli ${para(silinecekHareket.dovizTutar ?? silinecekHareket.tutar, hareketPb(silinecekHareket))} hareket çöp kutusuna taşınacak; ortağın bakiyesi buna göre yeniden hesaplanır.${temettuHareketiMi(silinecekHareket) ? ` ${TEMETTU_ISLEM_SILME_NOTU}` : ""}`}
             confirmLabel="Sil" onConfirm={() => hareketSil(silinecekHareket)} onCancel={() => setSilinecekHareket(null)} />
         ) :
         <ConfirmDialog title={silinecekHareket.tur === "avans" ? "Avans silinsin mi?" : "Ödeme silinsin mi?"}

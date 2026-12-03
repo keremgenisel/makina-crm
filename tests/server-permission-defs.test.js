@@ -110,7 +110,8 @@ describe("Spec 0066: Gider ve Kasa akordeonlarının ayrımı (R4, R10, R14, R15
       { id: "tahsilat_hesap", label: "Tahsilat hesabını seçme (servis, Extra Kalıp, yedek parça ve makina tahsilatı)" },
       { id: "kasa_hesap", label: "Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme" },
       { id: "virman", label: "Hesaplar arası virman" },
-      { id: "avans", label: "Çalışana avans ver ve sil" },
+      { id: "avans", label: "Avans ver ve sil (çalışan ve tedarikçi)" },
+      { id: "ortak_cari", label: "Ortak cari hareketi ve temettü gir, düzenle ve sil" }, // spec 0168 ile
     ]);
   });
   it("AC-8 / AC-11: tek tanım; ad eşleşmesi ve yeni bayrak yok", () => {

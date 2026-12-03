@@ -17,6 +17,7 @@ import { odemeGirisiYaz } from "../lib/formOdemesi";
 import { logAction, hareketDuzenlemeKaydi } from "../lib/audit";
 import { OdemeHatirlatmaKarti, OdemeHatirlatmaPenceresi } from "./gider/OdemeHatirlatma";
 import { vergiTaksitHatirlatmalari } from "../lib/vergiHatirlatma";
+import { temettuStopajHatirlatmalari } from "../lib/temettuHatirlatma";
 import { musteriKalibiBekliyorMu, extraKalipBekliyorMu, uretimFormHaritasi } from "../lib/musteriDurumu";
 import { stokDurumOzeti, kutuModelleri, kutuAltSatiri, kalanModelMetni, KUTU_ETIKETI, ORTUSME_CUMLESI, STOK_BOS_METNI, DURUM_ADLARI } from "../lib/stokDurumu";
 
@@ -30,7 +31,9 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
   // Spec 0053 R10, R14 (plan Q9): pencerede çek yöntemleri; App yalnız kasa yetkisiyle verir.
   cekler = [], setCekler = null,
   // Spec 0167 R29/2, Karar 41: vergi dönemleri yalnız Kâr ve Vergi yetkisiyle (null = dördüncü sayı ve bölüm yok).
-  vergiDonemleri = null }) => {
+  vergiDonemleri = null,
+  // Spec 0168 R16/2, Karar 41: temettü stopajı (hareketler) yalnız Kasa yetkisiyle (null = beşinci sayı ve bölüm yok).
+  temettuStopajlari = null, ortaklar = [] }) => {
   const canCust = makeCanDo(serverPermissions, "customerActions");
   const canEvrak = makeCanDo(serverPermissions, "evrakActions");
   const [showDebtors, setShowDebtors] = useState(false);
@@ -51,6 +54,8 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
   }, bugunYerel) : null), [giderYetki, giderler, giderTurleri, tedarikciler, giderAyarlari, bugunYerel]);
   const vergiHatirlatma = useMemo(() => (giderYetki && Array.isArray(vergiDonemleri)
     ? vergiTaksitHatirlatmalari(vergiDonemleri, { esikGun: hatirlatmaEsigi(giderAyarlari) }, bugunYerel) : null), [giderYetki, vergiDonemleri, giderAyarlari, bugunYerel]);
+  const temettuHatirlatma = useMemo(() => (giderYetki && Array.isArray(temettuStopajlari)
+    ? temettuStopajHatirlatmalari(temettuStopajlari, ortaklar, { esikGun: hatirlatmaEsigi(giderAyarlari) }, bugunYerel) : null), [giderYetki, temettuStopajlari, ortaklar, giderAyarlari, bugunYerel]);
   // R6, plan H8: Giderler ile aynı işlem geçmişi satırı. Spec 0024 R17: "Ödendi" tutarı kalanla, hesabı son
   // kullanılanla dolu ödeme penceresini açar (taksitli hedefte en yakın açık taksit).
   const giderTurMap = useMemo(() => turHaritasi(giderTurleri), [giderTurleri]);
@@ -404,7 +409,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
       </div>
 
       {/* Ödeme hatırlatıcısı (spec 0003, plan H2): 5 × 2 ızgaranın altında kendi satırında, iki ayrı sayı. */}
-      {hatirlatma && <div style={{ marginBottom: 20 }}><OdemeHatirlatmaKarti sonuc={hatirlatma} kapsam={kapsamHatirlatma} vergi={vergiHatirlatma} onClick={() => setShowHatirlatma(true)} /></div>}
+      {hatirlatma && <div style={{ marginBottom: 20 }}><OdemeHatirlatmaKarti sonuc={hatirlatma} kapsam={kapsamHatirlatma} vergi={vergiHatirlatma} temettu={temettuHatirlatma} onClick={() => setShowHatirlatma(true)} /></div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
         {/* Son Satışlar */}
@@ -630,7 +635,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
 
       {/* Borçlu Firmalar */}
       {showHatirlatma && hatirlatma && (
-        <OdemeHatirlatmaPenceresi sonuc={hatirlatma} kapsam={kapsamHatirlatma} vergi={vergiHatirlatma} odendiYetkisi={canGider("gider_odeme") && !!setHesapHareketleri} onOdendi={hatirlatmaOdendi}
+        <OdemeHatirlatmaPenceresi sonuc={hatirlatma} kapsam={kapsamHatirlatma} vergi={vergiHatirlatma} temettu={temettuHatirlatma} odendiYetkisi={canGider("gider_odeme") && !!setHesapHareketleri} onOdendi={hatirlatmaOdendi}
           onGiderlereGit={onGoGiderHatirlatma ? () => { setShowHatirlatma(false); onGoGiderHatirlatma(); } : null} onClose={() => setShowHatirlatma(false)} />
       )}
       {hatOdemeKalemi && hatKilidi && (

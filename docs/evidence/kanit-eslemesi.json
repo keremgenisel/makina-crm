@@ -11258,6 +11258,12 @@
         "rapor": "docs/evidence/0152-taban-piksel-raporu.json",
         "ekran": "kasa-0152-ziraat-hareketler",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "kasa-0168-hareket-listesi",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R24"
       }
     ],
     "src/components/gider/OdemeKayitPenceresi.jsx": [
@@ -15310,6 +15316,66 @@
         "rapor": "docs/evidence/0167-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi-form",
         "beklenen": "ayni"
+      }
+    ],
+    "src/components/kasa/OrtakCarileri.jsx": [
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "kasa-0168-ortak",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R22"
+      },
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "kasa-0168-ortak-bos",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R27"
+      },
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "kasa-0168-ortak-form",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R6"
+      },
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "kasa-0168-stopaj-ode",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R16"
+      },
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "kasa-0168-ekstre",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R11"
+      }
+    ],
+    "src/components/kasa/TemettuPenceresi.jsx": [
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "kasa-0168-temettu",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R13"
+      }
+    ],
+    "src/components/settings/OrtakManager.jsx": [
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "ayarlar-ortaklar-0168",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R2"
+      },
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "ayarlar-ortaklar-0168-bos",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R2"
+      },
+      {
+        "rapor": "docs/evidence/0168-piksel-raporu.json",
+        "ekran": "ayarlar-ortaklar-0168-uyari",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0168 R4"
       }
     ]
   }

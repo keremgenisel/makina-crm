@@ -217,7 +217,7 @@ describe("Spec 0082: yedek (R7, C5)", () => {
     const once = YEDEK_ANAHTARLARI_ONCE.split(",");
     expect(once).toContain("standartGiderler");
     // Spec 0132 ile (R22, AC-87): yedek malzeme listesini de taşır; iddia (standart gider bölümü yok, öteki küme aynı) korunur.
-    expect(Object.keys(yedek).sort()).toEqual([...once.filter(x => x !== "standartGiderler"), "malzemeler", "vergiDonemleri"].sort()); // spec 0167 ile: vergi dönemleri
+    expect(Object.keys(yedek).sort()).toEqual([...once.filter(x => x !== "standartGiderler"), "malzemeler", "vergiDonemleri", "ortaklar"].sort()); // spec 0168 ile: ortaklar // spec 0167 ile: vergi dönemleri
     expect(yedek.schemaVersion).toBe(3);
   });
   it.each([["tam", null], ["kısmi (yalnız Giderler paketi)", "Giderler"]])("AC-20: standart bölümlü eski yedek %s geri yüklenir; diğer bölümler yüklenir, hata yok, bölüm yok sayılır", async (_, paket) => {

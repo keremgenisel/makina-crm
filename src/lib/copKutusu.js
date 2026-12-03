@@ -5,6 +5,7 @@ import { trLower, fmtTR, fmtCur } from "./utils";
 import { davranisOf, DAVRANIS } from "./gider";
 import { DUZELTME_TUR, DUZELTME_TUR_ADI, hareketParaBirimi } from "./kasa";
 import { dovizOdemeMi, bozdurmaMi } from "./doviz";
+import { ORTAK_CARI_TUR, TEMETTU_STOPAJ_TUR } from "./ortakCari";
 
 // R20: geri alınacak kayıtla aynı adda (Türkçe harf duyarsız) canlı bir kayıt varsa geri alma yapılmaz; neden döner.
 export const geriAlmaAdCakismasi = (kayit, liste = [], tur = "kayıt") => {
@@ -16,18 +17,22 @@ export const geriAlmaAdCakismasi = (kayit, liste = [], tur = "kayıt") => {
 
 // ── Spec 0078 R24: satır etiketleri sabit eşlemeden. Kalem adı, tedarikçi adı, çalışan adı ve çekte keşideci YAZILMAZ
 // (0058 R21 işlem geçmişi kuralı ve 0001 K21 gizliliği). ──
-export const HAREKET_COP_TUR = { odeme: "Ödeme", virman: "Virman", avans: "Avans", mahsup: "Avanstan mahsup", [DUZELTME_TUR]: DUZELTME_TUR_ADI };
+export const HAREKET_COP_TUR = { odeme: "Ödeme", virman: "Virman", avans: "Avans", mahsup: "Avanstan mahsup", [DUZELTME_TUR]: DUZELTME_TUR_ADI,
+  [ORTAK_CARI_TUR]: "Ortak cari hareketi", [TEMETTU_STOPAJ_TUR]: "Temettü stopajı" }; // spec 0168
 // Spec 0151 R8/2 (AC-49): tutar isteğe bağlı para biriminde (döviz hesabın düzeltmesi); parametresiz çağrı bugünkü çıktı (TL).
 // Spec 0152 R15/2 (Karar 14, AC-48): döviz ödemede hesaptan çıkan döviz tutar, bozdurmada çıkan bacak; ikisi de kayıttaki para
 // birimiyle (hesap kalıcı silinmiş olsa da). Öteki hareketlerde çıktı birebir eski.
 // Spec 0155 R20, R20/2 (AC-36): bu madde 0078 R24'ü ve 0058 R21'i tedarikçi AVANSI için açıkça ters çevirir; tedarikçi adı
 // gizlilik kuralı değildir, avans satırı onu yazar (`tedarikciAdi`). Çalışan adı yasağı yerinde; ödeme satırı adsız kalır.
 // R22/2 (AC-47): döviz yüklemi türden bağımsız, döviz avans kendi para biriminde.
-export const hareketCopEtiketi = (h, paraBirimi = "TRY", { tedarikciAdi = null } = {}) => {
+// Spec 0168 C7: ortak cari hareketi ve temettü stopajı çöp satırında ortağın adını yazar (0155'in tedarikçi istisnası emsali;
+// yazdırma ve dışa aktarma çıktısına girmez).
+export const hareketCopEtiketi = (h, paraBirimi = "TRY", { tedarikciAdi = null, ortakAdi = null } = {}) => {
   const doviz = dovizOdemeMi(h);
   const tutar = doviz ? h.dovizTutar : h?.tutar;
   const pb = doviz || bozdurmaMi(h) ? hareketParaBirimi(h, { paraBirimi }) : paraBirimi || "TRY";
-  const ad = h?.tur === "avans" && h.tedarikciId != null && tedarikciAdi ? [tedarikciAdi] : [];
+  const ad = h?.tur === "avans" && h.tedarikciId != null && tedarikciAdi ? [tedarikciAdi]
+    : (h?.tur === ORTAK_CARI_TUR || h?.tur === TEMETTU_STOPAJ_TUR) && ortakAdi ? [ortakAdi] : [];
   return [...ad, h?.tarih ? fmtTR(h.tarih) : "Tarihsiz", fmtCur(Number(tutar) || 0, pb)].join(" · ");
 };
 export const cekCopEtiketi = (c) => `${c?.banka || "—"} · ${c?.no || "—"}`;

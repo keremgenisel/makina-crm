@@ -16,9 +16,12 @@ import { Rozet } from "./DonemRaporu";
 // onKalemdeGoster(kalem) yalnız tedarikçi ekstresinde verilir (R14, R16).
 
 // Spec 0156 C9/2: penceredeki kullanıcı metinlerinin tek bloğu.
-export const ISLEM_AD = { borc: "Borç doğdu", odeme: "Ödeme", maas: "Maaş", mahsup: "Avanstan mahsup", avans: "Avans", geriOdeme: "Avans geri ödemesi" }; // spec 0155 R15/4
+export const ISLEM_AD = { borc: "Borç doğdu", odeme: "Ödeme", maas: "Maaş", mahsup: "Avanstan mahsup", avans: "Avans", geriOdeme: "Avans geri ödemesi", // spec 0155 R15/4
+  ortakGiren: "Ortak para koydu", ortakCikan: "Ortak para çekti", temettu: "Temettü" }; // spec 0168 R11, Karar 38
 export const EKSTRE_METIN = Object.freeze({
-  baslikTedarikci: "Tedarikçi Ekstresi", baslikCalisan: "Çalışan Ekstresi", kapat: "Kapat", silinmis: "Silinmiş",
+  baslikTedarikci: "Tedarikçi Ekstresi", baslikCalisan: "Çalışan Ekstresi", baslikOrtak: "Ortak Cari Ekstresi", bosOrtak: "Bu ortağın cari hareketi yok.",
+  ipucuOrtak: "Bakiye: artı ortağın şirketten alacağı, eksi ortağın şirkete borcu. Para birimleri ayrı izlenir; kur farkı muhasebede hesaplanır. Temettü satırında yalnız net tutar bakiyeye girer.",
+  temettuBrut: "Brüt temettü", temettuStopaj: "Kesilen stopaj", temettuNet: "Ortağa ödenen net", kapat: "Kapat", silinmis: "Silinmiş",
   baslangic: "Başlangıç", bitis: "Bitiş", devir: "Devreden bakiye", goc: "Eski kayıttan aktarıldı",
   sutunTarih: "Tarih", sutunIslem: "İşlem", sutunAciklama: "Açıklama", sutunTutar: "Tutar", sutunBakiye: "Bakiye", sutunNetBakiye: "Net bakiye",
   netEtkisiz: "net etkisiz", acikAvans: "Açık avans", kalanBorc: "Kalan borç", calisanaBorc: "Çalışana borcumuz", calisandanAlacak: "Çalışandan alacağımız",
@@ -46,7 +49,7 @@ const para = (k) => tl2(tl(k));
 const yuzde = (oran) => `%${oran}`; // R2/4: kisitliRozetMetni'nin biçimi
 const izgara = { display: "grid", gridTemplateColumns: "90px 130px minmax(0, 1fr) 120px 130px 150px", gap: 10, alignItems: "center" }; // R9/2
 const IZGARA_MIN = 860;
-const TIKLANAN = new Set(["borc", "maas", "odeme", "mahsup", "avans", "geriOdeme"]);
+const TIKLANAN = new Set(["borc", "maas", "odeme", "mahsup", "avans", "geriOdeme", "ortakGiren", "ortakCikan", "temettu"]);
 const durdur = (e) => e.stopPropagation(); // R1/5: satırın içindeki düğmeler ayrıntıyı tetiklemez
 
 // Ayrıntının satırları: [{ etiket, deger, isaret?, ibare?, kapanis? }]. Tutarı sıfır olan satır listeye girmez (R3/2).
@@ -77,6 +80,9 @@ export const EkstrePenceresi = ({ baslik, tur, silinmis = false, hesapla, hesapA
   const kimlik = useId();
   const e = hesapla(aralik);
   const calisan = tur === "calisan";
+  // Spec 0168 R11/2: ortak cari ekstresi satırları kendi para biriminde; bakiye para birimi başına (motor yürütür).
+  const ortak = tur === "ortak";
+  const paraS = (k, s) => (ortak ? paraMetni(tl(k), s?.paraBirimi || "TRY") : para(k));
   const degis = (anahtar) => setAcik(a => { const y = new Set(a); if (y.has(anahtar)) y.delete(anahtar); else y.add(anahtar); return y; });
   const hesapSatiri = (id) => { const ad = id == null || id === "" ? "" : hesapAdi(id); return ad ? { etiket: M.hesap, deger: ad } : null; }; // R5/3, R5/4
 
@@ -96,6 +102,10 @@ export const EkstrePenceresi = ({ baslik, tur, silinmis = false, hesapla, hesapA
   // R1/3, R5, R6: satır türünün ayrıntısı; boş liste = tıklanmaz.
   const ayrinti = (s) => {
     const k = s.kalem, m = s.hareket;
+    if (ortak) return { bilgi: [{ etiket: M.tarih, deger: fmtTR(m.tarih) }, hesapSatiri(m.hesapId),
+      s.temettu && { etiket: M.temettuBrut, deger: paraS(s.temettu.brutK, s) }, s.temettu && { etiket: M.temettuStopaj, deger: paraS(s.temettu.stopajK, s) },
+      s.temettu && { etiket: M.temettuNet, deger: paraS(s.temettu.netK, s) },
+      m.kur && { etiket: M.odemeKuru, deger: kurSatiriMetni(m.paraBirimi, m.kur) }, m.aciklama && { etiket: M.aciklama, deger: m.aciklama }].filter(Boolean) };
     if (s.tur === "borc") return borcAyrintisi(s);
     if (s.tur === "maas") {
       const r = s.kirilim;
@@ -127,12 +137,14 @@ export const EkstrePenceresi = ({ baslik, tur, silinmis = false, hesapla, hesapA
   const dovizEki = (s) => (s.tur === "borc" && s.kalem && dovizKalemMi(s.kalem) ? kalemDovizMetni(s.kalem, s.tutarK)
     : s.tur === "odeme" && s.hareket?.dovizTutar != null && s.kalem && hedefDovizKipi(s.kalem, s.hareket.taksitId) ? paraMetni(s.hareket.dovizTutar, s.hareket.paraBirimi)
       : (s.tur === "avans" || s.tur === "geriOdeme") && s.hareket?.dovizTutar != null ? paraMetni(s.hareket.dovizTutar, s.hareket.paraBirimi) : "");
-  const etki = (s) => (s.tur === "mahsup" ? <span style={{ color: "var(--n500, #64748b)" }}>{para(s.tutarK)}<div style={{ fontSize: 11 }}>{M.netEtkisiz}</div></span>
+  const etki = (s) => (ortak ? <span style={{ color: s.etkiK < 0 ? "var(--red700, #b91c1c)" : "var(--grn700, #15803d)" }}>{s.etkiK < 0 ? "−" : "+"}{paraS(Math.abs(s.etkiK), s)}</span>
+    : s.tur === "mahsup" ? <span style={{ color: "var(--n500, #64748b)" }}>{para(s.tutarK)}<div style={{ fontSize: 11 }}>{M.netEtkisiz}</div></span>
     : <span style={{ color: s.etkiK < 0 ? "var(--grn700, #15803d)" : "var(--red700, #b91c1c)" }}>{s.etkiK < 0 ? "−" : "+"}{para(Math.abs(s.etkiK))}
       {dovizEki(s) && <div data-testid="ekstre-doviz-tutari" style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>{dovizEki(s)}</div>}</span>);
   // Spec 0155 R15/3, R15/5 (AC-29, AC-53): tedarikçi ekstresi avansı varken iki yönlüdür (net bakiye, iki etiket, açık avans).
   const avansli = !calisan && Array.isArray(e.acikAvans);
-  const bakiyeEtiketi = calisan
+  const ortakBakiye = (kv) => (kv.bakiyeK === 0 ? "bakiye yok" : kv.bakiyeK > 0 ? `Ortağın şirketten alacağı ${paraMetni(tl(kv.bakiyeK), kv.paraBirimi)}` : `Ortağın şirkete borcu ${paraMetni(tl(-kv.bakiyeK), kv.paraBirimi)}`);
+  const bakiyeEtiketi = ortak ? ((e.bakiyeler || []).length ? e.bakiyeler.map(ortakBakiye).join(" · ") : "bakiye yok") : calisan
     ? (e.bakiyeK >= 0 ? `${M.calisanaBorc} ${para(e.bakiyeK)}` : `${M.calisandanAlacak} ${para(-e.bakiyeK)}`)
     : avansli ? (e.bakiyeK >= 0 ? `${M.tedarikciyeBorc} ${para(e.bakiyeK)}` : `${M.tedarikcidenAlacak} ${para(-e.bakiyeK)}`)
       : `${M.kalanBorc} ${para(e.bakiyeK)}`;
@@ -173,7 +185,7 @@ export const EkstrePenceresi = ({ baslik, tur, silinmis = false, hesapla, hesapA
   );
 
   return (
-    <Modal title={calisan ? M.baslikCalisan : M.baslikTedarikci} onClose={onClose} wide maxWidth={1080} footer={<Btn variant="ghost" onClick={onClose}>{M.kapat}</Btn>}>
+    <Modal title={ortak ? M.baslikOrtak : calisan ? M.baslikCalisan : M.baslikTedarikci} onClose={onClose} wide maxWidth={1080} footer={<Btn variant="ghost" onClick={onClose}>{M.kapat}</Btn>}>
       <div data-testid="ekstre-penceresi">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
           <div>
@@ -189,14 +201,19 @@ export const EkstrePenceresi = ({ baslik, tur, silinmis = false, hesapla, hesapA
             <div style={{ width: 150 }}><Field label={M.bitis}><Input type="date" value={aralik.bit} onChange={ev => setAralik(a => ({ ...a, bit: ev.target.value }))} /></Field></div>
           </div>
         </div>
-        {e.satirlar.length === 0 && e.devirK == null ? (
-          <BosDurum testId="bos-ekstre" baslik={M.bosBaslik} metin={calisan ? M.bosCalisan : M.bosTedarikci} />
+        {e.satirlar.length === 0 && e.devirK == null && !(e.devirler || []).length ? (
+          <BosDurum testId="bos-ekstre" baslik={M.bosBaslik} metin={ortak ? M.bosOrtak : calisan ? M.bosCalisan : M.bosTedarikci} />
         ) : (
           <div style={{ overflowX: "auto" }}>
             <div style={{ minWidth: IZGARA_MIN }}>
               <div style={{ ...izgara, fontSize: 11.5, fontWeight: 700, color: "var(--n500, #64748b)", padding: "0 0 6px", borderBottom: "1px solid var(--n200, #e2e8f0)" }}>
                 <span>{M.sutunTarih}</span><span>{M.sutunIslem}</span><span>{M.sutunAciklama}</span><span style={{ textAlign: "right" }}>{M.sutunTutar}</span><span style={{ textAlign: "right" }}>{calisan || avansli ? M.sutunNetBakiye : M.sutunBakiye}</span><span />
               </div>
+              {ortak && (e.devirler || []).length > 0 && (
+                <div data-testid="ekstre-devir" style={{ ...izgara, fontSize: 13, padding: "7px 0", borderTop: "1px solid var(--n150, #f1f5f9)", color: "var(--n600, #475569)" }}>
+                  <span>{fmtTR(aralik.bas)}</span><span>{M.devir}</span><span /><span /><b style={{ textAlign: "right" }}>{e.devirler.map(d => paraMetni(tl(d.bakiyeK), d.paraBirimi)).join(" · ")}</b><span />
+                </div>
+              )}
               {e.devirK != null && (
                 <div data-testid="ekstre-devir" style={{ ...izgara, fontSize: 13, padding: "7px 0", borderTop: "1px solid var(--n150, #f1f5f9)", color: "var(--n600, #475569)" }}>
                   <span>{fmtTR(aralik.bas)}</span><span>{M.devir}</span><span /><span /><b style={{ textAlign: "right" }}>{para(e.devirK)}</b><span />
@@ -219,7 +236,7 @@ export const EkstrePenceresi = ({ baslik, tur, silinmis = false, hesapla, hesapA
                         <span><span id={`${kimlik}${s.anahtar}-i`}>{ISLEM_AD[s.tur] || s.tur}</span>{s.goc && <div style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>{M.goc}</div>}</span>
                         <span id={`${kimlik}${s.anahtar}-a`} style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={aciklama(s)}>{aciklama(s)}</span>
                         <span id={`${kimlik}${s.anahtar}-u`} style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{etki(s)}</span>
-                        <b id={`${kimlik}${s.anahtar}-b`} style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{para(s.bakiyeK)}</b>
+                        <b id={`${kimlik}${s.anahtar}-b`} style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{paraS(s.bakiyeK, s)}</b>
                       </div>
                       <span data-testid="ekstre-satir-eylem" style={{ textAlign: "right" }} onClick={durdur} onKeyDown={durdur}>
                         {(s.tur === "avans" || s.tur === "geriOdeme") && onAvansSil && <Btn small variant="danger" onClick={() => onAvansSil(s.hareket)} title={M.avansSil}><Icon name="trash" size={12} /></Btn>}
@@ -233,7 +250,7 @@ export const EkstrePenceresi = ({ baslik, tur, silinmis = false, hesapla, hesapA
             </div>
           </div>
         )}
-        <Ipucu>{calisan ? M.ipucuCalisan : avansli ? M.ipucuTedarikciAvans : M.ipucuTedarikci}</Ipucu>
+        <Ipucu>{ortak ? M.ipucuOrtak : calisan ? M.ipucuCalisan : avansli ? M.ipucuTedarikciAvans : M.ipucuTedarikci}</Ipucu>
       </div>
     </Modal>
   );

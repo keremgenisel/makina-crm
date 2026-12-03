@@ -2,15 +2,15 @@ import { useState } from "react";
 import { Btn, Field, Input, Icon, ConfirmDialog } from "../ui";
 import { KartBolum, HataMetni, Ipucu, BosDurum } from "../tasarim";
 import { gunMetni } from "../../lib/gecerlilik";
-import { vergiTablolari, vergiAyariYaz, tabloDogrula, KURUM_ALANLARI } from "../../lib/karVergi";
+import { vergiTablolari, vergiAyariYaz, tabloDogrula, KURUM_ALANLARI, TEMETTU_STOPAJ_ETIKETI } from "../../lib/karVergi";
 
 // Spec 0167 R1–R7 (AC-1–AC-8): Ayarlar › Firma › Vergi Ayarları. Tarihli oran tabloları `appSettings.vergiAyarlari`'na yazılır;
 // boşalınca `undefined` (anahtar silinmez, 0091 ve 0161 dersi). Uygulama hazır oran getirmez (R5). Şahıs tarifesi dilim üst sınırı
 // ve oranı, kurum (Ltd ve A.Ş. aynı tablo, R3) kazanç türüne göre oranlar ve asgari vergi oranı. Eylem izni yok; kilit `ayar:vergi`.
 export const VERGI_AYAR_IPUCU = "Oranlar muhasebeden alınır ve buraya girilir; uygulama hazır oran getirmez. Bir dönem, bitiş ayının son gününde geçerli tabloyu kullanır. Limited ve Anonim şirket aynı kurum oranlarını okur.";
-const bosForm = () => ({ haricFrom: null, from: "", sahis: [{ ustSinir: "", oran: "" }], kurum: { genel: "", ihracat: "", uretim: "", asgari: "" } });
+const bosForm = () => ({ haricFrom: null, from: "", sahis: [{ ustSinir: "", oran: "" }], kurum: { genel: "", ihracat: "", uretim: "", asgari: "" }, temettuStopaji: "" });
 const formOf = (t) => ({ haricFrom: t.from, from: t.from, sahis: [...t.sahis.map(d => ({ ustSinir: d.ustSinir ?? "", oran: d.oran ?? "" })), { ustSinir: "", oran: "" }],
-  kurum: Object.fromEntries(KURUM_ALANLARI.map(a => [a.id, t.kurum?.[a.id] ?? ""])) });
+  kurum: Object.fromEntries(KURUM_ALANLARI.map(a => [a.id, t.kurum?.[a.id] ?? ""])), temettuStopaji: t.temettuStopaji ?? "" });
 const yuzde = (v) => (v == null || v === "" ? "—" : `%${String(v).replace(".", ",")}`);
 const sayiMetni = (v) => (v == null ? "üstü" : new Intl.NumberFormat("tr-TR").format(v));
 
@@ -51,6 +51,7 @@ export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
           <div style={{ fontSize: 12.5, color: "var(--n600, #475569)" }}>
             Kurum: {KURUM_ALANLARI.map(a => `${a.ad} ${yuzde(t.kurum?.[a.id])}`).join(" · ")}
           </div>
+          <div data-testid="vergi-temettu-orani" style={{ fontSize: 12.5, color: "var(--n600, #475569)" }}>{TEMETTU_STOPAJ_ETIKETI}: {yuzde(t.temettuStopaji)}</div>
         </div>
       ))}
       {form ? (
@@ -84,6 +85,13 @@ export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
                 <HataMetni>{hata?.[`kurum.${a.id}`]}</HataMetni>
               </Field>
             ))}
+          </div>
+          {/* Spec 0168 Karar 34: temettü stopajı oranı aynı tarihli tabloda (hazır oran yok). */}
+          <div style={{ width: 240, marginTop: 10 }}>
+            <Field label={`${TEMETTU_STOPAJ_ETIKETI} (%)`}>
+              <Input aria-label={`${TEMETTU_STOPAJ_ETIKETI} (%)`} value={form.temettuStopaji} onChange={e => setForm(p => ({ ...p, temettuStopaji: e.target.value }))} />
+              <HataMetni>{hata?.temettuStopaji}</HataMetni>
+            </Field>
           </div>
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 10 }}>
             <Btn variant="ghost" onClick={() => { setForm(null); setHata(null); }}>Vazgeç</Btn>

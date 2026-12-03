@@ -43,7 +43,9 @@ export const MERGE_KEYS = ["customers", "teklifler", "partSales", "services", "p
   // Spec 0132 C5 (AC-59): malzeme kataloğu; bu PC'de eklenen malzeme yeniden yüklemede kaybolmasın.
   "malzemeler",
   // Spec 0167 C7: vergi dönemleri (Kâr ve Vergi).
-  "vergiDonemleri"];
+  "vergiDonemleri",
+  // Spec 0168 Karar 44: ortaklar listesi; hareketin ortakCariId'si yeniden atanır.
+  "ortaklar"];
 
 // Spec 0077 R30 (S3): bölümün kimlik alanı. Özel makina modelinin kimliği adıdır (custom_models.model), `id` yoktur;
 // yeniden kimliklendirilmez (aynı ad aynı modeldir). Diğer bölümler `id`.
@@ -190,6 +192,8 @@ export function buildMergePlan(myData, serverData, { bilinenLogIdleri = null, ta
     ...(h.cekId != null ? { cekId: remapRef(maps.cekler, h.cekId) } : {}),
     // Spec 0155 C11 (AC-42): tedarikçi avansı ve mahsubu tedarikçiye kimlikle bağlı.
     ...(h.tedarikciId != null ? { tedarikciId: remapRef(maps.tedarikciler, h.tedarikciId) } : {}),
+    // Spec 0168 Karar 44: ortak cari hareketi ve temettü stopajı ortağa kimlikle bağlı.
+    ...(h.ortakCariId != null ? { ortakCariId: remapRef(maps.ortaklar, h.ortakCariId) } : {}),
   }));
   // Spec 0040: çek, tahsilata kimlikle bağlı.
   // Spec 0049: bağsız çekte paymentId null kalır; bağsız alınan çekin müşterisi, verilen çekin banka hesabı ve alacaklısı
