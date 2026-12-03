@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulamada (plan onaylandı 2026-12-03, `specs/0164-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `bbead1a9`; plan `specs/done/0164-uygulama-plani.md`) |
 | **Revizyon** | 2 (2026-12-03 QA turu) |
 | **Sahip** | Analist yazdı; geliştirme: Claude |
 | **Onaylayan** | Takım Yöneticisi |
@@ -392,10 +392,10 @@ Bütün ölçümler `4b10d8dd` (v3.65.0) üzerinde yapıldı.
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 2 + plan turu | QA turu 29 bulgu; plan turu Karar 30–38 |
+| **Düzeltme turu sayısı** | 1 | Triyaj 2026-12-03 |
+| **Bulgu gerçek/gürültü oranı** | 3 / 1 | Kanıt eşlemesi (R17/2), Excel içe aktarması (R7), R12/5 testi düzeltildi; dördüncü bulgunun metni kesik geldi, uygulanmadı |
+| **Regresyon sayısı** | 0 | Altı eski test yeni seçenek ve sütunlar yüzünden beklendiği gibi güncellendi ("spec 0164 ile") |
+| **Kaçan hata** | 0 | |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** Kaydı alan alan değil yayarak birleştiren her yazım yolu (burada Excel içe aktarması) işaret alanlarının tek yazıcısından geçmeli; aksi hâlde tip değişince işaret pasif kalır ve tip geri dönünce kimse seçmeden yeniden etkinleşir.

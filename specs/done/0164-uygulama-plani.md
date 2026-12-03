@@ -1,7 +1,7 @@
 # 0164 uygulama planı: Yatırım teşvik belgeli satışta KDV istisnası
 
-Spec: `specs/0164-yatirim-tesvik-kdv-istisnasi.md` (revizyon 2 + plan turu Karar 30–38). Taban: `4b10d8dd` (v3.65.0).
-Takım Yöneticisi 2026-12-03'te planı ve bütün önerileri onayladı.
+Spec: `specs/done/0164-yatirim-tesvik-kdv-istisnasi.md` (revizyon 2 + plan turu Karar 30–38). Taban: `4b10d8dd` (v3.65.0).
+Takım Yöneticisi 2026-12-03'te planı ve bütün önerileri onayladı. Tamamlandı: commit `bbead1a9`.
 
 ## 1. Dosyalar
 

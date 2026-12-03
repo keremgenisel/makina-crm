@@ -359,12 +359,12 @@ describe("Spec 0164: kaynak taramaları (AC-54, AC-67, AC-69, C3, C8, C12, X3)",
 });
 
 describe("Spec 0164 triyaj", () => {
-  it("bulgu 1 / C14: R17/2'nin nötr uyarısı SatisTevkifatAlani.jsx altında iki 'degisti' kaydıyla; raporda fark var", () => {
+  // Kapanışta (spec done) iki kayıt 'ayni'ye çevrildi ve taban raporuna bağlandı (spec 0011 AC-11c); fark önce/sonra raporunda kalır.
+  it("bulgu 1 / C14: R17/2'nin nötr uyarısı SatisTevkifatAlani.jsx altında taban raporuna 'ayni' bağlı; önce/sonra raporunda fark var", () => {
     const es = JSON.parse(oku("docs/evidence/kanit-eslemesi.json")).dosyalar["src/components/SatisTevkifatAlani.jsx"];
     const rapor = JSON.parse(oku("docs/evidence/0164-piksel-raporu.json"));
     for (const e of ["kalip-formu-0079-kart-uyari", "kalip-formu-0114-kart-uyari"]) {
-      expect(es.find(k => k.ekran === e && k.rapor === "docs/evidence/0164-piksel-raporu.json"), e)
-        .toMatchObject({ beklenen: "degisti", onay: "Takım Yöneticisi · 2026-12-03 · spec 0164 R17/2" });
+      expect(es.find(k => k.ekran === e && k.rapor === "docs/evidence/0164-taban-piksel-raporu.json"), e).toMatchObject({ beklenen: "ayni" });
       for (const t of ["aydinlik", "karanlik"]) expect(rapor.find(r => r.ad === `${e}-${t}.png`).piksel, `${e} ${t}`).toBeGreaterThan(0);
     }
     expect(rapor.find(r => r.ad === "kalip-formu-0164-kart-ihrac-aydinlik.png").piksel).toBeGreaterThan(0); // R17/3, eşleme dışı

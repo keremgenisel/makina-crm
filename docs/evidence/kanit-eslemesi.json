@@ -12576,16 +12576,14 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0164-piksel-raporu.json",
+        "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
         "ekran": "kalip-formu-0079-kart-uyari",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0164 R17/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0164-piksel-raporu.json",
+        "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
         "ekran": "kalip-formu-0114-kart-uyari",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0164 R17/2"
+        "beklenen": "ayni"
       }
     ],
     "src/components/gider/StopajDonemleri.jsx": [
