@@ -3503,6 +3503,18 @@
         "rapor": "docs/evidence/0150-taban-piksel-raporu.json",
         "ekran": "katalog-parca-0125-suzgec",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "ayarlar-company",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 R1"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "ayarlar-gidertur",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 R19"
       }
     ],
     "src/components/gider/DonemRaporu.jsx": [
@@ -5785,6 +5797,18 @@
         "rapor": "docs/evidence/0088-taban-piksel-raporu.json",
         "ekran": "gider-tur-sil-rol",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "ayarlar-gidertur",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 R19"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "ayarlar-gidertur-0167",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 R19"
       }
     ],
     "src/components/settings/BagliBilgisayarlar.jsx": [
@@ -5934,6 +5958,12 @@
         "rapor": "docs/evidence/0138-taban-piksel-raporu.json",
         "ekran": "ayarlar-backup-paketler-gidersiz",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "ayarlar-backup-paketler",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 C7"
       }
     ],
     "src/components/settings/SettingsCompany.jsx": [
@@ -5979,6 +6009,12 @@
         "rapor": "docs/evidence/0166-taban-piksel-raporu.json",
         "ekran": "ayarlar-company-0166-sil",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "ayarlar-company",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 R1"
       }
     ],
     "src/components/settings/SettingsDanger.jsx": [
@@ -15207,6 +15243,92 @@
         "rapor": "docs/evidence/0164-taban-piksel-raporu.json",
         "ekran": "musteri-detay-0164-borc",
         "beklenen": "ayni"
+      }
+    ],
+    "src/components/karvergi/KarVergi.jsx": [
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 R31"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167-bos",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-28"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167-donmus",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-67"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167-tursuz",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-42"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167-yeni",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-9"
+      }
+    ],
+    "src/components/karvergi/KarZararTablosu.jsx": [
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 R13"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167-oransiz",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-37"
+      }
+    ],
+    "src/components/karvergi/VergiBlogu.jsx": [
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 R21"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167-kurum",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-33"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "karvergi-0167-oransiz",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-37"
+      }
+    ],
+    "src/components/settings/SettingsVergi.jsx": [
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "ayarlar-vergi",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-4"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "ayarlar-vergi-dolu",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-1"
+      },
+      {
+        "rapor": "docs/evidence/0167-piksel-raporu.json",
+        "ekran": "ayarlar-vergi-form",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-03 · spec 0167 AC-2"
       }
     ]
   }

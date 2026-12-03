@@ -274,7 +274,7 @@ Alanın altında küçük gri açıklama. Boş içerikte çizilmez.
 ## Menü grubu (spec 0043)
 
 Kenar çubuğunda bir **grup, aynı soruyu cevaplayan en az üç ekran biriktiğinde açılır.** İki ekranlık grup
-bir satır kazandırır ve zorlama durur. İlk ve bugün tek uygulaması "Mali İşler"dir (Finans, Giderler, Kasa).
+bir satır kazandırır ve zorlama durur. İlk ve bugün tek uygulaması "Mali İşler"dir (Finans, Giderler, Kasa; spec 0088 ile Makina Maliyeti, spec 0167 ile Kâr ve Vergi).
 
 - Grup tanımı `src/lib/menuGruplari.js` `MENU_GRUPLARI`'ndadır; satır düzeni saf `menuSatirlari` üretir.
   Grup yalnız çizim katmanıdır: sekmelerin adı, kimliği ve yetkisi değişmez, grubun kendi izni yoktur.

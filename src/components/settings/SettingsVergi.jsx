@@ -1,0 +1,100 @@
+import { useState } from "react";
+import { Btn, Field, Input, Icon, ConfirmDialog } from "../ui";
+import { KartBolum, HataMetni, Ipucu, BosDurum } from "../tasarim";
+import { gunMetni } from "../../lib/gecerlilik";
+import { vergiTablolari, vergiAyariYaz, tabloDogrula, KURUM_ALANLARI } from "../../lib/karVergi";
+
+// Spec 0167 R1–R7 (AC-1–AC-8): Ayarlar › Firma › Vergi Ayarları. Tarihli oran tabloları `appSettings.vergiAyarlari`'na yazılır;
+// boşalınca `undefined` (anahtar silinmez, 0091 ve 0161 dersi). Uygulama hazır oran getirmez (R5). Şahıs tarifesi dilim üst sınırı
+// ve oranı, kurum (Ltd ve A.Ş. aynı tablo, R3) kazanç türüne göre oranlar ve asgari vergi oranı. Eylem izni yok; kilit `ayar:vergi`.
+export const VERGI_AYAR_IPUCU = "Oranlar muhasebeden alınır ve buraya girilir; uygulama hazır oran getirmez. Bir dönem, bitiş ayının son gününde geçerli tabloyu kullanır. Limited ve Anonim şirket aynı kurum oranlarını okur.";
+const bosForm = () => ({ haricFrom: null, from: "", sahis: [{ ustSinir: "", oran: "" }], kurum: { genel: "", ihracat: "", uretim: "", asgari: "" } });
+const formOf = (t) => ({ haricFrom: t.from, from: t.from, sahis: [...t.sahis.map(d => ({ ustSinir: d.ustSinir ?? "", oran: d.oran ?? "" })), { ustSinir: "", oran: "" }],
+  kurum: Object.fromEntries(KURUM_ALANLARI.map(a => [a.id, t.kurum?.[a.id] ?? ""])) });
+const yuzde = (v) => (v == null || v === "" ? "—" : `%${String(v).replace(".", ",")}`);
+const sayiMetni = (v) => (v == null ? "üstü" : new Intl.NumberFormat("tr-TR").format(v));
+
+export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
+  const tablolar = vergiTablolari(appSettings?.vergiAyarlari);
+  const [form, setForm] = useState(null);
+  const [hata, setHata] = useState(null);
+  const [silinecek, setSilinecek] = useState(null);
+  const kaydet = () => {
+    const v = tabloDogrula(form, tablolar, form.haricFrom);
+    if (v.hata) { setHata(v.hata); return; }
+    const yeni = vergiAyariYaz(appSettings?.vergiAyarlari, { haricFrom: form.haricFrom, tablo: v.tablo });
+    setAppSettings?.(p => ({ ...(p || {}), vergiAyarlari: yeni }));
+    setForm(null); setHata(null);
+    flash?.("ok", "Vergi oranı tablosu kaydedildi.");
+  };
+  const sil = () => {
+    const yeni = vergiAyariYaz(appSettings?.vergiAyarlari, { haricFrom: silinecek.from });
+    setAppSettings?.(p => ({ ...(p || {}), vergiAyarlari: yeni }));
+    setSilinecek(null);
+    flash?.("ok", "Vergi oranı tablosu silindi.");
+  };
+  const dilim = (i, k, v) => setForm(p => ({ ...p, sahis: p.sahis.map((d, j) => (j === i ? { ...d, [k]: v } : d)) }));
+  return (
+    <KartBolum title="Vergi Ayarları" icon="vergi" testId="vergi-ayarlari">
+      <div data-testid="vergi-ayar-ipucu"><Ipucu>{VERGI_AYAR_IPUCU}</Ipucu></div>
+      {tablolar.length === 0 && !form && <BosDurum testId="bos-vergi-tablo" baslik="Oran tablosu girilmedi." metin="Tablo girilmeden vergi hesaplanmaz." />}
+      {tablolar.slice().reverse().map(t => (
+        <div key={t.from} data-testid="vergi-tablosu" style={{ border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, padding: 12, marginTop: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <strong style={{ flex: 1 }}>{gunMetni(t.from)} tarihinden itibaren</strong>
+            <Btn small variant="ghost" aria-label={`${gunMetni(t.from)} tablosunu düzenle`} onClick={() => { setForm(formOf(t)); setHata(null); }}><Icon name="edit" size={13} /> Düzenle</Btn>
+            <Btn small variant="ghost" aria-label={`${gunMetni(t.from)} tablosunu sil`} onClick={() => setSilinecek(t)}><Icon name="trash" size={13} /> Sil</Btn>
+          </div>
+          <div style={{ fontSize: 12.5, marginTop: 6, color: "var(--n600, #475569)" }}>
+            Şahıs tarifesi: {t.sahis.length ? t.sahis.map(d => `${sayiMetni(d.ustSinir)} → ${yuzde(d.oran)}`).join(" · ") : "girilmedi"}
+          </div>
+          <div style={{ fontSize: 12.5, color: "var(--n600, #475569)" }}>
+            Kurum: {KURUM_ALANLARI.map(a => `${a.ad} ${yuzde(t.kurum?.[a.id])}`).join(" · ")}
+          </div>
+        </div>
+      ))}
+      {form ? (
+        <div data-testid="vergi-tablo-formu" style={{ marginTop: 12, padding: 12, border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8 }}>
+          <div style={{ maxWidth: 200 }}>
+            <Field label="Geçerlilik Başlangıcı">
+              <Input type="date" value={form.from} onChange={e => setForm(p => ({ ...p, from: e.target.value }))} />
+              <HataMetni>{hata?.from}</HataMetni>
+            </Field>
+          </div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--n500, #64748b)", margin: "10px 0 6px" }}>ŞAHIS TARİFESİ (gelir vergisi)</div>
+          {form.sahis.map((d, i) => (
+            <div key={i} data-testid="vergi-dilim" style={{ display: "grid", gridTemplateColumns: "200px 140px", gap: 10 }}>
+              <Field label={`${i + 1}. dilim üst sınırı (TL)`}>
+                <Input value={d.ustSinir} onChange={e => dilim(i, "ustSinir", e.target.value)} placeholder="Son dilimde boş" />
+                <HataMetni>{hata?.[`sahis.${i}.ustSinir`]}</HataMetni>
+              </Field>
+              <Field label={`${i + 1}. dilim oranı (%)`}>
+                <Input value={d.oran} onChange={e => dilim(i, "oran", e.target.value)} />
+                <HataMetni>{hata?.[`sahis.${i}.oran`]}</HataMetni>
+              </Field>
+            </div>
+          ))}
+          <HataMetni>{hata?.sahis}</HataMetni>
+          <Btn small variant="ghost" onClick={() => setForm(p => ({ ...p, sahis: [...p.sahis, { ustSinir: "", oran: "" }] }))}><Icon name="plus" size={13} /> Dilim Ekle</Btn>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--n500, #64748b)", margin: "12px 0 6px" }}>KURUM (Limited ve Anonim şirket)</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
+            {KURUM_ALANLARI.map(a => (
+              <Field key={a.id} label={`${a.ad} (%)`}>
+                <Input value={form.kurum[a.id]} onChange={e => setForm(p => ({ ...p, kurum: { ...p.kurum, [a.id]: e.target.value } }))} />
+                <HataMetni>{hata?.[`kurum.${a.id}`]}</HataMetni>
+              </Field>
+            ))}
+          </div>
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 10 }}>
+            <Btn variant="ghost" onClick={() => { setForm(null); setHata(null); }}>Vazgeç</Btn>
+            <Btn onClick={kaydet} testId="vergi-tablo-kaydet"><Icon name="check" size={14} /> Kaydet</Btn>
+          </div>
+        </div>
+      ) : (
+        <div style={{ marginTop: 12 }}><Btn variant="ghost" onClick={() => { setForm(bosForm()); setHata(null); }}><Icon name="plus" size={14} /> Oran Tablosu Ekle</Btn></div>
+      )}
+      {silinecek && <ConfirmDialog title="Oran tablosu silinsin mi?" message={`${gunMetni(silinecek.from)} tablosu silinecek; açık dönemler bir önceki tabloyla (yoksa tablosuz) hesaplanır. Kapanmış dönemlerin donmuş rakamları değişmez.`}
+        onConfirm={sil} onCancel={() => setSilinecek(null)} />}
+    </KartBolum>
+  );
+};

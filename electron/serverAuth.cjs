@@ -25,6 +25,8 @@ const BLOB_SECTIONS = [
   "kasaKapsamDisi",
   // Malzeme kataloğu (spec 0132)
   "malzemeler",
+  // Kâr ve Vergi dönemleri (spec 0167)
+  "vergiDonemleri",
 ];
 
 // Her veri bölümü hangi izin grubuna bağlı. Gruplar src/lib/permissions.js ile aynı:
@@ -64,6 +66,7 @@ const SECTION_GROUP = {
   giderTurleri: "giderActions",
   tedarikciler: "giderActions",
   uretimPartileri: "giderActions",
+  vergiDonemleri: "giderActions", // spec 0167 C7, Karar 41: yeni eylem izni yok, gider_tanim
   // Spec 0024 C6/Q7: hesaplar ve hareketler gider izin boyutunda; kendi eylem kimlikleri (kasa_hesap, gider_odeme, virman).
   kasaHesaplari: "giderActions",
   hesapHareketleri: "giderActions",
@@ -77,7 +80,7 @@ const IZIN_GRUPLARI = ["customerActions", "dealerActions", "evrakActions", "stoc
 // Gider bölümleri (spec 0001 C6 kural 3 + plan K6): bu uygulamanın "tabs tanımsız = serbest" kuralının
 // TEK istisnası. Sekme listesi tanımsız (veya izin gövdesi hiç olmayan) user rolü gider bölümlerini
 // YAZAMAZ; arayüzde de gider sekmesi yalnız açıkça verildiğinde görünür.
-const GIDER_BOLUMLERI = new Set(["giderler", "giderTanimlari", "giderTurleri", "tedarikciler", "uretimPartileri", "kasaHesaplari", "hesapHareketleri", "kasaKapsamDisi"]);
+const GIDER_BOLUMLERI = new Set(["giderler", "giderTanimlari", "giderTurleri", "tedarikciler", "uretimPartileri", "kasaHesaplari", "hesapHareketleri", "kasaKapsamDisi", "vergiDonemleri"]);
 
 // ── Sekme (tabs) düzeyi yazma kısıtı ────────────────────────────────────────────
 // REGRESYON: arayüzün "Kullanıcı Ekle" formu izin gövdesine YALNIZ {tabs:[...]} yazıyordu.
@@ -151,6 +154,8 @@ const BOLUM_SEKMELERI = {
   // `stock` bölümündeki partiId alanıdır, bu bölüme dokunmaz; bu yüzden "stock" burada YOKTUR (eklenseydi etkisiz
   // kalırdı: gider bölümü olduğu için gider sekmesi olmayan kullanıcıyı K6 aynası zaten reddeder).
   uretimPartileri:  ["gider", "maliyet"], // spec 0088 R23: parti yönetimi Makina Maliyeti ekranında
+  // Spec 0167 C9: dönem kayıtları yalnız Kâr ve Vergi ekranında yazılır (önkoşul Giderler, SEKME_ON_KOSULLARI).
+  vergiDonemleri:   ["karvergi"],
 };
 
 // appSettings tek bir bölüm ama iki ayrı sahibi var: asıl ayarlar (KDV, otomatik yedek) Ayarlar
@@ -170,6 +175,7 @@ const AYAR_ALAN_SEKMELERI = {
   giderAyarlari:  ["settings"], // Ayarlar > Giderler > Gider Ayarları + Firma Çalışanları varsayılan resmi maliyet
   maliyetAyarlari: ["settings", "maliyet"], // spec 0088 R29: Makina Maliyeti › Hesap Ayarları (dönem, varsayılan adet)
   fiyatAyarlari: ["settings"], // spec 0133 R21, C7/2: Ayarlar › Uygulama › Fiyat Ayarları (varsayılan kâr katı, yuvarlama); açıkça yazıldı, eylem izni yok
+  vergiAyarlari: ["settings"], // spec 0167 C8: Ayarlar › Firma › Vergi Ayarları; eylem izni yok
   cinsSirasi: ["settings"], // spec 0161 R3, C6: Ayarlar › Uygulama › Cins Sıralaması (sipariş listesinin cins öncelik listesi); açıkça yazıldı, eylem izni yok
   uretimdeOlmayanModeller: ["settings"], // spec 0091 C4: Ayarlar > Katalog > Makina Modelleri ("Üretimde"); haritada olmasa da AYAR_VARSAYILAN_SEKMELER aynısını verirdi
 };
@@ -240,7 +246,7 @@ const ON_KOSUL_SEKMELERI = {
 // Spec 0088 C9/2 (plan P1): SEKME düzeyinde önkoşul. `ON_KOSUL_SEKMELERI` bölüme uygulanır; Makina Maliyeti'nin önkoşulu
 // (Giderler) oraya yazılsaydı Ayarlar'ı olup Giderler'i olmayan kullanıcının model düzenlemesi de reddedilirdi. Ham sekme
 // listesi denetimden önce bundan geçer: önkoşulu sağlanmayan sekme yokmuş sayılır (istemcinin gorunurSekmeler kuralının aynası).
-const SEKME_ON_KOSULLARI = { maliyet: ["gider"] };
+const SEKME_ON_KOSULLARI = { maliyet: ["gider"], karvergi: ["gider"] }; // spec 0167 C9: Kâr ve Vergi de Giderler önkoşullu
 const etkinSekmeler = (tabs) => (Array.isArray(tabs) ? tabs.filter(t => (SEKME_ON_KOSULLARI[t] || []).every(o => tabs.includes(o))) : tabs);
 
 function sekmeEngelli(perms, section) {
@@ -564,6 +570,7 @@ const EYLEM_IDLERI = {
   giderTanimlari:   { ekle: "gider_tanim", sil: "gider_tanim" },
   giderTurleri:     { ekle: "gider_tanim", sil: "gider_tanim" },
   uretimPartileri:  { ekle: "gider_tanim", sil: "gider_tanim" },
+  vergiDonemleri:   { ekle: "gider_tanim", sil: "gider_tanim" }, // spec 0167 Karar 41
   tedarikciler:     { ekle: "tedarikci_add", sil: "tedarikci_delete" },
   // Spec 0024 C6/Q7: ödemenin izni hareket bölümünün ekleme ve silmesindedir (kalemin odendi alanında değil).
   kasaHesaplari:    { ekle: "kasa_hesap", sil: "kasa_hesap" },
@@ -594,7 +601,7 @@ const ALAN_IZINLERI = {
 // Spec 0024 B (B3): avans kendi iznine (`avans`) bağlı; mahsup bir gider borcunu kapattığı için `gider_odeme`.
 // Spec 0151 R10/2 (Karar 3): bakiye düzeltmesi hesap yönetimi iznine (`kasa_hesap`) bağlı; varsayılan gider_odeme dalına düşmez.
 function hareketIzni(r) { return r?.tur === "virman" ? "virman" : r?.tur === "avans" ? "avans" : r?.tur === "duzeltme" ? "kasa_hesap" : "gider_odeme"; }
-const KAYIT_DUZENLE_IZINLERI = { kasaHesaplari: () => "kasa_hesap", hesapHareketleri: hareketIzni, kasaKapsamDisi: () => "kasa_hesap" };
+const KAYIT_DUZENLE_IZINLERI = { kasaHesaplari: () => "kasa_hesap", hesapHareketleri: hareketIzni, kasaKapsamDisi: () => "kasa_hesap", vergiDonemleri: () => "gider_tanim" }; // spec 0167 Karar 41
 
 // Spec 0052 triyaj bulgu 1: hesap bakiyesini yalnız Kasa ekranından değiştiren kayıtlar Kasa sekmesi ister (önkoşul
 // Giderler + Finans, ON_KOSUL_SEKMELERI ile aynı). Virman ve avans hareketi ile verilen (kendi) çek eklenemez, silinemez,

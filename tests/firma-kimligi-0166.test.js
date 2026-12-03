@@ -63,7 +63,8 @@ describe("Spec 0166 A: okuma yolu (üç dal, C3, R5/2)", () => {
   it("AC-29: üç dal tek fonksiyonda; ikinci bir seçim kuralı yok (tarama)", () => {
     const m = yorumsuz(oku("src/lib/firmaKimligi.js"));
     expect(m.match(/\.from <= /g)).toHaveLength(1);
-    for (const d of SRC.filter(x => x !== "src/lib/firmaKimligi.js")) expect(yorumsuz(oku(d)), d).not.toMatch(/\.from\s*<=\s*(gun|tarih|d)\b/);
+    // Spec 0167 ile: vergi oran tablosunun seçimi (karVergi.oranTablosuSec) aynı ifadeyle ama başka bir listede çalışır (0167 C3).
+    for (const d of SRC.filter(x => x !== "src/lib/firmaKimligi.js" && x !== "src/lib/karVergi.js")) expect(yorumsuz(oku(d)), d).not.toMatch(/\.from\s*<=\s*(gun|tarih|d)\b/);
   });
   it("AC-6 / AC-50: kayıttaki sıra ne olursa olsun doğru satır; ekran listesi en yeni üstte", () => {
     const ters = kimlikli(FIRMA_TAM, [LTD, SAHIS]);
@@ -261,7 +262,8 @@ describe("Spec 0166 E: kaynak taramaları", () => {
   });
   it("AC-53 / R11/2: şirket türü sabitleri yalnız okuma yolu modülünde ve Ayarlar ekranında; tek gerekçeli istisna utils'in benzer kayıt ekleri", () => {
     const DESEN = /"(ltd|sahis|as)"|'(ltd|sahis|as)'|Limited Şirket|Anonim Şirket|Şahıs işletmesi|SIRKET_TURU\b|vergiRejimi\(/;
-    const IZINLI = new Set(["src/lib/firmaKimligi.js", "src/components/settings/SettingsCompany.jsx"]);
+    // Spec 0167 ile (R19, 0166 Bağımlı spec'ler): Kâr ve Vergi motoru şirket türünün vergi rejimini okuyan tek tüketicidir.
+    const IZINLI = new Set(["src/lib/firmaKimligi.js", "src/components/settings/SettingsCompany.jsx", "src/lib/karVergi.js"]);
     const bulunan = SRC.filter(d => !IZINLI.has(d)).flatMap(d => yorumsuz(oku(d)).split("\n").filter(l => DESEN.test(l)).map(() => d));
     // utils.js FIRMA_EKLERI: mükerrer firma araması için ad eklerinin listesi ("ltd", "as"); şirket türü değil.
     expect(bulunan).toEqual(["src/lib/utils.js"]);

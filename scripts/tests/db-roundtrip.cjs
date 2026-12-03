@@ -1328,6 +1328,42 @@ check("yetim dosya atlandı, geçerli + bayi dosyası korundu", (() => {
   check("spec 0166 C4: firma kaydının unvan alanları yerinde", b.factory.name === "Altuntaş Makina" && b.factory.evrakFirmaAdi === "Altuntaş Makina Sanayi");
 }
 
+// ── Spec 0167: vergi dönemleri ve vergi ayarı (C7, C8, AC-14, AC-51, AC-84) ──
+{
+  const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+  dbmod.writeBlobToDb({ customers: [], appSettings: { kdvRate: 20 } });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0167 AC-51: dönemsiz ve ayarsız gövdede vergiAyarlari anahtarı yok, vergiDonemleri boş", !("vergiAyarlari" in b.appSettings) && esit(b.vergiDonemleri, []));
+  const tam = { id: 801, ad: "2026 Yıllık", tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12",
+    girdiler: { mali: { kkeg: "7.500" }, taksit: { sayi: "2", vadeler: ["2027-03-31", "2027-07-31"] } }, taksitOdemeleri: { t1: "2027-03-30" },
+    kapanis: { kapanisGunu: "2027-01-10", tur: "sahis", karK: 12345, taksitler: [{ id: "t1", sira: 1, vade: "2027-03-31", tutarK: 100 }] } };
+  const sade = { id: 802, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03" };
+  const cop = { id: 803, tur: "gecici", baslangicAy: "2026-04", bitisAy: "2026-06", deletedAt: "2026-10-01T09:00:00.000Z" };
+  const ayar = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 158000, oran: 15 }, { ustSinir: null, oran: 27 }], kurum: { genel: 25 } }] };
+  dbmod.writeBlobToDb({ customers: [], vergiDonemleri: [tam, sade, cop], appSettings: { kdvRate: 20, vergiAyarlari: ayar } });
+  const dbYol = dbmod.getDbPath();
+  dbmod.close();
+  const ham = new Database(dbYol);
+  const r = ham.prepare(`SELECT * FROM vergi_donemleri WHERE id = 802`).get();
+  const ay = ham.prepare(`SELECT vergiAyarlari FROM app_settings WHERE id = 1`).get();
+  ham.close();
+  check("spec 0167 C7: sade dönemin JSON alanları NULL", r && r.girdiler === null && r.taksitOdemeleri === null && r.kapanis === null && r.ad === null);
+  check("spec 0167 C8: vergi ayarı app_settings JSON sütununda", esit(JSON.parse(ay?.vergiAyarlari || "null"), ayar));
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  const sirali = (o) => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+  check("spec 0167 AC-67: dolu dönem (girdiler, işaretler, kapanış) birebir geri gelir", esit(sirali(b.vergiDonemleri.find(d => d.id === 801)), sirali(tam)));
+  check("spec 0167 C7: sade dönemin gövdesinde boş anahtar yok", esit(sirali(b.vergiDonemleri.find(d => d.id === 802)), sirali(sade)));
+  check("spec 0167 AC-14: çöpteki dönemin damgası korunur", b.vergiDonemleri.find(d => d.id === 803)?.deletedAt === cop.deletedAt);
+  check("spec 0167 C8: vergi ayarı birebir döner", esit(b.appSettings.vergiAyarlari, ayar));
+  dbmod.writeBlobToDb({ customers: [], vergiDonemleri: [sade], appSettings: { kdvRate: 20, vergiAyarlari: undefined } });
+  b = dbmod.readBlobFromDb();
+  check("spec 0167 AC-84: boşalan vergi ayarı NULL yazılır, gövdede anahtar yok", !("vergiAyarlari" in b.appSettings));
+  dbmod.writeBlobToDb({ customers: [] });
+  b = dbmod.readBlobFromDb();
+  check("spec 0167 AC-84 (db): bölümü göndermeyen yazım dönem listesini silmez", b.vergiDonemleri.length === 1 && b.vergiDonemleri[0].id === 802);
+}
+
 fs.rmSync(tmpDir, { recursive: true, force: true });
 if (fail) { console.error(`${fail} kontrol BASARISIZ`); process.exit(1); }
 console.log("TUM KONTROLLER GECTI");

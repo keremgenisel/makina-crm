@@ -16,6 +16,7 @@ export const BOLUM_ADLARI = {
   giderTurleri: "Gider Türleri",
   tedarikciler: "Tedarikçiler",
   uretimPartileri: "Üretim Partileri",
+  vergiDonemleri: "Vergi Dönemleri", // spec 0167
   kasaHesaplari: "Kasa ve Banka Hesapları", hesapHareketleri: "Hesap Hareketleri",
   cekler: "Çek Portföyü",
   kasaKapsamDisi: "Kasa İş Listesi (kapsam dışı)",

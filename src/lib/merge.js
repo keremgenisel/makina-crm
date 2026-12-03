@@ -41,7 +41,9 @@ export const MERGE_KEYS = ["customers", "teklifler", "partSales", "services", "p
   // bilinçli olarak YOK (X7: soft-delete taşımıyor, tek mutasyonu düzenleme).
   "dealers", "notes", "stock", "parts", "kalipDefs", "partTypeDefs", "customModels",
   // Spec 0132 C5 (AC-59): malzeme kataloğu; bu PC'de eklenen malzeme yeniden yüklemede kaybolmasın.
-  "malzemeler"];
+  "malzemeler",
+  // Spec 0167 C7: vergi dönemleri (Kâr ve Vergi).
+  "vergiDonemleri"];
 
 // Spec 0077 R30 (S3): bölümün kimlik alanı. Özel makina modelinin kimliği adıdır (custom_models.model), `id` yoktur;
 // yeniden kimliklendirilmez (aynı ad aynı modeldir). Diğer bölümler `id`.

@@ -39,3 +39,9 @@ export const tanimCopEtiketi = (t, turMap) => {
 const HESAP_TUR_COP = { kasa: "Kasa", banka: "Banka", kart: "Kredi kartı" };
 export const hesapCopEtiketi = (h) => `${h?.ad || "—"} · ${HESAP_TUR_COP[h?.tur] || h?.tur || "Hesap"}`;
 
+
+// Spec 0167 C7 (triyaj bulgu 7): vergi döneminin çöp kutusu satırı; tür adı sabiti burada (bileşen dosyası sabit dışa vermez),
+// aralık ay biçiminde ("01.2026 – 12.2026"). Ad çağırandan (karVergi.donemAdi; bu modül karVergi'yi içe almaz).
+export const VERGI_DONEMI_COP_TURU = "Vergi Dönemi";
+const ayMetni = (a) => (/^\d{4}-\d{2}$/.test(a || "") ? `${a.slice(5)}.${a.slice(0, 4)}` : (a || "—"));
+export const vergiDonemiCopEtiketi = (d, ad) => `${ad} · ${ayMetni(d?.baslangicAy)} – ${ayMetni(d?.bitisAy)}`;

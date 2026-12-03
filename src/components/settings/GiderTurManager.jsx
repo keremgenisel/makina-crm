@@ -3,6 +3,7 @@ import { uid, trLower } from "../../lib/utils";
 import { turKullanim } from "../../lib/gider";
 import { MALIYET_ROLU_ETIKET, maliyetRoluOf, rolFarkiUyarisi } from "../../lib/makinaStandartMaliyet";
 import { logAction } from "../../lib/audit";
+import { KZ_ESLEMELERI, KZ_ESLEME_ADLARI, eslemeOnerisi, eslenebilirMi } from "../../lib/karVergi";
 import { Icon, Field, Input, Select, Btn, Modal } from "../ui";
 import { DavranisRozeti, DAVRANIS_AD } from "../gider/GiderAlanlari";
 import { HataMetni, Ipucu, UyariSeridi } from "../tasarim";
@@ -83,6 +84,12 @@ export const GiderTurManager = ({ giderTurleri: tumTurler = [], setGiderTurleri,
     showToast(kullanimda ? "Kayıtlar taşındı, tür çöp kutusuna taşındı." : "Gider türü çöp kutusuna taşındı.");
   };
 
+  // Spec 0167 R19, R20, Karar 35, 36: kâr zarar satırı eşlemesi (maliyet rolünden ayrı kavram). Boşsa tür tabloya girmez;
+  // rolü "ürün ağacından gelir" olan boş türde "Alış" öneri olarak yazılır, kaydedilmez. Personel türü eşlenmez.
+  const eslemeYaz = (t, v) => {
+    setGiderTurleri(p => p.map(x => (x.id === t.id ? (v ? { ...x, karZararSatiri: v } : (({ karZararSatiri: _e, ...r }) => r)(x)) : x)));
+    logAction({ serverPermissions, action: "duzenlendi", entity: "gider_tur", entityId: t.id, entityName: t.ad, detail: { karZararSatiri: v || null } });
+  };
   const siraliTurler = [...giderTurleri].sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   return (
     <div>
@@ -111,7 +118,7 @@ export const GiderTurManager = ({ giderTurleri: tumTurler = [], setGiderTurleri,
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead><tr style={{ background: "var(--n100, #f8fafc)", textAlign: "left", fontSize: 11, color: "var(--n500, #64748b)", textTransform: "uppercase" }}>
-              <th style={{ padding: "9px 14px" }}>Tür adı</th><th style={{ padding: "9px 14px" }}>Davranış</th><th style={{ padding: "9px 14px" }}>Kullanım</th><th />
+              <th style={{ padding: "9px 14px" }}>Tür adı</th><th style={{ padding: "9px 14px" }}>Davranış</th><th style={{ padding: "9px 14px" }}>Kullanım</th><th style={{ padding: "9px 14px" }}>Kâr zarar satırı</th><th />
             </tr></thead>
             <tbody>
               {siraliTurler.map(t => {
@@ -126,6 +133,13 @@ export const GiderTurManager = ({ giderTurleri: tumTurler = [], setGiderTurleri,
                     </td>
                     <td style={{ padding: "10px 14px", color: "var(--n600, #475569)" }}>
                       {kullanimda ? `${k.kalem} kalem${k.cop ? ` (${k.cop}’i çöpte)` : ""}${k.tanim ? ` · ${k.tanim} tanım` : ""}` : "Kullanılmıyor"}
+                    </td>
+                    <td style={{ padding: "8px 14px" }} data-testid="kz-esleme-hucresi">
+                      {!eslenebilirMi(t) ? <span style={{ color: "var(--n500, #64748b)", fontSize: 12 }}>İşçi ücretleri (otomatik)</span> : (
+                        <Select aria-label={`${t.ad} kâr zarar satırı`} value={t.karZararSatiri || ""} disabled={!yonetebilir} onChange={e => eslemeYaz(t, e.target.value)}>
+                          <option value="">{eslemeOnerisi(t) ? `— Seçin (öneri: ${KZ_ESLEME_ADLARI[eslemeOnerisi(t)]}) —` : "— Eşlenmedi —"}</option>
+                          {KZ_ESLEMELERI.map(v => <option key={v} value={v}>{KZ_ESLEME_ADLARI[v]}</option>)}
+                        </Select>)}
                     </td>
                     <td style={{ padding: "8px 14px", textAlign: "right" }}>
                       {yonetebilir && <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>

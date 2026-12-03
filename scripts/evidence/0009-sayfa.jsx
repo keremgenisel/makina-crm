@@ -56,6 +56,9 @@ import * as V160 from "../../tests/fixtures/0160-veri.js";
 import * as V161 from "../../tests/fixtures/0161-veri.js";
 import * as V162 from "../../tests/fixtures/0162-veri.js";
 import * as V163 from "../../tests/fixtures/0163-veri.js";
+import * as V167 from "../../tests/fixtures/0167-veri.js";
+import { KarVergi } from "../../src/components/karvergi/KarVergi";
+import { donemKaynaklari as dk167, donemHesabi as dh167, kapanisGoruntusu as kg167 } from "../../src/lib/karVergi";
 import { MakinaStokTab } from "../../src/components/stock/MakinaStokTab";
 import { EkstrePenceresi as EkstrePenceresi156 } from "../../src/components/gider/EkstrePenceresi";
 import { tedarikciEkstresi as tedarikciEkstresi156, calisanEkstresi as calisanEkstresi156, hesapAdiCoz as hesapAdiCoz156 } from "../../src/lib/kasa";
@@ -474,6 +477,20 @@ function EvrakEkrani({ teklif, katalog }) {
 // Spec 0166: iki kimlik satırlı firma (2020 şahıs, 2027 Ltd).
 const F166 = { name: "Altuntaş Makina", evrakFirmaAdi: "Altuntaş Makina Sanayi", city: "Konya",
   kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Makina Sanayi Ltd. Şti.", tur: "ltd" }] };
+
+// Spec 0167: Kâr ve Vergi. Veri tests/fixtures/0167-veri.js; türler eşlenmiş (muhtelif eşlenmemiş), şahıs 2026, Ltd 2027.
+const T167 = V167.turler.map(t => ({ ...t, ...({ 1: { karZararSatiri: "alis" }, 2: { karZararSatiri: "genelYonetim" }, 4: { karZararSatiri: "genelYonetim" }, 5: { karZararSatiri: "kkeg" }, 6: { karZararSatiri: "finansman" } }[t.id] || {}) }));
+const F167 = { name: "Altuntaş Makina", city: "Konya", kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Makina Sanayi Ltd. Şti.", tur: "ltd" }] };
+const VA167 = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 158000, oran: 15 }, { ustSinir: 330000, oran: 20 }, { ustSinir: 800000, oran: 27 }, { ustSinir: null, oran: 40 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 } }] };
+const D167 = { id: 16701, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { elleSatirlar: { amortisman: "18.000" }, mali: { kkeg: "7.500" }, taksit: { sayi: "2", vadeler: ["2027-03-31", "2027-07-31"] } } };
+const VERI167 = { satisVeri: V167.satisVeri, satisSecenek: V167.satisSecenek, giderler: V167.GIDERLER, turler: T167, tedarikciler: V167.tedarikciler, yururlukAy: "2026-01", hareketler: V167.HAREKETLER };
+const donmus167 = () => { const h = dh167(D167, { kaynak: dk167(D167, VERI167), turler: T167, factory: F167, vergiAyarlari: VA167, donemler: [D167], bugun: "2027-01-10" }); return { ...D167, kapanis: kg167(D167, h, "2027-01-10"), taksitOdemeleri: { t1: "2027-03-30" } }; };
+function KarVergi0167({ donemler = [D167], factory = F167, vergiAyarlari = VA167 }) {
+  const [l, setL] = useState(donemler);
+  return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V167.CUSTOMERS} services={V167.SERVICES} partSales={V167.PART_SALES} payments={[]} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
+    giderler={V167.GIDERLER} giderTurleri={T167} tedarikciler={V167.tedarikciler} stock={[]} hesapHareketleri={V167.HAREKETLER} factory={factory}
+    appSettings={{ kdvRates: V167.KDV, vergiAyarlari, giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos} />;
+}
 const ayarlar = (tab, o = {}) => (
   <Settings initialTab={tab} onInitialTabConsumed={bos} customers={MUSTERILER} services={[]} dealers={DEALERS} stock={[]} setStock={bos} setCustomers={bos}
     setServices={bos} setDealers={bos} version="3.39.0" appSettings={AYAR} setAppSettings={bos} customModels={[]} setCustomModels={bos}
@@ -1897,6 +1914,19 @@ const EKRANLAR = {
   "siparis-0161-cinssiz": [siparis0161({}, V161.cinssiz()), []],
   "siparis-0161-belge": [<SiparisBelgesi0161 />, []],
   "ayarlar-cinssira": [ayarlar("cinssira", { appSettings: { ...AYAR, cinsSirasi: ["Rulman", "Keçe", "Cıvata"] } }), []],
+  // Spec 0167: Kâr ve Vergi ekranı ve Vergi Ayarları.
+  "karvergi-0167": [<KarVergi0167 />, []],
+  "karvergi-0167-bos": [<KarVergi0167 donemler={[]} />, []],
+  "karvergi-0167-donmus": [<KarVergi0167 donemler={[donmus167()]} />, []],
+  "karvergi-0167-oransiz": [<KarVergi0167 vergiAyarlari={undefined} />, []],
+  "karvergi-0167-tursuz": [<KarVergi0167 factory={{ name: "Altuntaş Makina" }} />, []],
+  "karvergi-0167-kurum": [<KarVergi0167 donemler={[{ id: 16702, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { matrahElle: "400.000", kazanc: { genel: "300.000", uretim: "100.000" }, asgariMatrah: "1.500.000" } }]}
+    factory={{ ...F167, kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş A.Ş.", tur: "as" }] }} />, []],
+  "karvergi-0167-yeni": [<KarVergi0167 />, ["Yeni Dönem"]],
+  "ayarlar-vergi": [ayarlar("vergi"), []],
+  "ayarlar-vergi-dolu": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), []],
+  "ayarlar-vergi-form": [ayarlar("vergi"), ["Oran Tablosu Ekle"]],
+  "ayarlar-gidertur-0167": [ayarlar("gidertur", { giderTurleri: [...TURLER.map(t => (t.davranis === "normal" ? { ...t, karZararSatiri: "genelYonetim" } : t)), { id: 77, ad: "Hammadde alımı", davranis: "normal", maliyetRolu: "urunAgaci" }] }), []],
   "ayarlar-cinssira-bos": [ayarlar("cinssira"), []],
   "kilit-cins-sira": [ayarlar("cinssira"), []],
   "maliyet-0163-yetim": [<Maliyet0163 />, ["dugme:SWP140_DSC", "dugme:AK_TEK"]],

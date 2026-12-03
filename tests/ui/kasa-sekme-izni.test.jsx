@@ -88,9 +88,9 @@ describe("Spec 0052: izin ekranı", () => {
     yonetici();
     await waitFor(() => expect(screen.getByText("ali")).toBeTruthy());
     // Spec 0088 ile: ALL_TABS'e Makina Maliyeti eklendi (on dört sekme).
-    expect(ALL_TABS).toHaveLength(14);
-    expect(within(satir("ali")).getByText("4 / 14")).toBeTruthy();
-    expect(within(satir("veli")).getByText("3 / 14")).toBeTruthy();
+    expect(ALL_TABS).toHaveLength(15); // spec 0167 ile: Kâr ve Vergi
+    expect(within(satir("ali")).getByText("4 / 15")).toBeTruthy(); // spec 0167 ile
+    expect(within(satir("veli")).getByText("3 / 15")).toBeTruthy();
     // Rol seçici admin'e geçince listeyi ALL_TABS'ten yazar (R18, zararsız: admin'in izni null kaydedilir).
     const src = readFileSync("src/components/settings/UserManager.jsx", "utf-8");
     expect(src).toMatch(/tabs: e\.target\.value === "admin" \? ALL_TABS\.map\(t => t\.id\)/);

@@ -15,7 +15,7 @@ describe("Spec 0043: menuSatirlari", () => {
   });
   it("AC-15: grup tanımı mevcut sekme kimliklerini kullanır, sekme nesneleri olduğu gibi geçer", () => {
     // Spec 0088 ile: Makina Maliyeti grubun dördüncü çocuğu (R1).
-    expect(MENU_GRUPLARI[0].cocuklar).toEqual(["finance", "gider", "kasa", "maliyet"]);
+    expect(MENU_GRUPLARI[0].cocuklar).toEqual(["finance", "gider", "kasa", "maliyet", "karvergi"]); // spec 0167 ile beşinci çocuk
     const g = menuSatirlari(HEPSI).find(s => s.tur === "grup");
     expect(g.cocuklar[0]).toBe(HEPSI[4]);
   });

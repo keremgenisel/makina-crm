@@ -38,7 +38,8 @@ describe("Spec 0078 A: kapsam ve veri", () => {
     const m = db.match(/const TABLES_WITH_TRASH = \[([\s\S]*?)\];/);
     const tablolar = [...m[1].matchAll(/"([a-z_]+)"/g)].map(x => x[1]);
     // Spec 0132 ile (C7): malzeme kartı da çöp kutusuna gider; liste yirmi üç, iddia (dört kasa/gider tablosu var, kapsam dışı yok) aynı.
-    expect(tablolar).toHaveLength(23);
+    // Spec 0167 ile (C7): vergi dönemi de çöp kutusuna gider; liste yirmi dört.
+    expect(tablolar).toHaveLength(24);
     expect(tablolar).toContain("malzemeler");
     for (const t of ["hesap_hareketleri", "cekler", "gider_tanimlari", "kasa_hesaplari"]) expect(tablolar, t).toContain(t);
     expect(tablolar).not.toContain("kasa_kapsam_disi");
@@ -71,10 +72,10 @@ describe("Spec 0078 B: canlı dizi tek yerde (App)", () => {
     const say = (re) => (app.match(re) || []).length;
     const canli = say(/hesapHareketleri=\{(?:giderYetki \? )?(?:canliHareketler|odemeHareketleri)/g) + say(/giderTanimlari=\{(?:giderYetki \? )?canliGiderTanimlari/g)
       + say(/kasaHesaplari=\{(?:(?:kasaYetki|tahsilatHesapYetki) \? )?canliKasaHesaplari/g);
-    expect(canli).toBe(14);
+    expect(canli).toBe(15); // spec 0167 ile: Kâr ve Vergi ekranı canlı hareketleri alır (kur farkı okuyucusu)
     const ham = say(/hesapHareketleri=\{hesapHareketleri\}/g) + say(/giderTanimlari=\{giderTanimlari\}/g)
       + say(/kasaHesaplari=\{kasaHesaplari\}/g) + say(/giderTurleri=\{(?:giderYetki \? )?giderTurleri/g) + say(/cekler=\{(?:kasaYetki \? )?(?:cekler|ceklerBagli)/g);
-    expect(ham).toBe(16);
+    expect(ham).toBe(17); // spec 0167 ile: Kâr ve Vergi ekranı giderTurleri'ni ham alır (eşleme çöpteki türü de okur)
   });
   it("AC-14, R37: dört bölümün ham adı ekran geçişinde yalnız Ayarlar'da; App'in kendi hesapları canlı diziyi okur", () => {
     const ayarlar = app.slice(app.indexOf('{activeTab === "settings"'));
@@ -181,7 +182,7 @@ describe("Spec 0078 D: geri alma, kalıcı silme, çek koruması", () => {
   it("AC-8, R22: beş bölüm için ayrı 30 günlük temizlik çağrısı (toplam yirmi altı)", () => {
     const app = oku("src/App.jsx");
     // Spec 0132 ile (C7, AC-20): malzeme kartının otuz günlük temizliği yirmi yedinci çağrı.
-    expect((app.match(/purgeOldTrash\(/g) || []).length).toBe(27);
+    expect((app.match(/purgeOldTrash\(/g) || []).length).toBe(28); // spec 0167 ile: vergi dönemleri
     expect(app).toMatch(/data\.malzemeler = purgeOldTrash\(data\.malzemeler/);
     for (const b of ["hesapHareketleri", "cekler", "giderTanimlari", "giderTurleri", "kasaHesaplari"]) expect(app, b).toMatch(new RegExp(`data\\.${b} = purgeOldTrash\\(data\\.${b}`));
   });

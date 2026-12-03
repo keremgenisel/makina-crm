@@ -824,6 +824,20 @@ const kovaYurut = (hareketler = [], giderler = []) => {
   }
   return { r, farklar };
 };
+// Spec 0167 R37, C4: tedarikçi avansı kur farkının dönem toplamının TEK okuyucusu. Kova yürütmesi yeniden yazılmaz, var olan
+// `kovaYurut`'un hareket başına kur farkı okunur ve hareketin günü pencereye düşüyorsa toplanır. Pozitif kalıntı (avansa verilen
+// lira geri alınandan fazla) zarar, negatif kâr (plan turu Karar 38). Dönüş { karK, zararK } (ikisi de sıfır ya da pozitif).
+export const kurFarkiToplami = (hareketler = [], giderler = [], { baslangic = "", bitis = "" } = {}) => {
+  const { farklar } = kovaYurut(hareketler, giderler);
+  const gun = new Map((hareketler || []).filter(Boolean).map(m => [String(m.id), String(m.tarih || "")]));
+  let karK = 0, zararK = 0;
+  for (const [id, fark] of farklar) {
+    const t = gun.get(id) || "";
+    if ((baslangic && t < baslangic) || (bitis && t > bitis)) continue;
+    if (fark > 0) zararK += fark; else karK += -fark;
+  }
+  return { karK, zararK };
+};
 export const tedarikciAvanslari = (hareketler = [], giderler = []) => {
   const { r } = kovaYurut(hareketler, giderler);
   const sonuc = new Map();

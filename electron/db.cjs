@@ -308,6 +308,12 @@ CREATE TABLE IF NOT EXISTS tedarikciler (
   ad TEXT, yetkili TEXT, telefon TEXT, eposta TEXT, vergiDairesi TEXT, vergiNo TEXT, adres TEXT, notField TEXT, deletedAt TEXT, hammadde INTEGER
 );
 -- Spec 0132 C5, C5/2: malzeme kataloğu. bantlar ve fiyatGecmisi JSON; boş alan okumada gövdeye yazılmaz (AC-61).
+-- Spec 0167: vergi dönemleri (Kâr ve Vergi). Kullanıcı girdileri tek JSON (girdiler), taksit ödeme işaretleri ayrı JSON
+-- (taksitOdemeleri, kapanıştan etkilenmez), kapanış görüntüsü JSON (kapanis, kapanisGunu markörü). Çöp kutusuna gider.
+CREATE TABLE IF NOT EXISTS vergi_donemleri (
+  id INTEGER PRIMARY KEY,
+  ad TEXT, tur TEXT, baslangicAy TEXT, bitisAy TEXT, girdiler TEXT, taksitOdemeleri TEXT, kapanis TEXT, deletedAt TEXT
+);
 CREATE TABLE IF NOT EXISTS malzemeler (
   id INTEGER PRIMARY KEY,
   ad TEXT, alasim TEXT, ozgulAgirlik REAL, kiloFiyati REAL, paraBirimi TEXT, kur REAL, bantlar TEXT, boyFiyati REAL, geldigiBoy REAL,
@@ -355,7 +361,7 @@ CREATE TABLE IF NOT EXISTS teklifler (
 );
 
 CREATE TABLE IF NOT EXISTS factory (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT, contact TEXT, phone TEXT, email TEXT, adres TEXT, country TEXT, city TEXT, ilce TEXT, note TEXT, bankaAdi TEXT, hesapAdi TEXT, swift TEXT, ibanTL TEXT, ibanEUR TEXT, ibanUSD TEXT, gtipNo TEXT, bankalar TEXT, evrakFirmaAdi TEXT, web TEXT, faturaFirmaAdi TEXT, haritaKonum TEXT, kimlikGecmisi TEXT);
-CREATE TABLE IF NOT EXISTS app_settings (id INTEGER PRIMARY KEY CHECK (id = 1), autoBackup INTEGER, backupFolder TEXT, frequency TEXT, lastBackup TEXT, kdvRate REAL, kdvRates TEXT, kaseResmi TEXT, pinnedPartIds TEXT, evrakFormConfig TEXT, calismaSaatleri TEXT, servisAlarm TEXT, krediKartiKomisyonlari TEXT, musteriSutunlari TEXT, analizGizliModeller TEXT, giderAyarlari TEXT, maliyetAyarlari TEXT, uretimdeOlmayanModeller TEXT, fiyatAyarlari TEXT, cinsSirasi TEXT);
+CREATE TABLE IF NOT EXISTS app_settings (id INTEGER PRIMARY KEY CHECK (id = 1), autoBackup INTEGER, backupFolder TEXT, frequency TEXT, lastBackup TEXT, kdvRate REAL, kdvRates TEXT, kaseResmi TEXT, pinnedPartIds TEXT, evrakFormConfig TEXT, calismaSaatleri TEXT, servisAlarm TEXT, krediKartiKomisyonlari TEXT, musteriSutunlari TEXT, analizGizliModeller TEXT, giderAyarlari TEXT, maliyetAyarlari TEXT, uretimdeOlmayanModeller TEXT, fiyatAyarlari TEXT, cinsSirasi TEXT, vergiAyarlari TEXT);
 
 CREATE TABLE IF NOT EXISTS faturalar (
   id INTEGER PRIMARY KEY,
@@ -609,6 +615,8 @@ const APP_SETTINGS_FIYAT_COLUMN = [["fiyatAyarlari", "TEXT"]];
 // Spec 0161 R3, C5 (AC-30, AC-45, AC-54): sipariş listesinin cins öncelik listesi `app_settings.cinsSirasi` (JSON düz dizi). Boş liste
 // NULL yazılır ve okumada gövdeye girmez (0091 `uretimdeOlmayanModeller` emsali).
 const APP_SETTINGS_CINS_SIRA_COLUMN = [["cinsSirasi", "TEXT"]];
+// Spec 0167 C8: vergi oran tabloları `app_settings.vergiAyarlari` (JSON); boşken NULL ve okumada gövdede anahtar yok.
+const APP_SETTINGS_VERGI_COLUMN = [["vergiAyarlari", "TEXT"]];
 const nesneYaz = (v) => (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length ? JSON.stringify(v) : null);
 const APP_SETTINGS_KASE_COLUMN = [["kaseResmi", "TEXT"]];
 const APP_SETTINGS_PINNED_COLUMN = [["pinnedPartIds", "TEXT"]];
@@ -692,7 +700,7 @@ const TABLES_WITH_TRASH = ["customers", "dealers", "services", "stock", "notes",
   // Spec 0078 R1, R5: kasa ve gider kayıtları çöp kutusuna (giderTurleri meta JSON, alan kayıtla taşınır).
   "hesap_hareketleri", "cekler", "gider_tanimlari", "kasa_hesaplari",
   // Spec 0132 C7: malzeme kartı çöp kutusuna gider (tablo SCHEMA_SQL'de deletedAt ile doğar; liste eski kurulumlar için).
-  "malzemeler"];
+  "malzemeler", "vergi_donemleri"];
 
 const toInt = (b) => (b ? 1 : 0);
 const toBool = (v) => !!v;
@@ -1093,6 +1101,12 @@ function populateAll(conn, data, skip = new Set()) {
     for (const t of data.tedarikciler) stmt.run(t.id, t.ad ?? null, t.yetkili ?? null, t.telefon ?? null, t.eposta ?? null, t.vergiDairesi ?? null, t.vergiNo ?? null, t.adres ?? null, t.not ?? null, t.deletedAt ?? null, t.hammadde === true ? 1 : null);
   }
   // Spec 0132 C5: malzeme kataloğu.
+  if (Array.isArray(data.vergiDonemleri) && !skip.has("vergiDonemleri")) { // spec 0167
+    conn.prepare(`DELETE FROM vergi_donemleri`).run();
+    const stmt = conn.prepare(`INSERT INTO vergi_donemleri (id, ad, tur, baslangicAy, bitisAy, girdiler, taksitOdemeleri, kapanis, deletedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const doluNesne = (o) => (o && typeof o === "object" && Object.keys(o).length ? json(o) : null);
+    for (const d of data.vergiDonemleri) stmt.run(d.id, d.ad ?? null, d.tur ?? null, d.baslangicAy ?? null, d.bitisAy ?? null, doluNesne(d.girdiler), doluNesne(d.taksitOdemeleri), doluNesne(d.kapanis), d.deletedAt ?? null);
+  }
   if (Array.isArray(data.malzemeler) && !skip.has("malzemeler")) {
     conn.prepare(`DELETE FROM malzemeler`).run();
     // Spec 0141 D-R1: emniyetPayi ölü sütun. Spec 0143 D-R2, D-R2/2: boyFiyati ve geldigiBoy de ölü sütun (şemada kalır, yazılmaz;
@@ -1125,8 +1139,9 @@ function populateAll(conn, data, skip = new Set()) {
   if (data.appSettings && !skip.has("appSettings")) {
     conn.prepare(`DELETE FROM app_settings`).run();
     const s = data.appSettings;
-    conn.prepare(`INSERT INTO app_settings (id, autoBackup, backupFolder, frequency, lastBackup, kdvRate, kdvRates, kaseResmi, pinnedPartIds, evrakFormConfig, autoLockMinutes, teklifTakipGun, tahsilatTakipGun, translations, mailTemplates, calismaSaatleri, servisAlarm, krediKartiKomisyonlari, musteriSutunlari, analizGizliModeller, giderAyarlari, maliyetAyarlari, uretimdeOlmayanModeller, fiyatAyarlari, cinsSirasi) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(toInt(s.autoBackup), s.backupFolder ?? null, s.frequency ?? null, s.lastBackup ?? null, s.kdvRate ?? null, json(s.kdvRates), s.kaseResmi ?? null, json(s.pinnedPartIds ?? []), json(s.evrakFormConfig ?? null), s.autoLockMinutes ?? null, s.teklifTakipGun ?? null, s.tahsilatTakipGun ?? null, json(s.translations ?? null), json(s.mailTemplates ?? null), json(s.calismaSaatleri ?? null), json(s.servisAlarm ?? null), json(s.krediKartiKomisyonlari ?? null), json(s.musteriSutunlari ?? null), json(s.analizGizliModeller ?? []), json(s.giderAyarlari ?? null), s.maliyetAyarlari ? json(s.maliyetAyarlari) : null, s.uretimdeOlmayanModeller?.length ? json(s.uretimdeOlmayanModeller) : null, s.fiyatAyarlari && Object.keys(s.fiyatAyarlari).length ? json(s.fiyatAyarlari) : null, Array.isArray(s.cinsSirasi) && s.cinsSirasi.length ? json(s.cinsSirasi) : null);
+    conn.prepare(`INSERT INTO app_settings (id, autoBackup, backupFolder, frequency, lastBackup, kdvRate, kdvRates, kaseResmi, pinnedPartIds, evrakFormConfig, autoLockMinutes, teklifTakipGun, tahsilatTakipGun, translations, mailTemplates, calismaSaatleri, servisAlarm, krediKartiKomisyonlari, musteriSutunlari, analizGizliModeller, giderAyarlari, maliyetAyarlari, uretimdeOlmayanModeller, fiyatAyarlari, cinsSirasi, vergiAyarlari) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(toInt(s.autoBackup), s.backupFolder ?? null, s.frequency ?? null, s.lastBackup ?? null, s.kdvRate ?? null, json(s.kdvRates), s.kaseResmi ?? null, json(s.pinnedPartIds ?? []), json(s.evrakFormConfig ?? null), s.autoLockMinutes ?? null, s.teklifTakipGun ?? null, s.tahsilatTakipGun ?? null, json(s.translations ?? null), json(s.mailTemplates ?? null), json(s.calismaSaatleri ?? null), json(s.servisAlarm ?? null), json(s.krediKartiKomisyonlari ?? null), json(s.musteriSutunlari ?? null), json(s.analizGizliModeller ?? []), json(s.giderAyarlari ?? null), s.maliyetAyarlari ? json(s.maliyetAyarlari) : null, s.uretimdeOlmayanModeller?.length ? json(s.uretimdeOlmayanModeller) : null, s.fiyatAyarlari && Object.keys(s.fiyatAyarlari).length ? json(s.fiyatAyarlari) : null, Array.isArray(s.cinsSirasi) && s.cinsSirasi.length ? json(s.cinsSirasi) : null,
+           Array.isArray(s.vergiAyarlari?.tablolar) && s.vergiAyarlari.tablolar.length ? json(s.vergiAyarlari) : null);
   }
 
   if (Array.isArray(data.faturalar) && !skip.has("faturalar")) {
@@ -1149,7 +1164,7 @@ function populateAll(conn, data, skip = new Set()) {
 
   const nextId = typeof data.nextId === "number"
     ? data.nextId
-    : maxIdAcross([data.customers, data.dealers, data.services, data.stock, data.partSales, data.payments, data.kalipDefs, data.partStock, data.partStockLog, data.uretimFormlari, data.yedekParcaSatislar, data.giderler, data.giderTanimlari, data.tedarikciler, data.uretimPartileri, data.kasaHesaplari, data.hesapHareketleri, data.cekler, data.kasaKapsamDisi, data.malzemeler]) + 1;
+    : maxIdAcross([data.customers, data.dealers, data.services, data.stock, data.partSales, data.payments, data.kalipDefs, data.partStock, data.partStockLog, data.uretimFormlari, data.yedekParcaSatislar, data.giderler, data.giderTanimlari, data.tedarikciler, data.uretimPartileri, data.kasaHesaplari, data.hesapHareketleri, data.cekler, data.kasaKapsamDisi, data.malzemeler, data.vergiDonemleri]) + 1;
   conn.prepare(`INSERT INTO meta (key, value) VALUES ('nextId', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(String(nextId));
 }
 
@@ -1244,6 +1259,7 @@ function applyColumnMigrations(conn) {
   ensureColumns(conn, "parts", PARTS_MALIYET_DOVIZ_COLUMNS); // spec 0157
   ensureColumns(conn, "app_settings", APP_SETTINGS_FIYAT_COLUMN); // spec 0133
   ensureColumns(conn, "app_settings", APP_SETTINGS_CINS_SIRA_COLUMN); // spec 0161
+  ensureColumns(conn, "app_settings", APP_SETTINGS_VERGI_COLUMN); // spec 0167
   ensureColumns(conn, "tedarikciler", TEDARIKCI_HAMMADDE_COLUMN); // spec 0096
   ensureColumns(conn, "standard_models", MODELS_EK_MALIYET_COLUMN);
   ensureColumns(conn, "custom_models", MODELS_EK_MALIYET_COLUMN);
@@ -1803,8 +1819,8 @@ function readBlobFromDb() {
   const settingsRow = db.prepare(`SELECT * FROM app_settings WHERE id = 1`).get();
   let appSettings = null;
   if (settingsRow) {
-    const { id, autoBackup, kdvRates, pinnedPartIds, evrakFormConfig, translations, mailTemplates, calismaSaatleri, servisAlarm, krediKartiKomisyonlari, musteriSutunlari, analizGizliModeller, giderAyarlari, maliyetAyarlari, uretimdeOlmayanModeller, fiyatAyarlari, cinsSirasi, ...rest } = settingsRow;
-    appSettings = { ...rest, autoBackup: toBool(autoBackup), kdvRates: parseJsonCol(kdvRates, undefined), pinnedPartIds: parseJsonCol(pinnedPartIds, []), evrakFormConfig: parseJsonCol(evrakFormConfig, null), translations: parseJsonCol(translations, null), mailTemplates: parseJsonCol(mailTemplates, null), calismaSaatleri: parseJsonCol(calismaSaatleri, null), servisAlarm: parseJsonCol(servisAlarm, null), krediKartiKomisyonlari: parseJsonCol(krediKartiKomisyonlari, undefined), musteriSutunlari: parseJsonCol(musteriSutunlari, null), analizGizliModeller: parseJsonCol(analizGizliModeller, []), giderAyarlari: parseJsonCol(giderAyarlari, null), ...(maliyetAyarlari ? { maliyetAyarlari: parseJsonCol(maliyetAyarlari, null) } : {}), ...(fiyatAyarlari ? { fiyatAyarlari: parseJsonCol(fiyatAyarlari, null) } : {}), ...(cinsSirasi ? { cinsSirasi: parseJsonCol(cinsSirasi, null) } : {}),
+    const { id, autoBackup, kdvRates, pinnedPartIds, evrakFormConfig, translations, mailTemplates, calismaSaatleri, servisAlarm, krediKartiKomisyonlari, musteriSutunlari, analizGizliModeller, giderAyarlari, maliyetAyarlari, uretimdeOlmayanModeller, fiyatAyarlari, cinsSirasi, vergiAyarlari, ...rest } = settingsRow;
+    appSettings = { ...rest, autoBackup: toBool(autoBackup), kdvRates: parseJsonCol(kdvRates, undefined), pinnedPartIds: parseJsonCol(pinnedPartIds, []), evrakFormConfig: parseJsonCol(evrakFormConfig, null), translations: parseJsonCol(translations, null), mailTemplates: parseJsonCol(mailTemplates, null), calismaSaatleri: parseJsonCol(calismaSaatleri, null), servisAlarm: parseJsonCol(servisAlarm, null), krediKartiKomisyonlari: parseJsonCol(krediKartiKomisyonlari, undefined), musteriSutunlari: parseJsonCol(musteriSutunlari, null), analizGizliModeller: parseJsonCol(analizGizliModeller, []), giderAyarlari: parseJsonCol(giderAyarlari, null), ...(maliyetAyarlari ? { maliyetAyarlari: parseJsonCol(maliyetAyarlari, null) } : {}), ...(fiyatAyarlari ? { fiyatAyarlari: parseJsonCol(fiyatAyarlari, null) } : {}), ...(cinsSirasi ? { cinsSirasi: parseJsonCol(cinsSirasi, null) } : {}), ...(vergiAyarlari ? { vergiAyarlari: parseJsonCol(vergiAyarlari, null) } : {}),
       ...(uretimdeOlmayanModeller ? { uretimdeOlmayanModeller: parseJsonCol(uretimdeOlmayanModeller, []) } : {}) };
   }
 
@@ -1852,6 +1868,13 @@ function readBlobFromDb() {
   // Spec 0132 C5, AC-61: boş alanlar gövdeye yazılmaz; JSON alanları yalnız doluyken.
   // Spec 0141 D-R1, AC-58: ölü `emniyetPayi` sütunu ayıklanır (genel null süzgeci dolu değeri gövdeye taşırdı).
   // Spec 0143 D-R2/2 (AC-54): iki ölü sütun açık ayıklamayla gövdeye girmez (0141 emniyetPayi emsali).
+  // Spec 0167 C7: boş alan gövdeye yazılmaz (null ile yokluk sunucu karşılaştırmasında ayrı).
+  const vergiDonemleri = db.prepare(`SELECT * FROM vergi_donemleri`).all().map(({ girdiler, taksitOdemeleri, kapanis, ...rest }) => ({
+    ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null)),
+    ...(girdiler ? { girdiler: parseJsonCol(girdiler, {}) } : {}),
+    ...(taksitOdemeleri ? { taksitOdemeleri: parseJsonCol(taksitOdemeleri, {}) } : {}),
+    ...(kapanis ? { kapanis: parseJsonCol(kapanis, null) } : {}),
+  }));
   const malzemeler = db.prepare(`SELECT * FROM malzemeler`).all().map(({ bantlar, fiyatGecmisi, fireBantlari, emniyetPayi: _oluSutun, boyFiyati: _oluBoyFiyati, geldigiBoy: _oluGeldigiBoy, ...rest }) => ({
     ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null)),
     ...(() => { const b = parseJsonCol(bantlar, []); return Array.isArray(b) && b.length ? { bantlar: b } : {}; })(),
@@ -1892,7 +1915,7 @@ function readBlobFromDb() {
     services, notes, parts, partSales, payments, gorusmeler, dosyalar, teklifler, appSettings, nextId,
     partStock, partStockLog, faturalar, uretimFormlari, yedekParcaSatislar,
     giderler, giderTanimlari, giderTurleri, tedarikciler, uretimPartileri, kasaHesaplari, hesapHareketleri, cekler, kasaKapsamDisi,
-    malzemeler,
+    malzemeler, vergiDonemleri,
   };
 }
 

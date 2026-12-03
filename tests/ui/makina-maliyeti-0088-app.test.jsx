@@ -46,7 +46,7 @@ describe("Spec 0088: sekme ve izin", () => {
   it("AC-1, AC-4: yerel kipte Makina Maliyeti Mali İşler grubunda Kasa'dan sonra", async () => {
     await baslat();
     const liste = within(document.querySelector("nav")).getByRole("group", { name: "Mali İşler" });
-    expect([...liste.querySelectorAll("button")].map(b => b.textContent.trim())).toEqual(["Finans", "Giderler", "Kasa", "Makina Maliyeti"]);
+    expect([...liste.querySelectorAll("button")].map(b => b.textContent.trim())).toEqual(["Finans", "Giderler", "Kasa", "Makina Maliyeti", "Kâr ve Vergi"]); // spec 0167 ile beşinci ekran
   });
 
   it("AC-2: izin listesinde yazmayan kullanıcıda menüde yok", async () => {

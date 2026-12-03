@@ -637,6 +637,22 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
     check("spec 0132 C5/3: malzeme yazımının işlem geçmişi bölüm adını yazar", (a32.rows || []).some(r => r.action === "veri_kaydedildi" && r.username === "ayarci" && /Malzemeler/.test(r.entity_name || "")));
   }
 
+  // ── Spec 0167 AC-84 (triyaj bulgu 4): vergi dönemleri sunucu düzeyinde. Bölümü göndermeyen (güncellenmemiş) istemcinin yazımı
+  // saklı dönem listesini silmez; işlem geçmişi bölüm adını yazar.
+  {
+    let v = await gUst(adminTok);
+    const donem = { id: 16701, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { mali: { kkeg: "7.500" } } };
+    const r1 = await postData({ ...v, dataVersion: undefined, vergiDonemleri: [donem] }, v.dataVersion, adminTok);
+    check("spec 0167 C7: vergi dönemi yazılır → 200", r1.status === 200 && (await gUst(adminTok)).vergiDonemleri?.some(d => d.id === 16701));
+    v = await gUst(adminTok);
+    const { vergiDonemleri: _yok, ...eskiGovde } = v;
+    const r2 = await postData({ ...eskiGovde, dataVersion: undefined }, v.dataVersion, adminTok);
+    check("spec 0167 AC-84: bölümü göndermeyen eski istemci yazımı → 200 ve saklı dönem yerinde",
+      r2.status === 200 && (await gUst(adminTok)).vergiDonemleri?.find(d => d.id === 16701)?.girdiler?.mali?.kkeg === "7.500");
+    const a67 = await (await api("/api/audit?limit=300", {}, adminTok)).json();
+    check("spec 0167 C7: dönem yazımının işlem geçmişi bölüm adını yazar", (a67.rows || []).some(r => r.action === "veri_kaydedildi" && /Vergi Dönemleri/.test(r.entity_name || "")));
+  }
+
   // ── Spec 0040: çek portföyü (AC-20, AC-33, AC-34) ─────────────────────────────
   let cA = await gUst(adminTok);
   await postData({ ...cA, dataVersion: undefined, customers: [...(cA.customers || []), { id: 9600, name: "Çekli Müşteri", kaliplar: [] }],

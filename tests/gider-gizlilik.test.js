@@ -371,3 +371,25 @@ describe("Spec 0088: Makina Maliyeti personel ayrıntısı taşımaz", () => {
     for (const f of dosyalar) expect(oku(f), f).not.toMatch(/appPrint|printHtml|downloadCSV|XLSX|writeFile/);
   });
 });
+
+// Spec 0167 C5, C6, R35 (AC-45, AC-55, AC-60): Kâr ve Vergi çıktı temelli korunur. Ekran ve rapor kurucusu personel alanlarını
+// okumaz (işçi ücretleri satırı dönem okuyucusundan tek toplam); ayırt edici çalışan adı ve tutarıyla üretilen gerçek çıktı taranır.
+describe("Spec 0167: Kâr ve Vergi çalışan ayrıntısı taşımaz", () => {
+  const PERSONEL = /resmiTutar|eldenTutar|calisanAd|calisanlar|ekOdemeler|fazlaCalisma|personelHedef|turKirilimi/;
+  const dosyalar = ["src/lib/karVergiRaporu.js", "src/components/rapor/KarVergiRaporuDugmesi.jsx",
+    ...readdirSync(path.join(root, "src/components/karvergi")).map(f => `src/components/karvergi/${f}`)];
+  it("AC-55 / C5: ekran ve rapor kurucusu personel alanlarını ve tür kırılımını okumaz", () => {
+    const kod = (f) => oku(f).split("\n").filter(l => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join("\n");
+    for (const f of dosyalar) expect(kod(f), f).not.toMatch(PERSONEL);
+  });
+  it("AC-45 / AC-60: ayırt edici ad ve tutarla üretilen çıktı hiçbirini taşımaz", async () => {
+    const { donemKaynaklari, donemHesabi } = await import("../src/lib/karVergi");
+    const { karVergiRaporuHtml } = await import("../src/lib/karVergiRaporu");
+    const V = await import("./fixtures/0167-veri");
+    const d = { id: 1, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12" };
+    const k = donemKaynaklari(d, { satisVeri: V.satisVeri, satisSecenek: V.satisSecenek, giderler: V.GIDERLER, turler: V.turler, tedarikciler: V.tedarikciler, yururlukAy: "2026-01", hareketler: V.HAREKETLER });
+    const f = { name: "A", kimlikGecmisi: [{ from: "2020-01-01", unvan: "A", tur: "sahis" }] };
+    const html = karVergiRaporuHtml(d, donemHesabi(d, { kaynak: k, turler: V.turler, factory: f, vergiAyarlari: { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: null, oran: 20 }], kurum: {} }] }, donemler: [d], bugun: "2027-01-10" }), { factory: f });
+    for (const y of [V.AD, "Ayşe Gizlitepe", "31.111", "17.777", "28.888", "4.444", "2.345", "Eylül primi"]) expect(html, y).not.toContain(y);
+  });
+});

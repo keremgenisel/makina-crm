@@ -37,7 +37,7 @@ export function gorunurSekmeler(tabs, serverMode, serverPermissions) {
   // Spec 0088 R2: Makina Maliyeti gider verisi okur; Giderler görünmüyorsa çizilmez (sunucuda SEKME_ON_KOSULLARI aynası).
   const kasaSuz = (liste) => {
     const ids = new Set(liste.map(t => t.id));
-    return liste.filter(t => (t.id !== "kasa" || (ids.has("gider") && ids.has("finance"))) && (t.id !== "maliyet" || ids.has("gider")));
+    return liste.filter(t => (t.id !== "kasa" || (ids.has("gider") && ids.has("finance"))) && (t.id !== "maliyet" || ids.has("gider")) && (t.id !== "karvergi" || ids.has("gider"))); // spec 0167 C9: sunucu önkoşulunun aynası
   };
   if (serverMode !== "active") return kasaSuz(tabs);
   if (!serverPermissions || serverPermissions.role === "admin") return kasaSuz(tabs);

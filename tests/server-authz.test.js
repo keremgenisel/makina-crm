@@ -1602,7 +1602,7 @@ describe("Spec 0088: Makina Maliyeti sekmesinin sunucu kapısı", () => {
     expect(sonuc(AYARCI, YAZIMLAR.ayar)).toBe(true);
     expect(etkinSekmeler(["maliyet", "settings"])).toEqual(["settings"]);
     expect(etkinSekmeler(["maliyet", "gider"])).toEqual(["maliyet", "gider"]);
-    expect(SEKME_ON_KOSULLARI).toEqual({ maliyet: ["gider"] });
+    expect(SEKME_ON_KOSULLARI).toEqual({ maliyet: ["gider"], karvergi: ["gider"] }); // spec 0167 ile
   });
 });
 
@@ -1837,7 +1837,7 @@ describe("Spec 0138: dış işlem bölümü sunucuda yok", () => {
   it("AC-32: BLOB_SECTIONS, SECTION_GROUP ve BOLUM_SEKMELERI dış işlemi tanımaz; gövdedeki bölüm değişen sayılmaz", () => {
     const sa = require("../electron/serverAuth.cjs");
     expect(sa.BLOB_SECTIONS).not.toContain("disIslemler");
-    expect(sa.BLOB_SECTIONS).toHaveLength(33);
+    expect(sa.BLOB_SECTIONS).toHaveLength(34); // spec 0167 ile: vergiDonemleri
     expect(sa.degisenBolumler({ parts: [] }, { parts: [], disIslemler: [{ id: 1, ad: "X" }] })).toEqual([]);
     const ayarsiz = JSON.stringify({ tabs: ["gider"] });
     expect(yazmaYetkisiVar(ayarsiz, "user", sa.degisenBolumler({}, { disIslemler: [{ id: 1 }] }), {}, {}).ok).toBe(true);
@@ -1923,5 +1923,42 @@ describe("spec 0155: tedarikçi avansı ve mahsubu bugünkü izinlerle", () => {
   it("mahsup gider_odeme ile ve Kasa sekmesi olmadan yazılır; izni olmayan reddedilir", () => {
     expect(eylemDenetimi({ hesapHareketleri: [] }, { hesapHareketleri: [mh] }, izin(["gider_odeme"], ["dashboard", "gider", "finance"]), "user").ok).toBe(true);
     expect(eylemDenetimi({ hesapHareketleri: [] }, { hesapHareketleri: [mh] }, izin(["avans"]), "user").ok).toBe(false);
+  });
+});
+
+// ── Spec 0167 C7, C8, C9, Karar 41 (AC-41 sunucu): Kâr ve Vergi dönemleri ve vergi ayarı ──
+describe("Spec 0167: Kâr ve Vergi sunucu kapısı", () => {
+  const db = { vergiDonemleri: [{ id: 801, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12" }], appSettings: { kdvRates: [{ from: "2000-01-01", rate: 20 }] } };
+  const sonuc = (perms, yeni) => {
+    const degisen = degisenBolumler(db, yeni);
+    const y = yazmaYetkisiVar(perms, "user", degisen, db, yeni);
+    return y.ok ? eylemDenetimi(db, yeni, perms, "user").ok : false;
+  };
+  const VERGICI = JSON.stringify({ tabs: ["gider", "karvergi"] });
+  const GIDERSIZ = JSON.stringify({ tabs: ["karvergi"] });
+  const SEKMESIZ = JSON.stringify({ tabs: ["gider", "settings"] });
+  const IZINSIZ = JSON.stringify({ tabs: ["gider", "karvergi"], giderActions: ["gider_add"] });
+  const ekle = { ...db, vergiDonemleri: [...db.vergiDonemleri, { id: 802, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03" }] };
+  const duzenle = { ...db, vergiDonemleri: [{ ...db.vergiDonemleri[0], girdiler: { mali: { kkeg: "1" } } }] };
+  const sil = { ...db, vergiDonemleri: [] };
+  it("AC-41: Kâr ve Vergi + Giderler sekmeli kullanıcı ekler, düzenler, siler", () => {
+    for (const [ad, y] of Object.entries({ ekle, duzenle, sil })) expect(sonuc(VERGICI, y), ad).toBe(true);
+  });
+  it("AC-41: Giderler'i olmayan (önkoşul) ya da Kâr ve Vergi sekmesi olmayan kullanıcı yazamaz", () => {
+    for (const [ad, y] of Object.entries({ ekle, duzenle, sil })) { expect(sonuc(GIDERSIZ, y), ad).toBe(false); expect(sonuc(SEKMESIZ, y), ad).toBe(false); }
+    expect(etkinSekmeler(["karvergi"])).toEqual([]);
+  });
+  it("Karar 41: gider_tanim olmadan ekleme, düzenleme ve silme reddedilir", () => {
+    for (const [ad, y] of Object.entries({ ekle, duzenle, sil })) expect(sonuc(IZINSIZ, y), ad).toBe(false);
+  });
+  it("C8: vergi ayarı yalnız Ayarlar sekmesiyle yazılır", () => {
+    const yeni = { ...db, appSettings: { ...db.appSettings, vergiAyarlari: { tablolar: [{ from: "2026-01-01", sahis: [], kurum: { genel: 25 } }] } } };
+    expect(sonuc(JSON.stringify({ tabs: ["settings"] }), yeni)).toBe(true);
+    expect(sonuc(VERGICI, yeni)).toBe(false);
+  });
+  it("C7: bölüm listede ve gider bölümü (K6 aynası)", () => {
+    expect(BLOB_SECTIONS).toContain("vergiDonemleri");
+    expect(SECTION_GROUP.vergiDonemleri).toBe("giderActions");
+    expect(BOLUM_SEKMELERI.vergiDonemleri).toEqual(["karvergi"]);
   });
 });

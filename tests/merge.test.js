@@ -616,3 +616,18 @@ describe("buildMergePlan: setin içeriği (spec 0121)", () => {
     expect(String(giris.partId)).toBe(String(yeniB.id));
   });
 });
+
+// ── Spec 0167 triyaj (bulgu 3): bu PC'de eklenen vergi dönemi çakışmada korunur; her birleştirme anahtarının App'te apply satırı var ──
+describe("Spec 0167: vergi dönemleri birleştirmede", () => {
+  it("bu PC'de eklenen dönem yeniden yüklenen kopyaya eklenir", () => {
+    const sunucu = { vergiDonemleri: [{ id: 1, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12" }] };
+    const yerel = { vergiDonemleri: [...sunucu.vergiDonemleri, { id: 2, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03" }] };
+    const plan = buildMergePlan(yerel, sunucu);
+    expect(plan.adds.vergiDonemleri.map(d => d.baslangicAy)).toEqual(["2026-01"]);
+    expect(plan.adds.vergiDonemleri[0].tur).toBe("gecici");
+  });
+  it("MERGE_KEYS'in her anahtarının App.mergeLocalIntoReloaded'da apply satırı var (eksik satır sessiz veri kaybıdır)", () => {
+    const a = kaynak("src/App.jsx");
+    for (const k of MERGE_KEYS.filter(x => x !== "partStockLog")) expect(a, k).toMatch(new RegExp(`apply\\(set\\w+, "${k}"\\)`));
+  });
+});
