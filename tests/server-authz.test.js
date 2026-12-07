@@ -1992,3 +1992,24 @@ describe("Spec 0168: ortak cari sunucu kapısı", () => {
     expect(degisenBolumler({ ortaklar: [{ id: 71, ad: "Ali" }] }, { customers: [] })).not.toContain("ortaklar");
   });
 });
+
+// ── Spec 0169 C7 (AC-27, AC-34): sunucu değişmez. Kur tahsilatın bir alanıdır; müşteri yetkisiyle yazılır, `tahsilatHesabiYalnizMi`
+// istisnası kuru KAPSAMAZ (Giderler ve Finans sekmeli ama müşteri grubu kısıtlı kullanıcı vergi rakamını değiştiremesin).
+describe("Spec 0169: tahsilat kuru sunucu kapısı", () => {
+  const eski = { payments: [{ id: 900, customerId: 1, tarih: "2027-02-01", tutar: 1000, currency: "USD", yontem: "Nakit" }] };
+  const kurlu = { payments: [{ ...eski.payments[0], kur: 42 }] };
+  const yaz = (perms, db, yeni) => { const d = degisenBolumler(db, yeni); return yazmaYetkisiVar(perms, "user", d, db, yeni).ok && eylemDenetimi(db, yeni, perms, "user").ok; };
+  it("AC-27 / AC-34: müşteri yetkilisi kuru yazar; müşteri grubu kısıtlı (Giderler + Finans + Kasa) kullanıcı yazamaz", () => {
+    expect(yaz(JSON.stringify({ tabs: ["customers"], customerActions: ["cust_payment_edit"] }), eski, kurlu)).toBe(true);
+    expect(yaz(JSON.stringify({ tabs: ["gider", "finance", "kasa", "customers"], customerActions: [] }), eski, kurlu)).toBe(false);
+    expect(tahsilatHesabiYalnizMi("payments", eski, kurlu)).toBe(false);
+  });
+  it("AC-34: hesap atama istisnası aynen (yalnız hesapId)", () => {
+    expect(tahsilatHesabiYalnizMi("payments", eski, { payments: [{ ...eski.payments[0], hesapId: 52 }] })).toBe(true);
+    expect(tahsilatHesabiYalnizMi("payments", eski, { payments: [{ ...eski.payments[0], hesapId: 52, kur: 42 }] })).toBe(false);
+  });
+  it("AC-28: yeni veri bölümü ya da eylem kimliği yok", () => {
+    expect(BLOB_SECTIONS).toHaveLength(35);
+    expect(JSON.stringify(EYLEM_IDLERI)).not.toMatch(/kur_farki|tahsilat_kur/);
+  });
+});

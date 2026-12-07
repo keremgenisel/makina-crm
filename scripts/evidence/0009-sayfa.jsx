@@ -57,6 +57,7 @@ import * as V161 from "../../tests/fixtures/0161-veri.js";
 import * as V162 from "../../tests/fixtures/0162-veri.js";
 import * as V163 from "../../tests/fixtures/0163-veri.js";
 import * as V167 from "../../tests/fixtures/0167-veri.js";
+import * as V169 from "../../tests/fixtures/0169-veri.js";
 import { KarVergi } from "../../src/components/karvergi/KarVergi";
 import { donemKaynaklari as dk167, donemHesabi as dh167, kapanisGoruntusu as kg167 } from "../../src/lib/karVergi";
 import { MakinaStokTab } from "../../src/components/stock/MakinaStokTab";
@@ -490,6 +491,21 @@ function KarVergi0167({ donemler = [D167], factory = F167, vergiAyarlari = VA167
   return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V167.CUSTOMERS} services={V167.SERVICES} partSales={V167.PART_SALES} payments={[]} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
     giderler={V167.GIDERLER} giderTurleri={T167} tedarikciler={V167.tedarikciler} stock={[]} hesapHareketleri={V167.HAREKETLER} factory={factory}
     appSettings={{ kdvRates: V167.KDV, vergiAyarlari, giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos} />;
+}
+// Spec 0169: tahsilat kuru. USD satış (satış kuru 40), günün kuru 41,1235; kurlu ve kursuz tahsilat; Kâr ve Vergi kambiyo.
+const USD169 = { id: 169, name: "Dolar Ltd", model: "AK100", serialNo: "U-1", installDate: "2026-03-05", currency: "USD", faturali: "Faturalı Yurtdışı", fabrikaSatisBedeli: 50000, satisKuru: 40, kalanBorc: 34000 };
+const P169 = [
+  { id: 16901, customerId: 169, tarih: "2026-06-01", tutar: 10000, currency: "USD", yontem: "Havale", kur: 42 },
+  { id: 16902, customerId: 169, tarih: "2026-07-01", tutar: 6000, currency: "USD", yontem: "Nakit" },
+];
+const detay169 = (o = {}) => <Customers customers={[USD169]} setCustomers={bos} services={[]} setServices={bos} partSales={[]} setPartSales={bos} payments={P169} setPayments={bos}
+  dealers={DEALERS} parts={[]} factory={{ name: "Altuntaş Makina" }} yedekParcaSatislar={[]} setYedekParcaSatislar={bos} calisanlar={CAL} initialDetailId={169}
+  rates={{ usd: 41.123456, eur: 47.5 }} ratesErr={false} cekler={[]} setCekler={bos} {...o} />;
+function KarVergi0169() {
+  const [l, setL] = useState([{ id: 16900, tur: "yillik", baslangicAy: "2027-01", bitisAy: "2027-03" }]);
+  return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V169.CUSTOMERS} services={[]} partSales={[]} payments={V169.KURLU_PAYMENTS} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
+    giderler={[]} giderTurleri={[]} tedarikciler={[]} stock={[]} hesapHareketleri={[]} factory={F167}
+    appSettings={{ kdvRates: V169.KDV, vergiAyarlari: VA167, giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos} />;
 }
 const ayarlar = (tab, o = {}) => (
   <Settings initialTab={tab} onInitialTabConsumed={bos} customers={MUSTERILER} services={[]} dealers={DEALERS} stock={[]} setStock={bos} setCustomers={bos}
@@ -1951,6 +1967,18 @@ const EKRANLAR = {
   "karvergi-0167-kurum": [<KarVergi0167 donemler={[{ id: 16702, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { matrahElle: "400.000", kazanc: { genel: "300.000", uretim: "100.000" }, asgariMatrah: "1.500.000" } }]}
     factory={{ ...F167, kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş A.Ş.", tur: "as" }] }} />, []],
   "karvergi-0167-yeni": [<KarVergi0167 />, ["Yeni Dönem"]],
+  // Spec 0169: tahsilat kuru alanı (öneri, çek, kart, çevrimdışı, sapma), düzenleme, rozet, para birimi uyarısı, ilk ödeme, Kâr ve Vergi.
+  "musteri-0169-tahsilat": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=10000", "dugme:+ Ödeme Ekle", "sec:Ödeme yöntemi 2=Çek", "doldur:Tahsilat tutarı 2=5000"]],
+  "musteri-0169-tahsilat-kart": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "sec:Ödeme yöntemi 1=Kredi Kartı", "doldur:Tahsilat tutarı 1=10000"]],
+  "musteri-0169-cevrimdisi": [detay169({ rates: null, ratesErr: true }), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=10000"]],
+  "musteri-0169-sapma": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=10000", "doldur:Tahsilat kuru 1=90"]],
+  "musteri-0169-duzenle": [detay169({ payments: [P169[0]] }), ["tikla:Kapora/Ödeme"]],
+  "musteri-0169-duzenle-kursuz": [detay169({ payments: [P169[1]] }), ["tikla:Kapora/Ödeme"]],
+  "musteri-0169-rozet": [detay169(), ["kaydir:Makina Geçmişi"]],
+  "musteri-0169-para-birimi": [detay169(), ["~Düzenle", "secenek:€ Euro", "kaydir:Para Birimi"]],
+  "musteri-formu-0169-ilk-odeme": [<Customers customers={[]} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} rates={{ usd: 41.123456, eur: 47.5 }} />,
+    ["~Yeni Müşteri", "doldur:Satın alan firma / kişi=Döviz Kafe", "secenek:$ Dolar", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=30000", "kaydir:İlk Ödeme (Kapora/Ödeme)"]],
+  "karvergi-0169": [<KarVergi0169 />, []],
   "ayarlar-vergi": [ayarlar("vergi"), []],
   "ayarlar-vergi-dolu": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), []],
   "ayarlar-vergi-form": [ayarlar("vergi"), ["Oran Tablosu Ekle"]],

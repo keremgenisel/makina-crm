@@ -8,6 +8,7 @@ import { musteriBagliSayilar, bagliKayitOzeti, yedekParcaKaskad, yedekParcaAlici
 import { grupKimlikleri, today, fmtTR, trLower, kelimelerEslesir, uid, bumpId, fmt, fmtKalipCapi, kalipCapiYaz, kalipCount, tahsilKdvOrani, fmtCur, parseMoney, customerHasAnyDebt, benzerKayitBul, calcKalanBorc, withDeleted, resolveSatisYapan, taksitGecikmisMi, stokSecimDiff, girisNoHaritasi, isFaturali, faturaBedeliOf } from "../lib/utils";
 import { fiyatBaglamiKur } from "../lib/parcaFiyati";
 import { ilkSatisOdemeleri } from "../lib/makinaOdeme";
+import { satirKurHatasi } from "../lib/kurFarki";
 import { satisTevkifatUygula, satisTevkifatDogrula } from "../lib/satisTevkifat";
 import { ihracKayitliUygula, ihracKayitliDogrula } from "../lib/ihracKayitli";
 import { satisTipiSecimi, satisTipiPilStili, SATIS_TIPI_SUZGEC_DEGERLERI, SATIS_TIPI_SUZGEC_HEPSI, SATIS_TIPI_SUZGEC_HEPSI_ETIKETI, satisTipiSayilari } from "../lib/satisTipi";
@@ -35,7 +36,7 @@ export const Customers = ({
   yedekParcaSatislar = [], setYedekParcaSatislar = null,
   // Gider kaydı (spec 0001 R7): giderYetki formdaki maliyet alanlarını açar; spec 0090 R39 ile silme onayında bağlı gider sayısı yok.
   // rates satış kuru içindir (spec 0002 R12). Spec 0067 R8: makina maliyeti müşteri ekranına artık gelmez.
-  giderYetki = false, rates = null,
+  giderYetki = false, rates = null, ratesErr = false, // spec 0169: ratesErr tahsilat kurunun önerisi için
   // Spec 0100 R7/2, R7/2a, C13: satış formunun üretim partisi seçicisi; App yalnız gider yetkisiyle dolu verir.
   uretimPartileri = [],
   // Spec 0106 R31–R33: kalıp durumunun türetildiği üretim formları; App kapısız verir, varsayılan "form yok".
@@ -331,6 +332,9 @@ export const Customers = ({
       const d = cekDogrula(r.cek || {}, { cekler, tutar: r.tutar });
       if (!d.kayit) { showToast(`İlk ödeme çeki: ${Object.values(d.hatalar)[0]}`); return; }
     }
+    // Spec 0169 AC-11, AC-35: ilk ödeme satırının geçersiz kuru kaydı durdurur (boş kur geçerlidir, R3).
+    const ilkKurHata = (form._ilkOdemeSatirlari || []).filter(x => parseMoney(x.tutar) > 0).map(x => satirKurHatasi(x.kur, form.currency)).find(Boolean);
+    if (ilkKurHata) { showToast(`İlk ödeme kuru: ${ilkKurHata}`, "err"); return; }
     // Spec 0079 R6: oran seçilmemiş ya da geçersiz tevkifat kaydedilmez (formda HataMetni de yazar).
     const tevkifatHata = kdvIstisnasiDogrula(form, form.faturali) || satisTevkifatDogrula(form, form.faturali) || ihracKayitliDogrula(form, form.faturali); // spec 0164 R6/2: en dar kural önce; // spec 0114 R12
     if (tevkifatHata) { showToast(tevkifatHata, "err"); return; }
@@ -352,6 +356,7 @@ export const Customers = ({
       // süz — blokajlı kredi kartı (tek çekim/taksit) henüz hesaba geçmediğinden borçta kalmalı. Bkz. ilkSatisOdemeleri.
       const { kayitlar: yeniOdemeler, alinanTutar: ilkOdemeAlinanTutar } = ilkSatisOdemeleri(tahsilatHesapYetki ? _ilkOdemeSatirlari : (_ilkOdemeSatirlari || []).map(({ hesapId, ...r }) => r), { // spec 0063 R2: yetkisiz kayıtta hesap yazılmaz
         customerId: newId, currency: clean.currency, tarih: odemeTarih, ayar: appSettings?.krediKartiKomisyonlari, kdvOran: odemeKdvOran, yeniId: uid, kartTaban: clean,
+        satisKuru: clean.satisKuru, // spec 0169 Karar 36: dokunulmamış öneri satırının kuru satış kuru
       });
       clean.kalanBorc = Math.max(0, calcKalanBorc({ ...clean, id: newId }, payments, kdvRates) - ilkOdemeAlinanTutar);
       if (setStock) deductMachineStock(clean, { _stokSerisiz, _manualSerial, _makinaDurumuKaynak }); // spec 0104 Karar 36: damgalar kayıt yazılmadan ÖNCE (React güncelleyiciyi hemen çalıştırıp kopyayı damgasız alıyordu)
@@ -727,7 +732,7 @@ export const Customers = ({
           onSwitchMachine={setDetailViewId}
           onOpenEdit={openEdit}
           canDo={canDo}
-          kasaHesaplari={kasaHesaplari} tahsilatHesapYetki={tahsilatHesapYetki} tahsilatHesapVarsayilan={tahsilatHesapVarsayilan} cekler={cekler} setCekler={setCekler} aktifKullanici={aktifKullanici}
+          kasaHesaplari={kasaHesaplari} tahsilatHesapYetki={tahsilatHesapYetki} tahsilatHesapVarsayilan={tahsilatHesapVarsayilan} cekler={cekler} setCekler={setCekler} aktifKullanici={aktifKullanici} gununKurlari={rates} kurAlinamadi={ratesErr}
           onOpenAddForFirm={openAddForFirm}
           isCustomer={isCustomer}
           customers={customers} setCustomers={setCustomers}
@@ -789,6 +794,7 @@ export const Customers = ({
           addLabel={addLabel} entity={entity}
           giderYetki={giderYetki} uretimPartileri={uretimPartileri} durumBaglami={durumBaglami}
           kasaHesaplari={tahsilatHesapYetki ? kasaHesaplari : null} tahsilatHesapVarsayilan={tahsilatHesapYetki ? tahsilatHesapVarsayilan : null}
+          gununKurlari={rates} kurAlinamadi={ratesErr}
         />
       )}
     </div>

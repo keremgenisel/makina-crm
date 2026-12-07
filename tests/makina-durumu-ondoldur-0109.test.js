@@ -46,7 +46,8 @@ describe("Spec 0109: kaynak taramaları", () => {
     const govde = kayit.slice(kayit.indexOf("export const makinaDurumuDamgala"), kayit.indexOf("export const makinaDurumuOnDoldur"));
     expect(govde).toMatch(/makinaDurumuOnDoldur\(stokSatiri\)/);
     expect(govde).not.toMatch(/uretimDurumuOf/);
-    expect(form).toMatch(/import \{ makinaDurumuOnDoldur, MAKINA_DURUMU_KAYNAK \} from "..\/..\/lib\/satisKaydi"/);
+    // Spec 0169 ile: form satisKuruUygula'yı da salt okunur alır (ilk ödeme kurunun önerisi, Karar 36); iddia aynı (uretimDurumuOf yok).
+    expect(form).toMatch(/import \{ makinaDurumuOnDoldur, MAKINA_DURUMU_KAYNAK(, satisKuruUygula)? \} from "..\/..\/lib\/satisKaydi"/);
     expect(form).not.toMatch(/uretimDurumuOf/);
   });
   it("R18: işaretin dört noktası (iki ayıklama, iki çağrı) ve kapı deductMachineStock içinde", () => {

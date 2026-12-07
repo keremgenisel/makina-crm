@@ -1,0 +1,1992 @@
+{
+ "borc:1": 13900,
+ "ciro:1": 50000,
+ "tahsil:1": 36100,
+ "bekleyen:1": 1000,
+ "kdv:1": 0,
+ "satisKur:1": {
+  "para": "USD",
+  "kur": 40,
+  "durum": "kayitli"
+ },
+ "satisKurYok:1": {
+  "para": "USD",
+  "kur": 40,
+  "durum": "kayitli"
+ },
+ "borc:2": 6600,
+ "ciro:2": 12000,
+ "tahsil:2": 5400,
+ "bekleyen:2": 0,
+ "kdv:2": 2000,
+ "satisKur:2": {
+  "para": "EUR",
+  "kur": 45,
+  "durum": "kayitli"
+ },
+ "satisKurYok:2": {
+  "para": "EUR",
+  "kur": 45,
+  "durum": "kayitli"
+ },
+ "borc:3": 6000,
+ "ciro:3": 8000,
+ "tahsil:3": 2000,
+ "bekleyen:3": 0,
+ "kdv:3": 0,
+ "satisKur:3": {
+  "para": "USD",
+  "kur": 41.5,
+  "durum": "yaklasik"
+ },
+ "satisKurYok:3": {
+  "para": "USD",
+  "kur": null,
+  "durum": "yok"
+ },
+ "borc:4": 90000,
+ "ciro:4": 120000,
+ "tahsil:4": 30000,
+ "bekleyen:4": 0,
+ "kdv:4": 20000,
+ "satisKur:4": {
+  "para": "TRY",
+  "kur": 1,
+  "durum": "tl"
+ },
+ "satisKurYok:4": {
+  "para": "TRY",
+  "kur": 1,
+  "durum": "tl"
+ },
+ "borc:5": 4000,
+ "ciro:5": 5000,
+ "tahsil:5": 1000,
+ "bekleyen:5": 0,
+ "kdv:5": 0,
+ "satisKur:5": {
+  "para": "USD",
+  "kur": 40,
+  "durum": "kayitli"
+ },
+ "satisKurYok:5": {
+  "para": "USD",
+  "kur": 40,
+  "durum": "kayitli"
+ },
+ "alinan": [
+  [
+   101,
+   true,
+   "2027-01-05"
+  ],
+  [
+   102,
+   true,
+   "2027-02-01"
+  ],
+  [
+   103,
+   true,
+   "2027-03-31"
+  ],
+  [
+   104,
+   true,
+   "2027-01-31"
+  ],
+  [
+   105,
+   true,
+   "2027-02-15"
+  ],
+  [
+   106,
+   false,
+   "2027-03-01"
+  ],
+  [
+   107,
+   true,
+   "2027-02-02"
+  ],
+  [
+   108,
+   true,
+   "2027-02-03"
+  ],
+  [
+   109,
+   true,
+   "2027-02-10"
+  ],
+  [
+   110,
+   false,
+   "2027-01-20"
+  ],
+  [
+   111,
+   false,
+   "2027-01-20"
+  ],
+  [
+   112,
+   true,
+   "2027-02-05"
+  ],
+  [
+   113,
+   true,
+   "2027-02-20"
+  ],
+  [
+   114,
+   true,
+   "2027-02-04"
+  ],
+  [
+   115,
+   true,
+   "2027-01-06"
+  ],
+  [
+   116,
+   true,
+   "2027-02-06"
+  ],
+  [
+   117,
+   true,
+   ""
+  ]
+ ],
+ "aylik:2027-01": {
+  "ay": "2027-01",
+  "ayEtiketi": "Ocak 2027",
+  "donem": "01.01.2027 - 31.01.2027",
+  "olusturmaTarihi": "15.04.2027",
+  "satisAdet": 4,
+  "satisTutar": {
+   "USD": 58000,
+   "EUR": 10000,
+   "TRY": 100000
+  },
+  "faturaTutar": {
+   "USD": 0,
+   "EUR": 10000,
+   "TRY": 100000
+  },
+  "satisKdv": {
+   "USD": 0,
+   "EUR": 2000,
+   "TRY": 20000
+  },
+  "komisyonTutar": {
+   "USD": 0,
+   "EUR": 0,
+   "TRY": 0
+  },
+  "ikinciElAdet": 0,
+  "modelKirilimi": [
+   {
+    "model": "AK100",
+    "adet": 3,
+    "gelir": {
+     "USD": 58000,
+     "TRY": 100000
+    }
+   },
+   {
+    "model": "AK120",
+    "adet": 1,
+    "gelir": {
+     "EUR": 10000
+    }
+   }
+  ],
+  "satisYapanKirilimi": [
+   {
+    "ad": "Altuntaş Makina",
+    "adet": 4
+   }
+  ],
+  "satisDetay": [
+   {
+    "firma": "Dolar Ltd",
+    "tarih": "2027-01-05",
+    "model": "AK100",
+    "tutar": {
+     "USD": 50000
+    },
+    "faturaTipi": "Faturalı Yurtdışı"
+   },
+   {
+    "firma": "Euro AŞ",
+    "tarih": "2027-01-10",
+    "model": "AK120",
+    "tutar": {
+     "EUR": 10000
+    },
+    "faturaTipi": "Faturalı Yurtiçi"
+   },
+   {
+    "firma": "Kursuz Satış",
+    "tarih": "2027-01-12",
+    "model": "AK100",
+    "tutar": {
+     "USD": 8000
+    },
+    "faturaTipi": "Faturalı Yurtdışı"
+   },
+   {
+    "firma": "Lira Gıda",
+    "tarih": "2027-01-15",
+    "model": "AK100",
+    "tutar": {
+     "TRY": 100000
+    },
+    "faturaTipi": "Faturalı Yurtiçi"
+   }
+  ],
+  "makinaFaturaKirilimi": [
+   {
+    "faturaTipi": "Faturalı Yurtiçi",
+    "net": {
+     "EUR": 10000,
+     "TRY": 100000
+    },
+    "kdv": {
+     "EUR": 2000,
+     "TRY": 20000
+    },
+    "adet": 2
+   },
+   {
+    "faturaTipi": "Faturalı Yurtdışı",
+    "net": {
+     "USD": 58000
+    },
+    "kdv": {},
+    "adet": 2
+   }
+  ],
+  "extraKalipAdet": 0,
+  "extraKalipTutar": {},
+  "extraKalipKdv": {},
+  "extraKalipDetay": [],
+  "extraKalipTeslim": {},
+  "extraKalipFaturaKirilimi": [],
+  "anlasmaliParcaTutar": {},
+  "anlasmaliParcaDetay": [],
+  "yedekKargoAdet": 0,
+  "yedekKargoMiktar": 0,
+  "yedekKargoTutar": {},
+  "yedekKargoKdv": {},
+  "yedekKargoMusteriTutar": {},
+  "yedekKargoBayiTutar": {},
+  "yedekKargoTeslim": {
+   "kargo": 0,
+   "fabrikaTeslim": 0,
+   "gonderilmedi": 0
+  },
+  "yedekKargoTeslimTutar": {},
+  "yedekKargoDetay": [],
+  "yedekKargoFaturaKirilimi": [],
+  "servisAdet": 0,
+  "servisUcretliAdet": 0,
+  "servisUcretsizAdet": 0,
+  "iscilikTutar": {},
+  "servisParcaTutar": {},
+  "servisKdv": {},
+  "servisKirilimi": [],
+  "servisDetay": [],
+  "servisNet": {},
+  "servisBolumKdv": {},
+  "onarimYeriKirilimi": [],
+  "servisFaturaKirilimi": [],
+  "tahsilatAdet": 2,
+  "tahsilatTutar": {
+   "USD": 10000,
+   "EUR": 3000
+  },
+  "tahsilatNet": {
+   "USD": 10000,
+   "EUR": 2500
+  },
+  "tahsilatKdv": {
+   "USD": 0,
+   "EUR": 500
+  },
+  "tahsilatDetay": [
+   {
+    "firma": "Dolar Ltd",
+    "tutar": {
+     "USD": 10000
+    },
+    "yontem": "Nakit",
+    "tarih": "2027-01-05",
+    "not": "İlk ödeme (satış anında)"
+   },
+   {
+    "firma": "Euro AŞ",
+    "tutar": {
+     "EUR": 3000
+    },
+    "yontem": "Nakit",
+    "tarih": "2027-01-31",
+    "not": ""
+   }
+  ],
+  "tahsilatYontemKirilimi": [
+   {
+    "yontem": "Nakit",
+    "tutar": {
+     "USD": 10000,
+     "EUR": 3000
+    },
+    "adet": 2
+   }
+  ],
+  "tahsilatKaynakKirilimi": [
+   {
+    "kaynak": "Makina ödemesi",
+    "tutar": {
+     "USD": 10000,
+     "EUR": 3000
+    },
+    "net": {
+     "USD": 10000,
+     "EUR": 2500
+    },
+    "kdv": {
+     "USD": 0,
+     "EUR": 500
+    },
+    "adet": 2
+   }
+  ],
+  "bekleyenCekAdet": 1,
+  "bekleyenCekTutar": {
+   "USD": 1000
+  },
+  "bekleyenCekDetay": [
+   {
+    "firma": "Dolar Ltd",
+    "tutar": {
+     "USD": 1000
+    },
+    "vadeTarihi": "2027-04-10"
+   }
+  ],
+  "cekTahsilAdet": 0,
+  "borcluFirma": 0,
+  "acikBorc": {},
+  "alacakDetay": [],
+  "alacakYaslandirma": [],
+  "alacakKaynakKirilimi": [],
+  "kkBlokajda": [
+   {
+    "firma": "Dolar Ltd",
+    "kaynak": "Makina ödemesi",
+    "tarih": "2027-03-01",
+    "hesabaGecis": "2028-04-01",
+    "tutar": {
+     "USD": 1000
+    }
+   }
+  ],
+  "kkBlokajdaTutar": {
+   "USD": 1000
+  },
+  "gecikenCek": 1,
+  "gecikenTaksit": 0,
+  "teklifAdet": 0,
+  "onaylananTeklif": 0,
+  "teklifDetay": [],
+  "bekleyenTeklif": 0,
+  "krediKartiSatisTutar": {},
+  "bankaKomisyonuTutar": {},
+  "ozet": {
+   "ciroNet": {
+    "USD": 58000,
+    "EUR": 10000,
+    "TRY": 100000
+   },
+   "tahsilat": {
+    "USD": 10000,
+    "EUR": 3000
+   },
+   "alacak": {},
+   "ciroNetTL": null,
+   "tahsilatTL": null,
+   "alacakTL": null,
+   "toplamKdv": {
+    "USD": 0,
+    "EUR": 2000,
+    "TRY": 20000
+   },
+   "toplamKdvTL": null,
+   "krediKartiSatis": {},
+   "krediKartiSatisTL": null,
+   "bankaKomisyonu": {},
+   "bankaKomisyonuTL": null
+  },
+  "toplamKdv": {
+   "USD": 0,
+   "EUR": 2000,
+   "TRY": 20000
+  },
+  "anlasmaliParcaKdv": {},
+  "sahipsizAdet": 2,
+  "kdvKalemleri": {
+   "satis": {
+    "USD": 0,
+    "EUR": 2000,
+    "TRY": 20000
+   },
+   "servis": {},
+   "extraKalip": {},
+   "anlasmaliParca": {},
+   "yedekKargo": {}
+  }
+ },
+ "aylikHtml:2027-01": "<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"utf-8\">\n<title>Aylık Rapor Ocak 2027</title>\n<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;max-width:720px;margin:24px auto;padding:0 16px;} table{border-collapse:collapse;width:100%;}</style>\n</head><body>\n  <div style=\"display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1a1a1a;padding-bottom:8px;margin-bottom:16px;\">\n    <div>\n      <div style=\"font-size:18px;font-weight:800;\">Aylık Faaliyet Raporu</div>\n      <div style=\"font-size:13px;color:#475569;\">Ocak 2027</div>\n      <div style=\"font-size:11px;color:#94a3b8;\">Dönem: 01.01.2027 - 31.01.2027</div>\n    </div>\n    <div style=\"text-align:right;font-size:11px;color:#64748b;\">\n      <div style=\"font-weight:700;font-size:13px;color:#1a1a1a;\">Altuntaş Makina</div>\n      \n      \n      \n      \n      <div>Oluşturma: 15.04.2027</div>\n    </div>\n  </div>\n\n  \n    <div style=\"border:1px solid #f0b690;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:linear-gradient(90deg,#e85d1a,#f59e0b);color:#fff;font-weight:800;font-size:12px;letter-spacing:.5px;padding:7px 12px;\">BU AYIN ÖZETİ</div>\n      <div style=\"padding:12px 14px;background:#fffaf5;\">\n        <div style=\"display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;\">\n          \n    <div style=\"flex:1;min-width:180px;background:#ecfdf7;border:1px solid #b8e6da;border-radius:8px;padding:11px 13px;\">\n      <div style=\"font-size:11px;font-weight:600;color:#0f766e;\">🟢 Bu ay giren para (tahsilat)</div>\n      <div style=\"display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;\"><span style=\"font-size:11px;color:#0f766e;font-weight:700;\">Net (KDV hariç)</span><span style=\"font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">10.000 USD</span> + <span style=\"white-space:nowrap\">2.500 EUR</span></span></div>\n      <div style=\"display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;\"><span style=\"font-size:10.5px;color:#64748b;font-weight:400;\">KDV</span><span style=\"font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">500 EUR</span></span></div>\n      <div style=\"display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;\"><span style=\"font-size:10.5px;color:#64748b;font-weight:400;\">Toplam (KDV dahil)</span><span style=\"font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">10.000 USD</span> + <span style=\"white-space:nowrap\">3.000 EUR</span></span></div>\n      <div style=\"font-size:10px;color:#64748b;margin-top:3px;\">Fiilen tahsil edilen · nereden geldi (KDV hariç):</div>\n      <div style=\"margin-top:8px;padding-top:7px;border-top:1px dashed #b8e6da;\"><div style=\"display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#475569;margin-top:2px;\"><span>Makina ödemesi (2)</span><span style=\"font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">10.000 USD</span> + <span style=\"white-space:nowrap\">2.500 EUR</span></span></div></div>\n    </div>\n          \n    <div style=\"flex:1;min-width:180px;background:#fdf1ec;border:1px solid #f0cdbe;border-radius:8px;padding:11px 13px;\">\n      <div style=\"font-size:11px;font-weight:600;color:#b3401a;\">🔴 Açık alacak (tahsil edilecek)</div>\n      <div style=\"font-size:19px;font-weight:800;margin-top:4px;white-space:nowrap;\">—</div>\n      \n      <div style=\"font-size:10px;color:#64748b;margin-top:2px;\">Birikmiş borç · KDV dahil · 📌 rapor anı · ne için:</div>\n      <div style=\"margin-top:8px;padding-top:7px;border-top:1px dashed #f0cdbe;\"><div style=\"display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#475569;margin-top:2px;\"><span>↳ bunun KK blokajında (kendiliğinden geçer)</span><span style=\"font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">1.000 USD</span></span></div></div>\n    </div>\n        </div>\n        <div style=\"font-size:10.5px;color:#64748b;margin-top:10px;padding-top:8px;border-top:1px dashed #f1e4d6;\">\n          4 makina · 0 servis (0 ücretli, 0 ücretsiz) · 0 extra kalıp · 0 yedek parça satışı · 0 teklif · Bu ay doğan KDV: <b><span style=\"white-space:nowrap\">2.000 EUR</span> + <span style=\"white-space:nowrap\">20.000 TL</span></b>\n        </div>\n      </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">MAKİNA SATIŞLARI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\"><span style=\"white-space:nowrap\">58.000 USD</span> + <span style=\"white-space:nowrap\">10.000 EUR</span> + <span style=\"white-space:nowrap\">100.000 TL</span></b> · KDV <span style=\"white-space:nowrap\">2.000 EUR</span> + <span style=\"white-space:nowrap\">20.000 TL</span></span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Ocak 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Satılan makina</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">4 adet</td></tr>\n      \n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Satış bedeli (net)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\"><span style=\"white-space:nowrap\">58.000 USD</span> + <span style=\"white-space:nowrap\">10.000 EUR</span> + <span style=\"white-space:nowrap\">100.000 TL</span></td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Fatura bedeli (bilgi)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\"><span style=\"white-space:nowrap\">10.000 EUR</span> + <span style=\"white-space:nowrap\">100.000 TL</span></td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Makina KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\"><span style=\"white-space:nowrap\">2.000 EUR</span> + <span style=\"white-space:nowrap\">20.000 TL</span></td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ödenen komisyon</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    </table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">FATURA TİPİ KIRILIMI</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Fatura Tipi</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Adet</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Net</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">KDV</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Faturalı Yurtiçi</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">2</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">10.000 EUR</span> + <span style=\"white-space:nowrap\">100.000 TL</span></td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">2.000 EUR</span> + <span style=\"white-space:nowrap\">20.000 TL</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Faturalı Yurtdışı</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">2</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">58.000 USD</span></td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">—</td></tr></tbody></table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">MODEL KIRILIMI</div><table><tr><td style=\"padding:3px 8px 3px 0;font-size:11px;\">AK100</td><td style=\"padding:3px 8px;font-size:11px;text-align:right;\">3 adet</td><td style=\"padding:3px 0;font-size:11px;text-align:right;color:#475569;\"><span style=\"white-space:nowrap\">58.000 USD</span> + <span style=\"white-space:nowrap\">100.000 TL</span></td></tr><tr><td style=\"padding:3px 8px 3px 0;font-size:11px;\">AK120</td><td style=\"padding:3px 8px;font-size:11px;text-align:right;\">1 adet</td><td style=\"padding:3px 0;font-size:11px;text-align:right;color:#475569;\"><span style=\"white-space:nowrap\">10.000 EUR</span></td></tr></table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">SATIŞ YAPAN KIRILIMI</div><table><tr><td style=\"padding:3px 8px 3px 0;font-size:11px;\">Altuntaş Makina</td><td style=\"padding:3px 8px;font-size:11px;text-align:right;\">4 adet</td></tr></table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">SATILAN MAKİNALAR (firma firma · eskiden yeniye)</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Firma</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tarih</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Model</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Fatura</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">05.01.2027</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">AK100</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Faturalı Yurtdışı</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">50.000 USD</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Euro AŞ</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">10.01.2027</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">AK120</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Faturalı Yurtiçi</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">10.000 EUR</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Kursuz Satış</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">12.01.2027</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">AK100</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Faturalı Yurtdışı</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">8.000 USD</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Lira Gıda</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">15.01.2027</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">AK100</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Faturalı Yurtiçi</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">100.000 TL</span></td></tr></tbody></table></div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">BAKIM ONARIM GELİRLERİ</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Ocak 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Servis kaydı</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet · 0 ücretli · 0 ücretsiz</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">İşçilik geliri</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Parça geliri (Altuntaş servisi)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Parça geliri (anlaşmalı servisler)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Servis + parça KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    </table>\n    \n    \n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">EXTRA KALIP SATIŞLARI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Ocak 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Extra kalıp satışı</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet · —</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Extra kalıp KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    </table>\n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">YEDEK PARÇA SATIŞLARI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Ocak 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Yedek parça satışı</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 satış · 0 adet · —</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Yedek parça KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      \n    </table>\n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">TAHSİLAT — BU AY GİREN PARA</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\"><span style=\"white-space:nowrap\">10.000 USD</span> + <span style=\"white-space:nowrap\">3.000 EUR</span> · KDV dahil</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#ecfdf7;border:1px solid #b8e6da;color:#0f766e;\">Tutarlar KDV dahil</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Ocak 2027</span></div>\n    <div style=\"font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;background:#f8fafc;border-left:3px solid #0d9488;padding:6px 10px;\">\n      <b>Ne demek?</b> Bu ay fiilen kasaya/hesaba giren paradır: nakit/havale girildiği anda, çekler ancak tahsil edildiklerinde\n      sayılır. Bu, \"yapılan iş\" değil \"giren para\"dır; vadesi gelmemiş çekler aşağıda ayrı gösterilir.\n    </div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Gerçekleşen tahsilat (KDV dahil)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">2 kayıt · <span style=\"white-space:nowrap\">10.000 USD</span> + <span style=\"white-space:nowrap\">3.000 EUR</span></td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ay içinde alınan, vadesi bekleyen çek</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">1 adet · <span style=\"white-space:nowrap\">1.000 USD</span></td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ay içinde tahsil edilen çek</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n    </table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">YÖNTEM KIRILIMI</div><table><tr><td style=\"padding:3px 8px 3px 0;font-size:11px;\">Nakit</td><td style=\"padding:3px 8px;font-size:11px;text-align:right;color:#64748b;\">2 kayıt</td><td style=\"padding:3px 0;font-size:11px;text-align:right;font-weight:700;\"><span style=\"white-space:nowrap\">10.000 USD</span> + <span style=\"white-space:nowrap\">3.000 EUR</span></td></tr></table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">KİMDEN TAHSİL EDİLDİ (eskiden yeniye)</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Firma</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Yöntem</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tarih</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Nakit</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">05.01.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">10.000 USD</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Euro AŞ</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Nakit</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">31.01.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">3.000 EUR</span></td></tr></tbody></table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">VADESİ BEKLEYEN ÇEKLER</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Firma</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Vade</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">10.04.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">1.000 USD</span></td></tr></tbody></table></div>\n    </div>\n\n  \n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">AÇIK ALACAKLAR (tahsil edilecek)</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">— · KDV dahil</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#ecfdf7;border:1px solid #b8e6da;color:#0f766e;\">Tutarlar KDV dahil</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fbf3e8;border:1px solid #eddcc2;color:#8a6d2b;\">📌 Rapor anı (seçilen ay değil)</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Toplam açık alacak (KDV dahil)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Borçlu firma</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 firma</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Vadesi geçmiş çek</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">1 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Vadesi geçmiş taksit</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Kredi kartı blokajında bekleyen (kendiliğinden geçer)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">1 kayıt · <span style=\"white-space:nowrap\">1.000 USD</span></td></tr>\n    </table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">KREDİ KARTI BLOKAJINDA BEKLEYENLER (hesaba geçince tahsilata düşer)</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Firma</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Kaynak</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">İşlem tarihi</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Hesaba geçiş</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Makina ödemesi</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">01.03.2027</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">01.04.2028</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">1.000 USD</span></td></tr></tbody></table>\n    \n    \n    <div style=\"font-size:9.5px;color:#94a3b8;margin-top:6px;\">Bu bölüm seçilen aya değil, raporun oluşturulduğu andaki güncel duruma aittir.</div></div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">KDV ÖZETİ (beyanname için)</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\"><span style=\"white-space:nowrap\">2.000 EUR</span> + <span style=\"white-space:nowrap\">20.000 TL</span></span>\n      </div>\n      <div style=\"padding:10px 12px;\"><table>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Satış (makina) KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\"><span style=\"white-space:nowrap\">2.000 EUR</span> + <span style=\"white-space:nowrap\">20.000 TL</span></td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Servis + parça KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Extra kalıp KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Yedek parça (kargo ve fabrika teslim) KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Anlaşmalı servis parçası KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:6px 8px 3px 0;font-size:12px;font-weight:800;border-top:2px solid #1a1a1a;\">BU AY DOĞAN TOPLAM KDV</td><td style=\"padding:6px 0 3px;font-weight:800;font-size:13px;text-align:right;border-top:2px solid #1a1a1a;\"><span style=\"white-space:nowrap\">2.000 EUR</span> + <span style=\"white-space:nowrap\">20.000 TL</span></td></tr>\n  </table>\n  <div style=\"font-size:9.5px;color:#94a3b8;margin-top:6px;\">Yalnızca Faturalı Yurtiçi işlemler KDV doğurur; faturasız ve yurtdışı işlemler bu toplama girmez. Beyanname öncesi kontrol amaçlıdır.</div></div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">VERİLEN TEKLİFLER</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\"></span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Ocak 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ay içinde verilen teklif</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Bunlardan bugüne kadar onaylanan / satışa dönen</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Cevap bekleyen toplam teklif</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n    </table>\n    </div>\n    </div>\n  <div style=\"margin-top:10px;font-size:10px;color:#64748b;border:1px dashed #cbd5e1;border-radius:6px;padding:6px 10px;\">\n    Not: müşterisi artık bulunmayan <b>2</b> sahipsiz kayıt (servis / kalıp / yedek parça / ödeme) bu rapora dahil edilmedi.\n    Temizlik: Ayarlar &gt; Veri Yönetimi &gt; Sahipsiz Kayıtlar.\n  </div>\n</body></html>",
+ "aylik:2027-02": {
+  "ay": "2027-02",
+  "ayEtiketi": "Şubat 2027",
+  "donem": "01.02.2027 - 28.02.2027",
+  "olusturmaTarihi": "15.04.2027",
+  "satisAdet": 0,
+  "satisTutar": {},
+  "faturaTutar": {},
+  "satisKdv": {},
+  "komisyonTutar": {},
+  "ikinciElAdet": 0,
+  "modelKirilimi": [],
+  "satisYapanKirilimi": [],
+  "satisDetay": [],
+  "makinaFaturaKirilimi": [],
+  "extraKalipAdet": 0,
+  "extraKalipTutar": {},
+  "extraKalipKdv": {},
+  "extraKalipDetay": [],
+  "extraKalipTeslim": {},
+  "extraKalipFaturaKirilimi": [],
+  "anlasmaliParcaTutar": {},
+  "anlasmaliParcaDetay": [],
+  "yedekKargoAdet": 0,
+  "yedekKargoMiktar": 0,
+  "yedekKargoTutar": {},
+  "yedekKargoKdv": {},
+  "yedekKargoMusteriTutar": {},
+  "yedekKargoBayiTutar": {},
+  "yedekKargoTeslim": {
+   "kargo": 0,
+   "fabrikaTeslim": 0,
+   "gonderilmedi": 0
+  },
+  "yedekKargoTeslimTutar": {},
+  "yedekKargoDetay": [],
+  "yedekKargoFaturaKirilimi": [],
+  "servisAdet": 0,
+  "servisUcretliAdet": 0,
+  "servisUcretsizAdet": 0,
+  "iscilikTutar": {},
+  "servisParcaTutar": {},
+  "servisKdv": {},
+  "servisKirilimi": [],
+  "servisDetay": [],
+  "servisNet": {},
+  "servisBolumKdv": {},
+  "onarimYeriKirilimi": [],
+  "servisFaturaKirilimi": [],
+  "tahsilatAdet": 7,
+  "tahsilatTutar": {
+   "USD": 21700,
+   "EUR": 3300,
+   "TRY": 30000
+  },
+  "tahsilatNet": {
+   "USD": 21700,
+   "EUR": 2900,
+   "TRY": 25000
+  },
+  "tahsilatKdv": {
+   "USD": 0,
+   "EUR": 400,
+   "TRY": 5000
+  },
+  "tahsilatDetay": [
+   {
+    "firma": "Dolar Ltd",
+    "tutar": {
+     "USD": 4000
+    },
+    "yontem": "Çek",
+    "tarih": "2027-01-20",
+    "not": ""
+   },
+   {
+    "firma": "Dolar Ltd",
+    "tutar": {
+     "USD": 700
+    },
+    "yontem": "Çek",
+    "tarih": "2027-01-20",
+    "not": ""
+   },
+   {
+    "firma": "Dolar Ltd",
+    "tutar": {
+     "USD": 15000
+    },
+    "yontem": "Havale",
+    "tarih": "2027-02-01",
+    "not": ""
+   },
+   {
+    "firma": "Kursuz Satış",
+    "tutar": {
+     "USD": 2000
+    },
+    "yontem": "Nakit",
+    "tarih": "2027-02-02",
+    "not": ""
+   },
+   {
+    "firma": "Lira Gıda",
+    "tutar": {
+     "TRY": 30000
+    },
+    "yontem": "Nakit",
+    "tarih": "2027-02-03",
+    "not": ""
+   },
+   {
+    "firma": "Euro AŞ",
+    "tutar": {
+     "EUR": 2400
+    },
+    "yontem": "Kredi Kartı",
+    "tarih": "2027-02-15",
+    "not": ""
+   },
+   {
+    "firma": "Dolar Ltd",
+    "tutar": {
+     "EUR": 900
+    },
+    "yontem": "Nakit",
+    "tarih": "2027-02-20",
+    "not": ""
+   }
+  ],
+  "tahsilatYontemKirilimi": [
+   {
+    "yontem": "Nakit",
+    "tutar": {
+     "USD": 2000,
+     "TRY": 30000,
+     "EUR": 900
+    },
+    "adet": 3
+   },
+   {
+    "yontem": "Çek",
+    "tutar": {
+     "USD": 4700
+    },
+    "adet": 2
+   },
+   {
+    "yontem": "Havale",
+    "tutar": {
+     "USD": 15000
+    },
+    "adet": 1
+   },
+   {
+    "yontem": "Kredi Kartı",
+    "tutar": {
+     "EUR": 2400
+    },
+    "adet": 1
+   }
+  ],
+  "tahsilatKaynakKirilimi": [
+   {
+    "kaynak": "Makina ödemesi",
+    "tutar": {
+     "USD": 21700,
+     "EUR": 3300,
+     "TRY": 30000
+    },
+    "net": {
+     "USD": 21700,
+     "EUR": 2900,
+     "TRY": 25000
+    },
+    "kdv": {
+     "USD": 0,
+     "EUR": 400,
+     "TRY": 5000
+    },
+    "adet": 7
+   }
+  ],
+  "bekleyenCekAdet": 0,
+  "bekleyenCekTutar": {},
+  "bekleyenCekDetay": [],
+  "cekTahsilAdet": 2,
+  "borcluFirma": 0,
+  "acikBorc": {},
+  "alacakDetay": [],
+  "alacakYaslandirma": [],
+  "alacakKaynakKirilimi": [],
+  "kkBlokajda": [
+   {
+    "firma": "Dolar Ltd",
+    "kaynak": "Makina ödemesi",
+    "tarih": "2027-03-01",
+    "hesabaGecis": "2028-04-01",
+    "tutar": {
+     "USD": 1000
+    }
+   }
+  ],
+  "kkBlokajdaTutar": {
+   "USD": 1000
+  },
+  "gecikenCek": 1,
+  "gecikenTaksit": 0,
+  "teklifAdet": 0,
+  "onaylananTeklif": 0,
+  "teklifDetay": [],
+  "bekleyenTeklif": 0,
+  "krediKartiSatisTutar": {
+   "EUR": 2400
+  },
+  "bankaKomisyonuTutar": {},
+  "ozet": {
+   "ciroNet": {},
+   "tahsilat": {
+    "USD": 21700,
+    "EUR": 3300,
+    "TRY": 30000
+   },
+   "alacak": {},
+   "ciroNetTL": null,
+   "tahsilatTL": null,
+   "alacakTL": null,
+   "toplamKdv": {},
+   "toplamKdvTL": null,
+   "krediKartiSatis": {
+    "EUR": 2400
+   },
+   "krediKartiSatisTL": null,
+   "bankaKomisyonu": {},
+   "bankaKomisyonuTL": null
+  },
+  "toplamKdv": {},
+  "anlasmaliParcaKdv": {},
+  "sahipsizAdet": 2,
+  "kdvKalemleri": {
+   "satis": {},
+   "servis": {},
+   "extraKalip": {},
+   "anlasmaliParca": {},
+   "yedekKargo": {}
+  }
+ },
+ "aylikHtml:2027-02": "<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"utf-8\">\n<title>Aylık Rapor Şubat 2027</title>\n<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;max-width:720px;margin:24px auto;padding:0 16px;} table{border-collapse:collapse;width:100%;}</style>\n</head><body>\n  <div style=\"display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1a1a1a;padding-bottom:8px;margin-bottom:16px;\">\n    <div>\n      <div style=\"font-size:18px;font-weight:800;\">Aylık Faaliyet Raporu</div>\n      <div style=\"font-size:13px;color:#475569;\">Şubat 2027</div>\n      <div style=\"font-size:11px;color:#94a3b8;\">Dönem: 01.02.2027 - 28.02.2027</div>\n    </div>\n    <div style=\"text-align:right;font-size:11px;color:#64748b;\">\n      <div style=\"font-weight:700;font-size:13px;color:#1a1a1a;\">Altuntaş Makina</div>\n      \n      \n      \n      \n      <div>Oluşturma: 15.04.2027</div>\n    </div>\n  </div>\n\n  \n    <div style=\"border:1px solid #f0b690;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:linear-gradient(90deg,#e85d1a,#f59e0b);color:#fff;font-weight:800;font-size:12px;letter-spacing:.5px;padding:7px 12px;\">BU AYIN ÖZETİ</div>\n      <div style=\"padding:12px 14px;background:#fffaf5;\">\n        <div style=\"display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;\">\n          \n    <div style=\"flex:1;min-width:180px;background:#ecfdf7;border:1px solid #b8e6da;border-radius:8px;padding:11px 13px;\">\n      <div style=\"font-size:11px;font-weight:600;color:#0f766e;\">🟢 Bu ay giren para (tahsilat)</div>\n      <div style=\"display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;\"><span style=\"font-size:11px;color:#0f766e;font-weight:700;\">Net (KDV hariç)</span><span style=\"font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">21.700 USD</span> + <span style=\"white-space:nowrap\">2.900 EUR</span> + <span style=\"white-space:nowrap\">25.000 TL</span></span></div>\n      <div style=\"display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;\"><span style=\"font-size:10.5px;color:#64748b;font-weight:400;\">KDV</span><span style=\"font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">400 EUR</span> + <span style=\"white-space:nowrap\">5.000 TL</span></span></div>\n      <div style=\"display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;\"><span style=\"font-size:10.5px;color:#64748b;font-weight:400;\">Toplam (KDV dahil)</span><span style=\"font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">21.700 USD</span> + <span style=\"white-space:nowrap\">3.300 EUR</span> + <span style=\"white-space:nowrap\">30.000 TL</span></span></div>\n      <div style=\"font-size:10px;color:#64748b;margin-top:3px;\">Fiilen tahsil edilen · nereden geldi (KDV hariç):</div>\n      <div style=\"margin-top:8px;padding-top:7px;border-top:1px dashed #b8e6da;\"><div style=\"display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#475569;margin-top:2px;\"><span>Makina ödemesi (7)</span><span style=\"font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">21.700 USD</span> + <span style=\"white-space:nowrap\">2.900 EUR</span> + <span style=\"white-space:nowrap\">25.000 TL</span></span></div></div>\n    </div>\n          \n    <div style=\"flex:1;min-width:180px;background:#fdf1ec;border:1px solid #f0cdbe;border-radius:8px;padding:11px 13px;\">\n      <div style=\"font-size:11px;font-weight:600;color:#b3401a;\">🔴 Açık alacak (tahsil edilecek)</div>\n      <div style=\"font-size:19px;font-weight:800;margin-top:4px;white-space:nowrap;\">—</div>\n      \n      <div style=\"font-size:10px;color:#64748b;margin-top:2px;\">Birikmiş borç · KDV dahil · 📌 rapor anı · ne için:</div>\n      <div style=\"margin-top:8px;padding-top:7px;border-top:1px dashed #f0cdbe;\"><div style=\"display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#475569;margin-top:2px;\"><span>↳ bunun KK blokajında (kendiliğinden geçer)</span><span style=\"font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">1.000 USD</span></span></div></div>\n    </div>\n        </div>\n        <div style=\"font-size:10.5px;color:#64748b;margin-top:10px;padding-top:8px;border-top:1px dashed #f1e4d6;\">\n          0 makina · 0 servis (0 ücretli, 0 ücretsiz) · 0 extra kalıp · 0 yedek parça satışı · 0 teklif · Bu ay doğan KDV: <b>—</b>\n        </div>\n      </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">MAKİNA SATIŞLARI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Şubat 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Satılan makina</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      \n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Satış bedeli (net)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Fatura bedeli (bilgi)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Makina KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ödenen komisyon</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    </table>\n    \n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">BAKIM ONARIM GELİRLERİ</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Şubat 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Servis kaydı</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet · 0 ücretli · 0 ücretsiz</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">İşçilik geliri</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Parça geliri (Altuntaş servisi)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Parça geliri (anlaşmalı servisler)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Servis + parça KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    </table>\n    \n    \n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">EXTRA KALIP SATIŞLARI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Şubat 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Extra kalıp satışı</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet · —</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Extra kalıp KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    </table>\n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">YEDEK PARÇA SATIŞLARI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Şubat 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Yedek parça satışı</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 satış · 0 adet · —</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Yedek parça KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      \n    </table>\n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">TAHSİLAT — BU AY GİREN PARA</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\"><span style=\"white-space:nowrap\">21.700 USD</span> + <span style=\"white-space:nowrap\">3.300 EUR</span> + <span style=\"white-space:nowrap\">30.000 TL</span> · KDV dahil</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#ecfdf7;border:1px solid #b8e6da;color:#0f766e;\">Tutarlar KDV dahil</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Şubat 2027</span></div>\n    <div style=\"font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;background:#f8fafc;border-left:3px solid #0d9488;padding:6px 10px;\">\n      <b>Ne demek?</b> Bu ay fiilen kasaya/hesaba giren paradır: nakit/havale girildiği anda, çekler ancak tahsil edildiklerinde\n      sayılır. Bu, \"yapılan iş\" değil \"giren para\"dır; vadesi gelmemiş çekler aşağıda ayrı gösterilir.\n    </div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Gerçekleşen tahsilat (KDV dahil)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">7 kayıt · <span style=\"white-space:nowrap\">21.700 USD</span> + <span style=\"white-space:nowrap\">3.300 EUR</span> + <span style=\"white-space:nowrap\">30.000 TL</span></td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ay içinde alınan, vadesi bekleyen çek</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet · —</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ay içinde tahsil edilen çek</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">2 adet</td></tr>\n    </table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">YÖNTEM KIRILIMI</div><table><tr><td style=\"padding:3px 8px 3px 0;font-size:11px;\">Nakit</td><td style=\"padding:3px 8px;font-size:11px;text-align:right;color:#64748b;\">3 kayıt</td><td style=\"padding:3px 0;font-size:11px;text-align:right;font-weight:700;\"><span style=\"white-space:nowrap\">2.000 USD</span> + <span style=\"white-space:nowrap\">30.000 TL</span> + <span style=\"white-space:nowrap\">900 EUR</span></td></tr><tr><td style=\"padding:3px 8px 3px 0;font-size:11px;\">Çek</td><td style=\"padding:3px 8px;font-size:11px;text-align:right;color:#64748b;\">2 kayıt</td><td style=\"padding:3px 0;font-size:11px;text-align:right;font-weight:700;\"><span style=\"white-space:nowrap\">4.700 USD</span></td></tr><tr><td style=\"padding:3px 8px 3px 0;font-size:11px;\">Havale</td><td style=\"padding:3px 8px;font-size:11px;text-align:right;color:#64748b;\">1 kayıt</td><td style=\"padding:3px 0;font-size:11px;text-align:right;font-weight:700;\"><span style=\"white-space:nowrap\">15.000 USD</span></td></tr><tr><td style=\"padding:3px 8px 3px 0;font-size:11px;\">Kredi Kartı</td><td style=\"padding:3px 8px;font-size:11px;text-align:right;color:#64748b;\">1 kayıt</td><td style=\"padding:3px 0;font-size:11px;text-align:right;font-weight:700;\"><span style=\"white-space:nowrap\">2.400 EUR</span></td></tr></table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">KİMDEN TAHSİL EDİLDİ (eskiden yeniye)</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Firma</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Yöntem</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tarih</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Çek</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">20.01.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">4.000 USD</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Çek</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">20.01.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">700 USD</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Havale</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">01.02.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">15.000 USD</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Kursuz Satış</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Nakit</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">02.02.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">2.000 USD</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Lira Gıda</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Nakit</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">03.02.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">30.000 TL</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Euro AŞ</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Kredi Kartı</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">15.02.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">2.400 EUR</span></td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Nakit</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">20.02.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">900 EUR</span></td></tr></tbody></table>\n    </div>\n    </div>\n\n  \n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">AÇIK ALACAKLAR (tahsil edilecek)</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">— · KDV dahil</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#ecfdf7;border:1px solid #b8e6da;color:#0f766e;\">Tutarlar KDV dahil</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fbf3e8;border:1px solid #eddcc2;color:#8a6d2b;\">📌 Rapor anı (seçilen ay değil)</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Toplam açık alacak (KDV dahil)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Borçlu firma</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 firma</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Vadesi geçmiş çek</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">1 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Vadesi geçmiş taksit</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Kredi kartı blokajında bekleyen (kendiliğinden geçer)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">1 kayıt · <span style=\"white-space:nowrap\">1.000 USD</span></td></tr>\n    </table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">KREDİ KARTI BLOKAJINDA BEKLEYENLER (hesaba geçince tahsilata düşer)</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Firma</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Kaynak</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">İşlem tarihi</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Hesaba geçiş</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Makina ödemesi</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">01.03.2027</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">01.04.2028</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">1.000 USD</span></td></tr></tbody></table>\n    \n    \n    <div style=\"font-size:9.5px;color:#94a3b8;margin-top:6px;\">Bu bölüm seçilen aya değil, raporun oluşturulduğu andaki güncel duruma aittir.</div></div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">KDV ÖZETİ (beyanname için)</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">—</span>\n      </div>\n      <div style=\"padding:10px 12px;\"><table>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Satış (makina) KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Servis + parça KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Extra kalıp KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Yedek parça (kargo ve fabrika teslim) KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Anlaşmalı servis parçası KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:6px 8px 3px 0;font-size:12px;font-weight:800;border-top:2px solid #1a1a1a;\">BU AY DOĞAN TOPLAM KDV</td><td style=\"padding:6px 0 3px;font-weight:800;font-size:13px;text-align:right;border-top:2px solid #1a1a1a;\">—</td></tr>\n  </table>\n  <div style=\"font-size:9.5px;color:#94a3b8;margin-top:6px;\">Yalnızca Faturalı Yurtiçi işlemler KDV doğurur; faturasız ve yurtdışı işlemler bu toplama girmez. Beyanname öncesi kontrol amaçlıdır.</div></div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">VERİLEN TEKLİFLER</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\"></span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Şubat 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ay içinde verilen teklif</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Bunlardan bugüne kadar onaylanan / satışa dönen</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Cevap bekleyen toplam teklif</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n    </table>\n    </div>\n    </div>\n  <div style=\"margin-top:10px;font-size:10px;color:#64748b;border:1px dashed #cbd5e1;border-radius:6px;padding:6px 10px;\">\n    Not: müşterisi artık bulunmayan <b>2</b> sahipsiz kayıt (servis / kalıp / yedek parça / ödeme) bu rapora dahil edilmedi.\n    Temizlik: Ayarlar &gt; Veri Yönetimi &gt; Sahipsiz Kayıtlar.\n  </div>\n</body></html>",
+ "aylik:2027-03": {
+  "ay": "2027-03",
+  "ayEtiketi": "Mart 2027",
+  "donem": "01.03.2027 - 31.03.2027",
+  "olusturmaTarihi": "15.04.2027",
+  "satisAdet": 0,
+  "satisTutar": {},
+  "faturaTutar": {},
+  "satisKdv": {},
+  "komisyonTutar": {},
+  "ikinciElAdet": 0,
+  "modelKirilimi": [],
+  "satisYapanKirilimi": [],
+  "satisDetay": [],
+  "makinaFaturaKirilimi": [],
+  "extraKalipAdet": 0,
+  "extraKalipTutar": {},
+  "extraKalipKdv": {},
+  "extraKalipDetay": [],
+  "extraKalipTeslim": {},
+  "extraKalipFaturaKirilimi": [],
+  "anlasmaliParcaTutar": {},
+  "anlasmaliParcaDetay": [],
+  "yedekKargoAdet": 0,
+  "yedekKargoMiktar": 0,
+  "yedekKargoTutar": {},
+  "yedekKargoKdv": {},
+  "yedekKargoMusteriTutar": {},
+  "yedekKargoBayiTutar": {},
+  "yedekKargoTeslim": {
+   "kargo": 0,
+   "fabrikaTeslim": 0,
+   "gonderilmedi": 0
+  },
+  "yedekKargoTeslimTutar": {},
+  "yedekKargoDetay": [],
+  "yedekKargoFaturaKirilimi": [],
+  "servisAdet": 0,
+  "servisUcretliAdet": 0,
+  "servisUcretsizAdet": 0,
+  "iscilikTutar": {},
+  "servisParcaTutar": {},
+  "servisKdv": {},
+  "servisKirilimi": [],
+  "servisDetay": [],
+  "servisNet": {},
+  "servisBolumKdv": {},
+  "onarimYeriKirilimi": [],
+  "servisFaturaKirilimi": [],
+  "tahsilatAdet": 1,
+  "tahsilatTutar": {
+   "USD": 5000
+  },
+  "tahsilatNet": {
+   "USD": 5000
+  },
+  "tahsilatKdv": {
+   "USD": 0
+  },
+  "tahsilatDetay": [
+   {
+    "firma": "Dolar Ltd",
+    "tutar": {
+     "USD": 5000
+    },
+    "yontem": "Nakit",
+    "tarih": "2027-03-31",
+    "not": ""
+   }
+  ],
+  "tahsilatYontemKirilimi": [
+   {
+    "yontem": "Nakit",
+    "tutar": {
+     "USD": 5000
+    },
+    "adet": 1
+   }
+  ],
+  "tahsilatKaynakKirilimi": [
+   {
+    "kaynak": "Makina ödemesi",
+    "tutar": {
+     "USD": 5000
+    },
+    "net": {
+     "USD": 5000
+    },
+    "kdv": {
+     "USD": 0
+    },
+    "adet": 1
+   }
+  ],
+  "bekleyenCekAdet": 0,
+  "bekleyenCekTutar": {},
+  "bekleyenCekDetay": [],
+  "cekTahsilAdet": 0,
+  "borcluFirma": 0,
+  "acikBorc": {},
+  "alacakDetay": [],
+  "alacakYaslandirma": [],
+  "alacakKaynakKirilimi": [],
+  "kkBlokajda": [
+   {
+    "firma": "Dolar Ltd",
+    "kaynak": "Makina ödemesi",
+    "tarih": "2027-03-01",
+    "hesabaGecis": "2028-04-01",
+    "tutar": {
+     "USD": 1000
+    }
+   }
+  ],
+  "kkBlokajdaTutar": {
+   "USD": 1000
+  },
+  "gecikenCek": 1,
+  "gecikenTaksit": 0,
+  "teklifAdet": 0,
+  "onaylananTeklif": 0,
+  "teklifDetay": [],
+  "bekleyenTeklif": 0,
+  "krediKartiSatisTutar": {
+   "USD": 1000
+  },
+  "bankaKomisyonuTutar": {},
+  "ozet": {
+   "ciroNet": {},
+   "tahsilat": {
+    "USD": 5000
+   },
+   "alacak": {},
+   "ciroNetTL": null,
+   "tahsilatTL": null,
+   "alacakTL": null,
+   "toplamKdv": {},
+   "toplamKdvTL": null,
+   "krediKartiSatis": {
+    "USD": 1000
+   },
+   "krediKartiSatisTL": null,
+   "bankaKomisyonu": {},
+   "bankaKomisyonuTL": null
+  },
+  "toplamKdv": {},
+  "anlasmaliParcaKdv": {},
+  "sahipsizAdet": 2,
+  "kdvKalemleri": {
+   "satis": {},
+   "servis": {},
+   "extraKalip": {},
+   "anlasmaliParca": {},
+   "yedekKargo": {}
+  }
+ },
+ "aylikHtml:2027-03": "<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"utf-8\">\n<title>Aylık Rapor Mart 2027</title>\n<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;max-width:720px;margin:24px auto;padding:0 16px;} table{border-collapse:collapse;width:100%;}</style>\n</head><body>\n  <div style=\"display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1a1a1a;padding-bottom:8px;margin-bottom:16px;\">\n    <div>\n      <div style=\"font-size:18px;font-weight:800;\">Aylık Faaliyet Raporu</div>\n      <div style=\"font-size:13px;color:#475569;\">Mart 2027</div>\n      <div style=\"font-size:11px;color:#94a3b8;\">Dönem: 01.03.2027 - 31.03.2027</div>\n    </div>\n    <div style=\"text-align:right;font-size:11px;color:#64748b;\">\n      <div style=\"font-weight:700;font-size:13px;color:#1a1a1a;\">Altuntaş Makina</div>\n      \n      \n      \n      \n      <div>Oluşturma: 15.04.2027</div>\n    </div>\n  </div>\n\n  \n    <div style=\"border:1px solid #f0b690;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:linear-gradient(90deg,#e85d1a,#f59e0b);color:#fff;font-weight:800;font-size:12px;letter-spacing:.5px;padding:7px 12px;\">BU AYIN ÖZETİ</div>\n      <div style=\"padding:12px 14px;background:#fffaf5;\">\n        <div style=\"display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;\">\n          \n    <div style=\"flex:1;min-width:180px;background:#ecfdf7;border:1px solid #b8e6da;border-radius:8px;padding:11px 13px;\">\n      <div style=\"font-size:11px;font-weight:600;color:#0f766e;\">🟢 Bu ay giren para (tahsilat)</div>\n      <div style=\"display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;\"><span style=\"font-size:11px;color:#0f766e;font-weight:700;\">Net (KDV hariç)</span><span style=\"font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">5.000 USD</span></span></div>\n      <div style=\"display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;\"><span style=\"font-size:10.5px;color:#64748b;font-weight:400;\">KDV</span><span style=\"font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;\">—</span></div>\n      <div style=\"display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;\"><span style=\"font-size:10.5px;color:#64748b;font-weight:400;\">Toplam (KDV dahil)</span><span style=\"font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">5.000 USD</span></span></div>\n      <div style=\"font-size:10px;color:#64748b;margin-top:3px;\">Fiilen tahsil edilen · nereden geldi (KDV hariç):</div>\n      <div style=\"margin-top:8px;padding-top:7px;border-top:1px dashed #b8e6da;\"><div style=\"display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#475569;margin-top:2px;\"><span>Makina ödemesi (1)</span><span style=\"font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">5.000 USD</span></span></div></div>\n    </div>\n          \n    <div style=\"flex:1;min-width:180px;background:#fdf1ec;border:1px solid #f0cdbe;border-radius:8px;padding:11px 13px;\">\n      <div style=\"font-size:11px;font-weight:600;color:#b3401a;\">🔴 Açık alacak (tahsil edilecek)</div>\n      <div style=\"font-size:19px;font-weight:800;margin-top:4px;white-space:nowrap;\">—</div>\n      \n      <div style=\"font-size:10px;color:#64748b;margin-top:2px;\">Birikmiş borç · KDV dahil · 📌 rapor anı · ne için:</div>\n      <div style=\"margin-top:8px;padding-top:7px;border-top:1px dashed #f0cdbe;\"><div style=\"display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#475569;margin-top:2px;\"><span>↳ bunun KK blokajında (kendiliğinden geçer)</span><span style=\"font-variant-numeric:tabular-nums;white-space:nowrap;\"><span style=\"white-space:nowrap\">1.000 USD</span></span></div></div>\n    </div>\n        </div>\n        <div style=\"font-size:10.5px;color:#64748b;margin-top:10px;padding-top:8px;border-top:1px dashed #f1e4d6;\">\n          0 makina · 0 servis (0 ücretli, 0 ücretsiz) · 0 extra kalıp · 0 yedek parça satışı · 0 teklif · Bu ay doğan KDV: <b>—</b>\n        </div>\n      </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">MAKİNA SATIŞLARI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Mart 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Satılan makina</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      \n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Satış bedeli (net)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Fatura bedeli (bilgi)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Makina KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ödenen komisyon</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    </table>\n    \n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">BAKIM ONARIM GELİRLERİ</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Mart 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Servis kaydı</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet · 0 ücretli · 0 ücretsiz</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">İşçilik geliri</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Parça geliri (Altuntaş servisi)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Parça geliri (anlaşmalı servisler)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Servis + parça KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    </table>\n    \n    \n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">EXTRA KALIP SATIŞLARI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Mart 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Extra kalıp satışı</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet · —</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Extra kalıp KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    </table>\n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">YEDEK PARÇA SATIŞLARI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">Net <b style=\"color:#fff;\">—</b> · KDV —</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fff3ec;border:1px solid #f4d3bf;color:#b5480f;\">Tutarlar KDV hariç</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Mart 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Yedek parça satışı</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 satış · 0 adet · —</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Yedek parça KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      \n    </table>\n    \n    \n    </div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">TAHSİLAT — BU AY GİREN PARA</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\"><span style=\"white-space:nowrap\">5.000 USD</span> · KDV dahil</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#ecfdf7;border:1px solid #b8e6da;color:#0f766e;\">Tutarlar KDV dahil</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Mart 2027</span></div>\n    <div style=\"font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;background:#f8fafc;border-left:3px solid #0d9488;padding:6px 10px;\">\n      <b>Ne demek?</b> Bu ay fiilen kasaya/hesaba giren paradır: nakit/havale girildiği anda, çekler ancak tahsil edildiklerinde\n      sayılır. Bu, \"yapılan iş\" değil \"giren para\"dır; vadesi gelmemiş çekler aşağıda ayrı gösterilir.\n    </div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Gerçekleşen tahsilat (KDV dahil)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">1 kayıt · <span style=\"white-space:nowrap\">5.000 USD</span></td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ay içinde alınan, vadesi bekleyen çek</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet · —</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ay içinde tahsil edilen çek</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n    </table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">YÖNTEM KIRILIMI</div><table><tr><td style=\"padding:3px 8px 3px 0;font-size:11px;\">Nakit</td><td style=\"padding:3px 8px;font-size:11px;text-align:right;color:#64748b;\">1 kayıt</td><td style=\"padding:3px 0;font-size:11px;text-align:right;font-weight:700;\"><span style=\"white-space:nowrap\">5.000 USD</span></td></tr></table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">KİMDEN TAHSİL EDİLDİ (eskiden yeniye)</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Firma</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Yöntem</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tarih</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Nakit</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">31.03.2027</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">5.000 USD</span></td></tr></tbody></table>\n    </div>\n    </div>\n\n  \n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">AÇIK ALACAKLAR (tahsil edilecek)</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">— · KDV dahil</span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#ecfdf7;border:1px solid #b8e6da;color:#0f766e;\">Tutarlar KDV dahil</span> <span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#fbf3e8;border:1px solid #eddcc2;color:#8a6d2b;\">📌 Rapor anı (seçilen ay değil)</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Toplam açık alacak (KDV dahil)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Borçlu firma</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 firma</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Vadesi geçmiş çek</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">1 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Vadesi geçmiş taksit</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Kredi kartı blokajında bekleyen (kendiliğinden geçer)</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">1 kayıt · <span style=\"white-space:nowrap\">1.000 USD</span></td></tr>\n    </table>\n    <div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">KREDİ KARTI BLOKAJINDA BEKLEYENLER (hesaba geçince tahsilata düşer)</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Firma</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Kaynak</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">İşlem tarihi</th><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Hesaba geçiş</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dolar Ltd</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Makina ödemesi</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">01.03.2027</td><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">01.04.2028</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\"><span style=\"white-space:nowrap\">1.000 USD</span></td></tr></tbody></table>\n    \n    \n    <div style=\"font-size:9.5px;color:#94a3b8;margin-top:6px;\">Bu bölüm seçilen aya değil, raporun oluşturulduğu andaki güncel duruma aittir.</div></div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">KDV ÖZETİ (beyanname için)</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\">—</span>\n      </div>\n      <div style=\"padding:10px 12px;\"><table>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Satış (makina) KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Servis + parça KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Extra kalıp KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Yedek parça (kargo ve fabrika teslim) KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Anlaşmalı servis parçası KDV'si</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">—</td></tr>\n    <tr><td style=\"padding:6px 8px 3px 0;font-size:12px;font-weight:800;border-top:2px solid #1a1a1a;\">BU AY DOĞAN TOPLAM KDV</td><td style=\"padding:6px 0 3px;font-weight:800;font-size:13px;text-align:right;border-top:2px solid #1a1a1a;\">—</td></tr>\n  </table>\n  <div style=\"font-size:9.5px;color:#94a3b8;margin-top:6px;\">Yalnızca Faturalı Yurtiçi işlemler KDV doğurur; faturasız ve yurtdışı işlemler bu toplama girmez. Beyanname öncesi kontrol amaçlıdır.</div></div>\n    </div>\n\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">VERİLEN TEKLİFLER</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\"></span>\n      </div>\n      <div style=\"padding:10px 12px;\">\n    <div style=\"margin-bottom:6px;\"><span style=\"display:inline-block;font-size:9px;letter-spacing:.03em;padding:2px 7px;border-radius:20px;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;\">Mart 2027</span></div>\n    <table>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Ay içinde verilen teklif</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Bunlardan bugüne kadar onaylanan / satışa dönen</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n      <tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Cevap bekleyen toplam teklif</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0 adet</td></tr>\n    </table>\n    </div>\n    </div>\n  <div style=\"margin-top:10px;font-size:10px;color:#64748b;border:1px dashed #cbd5e1;border-radius:6px;padding:6px 10px;\">\n    Not: müşterisi artık bulunmayan <b>2</b> sahipsiz kayıt (servis / kalıp / yedek parça / ödeme) bu rapora dahil edilmedi.\n    Temizlik: Ayarlar &gt; Veri Yönetimi &gt; Sahipsiz Kayıtlar.\n  </div>\n</body></html>",
+ "finansOzeti": {
+  "real": [
+   {
+    "id": 1,
+    "name": "Dolar Ltd",
+    "model": "AK100",
+    "installDate": "2027-01-05",
+    "currency": "USD",
+    "faturali": "Faturalı Yurtdışı",
+    "fabrikaSatisBedeli": 50000,
+    "kalanBorc": 0,
+    "satisKuru": 40,
+    "satisYapan": "Altuntaş Makina"
+   },
+   {
+    "id": 2,
+    "name": "Euro AŞ",
+    "model": "AK120",
+    "installDate": "2027-01-10",
+    "currency": "EUR",
+    "faturali": "Faturalı Yurtiçi",
+    "faturaBedeli": 10000,
+    "fabrikaSatisBedeli": 10000,
+    "kalanBorc": 0,
+    "satisKuru": 45,
+    "satisYapan": "Altuntaş Makina"
+   },
+   {
+    "id": 3,
+    "name": "Kursuz Satış",
+    "model": "AK100",
+    "installDate": "2027-01-12",
+    "currency": "USD",
+    "faturali": "Faturalı Yurtdışı",
+    "fabrikaSatisBedeli": 8000,
+    "kalanBorc": 0,
+    "satisYapan": "Altuntaş Makina"
+   },
+   {
+    "id": 4,
+    "name": "Lira Gıda",
+    "model": "AK100",
+    "installDate": "2027-01-15",
+    "currency": "TRY",
+    "faturali": "Faturalı Yurtiçi",
+    "faturaBedeli": 100000,
+    "fabrikaSatisBedeli": 100000,
+    "kalanBorc": 0,
+    "satisYapan": "Altuntaş Makina"
+   },
+   {
+    "id": 5,
+    "name": "Silinmiş",
+    "model": "AK100",
+    "installDate": "2027-01-02",
+    "currency": "USD",
+    "faturali": "Faturalı Yurtdışı",
+    "fabrikaSatisBedeli": 5000,
+    "kalanBorc": 0,
+    "satisKuru": 40,
+    "deletedAt": "2027-02-01T00:00:00Z"
+   }
+  ],
+  "gercekCiro": {
+   "TRY": 100000,
+   "USD": 63000,
+   "EUR": 10000
+  },
+  "toplamCiro": {
+   "TRY": 120000,
+   "USD": 63000,
+   "EUR": 12000
+  },
+  "faturaliTutar": {
+   "TRY": 100000,
+   "USD": 0,
+   "EUR": 10000
+  },
+  "kdv": {
+   "TRY": 20000,
+   "USD": 0,
+   "EUR": 2000
+  },
+  "komisyon": {
+   "TRY": 0,
+   "USD": 0,
+   "EUR": 0
+  },
+  "extra": {
+   "TRY": 0,
+   "USD": 0,
+   "EUR": 0
+  },
+  "alacak": {
+   "TRY": 0,
+   "USD": 0,
+   "EUR": 0
+  },
+  "servisUc": {
+   "TRY": 0,
+   "USD": 0,
+   "EUR": 0
+  },
+  "servisParca": {
+   "TRY": 0,
+   "USD": 0,
+   "EUR": 0
+  },
+  "anlasmaliParca": {
+   "TRY": 0,
+   "USD": 0,
+   "EUR": 0
+  },
+  "net": {
+   "TRY": 100000,
+   "USD": 63000,
+   "EUR": 10000
+  },
+  "kalipAdet": 0,
+  "tipAdet": {
+   "Faturalı Yurtiçi": 2,
+   "Faturalı Yurtdışı": 3,
+   "Faturasız Yurtiçi": 0,
+   "Faturasız Yurtdışı": 0
+  }
+ },
+ "bakiye": {
+  "51": {
+   "hesap": {
+    "id": 51,
+    "ad": "Kasa",
+    "tur": "kasa",
+    "paraBirimi": "TRY",
+    "acilisBakiyesi": 0,
+    "acilisTarihi": "2027-01-01"
+   },
+   "acilisK": 0,
+   "girenK": 0,
+   "cikanK": 0,
+   "satirlar": [],
+   "bakiyeK": 0,
+   "acilis": 0,
+   "giren": 0,
+   "cikan": 0,
+   "bakiye": 0,
+   "borc": null
+  },
+  "52": {
+   "hesap": {
+    "id": 52,
+    "ad": "Dolar hesabı",
+    "tur": "banka",
+    "paraBirimi": "USD",
+    "acilisBakiyesi": 0,
+    "acilisTarihi": "2027-01-01"
+   },
+   "acilisK": 0,
+   "girenK": 1500000,
+   "cikanK": 0,
+   "satirlar": [
+    {
+     "tarih": "2027-02-01",
+     "tur": "tahsilat",
+     "turAdi": "Tahsilat",
+     "tahsilat": {
+      "id": 102,
+      "customerId": 1,
+      "tarih": "2027-02-01",
+      "tutar": 15000,
+      "currency": "USD",
+      "yontem": "Havale",
+      "hesapId": 52
+     },
+     "firma": "Dolar Ltd",
+     "girenK": 1500000,
+     "cikanK": 0,
+     "bakiyeK": 1500000
+    }
+   ],
+   "bakiyeK": 1500000,
+   "acilis": 0,
+   "giren": 15000,
+   "cikan": 0,
+   "bakiye": 15000,
+   "borc": null
+  }
+ },
+ "kaynak": {
+  "aylar": [
+   "2027-01",
+   "2027-02",
+   "2027-03"
+  ],
+  "aylik": [
+   {
+    "ay": "2027-01",
+    "ayEtiketi": "Ocak 2027",
+    "donem": "01.01.2027 - 31.01.2027",
+    "olusturmaTarihi": "15.04.2027",
+    "satisAdet": 4,
+    "satisTutar": {
+     "USD": 58000,
+     "EUR": 10000,
+     "TRY": 100000
+    },
+    "faturaTutar": {
+     "USD": 0,
+     "EUR": 10000,
+     "TRY": 100000
+    },
+    "satisKdv": {
+     "USD": 0,
+     "EUR": 2000,
+     "TRY": 20000
+    },
+    "komisyonTutar": {
+     "USD": 0,
+     "EUR": 0,
+     "TRY": 0
+    },
+    "ikinciElAdet": 0,
+    "modelKirilimi": [
+     {
+      "model": "AK100",
+      "adet": 3,
+      "gelir": {
+       "USD": 58000,
+       "TRY": 100000
+      }
+     },
+     {
+      "model": "AK120",
+      "adet": 1,
+      "gelir": {
+       "EUR": 10000
+      }
+     }
+    ],
+    "satisYapanKirilimi": [
+     {
+      "ad": "Altuntaş Makina",
+      "adet": 4
+     }
+    ],
+    "satisDetay": [
+     {
+      "firma": "Dolar Ltd",
+      "tarih": "2027-01-05",
+      "model": "AK100",
+      "tutar": {
+       "USD": 50000
+      },
+      "faturaTipi": "Faturalı Yurtdışı"
+     },
+     {
+      "firma": "Euro AŞ",
+      "tarih": "2027-01-10",
+      "model": "AK120",
+      "tutar": {
+       "EUR": 10000
+      },
+      "faturaTipi": "Faturalı Yurtiçi"
+     },
+     {
+      "firma": "Kursuz Satış",
+      "tarih": "2027-01-12",
+      "model": "AK100",
+      "tutar": {
+       "USD": 8000
+      },
+      "faturaTipi": "Faturalı Yurtdışı"
+     },
+     {
+      "firma": "Lira Gıda",
+      "tarih": "2027-01-15",
+      "model": "AK100",
+      "tutar": {
+       "TRY": 100000
+      },
+      "faturaTipi": "Faturalı Yurtiçi"
+     }
+    ],
+    "makinaFaturaKirilimi": [
+     {
+      "faturaTipi": "Faturalı Yurtiçi",
+      "net": {
+       "EUR": 10000,
+       "TRY": 100000
+      },
+      "kdv": {
+       "EUR": 2000,
+       "TRY": 20000
+      },
+      "adet": 2
+     },
+     {
+      "faturaTipi": "Faturalı Yurtdışı",
+      "net": {
+       "USD": 58000
+      },
+      "kdv": {},
+      "adet": 2
+     }
+    ],
+    "extraKalipAdet": 0,
+    "extraKalipTutar": {},
+    "extraKalipKdv": {},
+    "extraKalipDetay": [],
+    "extraKalipTeslim": {},
+    "extraKalipFaturaKirilimi": [],
+    "anlasmaliParcaTutar": {},
+    "anlasmaliParcaDetay": [],
+    "yedekKargoAdet": 0,
+    "yedekKargoMiktar": 0,
+    "yedekKargoTutar": {},
+    "yedekKargoKdv": {},
+    "yedekKargoMusteriTutar": {},
+    "yedekKargoBayiTutar": {},
+    "yedekKargoTeslim": {
+     "kargo": 0,
+     "fabrikaTeslim": 0,
+     "gonderilmedi": 0
+    },
+    "yedekKargoTeslimTutar": {},
+    "yedekKargoDetay": [],
+    "yedekKargoFaturaKirilimi": [],
+    "servisAdet": 0,
+    "servisUcretliAdet": 0,
+    "servisUcretsizAdet": 0,
+    "iscilikTutar": {},
+    "servisParcaTutar": {},
+    "servisKdv": {},
+    "servisKirilimi": [],
+    "servisDetay": [],
+    "servisNet": {},
+    "servisBolumKdv": {},
+    "onarimYeriKirilimi": [],
+    "servisFaturaKirilimi": [],
+    "tahsilatAdet": 2,
+    "tahsilatTutar": {
+     "USD": 10000,
+     "EUR": 3000
+    },
+    "tahsilatNet": {
+     "USD": 10000,
+     "EUR": 2500
+    },
+    "tahsilatKdv": {
+     "USD": 0,
+     "EUR": 500
+    },
+    "tahsilatDetay": [
+     {
+      "firma": "Dolar Ltd",
+      "tutar": {
+       "USD": 10000
+      },
+      "yontem": "Nakit",
+      "tarih": "2027-01-05",
+      "not": "İlk ödeme (satış anında)"
+     },
+     {
+      "firma": "Euro AŞ",
+      "tutar": {
+       "EUR": 3000
+      },
+      "yontem": "Nakit",
+      "tarih": "2027-01-31",
+      "not": ""
+     }
+    ],
+    "tahsilatYontemKirilimi": [
+     {
+      "yontem": "Nakit",
+      "tutar": {
+       "USD": 10000,
+       "EUR": 3000
+      },
+      "adet": 2
+     }
+    ],
+    "tahsilatKaynakKirilimi": [
+     {
+      "kaynak": "Makina ödemesi",
+      "tutar": {
+       "USD": 10000,
+       "EUR": 3000
+      },
+      "net": {
+       "USD": 10000,
+       "EUR": 2500
+      },
+      "kdv": {
+       "USD": 0,
+       "EUR": 500
+      },
+      "adet": 2
+     }
+    ],
+    "bekleyenCekAdet": 1,
+    "bekleyenCekTutar": {
+     "USD": 1000
+    },
+    "bekleyenCekDetay": [
+     {
+      "firma": "Dolar Ltd",
+      "tutar": {
+       "USD": 1000
+      },
+      "vadeTarihi": "2027-04-10"
+     }
+    ],
+    "cekTahsilAdet": 0,
+    "borcluFirma": 0,
+    "acikBorc": {},
+    "alacakDetay": [],
+    "alacakYaslandirma": [],
+    "alacakKaynakKirilimi": [],
+    "kkBlokajda": [
+     {
+      "firma": "Dolar Ltd",
+      "kaynak": "Makina ödemesi",
+      "tarih": "2027-03-01",
+      "hesabaGecis": "2028-04-01",
+      "tutar": {
+       "USD": 1000
+      }
+     }
+    ],
+    "kkBlokajdaTutar": {
+     "USD": 1000
+    },
+    "gecikenCek": 1,
+    "gecikenTaksit": 0,
+    "teklifAdet": 0,
+    "onaylananTeklif": 0,
+    "teklifDetay": [],
+    "bekleyenTeklif": 0,
+    "krediKartiSatisTutar": {},
+    "bankaKomisyonuTutar": {},
+    "ozet": {
+     "ciroNet": {
+      "USD": 58000,
+      "EUR": 10000,
+      "TRY": 100000
+     },
+     "tahsilat": {
+      "USD": 10000,
+      "EUR": 3000
+     },
+     "alacak": {},
+     "ciroNetTL": null,
+     "tahsilatTL": null,
+     "alacakTL": null,
+     "toplamKdv": {
+      "USD": 0,
+      "EUR": 2000,
+      "TRY": 20000
+     },
+     "toplamKdvTL": null,
+     "krediKartiSatis": {},
+     "krediKartiSatisTL": null,
+     "bankaKomisyonu": {},
+     "bankaKomisyonuTL": null
+    },
+    "toplamKdv": {
+     "USD": 0,
+     "EUR": 2000,
+     "TRY": 20000
+    },
+    "anlasmaliParcaKdv": {},
+    "sahipsizAdet": 2,
+    "kdvKalemleri": {
+     "satis": {
+      "USD": 0,
+      "EUR": 2000,
+      "TRY": 20000
+     },
+     "servis": {},
+     "extraKalip": {},
+     "anlasmaliParca": {},
+     "yedekKargo": {}
+    }
+   },
+   {
+    "ay": "2027-02",
+    "ayEtiketi": "Şubat 2027",
+    "donem": "01.02.2027 - 28.02.2027",
+    "olusturmaTarihi": "15.04.2027",
+    "satisAdet": 0,
+    "satisTutar": {},
+    "faturaTutar": {},
+    "satisKdv": {},
+    "komisyonTutar": {},
+    "ikinciElAdet": 0,
+    "modelKirilimi": [],
+    "satisYapanKirilimi": [],
+    "satisDetay": [],
+    "makinaFaturaKirilimi": [],
+    "extraKalipAdet": 0,
+    "extraKalipTutar": {},
+    "extraKalipKdv": {},
+    "extraKalipDetay": [],
+    "extraKalipTeslim": {},
+    "extraKalipFaturaKirilimi": [],
+    "anlasmaliParcaTutar": {},
+    "anlasmaliParcaDetay": [],
+    "yedekKargoAdet": 0,
+    "yedekKargoMiktar": 0,
+    "yedekKargoTutar": {},
+    "yedekKargoKdv": {},
+    "yedekKargoMusteriTutar": {},
+    "yedekKargoBayiTutar": {},
+    "yedekKargoTeslim": {
+     "kargo": 0,
+     "fabrikaTeslim": 0,
+     "gonderilmedi": 0
+    },
+    "yedekKargoTeslimTutar": {},
+    "yedekKargoDetay": [],
+    "yedekKargoFaturaKirilimi": [],
+    "servisAdet": 0,
+    "servisUcretliAdet": 0,
+    "servisUcretsizAdet": 0,
+    "iscilikTutar": {},
+    "servisParcaTutar": {},
+    "servisKdv": {},
+    "servisKirilimi": [],
+    "servisDetay": [],
+    "servisNet": {},
+    "servisBolumKdv": {},
+    "onarimYeriKirilimi": [],
+    "servisFaturaKirilimi": [],
+    "tahsilatAdet": 7,
+    "tahsilatTutar": {
+     "USD": 21700,
+     "EUR": 3300,
+     "TRY": 30000
+    },
+    "tahsilatNet": {
+     "USD": 21700,
+     "EUR": 2900,
+     "TRY": 25000
+    },
+    "tahsilatKdv": {
+     "USD": 0,
+     "EUR": 400,
+     "TRY": 5000
+    },
+    "tahsilatDetay": [
+     {
+      "firma": "Dolar Ltd",
+      "tutar": {
+       "USD": 4000
+      },
+      "yontem": "Çek",
+      "tarih": "2027-01-20",
+      "not": ""
+     },
+     {
+      "firma": "Dolar Ltd",
+      "tutar": {
+       "USD": 700
+      },
+      "yontem": "Çek",
+      "tarih": "2027-01-20",
+      "not": ""
+     },
+     {
+      "firma": "Dolar Ltd",
+      "tutar": {
+       "USD": 15000
+      },
+      "yontem": "Havale",
+      "tarih": "2027-02-01",
+      "not": ""
+     },
+     {
+      "firma": "Kursuz Satış",
+      "tutar": {
+       "USD": 2000
+      },
+      "yontem": "Nakit",
+      "tarih": "2027-02-02",
+      "not": ""
+     },
+     {
+      "firma": "Lira Gıda",
+      "tutar": {
+       "TRY": 30000
+      },
+      "yontem": "Nakit",
+      "tarih": "2027-02-03",
+      "not": ""
+     },
+     {
+      "firma": "Euro AŞ",
+      "tutar": {
+       "EUR": 2400
+      },
+      "yontem": "Kredi Kartı",
+      "tarih": "2027-02-15",
+      "not": ""
+     },
+     {
+      "firma": "Dolar Ltd",
+      "tutar": {
+       "EUR": 900
+      },
+      "yontem": "Nakit",
+      "tarih": "2027-02-20",
+      "not": ""
+     }
+    ],
+    "tahsilatYontemKirilimi": [
+     {
+      "yontem": "Nakit",
+      "tutar": {
+       "USD": 2000,
+       "TRY": 30000,
+       "EUR": 900
+      },
+      "adet": 3
+     },
+     {
+      "yontem": "Çek",
+      "tutar": {
+       "USD": 4700
+      },
+      "adet": 2
+     },
+     {
+      "yontem": "Havale",
+      "tutar": {
+       "USD": 15000
+      },
+      "adet": 1
+     },
+     {
+      "yontem": "Kredi Kartı",
+      "tutar": {
+       "EUR": 2400
+      },
+      "adet": 1
+     }
+    ],
+    "tahsilatKaynakKirilimi": [
+     {
+      "kaynak": "Makina ödemesi",
+      "tutar": {
+       "USD": 21700,
+       "EUR": 3300,
+       "TRY": 30000
+      },
+      "net": {
+       "USD": 21700,
+       "EUR": 2900,
+       "TRY": 25000
+      },
+      "kdv": {
+       "USD": 0,
+       "EUR": 400,
+       "TRY": 5000
+      },
+      "adet": 7
+     }
+    ],
+    "bekleyenCekAdet": 0,
+    "bekleyenCekTutar": {},
+    "bekleyenCekDetay": [],
+    "cekTahsilAdet": 2,
+    "borcluFirma": 0,
+    "acikBorc": {},
+    "alacakDetay": [],
+    "alacakYaslandirma": [],
+    "alacakKaynakKirilimi": [],
+    "kkBlokajda": [
+     {
+      "firma": "Dolar Ltd",
+      "kaynak": "Makina ödemesi",
+      "tarih": "2027-03-01",
+      "hesabaGecis": "2028-04-01",
+      "tutar": {
+       "USD": 1000
+      }
+     }
+    ],
+    "kkBlokajdaTutar": {
+     "USD": 1000
+    },
+    "gecikenCek": 1,
+    "gecikenTaksit": 0,
+    "teklifAdet": 0,
+    "onaylananTeklif": 0,
+    "teklifDetay": [],
+    "bekleyenTeklif": 0,
+    "krediKartiSatisTutar": {
+     "EUR": 2400
+    },
+    "bankaKomisyonuTutar": {},
+    "ozet": {
+     "ciroNet": {},
+     "tahsilat": {
+      "USD": 21700,
+      "EUR": 3300,
+      "TRY": 30000
+     },
+     "alacak": {},
+     "ciroNetTL": null,
+     "tahsilatTL": null,
+     "alacakTL": null,
+     "toplamKdv": {},
+     "toplamKdvTL": null,
+     "krediKartiSatis": {
+      "EUR": 2400
+     },
+     "krediKartiSatisTL": null,
+     "bankaKomisyonu": {},
+     "bankaKomisyonuTL": null
+    },
+    "toplamKdv": {},
+    "anlasmaliParcaKdv": {},
+    "sahipsizAdet": 2,
+    "kdvKalemleri": {
+     "satis": {},
+     "servis": {},
+     "extraKalip": {},
+     "anlasmaliParca": {},
+     "yedekKargo": {}
+    }
+   },
+   {
+    "ay": "2027-03",
+    "ayEtiketi": "Mart 2027",
+    "donem": "01.03.2027 - 31.03.2027",
+    "olusturmaTarihi": "15.04.2027",
+    "satisAdet": 0,
+    "satisTutar": {},
+    "faturaTutar": {},
+    "satisKdv": {},
+    "komisyonTutar": {},
+    "ikinciElAdet": 0,
+    "modelKirilimi": [],
+    "satisYapanKirilimi": [],
+    "satisDetay": [],
+    "makinaFaturaKirilimi": [],
+    "extraKalipAdet": 0,
+    "extraKalipTutar": {},
+    "extraKalipKdv": {},
+    "extraKalipDetay": [],
+    "extraKalipTeslim": {},
+    "extraKalipFaturaKirilimi": [],
+    "anlasmaliParcaTutar": {},
+    "anlasmaliParcaDetay": [],
+    "yedekKargoAdet": 0,
+    "yedekKargoMiktar": 0,
+    "yedekKargoTutar": {},
+    "yedekKargoKdv": {},
+    "yedekKargoMusteriTutar": {},
+    "yedekKargoBayiTutar": {},
+    "yedekKargoTeslim": {
+     "kargo": 0,
+     "fabrikaTeslim": 0,
+     "gonderilmedi": 0
+    },
+    "yedekKargoTeslimTutar": {},
+    "yedekKargoDetay": [],
+    "yedekKargoFaturaKirilimi": [],
+    "servisAdet": 0,
+    "servisUcretliAdet": 0,
+    "servisUcretsizAdet": 0,
+    "iscilikTutar": {},
+    "servisParcaTutar": {},
+    "servisKdv": {},
+    "servisKirilimi": [],
+    "servisDetay": [],
+    "servisNet": {},
+    "servisBolumKdv": {},
+    "onarimYeriKirilimi": [],
+    "servisFaturaKirilimi": [],
+    "tahsilatAdet": 1,
+    "tahsilatTutar": {
+     "USD": 5000
+    },
+    "tahsilatNet": {
+     "USD": 5000
+    },
+    "tahsilatKdv": {
+     "USD": 0
+    },
+    "tahsilatDetay": [
+     {
+      "firma": "Dolar Ltd",
+      "tutar": {
+       "USD": 5000
+      },
+      "yontem": "Nakit",
+      "tarih": "2027-03-31",
+      "not": ""
+     }
+    ],
+    "tahsilatYontemKirilimi": [
+     {
+      "yontem": "Nakit",
+      "tutar": {
+       "USD": 5000
+      },
+      "adet": 1
+     }
+    ],
+    "tahsilatKaynakKirilimi": [
+     {
+      "kaynak": "Makina ödemesi",
+      "tutar": {
+       "USD": 5000
+      },
+      "net": {
+       "USD": 5000
+      },
+      "kdv": {
+       "USD": 0
+      },
+      "adet": 1
+     }
+    ],
+    "bekleyenCekAdet": 0,
+    "bekleyenCekTutar": {},
+    "bekleyenCekDetay": [],
+    "cekTahsilAdet": 0,
+    "borcluFirma": 0,
+    "acikBorc": {},
+    "alacakDetay": [],
+    "alacakYaslandirma": [],
+    "alacakKaynakKirilimi": [],
+    "kkBlokajda": [
+     {
+      "firma": "Dolar Ltd",
+      "kaynak": "Makina ödemesi",
+      "tarih": "2027-03-01",
+      "hesabaGecis": "2028-04-01",
+      "tutar": {
+       "USD": 1000
+      }
+     }
+    ],
+    "kkBlokajdaTutar": {
+     "USD": 1000
+    },
+    "gecikenCek": 1,
+    "gecikenTaksit": 0,
+    "teklifAdet": 0,
+    "onaylananTeklif": 0,
+    "teklifDetay": [],
+    "bekleyenTeklif": 0,
+    "krediKartiSatisTutar": {
+     "USD": 1000
+    },
+    "bankaKomisyonuTutar": {},
+    "ozet": {
+     "ciroNet": {},
+     "tahsilat": {
+      "USD": 5000
+     },
+     "alacak": {},
+     "ciroNetTL": null,
+     "tahsilatTL": null,
+     "alacakTL": null,
+     "toplamKdv": {},
+     "toplamKdvTL": null,
+     "krediKartiSatis": {
+      "USD": 1000
+     },
+     "krediKartiSatisTL": null,
+     "bankaKomisyonu": {},
+     "bankaKomisyonuTL": null
+    },
+    "toplamKdv": {},
+    "anlasmaliParcaKdv": {},
+    "sahipsizAdet": 2,
+    "kdvKalemleri": {
+     "satis": {},
+     "servis": {},
+     "extraKalip": {},
+     "anlasmaliParca": {},
+     "yedekKargo": {}
+    }
+   }
+  ],
+  "giderRapor": {
+   "yururlukOncesi": false,
+   "kapsamDisi": null,
+   "bos": true,
+   "kalemler": [],
+   "toplam": 0,
+   "odenen": 0,
+   "odenmeyen": 0,
+   "odenmeyenAdet": 0,
+   "stopajToplam": 0,
+   "stopajSatirlari": [],
+   "indirilecekKdv": 0,
+   "personelDonem": {
+    "resmiK": 0,
+    "eldenK": 0
+   },
+   "kovalar": {
+    "makina": 0,
+    "model": 0,
+    "dagitma": 0,
+    "ortak": 0
+   },
+   "kovaKatki": {
+    "makina": 0,
+    "model": 0,
+    "dagitma": 0,
+    "ortak": 0
+   },
+   "makinaBazli": [],
+   "modelBazli": [],
+   "dagitmaKalemleri": [],
+   "kismiOrtak": [],
+   "dusenAtamalar": [],
+   "turKirilimi": [],
+   "tedarikciKirilimi": {
+    "satirlar": [],
+    "secilmemis": {
+     "harcama": 0,
+     "adet": 0,
+     "acikBorc": 0
+    },
+    "toplamHarcama": 0,
+    "tedarikciBorcu": 0,
+    "toplamBorc": 0
+   },
+   "mukerrerUyari": []
+  },
+  "kur": {
+   "karK": 0,
+   "zararK": 0
+  },
+  "bas": "2027-01-01",
+  "bit": "2027-03-31"
+ },
+ "hesap": {
+  "donmus": false,
+  "kimlik": {
+   "gun": "2027-03-31",
+   "tur": null,
+   "rejim": null,
+   "turAdi": "",
+   "unvan": "Altuntaş Makina",
+   "ikiKimlik": false
+  },
+  "tablo": {
+   "satirlar": [
+    {
+     "id": "satislar",
+     "ad": "Satışlar (yurt içi faturalı)",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 10000000,
+     "tutarK": 10000000,
+     "duzeltildi": false
+    },
+    {
+     "id": "yurtdisi",
+     "ad": "Yurtdışı satış",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "dovizSatisTl",
+     "ad": "Döviz satışların TL karşılığı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoKar",
+     "ad": "Kambiyo kârı",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "sgkTesvik",
+     "ad": "SGK teşviki",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "stokFarki",
+     "ad": "Dönem sonu stok farkı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "alis",
+     "ad": "Alış",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "isciUcretleri",
+     "ad": "İşçi ücretleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelUretim",
+     "ad": "Genel üretim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelYonetim",
+     "ad": "Genel yönetim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "finansman",
+     "ad": "Finansman giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoZarar",
+     "ad": "Kambiyo zararı",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "kkegGider",
+     "ad": "Kanunen kabul edilmeyen giderler",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "satistanIade",
+     "ad": "Satıştan iade",
+     "taraf": "gider",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "amortisman",
+     "ad": "Amortisman",
+     "taraf": "gider",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    }
+   ],
+   "serbest": [],
+   "gelirToplamK": 10000000,
+   "giderToplamK": 0,
+   "karK": 10000000,
+   "faturaliTlK": 10000000,
+   "bilgi": {
+    "faturasizK": 0,
+    "faturasizDoviz": [],
+    "dovizSatislar": [
+     {
+      "faturaTipi": "Faturalı Yurtiçi",
+      "paraBirimi": "EUR",
+      "netK": 1000000
+     },
+     {
+      "faturaTipi": "Faturalı Yurtdışı",
+      "paraBirimi": "USD",
+      "netK": 5800000
+     }
+    ],
+    "eldenK": 0,
+    "sahipsizAdet": 2
+   },
+   "kkegOneriK": 0,
+   "eslesmemisTurSayisi": 0,
+   "kapsam": {
+    "durum": "tam"
+   }
+  },
+  "matrah": {
+   "turetilenK": 10000000,
+   "matrahK": 10000000,
+   "elle": false
+  },
+  "vergi": null,
+  "vergiNeden": "Bu dönemin tarihinde şirket türü girilmemiş. Ayarlar › Firma › Firma Kimliği'nden şirket türünü, Ayarlar › Firma › Vergi Ayarları'ndan oranları girin.",
+  "mahsup": null,
+  "taksit": null,
+  "oranTablosu": null,
+  "turYok": true
+ },
+ "raporHtml": "<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"utf-8\">\n<title>Kâr ve Vergi 2027 Yıllık</title>\n<style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;max-width:720px;margin:24px auto;padding:0 16px;} table{border-collapse:collapse;width:100%;}</style>\n</head><body>\n  <div style=\"display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #1a1a1a;padding-bottom:8px;margin-bottom:16px;\">\n    <div>\n      <div style=\"font-size:18px;font-weight:800;\">KÂR VE VERGİ</div>\n      <div style=\"font-size:13px;color:#475569;\">2027 Yıllık · Yıllık</div>\n      <div style=\"font-size:11px;color:#94a3b8;\">Dönem: 01.01.2027 – 31.03.2027</div>\n    </div>\n    <div style=\"text-align:right;font-size:11px;color:#64748b;\">\n      <div style=\"font-weight:700;font-size:13px;color:#1a1a1a;\">Altuntaş Makina</div>\n      \n      \n      \n      \n      <div>Oluşturma: 15.04.2027</div>\n    </div>\n  </div>\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">KÂR ZARAR</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\"></span>\n      </div>\n      <div style=\"padding:10px 12px;\"><div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">Gelirler</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Satır</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Satışlar (yurt içi faturalı)</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">100.000,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Yurtdışı satış</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Döviz satışların TL karşılığı</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Kambiyo kârı</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">SGK teşviki</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Dönem sonu stok farkı</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr></tbody></table><div style=\"font-size:10px;font-weight:700;color:#94a3b8;margin-top:8px;\">Giderler</div><table><thead><tr><th style=\"text-align:left;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Satır</th><th style=\"text-align:right;padding:4px 8px 4px 0;font-size:9px;color:#94a3b8;font-weight:700;border-bottom:1px solid #cbd5e1;\">Tutar</th></tr></thead><tbody><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Alış</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">İşçi ücretleri</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Genel üretim giderleri</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Genel yönetim giderleri</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Finansman giderleri</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Kambiyo zararı</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Kanunen kabul edilmeyen giderler</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Satıştan iade</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr><tr><td style=\"text-align:left;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">Amortisman</td><td style=\"text-align:right;padding:3px 8px 3px 0;font-size:10.5px;border-bottom:1px solid #f1f5f9;\">0,00 ₺</td></tr></tbody></table><table style=\"margin-top:8px\"><tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Toplam gelir</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">100.000,00 ₺</td></tr><tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Toplam gider</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">0,00 ₺</td></tr><tr><td style=\"padding:3px 8px 3px 0;color:#64748b;font-size:11px;\">Kâr</td><td style=\"padding:3px 0;font-weight:700;font-size:12px;\">100.000,00 ₺</td></tr></table><div style=\"font-size:9.5px;color:#94a3b8;margin-top:6px;\">Faturasız satışlar (tabloya girmez): 0,00 ₺ · Elden ödenen ücretler (tabloya girmez): 0,00 ₺</div><div style=\"font-size:9.5px;color:#94a3b8;margin-top:6px;\">Müşterisi silinmiş 2 kayıt tabloya girmedi.</div></div>\n    </div>\n  \n    <div style=\"border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;\">\n      <div style=\"background:#211d19;color:#fff;padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;\">\n        <span style=\"font-weight:700;font-size:11.5px;letter-spacing:.4px;\">VERGİ HESABI VE ÖDEME PLANI</span>\n        <span style=\"font-size:11px;color:#f4c9ac;white-space:nowrap;text-align:right;\"></span>\n      </div>\n      <div style=\"padding:10px 12px;\"><div style=\"font-size:9.5px;color:#94a3b8;margin-top:6px;\">Bu dönemin tarihinde şirket türü girilmemiş. Ayarlar › Firma › Firma Kimliği'nden şirket türünü, Ayarlar › Firma › Vergi Ayarları'ndan oranları girin.</div></div>\n    </div>\n</body></html>"
+}

@@ -4,6 +4,7 @@
 // düzeltme satırlarıyla türer (C1); oranlar ayardan okunur, kodda oran sabiti yoktur (C2).
 import { kurus, esitBol, hesaplaGiderRaporu, turHaritasi, tutarCoz, DAVRANIS } from "./gider";
 import { kurFarkiToplami } from "./kasa";
+import { satisKurFarki } from "./kurFarki";
 import { hesaplaAylikRapor } from "./aylikRapor";
 import { firmaKimligi, vergiRejimi, sirketTuruAdi, donemSonuGunu, VERGI_REJIMI } from "./firmaKimligi";
 import { gecerliGunMu, gunMetni } from "./gecerlilik";
@@ -73,6 +74,9 @@ export const DONEM_AY_MAX = 12;
 export const TAKSIT_MAX = 24;
 export const KZ_METIN = Object.freeze({
   sekme: "Kâr ve Vergi",
+  // Spec 0169 R16, C9, AC-29: döviz satışların TL karşılığı satırının anlamı (satır adı değişmez, Karar 44).
+  dovizTlIbaresi: "Satış kurlarıyla TL karşılığı girilir.",
+  dovizTlUyarisi: "Bu satır satış kurlarıyla girilmelidir; kambiyo farkı ayrı satırda hesaplanıyor.",
   turYok: "Bu dönemin tarihinde şirket türü girilmemiş. Ayarlar › Firma › Firma Kimliği'nden şirket türünü, Ayarlar › Firma › Vergi Ayarları'ndan oranları girin.",
   oranYok: "Vergi oranı tablosu girilmemiş; vergi hesaplanmadı. Oranlar Ayarlar › Firma › Vergi Ayarları'ndan girilir.",
   oranOnce: (gun) => `Dönemin tarihi (${gunMetni(gun)}) ilk vergi oranı tablosunun başlangıcından önce; vergi hesaplanmadı.`,
@@ -246,7 +250,10 @@ export const donemKaynaklari = (d, veri = {}) => {
   const bas = ayGun(aylar[0]), bit = donemSonuGunu(aylar[aylar.length - 1]);
   const giderRapor = hesaplaGiderRaporu({ giderler: veri.giderler || [], turler: veri.turler || [], tedarikciler: veri.tedarikciler || [],
     stock: veri.stock || [], customers: veri.customers || [], yururlukAy: veri.yururlukAy || null }, { baslangic: bas, bitis: bit }, { personelDonem: true });
-  const kur = kurFarkiToplami(veri.hareketler || [], veri.giderler || [], { baslangic: bas, bitis: bit });
+  // Spec 0169 R10/2, R11: satış tahsilatının kur farkı aylık raporun kümesiyle (veri.satisVeri), kâr ve zarar ayrı; gider
+  // tarafının farkıyla aynı nesnede `satis` kolu olarak döner (işaret kuralları ters, toplama karZararTablosu'nda kol kol).
+  const kur = { ...kurFarkiToplami(veri.hareketler || [], veri.giderler || [], { baslangic: bas, bitis: bit }),
+    satis: satisKurFarki(veri.satisVeri || {}, { baslangic: bas, bitis: bit }) };
   return { aylar, aylik, giderRapor, kur, bas, bit };
 };
 
@@ -287,7 +294,8 @@ export const karZararTablosu = (kaynak, girdiler = {}, turler = []) => {
   const pd = gr.personelDonem || { resmiK: 0, eldenK: 0 };
   const oneri = {
     [S.SATISLAR]: tryOf(gelir, YURTICI_TIPLER), [S.YURTDISI]: tryOf(gelir, [YURTDISI_TIP]),
-    [S.KAMBIYO_KAR]: kaynak?.kur?.karK || 0, [S.KAMBIYO_ZARAR]: kaynak?.kur?.zararK || 0, [S.ISCI]: pd.resmiK,
+    // Spec 0169 R11, AC-38: kambiyo kârı ve zararı iki kaynaktan ayrı ayrı (gider ödemesi + tedarikçi avansı, satış tahsilatı).
+    [S.KAMBIYO_KAR]: (kaynak?.kur?.karK || 0) + (kaynak?.kur?.satis?.karK || 0), [S.KAMBIYO_ZARAR]: (kaynak?.kur?.zararK || 0) + (kaynak?.kur?.satis?.zararK || 0), [S.ISCI]: pd.resmiK,
     ...Object.fromEntries(toplamlar),
   };
   const elle = girdiler?.elleSatirlar || {};
@@ -307,6 +315,8 @@ export const karZararTablosu = (kaynak, girdiler = {}, turler = []) => {
       faturasizK: tryOf(gelir, FATURASIZ_TIPLER), faturasizDoviz: dovizOf(gelir, FATURASIZ_TIPLER),
       dovizSatislar: dovizOf(gelir, [...YURTICI_TIPLER, YURTDISI_TIP]), eldenK: pd.eldenK,
       sahipsizAdet: Number(kaynak?.aylik?.[0]?.sahipsizAdet) || 0,
+      // Spec 0169 R6, R12: kur farkına girmeyen satış tahsilatlarının sayaçları; kapanışla donar.
+      ...(kaynak?.kur?.satis ? { satisKurSayac: { ...kaynak.kur.satis.sayac, eksik: kaynak.kur.satis.eksik } } : {}),
     },
     kkegOneriK: kurus(gr.kisitli?.kkegToplam || 0) + kkegTurK,
     eslesmemisTurSayisi: eslesmemis.size,

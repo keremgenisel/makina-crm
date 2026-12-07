@@ -27,6 +27,8 @@ import { satisTevkifatUygula, satisTevkifatDogrula, kartTabanKaydi, kartTabanIsa
 import { ihracKayitliFormu, ihracKayitliBorcMetni, ihracKdvHucreMetni, ihracKayitliDogrula } from "../../lib/ihracKayitli";
 import { kdvIstisnasiFormu, kdvIstisnasiDogrula, ISTISNA_BORC_METNI, ISTISNA_KDV_HUCRE_METNI } from "../../lib/kdvIstisnasi";
 import { TahsilatHesapPenceresi, TahsilatHesapAlani, OdemeSatiriHesap, makinaTahsilatDurumu, uyumluHesapId } from "../kasa/TahsilatHesap";
+import { OdemeSatiriKur, TahsilatKurAlani } from "../kasa/TahsilatKur";
+import { tahsilatKurYaz, satirKurunuCoz, satirKurHatasi, kurMetinOf } from "../../lib/kurFarki";
 import { cekDogrula, yeniCek, tahsilatSilinebilirMi, CEK_TURLERI, CEK_DURUM_AD } from "../../lib/cek";
 import { CustomerFilesSection } from "./detail/CustomerFilesSection";
 import { deriveCustomerDetail } from "./detail/deriveCustomerDetail";
@@ -96,6 +98,8 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
   // Spec 0040 R1, R2, C10, C12: çek kaydı tahsilatla birlikte doğar (perde inikken de); çeke bağlı tahsilatın "tahsil
   // edildi" durumu çek portföyünden yönetilir.
   cekler = [], setCekler = null,
+  // Spec 0169 R2, R3: tahsilat kurunun önerisi için günün kuru ve çevrimdışılık (yalnız öneri; maliyet bu bileşene gelmez, 0067).
+  gununKurlari = null, kurAlinamadi = false,
 }) => {
   const [svModal, setSvModal] = useState(null);
   const [svForm, setSvForm] = useState({});
@@ -674,6 +678,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     setPaymentForm({
       id: p.id, customerId: p.customerId, tarih: p.tarih || today(), tutar: p.tutar || "", currency: p.currency || "TRY", not: p.not || "",
       yontem: p.yontem || "Nakit", vadeTarihi: p.vadeTarihi || "", tahsilEdildi: !!p.tahsilEdildi, hesapId: p.hesapId ?? null,
+      kur: Number(p.kur) > 0 ? kurMetinOf(p.kur) : "", // spec 0169 R4: kayıtlı kur gösterilir, öneriyle ezilmez
       cek: (() => { const c = odemeCeki(p.id); return c ? { no: c.no, banka: c.banka, kesideci: c.kesideci, tur: c.tur } : { no: "", banka: "", kesideci: "", tur: "hamiline" }; })(),
     });
     setPaymentHata("");
@@ -690,6 +695,10 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     // Spec 0040 R2: çek kayıtları (yeni ve sonradan bağlanan) ile güncellenen çek alanları.
     const yeniCekler = [];
     let cekGuncelle = null;
+    // Spec 0169 AC-11, AC-35: geçersiz kur kaydı durdurur (boş kur geçerlidir, R3).
+    const kurHata = paymentForm.id ? satirKurHatasi(paymentForm.kur, paymentForm.currency)
+      : (paymentForm.satirlar || []).filter(r => parseMoney(r.tutar) > 0).map(r => satirKurHatasi(r.kur, paymentForm.currency)).find(Boolean);
+    if (kurHata) { setPaymentHata(kurHata); return; }
     if (paymentForm.id) {
       if (parseMoney(paymentForm.tutar) <= 0) return;
       const yontem = paymentForm.yontem || "Nakit";
@@ -713,8 +722,10 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
         // Hesap alanı yalnız tahsilat hesabı yetkisiyle çizilir (spec 0098); yetkisiz düzenleme mevcut hesabı korur (AC-16).
         ...(tahsilatHesapYetki ? { hesapId: paymentForm.hesapId === "" || paymentForm.hesapId == null ? null : paymentForm.hesapId } : {}),
       };
-      newPayments = payments.map(x => x.id === paymentForm.id ? { ...x, ...fields } : x);
-      guncelle = (p) => p.map(x => x.id === paymentForm.id ? { ...x, ...fields } : x);
+      // Spec 0169 AC-48: kur birleşimin SONUCUNA tek yazıcıyla uygulanır; `{ ...x, ...fields }` boşaltılan kuru silmezdi (0114 dersi).
+      const yaz = (x) => tahsilatKurYaz({ ...x, ...fields }, satirKurunuCoz({ kur: paymentForm.kur }));
+      newPayments = payments.map(x => x.id === paymentForm.id ? yaz(x) : x);
+      guncelle = (p) => p.map(x => x.id === paymentForm.id ? yaz(x) : x);
       logAction({ serverPermissions, action: "duzenlendi", entity: "odeme", entityId: paymentForm.id, entityName: detailView?.name, detail: { onceki: snapshotOnceki(payments.find(x => x.id === paymentForm.id)) } });
       showToast("Ödeme güncellendi.");
     } else {
@@ -730,7 +741,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
       // Kredi kartı ödemesi: girilen tutar KDV hariç mal → karta KDV + komisyon eklenir, borçtan KDV dahil düşer.
       // Spec 0079 R13 (revizyon 2): müşterinin ödediği (tevkifat düşülmüş) KDV oranı; faturasız/yurtdışı → 0.
       const odemeKdvOran = tahsilKdvOrani(detailView?.faturali, ortak.tarih, kdvRates, detailView);
-      const yeniKayitlar = satirlar.map(r => {
+      const yeniKayitlar = satirlar.map(r => tahsilatKurYaz((() => {
         // Spec 0063 R13, R4: hesap satırın alanıdır; boş satırda alan hiç yazılmaz.
         const base = { id: uid(), ...ortak, yontem: r.yontem || "Nakit", ...(tahsilatHesapYetki && r.hesapId != null && r.hesapId !== "" ? { hesapId: r.hesapId } : {}) };
         if (r.yontem === "Kredi Kartı" && r.taksitSayisi) {
@@ -738,7 +749,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
           return { ...base, tutar: mk.tutar, taksitSayisi: r.taksitSayisi, kartKomisyonu: kartTabanIsaretle(mk.kartKomisyonu, detailView) };
         }
         return { ...base, tutar: parseMoney(r.tutar), ...(r.yontem === "Çek" ? { vadeTarihi: r.vadeTarihi || "", tahsilEdildi: false } : {}) };
-      });
+      })(), satirKurunuCoz(r))); // spec 0169 R1, AC-37, AC-55: satırın kuru kendi kaydına
       satirlar.forEach((r, i) => { if (r.yontem === "Çek") yeniCekler.push(yeniCek(cekDogrula(r.cek || {}, { cekler }).kayit, yeniKayitlar[i].id, ortak.tarih, uid())); });
       newPayments = [...yeniKayitlar, ...payments];
       guncelle = (p) => [...yeniKayitlar, ...p];
@@ -1515,11 +1526,22 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
             <Field label="Ödeme Satırları">
               <PaymentRowsEditor cekler={cekler} rows={paymentForm.satirlar} onChange={rows => setPaymentForm(p => ({ ...p, satirlar: rows }))} sym={CUR_SYM[paymentForm.currency || "TRY"]}
                 krediKartiKomisyonlari={appSettings?.krediKartiKomisyonlari} currency={paymentForm.currency || "TRY"} kdvOrani={calcKDV(detailView?.faturali, 100, paymentForm.tarih || today(), kdvRates)} tahsilKdvOrani={tahsilKdvOrani(detailView?.faturali, paymentForm.tarih || today(), kdvRates, detailView)} tarih={paymentForm.tarih || today()}
-                satirEki={tahsilatHesapYetki ? (r, i) => <OdemeSatiriHesap satir={r} i={i} currency={paymentForm.currency || "TRY"} hesaplar={kasaHesaplari} varsayilan={tahsilatHesapVarsayilan}
-                  onChange={(idx, v) => setPaymentForm(p => ({ ...p, satirlar: (p.satirlar || []).map((x, j) => j === idx ? { ...x, hesapId: v } : x) }))} /> : null} />
+                satirEki={(r, i) => <>
+                  {tahsilatHesapYetki && <OdemeSatiriHesap satir={r} i={i} currency={paymentForm.currency || "TRY"} hesaplar={kasaHesaplari} varsayilan={tahsilatHesapVarsayilan}
+                    onChange={(idx, v) => setPaymentForm(p => ({ ...p, satirlar: (p.satirlar || []).map((x, j) => j === idx ? { ...x, hesapId: v } : x) }))} />}
+                  {/* Spec 0169 R1, R1/2: kur satır başına, işlevsel güncelleyiciyle (0063) */}
+                  <OdemeSatiriKur satir={r} i={i} currency={paymentForm.currency || "TRY"} gununKurlari={gununKurlari} kurAlinamadi={kurAlinamadi} tarih={paymentForm.tarih || today()}
+                    onChange={(idx, yama) => setPaymentForm(p => ({ ...p, satirlar: (p.satirlar || []).map((x, j) => j === idx ? { ...x, ...yama } : x) }))} />
+                </>} />
             </Field>
           )}
           <HataMetni>{paymentHata}</HataMetni>
+          {paymentForm.id && (
+            // Spec 0169 R4, Karar 33–34: düzenleme kayıtlı kuru gösterir, kendiliğinden doldurmaz; çekte tahsil günü okunur.
+            <TahsilatKurAlani value={paymentForm.kur} onChange={v => setPaymentForm(p => ({ ...p, kur: v }))} currency={paymentForm.currency}
+              gununKurlari={gununKurlari} kurAlinamadi={kurAlinamadi} yontem={paymentForm.yontem || "Nakit"} tarih={paymentForm.tarih}
+              cekGelirTarihi={payments.find(x => x.id === paymentForm.id)?._cek?.gelirTarihi || null} />
+          )}
           {tahsilatHesapYetki && paymentForm.id && (
             // Spec 0063 R13, Q5: düzenleme kipi tek kayıttır, hesap form düzeyinde ve paylaşılan alandan (R11); tutar sıfırken de sorulur.
             <TahsilatHesapAlani durum={{ ...makinaTahsilatDurumu(paymentForm.tutar, paymentForm.currency), sor: true }} hesaplar={kasaHesaplari}

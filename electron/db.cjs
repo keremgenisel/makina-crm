@@ -335,7 +335,7 @@ CREATE TABLE IF NOT EXISTS payments (
   id INTEGER PRIMARY KEY,
   customer_id INTEGER REFERENCES customers(id),
   tarih TEXT, tutar REAL, currency TEXT, note TEXT,
-  yontem TEXT, vadeTarihi TEXT, tahsilEdildi INTEGER, taksitSayisi INTEGER, kartKomisyonu TEXT, deletedAt TEXT, hesapId INTEGER
+  yontem TEXT, vadeTarihi TEXT, tahsilEdildi INTEGER, taksitSayisi INTEGER, kartKomisyonu TEXT, deletedAt TEXT, hesapId INTEGER, kur REAL
 );
 CREATE INDEX IF NOT EXISTS idx_payments_customer ON payments(customer_id);
 
@@ -445,6 +445,9 @@ const PAYMENTS_NEW_COLUMNS = [["yontem", "TEXT"], ["vadeTarihi", "TEXT"], ["tahs
 const KART_KOMISYON_COLUMNS = [["taksitSayisi", "INTEGER"], ["kartKomisyonu", "TEXT"]];
 // Spec 0024 R6: tahsilatın girdiği kasa/banka hesabı.
 const PAYMENTS_HESAP_COLUMN = [["hesapId", "INTEGER"]];
+// Spec 0169 C4, AC-47: tahsilatın kuru. Anlamı "1 birim = X TL" (birim tahsilatın `currency`'si); TL tahsilatta yazılmaz, boşken
+// okumada gövdeye konmaz. Ad hareket ve gider kalemiyle aynı (`kur`), ama yön farklı: tahsilatta `tutar` kaydın para birimindedir.
+const PAYMENTS_KUR_COLUMN = [["kur", "REAL"]];
 // Spec 0044 R1: servis, Extra Kalıp ve yedek parça tahsilatının girdiği hesap (dört nokta kuralı).
 const SATIS_HESAP_COLUMN = [["hesapId", "INTEGER"]];
 // Spec 0024 B: avans ve mahsup çalışana bağlıdır.
@@ -917,9 +920,9 @@ function populateAll(conn, data, skip = new Set()) {
 
   if (Array.isArray(data.payments) && !skip.has("payments")) {
     conn.prepare(`DELETE FROM payments`).run();
-    const stmt = conn.prepare(`INSERT INTO payments (id, customer_id, tarih, tutar, currency, note, yontem, vadeTarihi, tahsilEdildi, taksitSayisi, kartKomisyonu, deletedAt, hesapId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const stmt = conn.prepare(`INSERT INTO payments (id, customer_id, tarih, tutar, currency, note, yontem, vadeTarihi, tahsilEdildi, taksitSayisi, kartKomisyonu, deletedAt, hesapId, kur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     for (const p of data.payments) {
-      stmt.run(p.id, p.customerId ?? null, p.tarih ?? null, p.tutar ?? null, p.currency ?? null, p.not ?? null, p.yontem ?? null, p.vadeTarihi ?? null, p.yontem === "Çek" ? toInt(p.tahsilEdildi) : null, p.taksitSayisi ?? null, p.kartKomisyonu ? json(p.kartKomisyonu) : null, p.deletedAt ?? null, p.hesapId ?? null);
+      stmt.run(p.id, p.customerId ?? null, p.tarih ?? null, p.tutar ?? null, p.currency ?? null, p.not ?? null, p.yontem ?? null, p.vadeTarihi ?? null, p.yontem === "Çek" ? toInt(p.tahsilEdildi) : null, p.taksitSayisi ?? null, p.kartKomisyonu ? json(p.kartKomisyonu) : null, p.deletedAt ?? null, p.hesapId ?? null, Number(p.kur) > 0 ? Number(p.kur) : null);
     }
   }
 
@@ -1226,6 +1229,7 @@ function applyColumnMigrations(conn) {
   ensureColumns(conn, "part_sales", TAHSILAT_TARIHI_COLUMN);
   ensureColumns(conn, "payments", KART_KOMISYON_COLUMNS);
   ensureColumns(conn, "payments", PAYMENTS_HESAP_COLUMN);
+  ensureColumns(conn, "payments", PAYMENTS_KUR_COLUMN);
   ensureColumns(conn, "services", SATIS_HESAP_COLUMN);
   ensureColumns(conn, "services", SERVICES_ATOLYE_KALIP_COLUMN); // spec 0115
   ensureColumns(conn, "services", SERVICES_KALIP_SEVK_COLUMNS); // spec 0117
@@ -1747,10 +1751,11 @@ function readBlobFromDb() {
   });
 
   const payments = db.prepare(`SELECT * FROM payments`).all().map((row) => {
-    const { customer_id, note, tahsilEdildi, kartKomisyonu, ...rest } = row;
+    const { customer_id, note, tahsilEdildi, kartKomisyonu, kur, ...rest } = row;
     // tahsilEdildi sadece Çek ödemelerinde anlamlı; SQLite'tan 0/1/null gelir, isPaymentReceived/
     // isCekVadesiGecmis === true ile kıyasladığı için gerçek boolean'a çevrilmesi gerekiyor.
-    return { ...rest, customerId: customer_id, not: note, kartKomisyonu: parseJsonCol(kartKomisyonu, null), ...(rest.yontem === "Çek" ? { tahsilEdildi: toBool(tahsilEdildi) } : {}) };
+    return { ...rest, customerId: customer_id, not: note, kartKomisyonu: parseJsonCol(kartKomisyonu, null), ...(rest.yontem === "Çek" ? { tahsilEdildi: toBool(tahsilEdildi) } : {}),
+      ...(kur != null && Number(kur) > 0 ? { kur: Number(kur) } : {}) }; // spec 0169 C4: boş kur gövdeye yazılmaz
   });
 
   const gorusmeler = db.prepare(`SELECT * FROM gorusmeler`).all().map((row) => {

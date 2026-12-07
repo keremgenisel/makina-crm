@@ -216,6 +216,9 @@ dbmod.writeBlobToDb({
   payments: [
     { id: 900, customerId: 500, tarih: "2026-07-22", tutar: 132690.52, currency: "TRY", not: "Kart", yontem: "Kredi Kartı",
       taksitSayisi: 1, kartKomisyonu: { taksit: 1, oran: 3.1, toplamKesinti: 2880, netTutar: 129810, blokajGun: 40, hesabaGecis: "2026-08-31", yansitildi: true, bazTarih: "2026-07-22" }, hesapId: 97 },
+    // Spec 0169 C4, AC-47: döviz tahsilatın kuru (dört ondalık) ve kursuz döviz tahsilat (gövdede anahtar yok).
+    { id: 901, customerId: 500, tarih: "2027-02-01", tutar: 1500, currency: "USD", not: "", yontem: "Havale", kur: 41.1234 },
+    { id: 902, customerId: 500, tarih: "2027-02-02", tutar: 300, currency: "USD", not: "", yontem: "Nakit" },
   ],
   dealers: [{ id: 3, name: "Bayi X", country: "Türkiye", city: "Kocaeli", ilce: "Gebze" }],
   yedekParcaSatislar: [
@@ -448,6 +451,9 @@ check("spec 0058 AC-14: kapsam dışı girişleri (tahsilat ve hareket) alanlar�
   return k.length === 2 && t?.tur === "tahsilat" && t.kaynak === "servis" && t.kayitId === 4242 && t.zaman === "2026-10-01T10:00:00.000Z"
     && h?.tur === "hareket" && h.kaynak == null && h.kayitId === 976;
 })());
+check("spec 0169 AC-47: tahsilatın kuru tam turu (1 birim = X TL)", (blob.payments || []).find(x => x.id === 901)?.kur === 41.1234);
+check("spec 0169 AC-8 / C4: kursuz tahsilatın gövdesinde kur anahtarı yok", (() => { const p = (blob.payments || []).find(x => x.id === 902); return !!p && !("kur" in p); })());
+check("spec 0169 C4: kursuz eski tahsilatta da kur anahtarı yok", !("kur" in ((blob.payments || []).find(x => x.id === 900) || { kur: 1 })));
 check("spec 0024 R6: tahsilatın hesapId'si tam turu", (blob.payments || []).find(x => x.id === 900)?.hesapId === 97);
 check("payment kredi kartı taksit + komisyon snapshot (blokaj, yansitildi, bazTarih) roundtrip", (() => { const p = (blob.payments || []).find(x => x.id === 900); return p?.taksitSayisi === 1 && p?.kartKomisyonu?.blokajGun === 40 && p?.kartKomisyonu?.hesabaGecis === "2026-08-31" && p?.kartKomisyonu?.yansitildi === true && p?.kartKomisyonu?.bazTarih === "2026-07-22"; })());
 check("yedek parça satışı kredi kartı taksit + komisyon snapshot roundtrip", (() => { const s = (blob.yedekParcaSatislar || []).find(x => x.id === 650); return s?.taksitSayisi === 6 && s?.kartKomisyonu?.oran === 9.34 && s?.kartKomisyonu?.toplamKesinti === 60.54; })());

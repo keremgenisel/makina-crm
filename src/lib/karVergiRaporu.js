@@ -3,6 +3,7 @@
 // adı ve çalışan bazlı tutar bu dosyaya hiç ulaşmaz: işçi ücretleri tek toplam satırdır (R35, kaynak dönem okuyucusu R36).
 import { belgeAcilis, bolum, detayTablo, st, not, gun } from "./raporSunumu";
 import { unvanliFirma, firmaKimligi, donemSonuGunu, VERGI_REJIMI } from "./firmaKimligi";
+import { kurFarkiEksikMetni } from "./kurFarki";
 import { maliKurus, kazancKurus, KAZANC_TURLERI, donemAdi, trKurus, DONEM_TURU_ADLARI, KZ_METIN, MALI_ALANLAR, TARAF } from "./karVergi";
 
 const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -25,6 +26,10 @@ export const karVergiRaporuHtml = (d, h, { factory = null, bugun = "" } = {}) =>
     + `<table style="margin-top:8px">${st("Toplam gelir", para(gelirToplamK))}${st("Toplam gider", para(giderToplamK))}${st(karK < 0 ? "Zarar" : "Kâr", para(karK))}</table>`
     + not(`${esc(KZ_METIN.faturasiz)}: ${para(bilgi?.faturasizK || 0)} · ${esc(KZ_METIN.elden)}: ${para(bilgi?.eldenK || 0)}`)
     + (bilgi?.sahipsizAdet ? not(esc(KZ_METIN.sahipsiz(bilgi.sahipsizAdet))) : "")
+    // Spec 0169 R16, AC-29 ve R6: döviz satış satırının anlamı ve kur farkına girmeyen tahsilatlar. Bölüm adları (`data-bolum`,
+    // 0060 emsali) notları tanımlar; spec öncesi kıyas onlarla ayıklar.
+    + `<div data-bolum="doviz-tl" style="font-size:9.5px;color:#94a3b8;margin-top:6px;">${esc(KZ_METIN.dovizTlIbaresi)} ${esc(KZ_METIN.dovizTlUyarisi)}</div>`
+    + (kurFarkiEksikMetni(bilgi?.satisKurSayac) ? `<div data-bolum="kur-eksik" style="font-size:9.5px;color:#94a3b8;margin-top:6px;">${esc(kurFarkiEksikMetni(bilgi.satisKurSayac))}</div>` : "")
     + (kapsam?.durum === "kismi" ? not(esc(KZ_METIN.kapsamDisi(kapsam.baslangic, kapsam.bitis))) : "");
   let vergi;
   const neden = kap ? kap.vergiNeden : h.vergiNeden;

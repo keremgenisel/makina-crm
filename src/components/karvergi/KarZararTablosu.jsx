@@ -3,6 +3,7 @@ import { Btn, Icon, Field, Input } from "../ui";
 import { KartBolum, Segment, HataMetni, Ipucu, UyariSeridi } from "../tasarim";
 import { KZ_SATIRLARI, KZ_SATIR, KZ_METIN, TARAF, trKurus, serbestSatirDogrula, tutarGecersizMi } from "../../lib/karVergi";
 import { uid } from "../../lib/utils";
+import { kurFarkiEksikMetni } from "../../lib/kurFarki";
 
 // Spec 0167 R13–R19, R38: kâr zarar tablosu. Bileşen yalnız çizer; tutar, toplam ve kâr motordan (C12). Otomatik satırın tarafı
 // sabit (R17/2); elle düzeltilen satır işaretlenir, öneri yanında ve "Öneriye dön" düğmesi (R16/2). Donmuş dönemde salt okunur.
@@ -41,6 +42,15 @@ export const KarZararTablosu = ({ donem, hesap: h, duzenlenebilir, girdiYaz }) =
         <td style={hucre}>{s.ad}{s.duzeltildi && <span data-testid="kz-duzeltildi" style={{ marginLeft: 6, fontSize: 11, color: "var(--amb700, #b45309)" }}>elle düzeltildi</span>}
           {s.id === KZ_SATIR.DOVIZ_TL && bilgi?.dovizSatislar?.length > 0 && <div data-testid="kz-doviz-satislar" style={{ fontSize: 11.5, color: "var(--n500, #64748b)" }}>
             {bilgi.dovizSatislar.map(d => `${d.faturaTipi}: ${(d.netK / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ${d.paraBirimi}`).join(" · ")}</div>}
+          {/* Spec 0169 R16, C9, AC-29: satırın anlamı ve engellemeyen uyarı (satır adı değişmez, Karar 44). */}
+          {s.id === KZ_SATIR.DOVIZ_TL && <>
+            <div data-testid="kz-doviz-tl-ibare" style={{ fontSize: 11.5, color: "var(--n500, #64748b)" }}>{KZ_METIN.dovizTlIbaresi}</div>
+            <div role="status" data-testid="kz-doviz-tl-uyari" style={{ fontSize: 11.5, color: "var(--amb800, #92400e)" }}>{KZ_METIN.dovizTlUyarisi}</div>
+          </>}
+          {/* Spec 0169 R6, R12, AC-45: kur farkına girmeyen satış tahsilatları (kambiyo zararı satırının altında, iki satır için tek ibare). */}
+          {s.id === KZ_SATIR.KAMBIYO_ZARAR && kurFarkiEksikMetni(bilgi?.satisKurSayac) && (
+            <div data-testid="kz-kur-eksik" style={{ fontSize: 11.5, color: "var(--amb800, #92400e)" }}>{kurFarkiEksikMetni(bilgi.satisKurSayac)}</div>
+          )}
         </td>
         <td style={sag}>{oto ? trKurus(s.oneriK) : ""}</td>
         <td style={sag}>

@@ -5,11 +5,13 @@ import { Icon, Field, Input, EMAIL_RE, PHONE_RE, Select, MoneyInput, Btn, Modal,
 import { HataMetni, Ipucu, BolumBasligi, BosDurum } from "../tasarim";
 import { serisizDusulecek, serisizSecenekMetni, seriliSecenekMetni, partiSecenekAdi, PANO_SEKME_ADI, modelStokSayaci, modelStokOku, modelStokMetni } from "../../lib/stokDurumu";
 import { uretimdeSuzulmusModeller, URETIM_DEGIL_IBARESI } from "../../lib/uretimdekiModeller";
-import { makinaDurumuOnDoldur, MAKINA_DURUMU_KAYNAK } from "../../lib/satisKaydi";
+import { makinaDurumuOnDoldur, MAKINA_DURUMU_KAYNAK, satisKuruUygula } from "../../lib/satisKaydi";
 import { durumYaz, kalipDurumuTuret, aynaSatirMi, aynaDurumu, aynaUretimFormuMetni, musteriKalipAnahtari, KALIP_DURUM_ADLARI, AYNA_SATIR_IBARESI, MAKINA_DURUMU_ETIKETI } from "../../lib/musteriDurumu";
 import { MakinaDurumuSecici, KalipDurumuSecici } from "./DurumSecici";
 import { useLock } from "../../hooks/useLock";
 import { OdemeSatiriHesap } from "../kasa/TahsilatHesap";
+import { OdemeSatiriKur } from "../kasa/TahsilatKur";
+import { PARA_BIRIMI_UYARISI } from "../../lib/kurFarki";
 import { kartYansitmaAyrim, makinaKartOdemesi, kartTahsilEdildiMi } from "../../lib/krediKarti";
 import { SatisTevkifatAlani, SatisTevkifatOzetSatirlari } from "../SatisTevkifatAlani";
 import { SatisTipiSecici } from "../SatisTipiSecici";
@@ -42,6 +44,8 @@ export const CustomerAddEditForm = ({
   appSettings = {},
   // Spec 0106 R26/2: Customers'ın bir kez kurduğu üretim formu haritası ve Extra Kalıp grubu (kalıp seçicisinin "Otomatik" etiketi).
   durumBaglami = null,
+  // Spec 0169 R2/2, Karar 36: ilk ödeme satırının kur önerisi (kaydın satış kuruyla aynı kaynaktan) için günün kuru.
+  gununKurlari = null, kurAlinamadi = false,
 }) => {
   const [modelPicker, setModelPicker] = useState(false);
   // Spec 0105 R9/2, C4, Karar 23: stok sayacı çizim başına bir kez, yalnız `{ stock }` ile; kart modelini anahtarla okur.
@@ -508,6 +512,10 @@ export const CustomerAddEditForm = ({
             <option value="USD">$ Dolar (USD)</option>
             <option value="EUR">€ Euro (EUR)</option>
           </Select>
+          {/* Spec 0169 R17, AC-31: tahsilatı olan makinanın para birimi değişebilir; engellemeyen uyarı. */}
+          {modal !== "add" && modal?.edit && (modal.edit.currency || "TRY") !== (form.currency || "TRY") && (payments || []).some(p => p.customerId === form.id) && (
+            <div role="status" data-testid="para-birimi-uyarisi" style={{ fontSize: 11.5, color: "var(--amb800, #92400e)", marginTop: 4 }}>{PARA_BIRIMI_UYARISI}</div>
+          )}
         </Field>
         {giderYetki && (form.currency || "TRY") !== "TRY" && (
           <div data-testid="satis-kuru" style={{ gridColumn: "1 / -1", order: 3, fontSize: 12, color: "var(--n600, #475569)", background: "var(--n100, #f8fafc)", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, padding: "7px 10px" }}>
@@ -570,8 +578,15 @@ export const CustomerAddEditForm = ({
         <Field label="İlk Ödeme (Kapora/Ödeme)">
           <PaymentRowsEditor cekler={cekler} rows={form._ilkOdemeSatirlari} onChange={rows => setForm(p => ({ ...p, _ilkOdemeSatirlari: rows }))} sym={CUR_SYM[form.currency || "TRY"]}
             krediKartiKomisyonlari={krediKartiKomisyonlari} currency={form.currency || "TRY"} kdvOrani={calcKDV(form.faturali, 100, form.installDate, kdvRates)} tahsilKdvOrani={kkOran} tarih={form.installDate}
-            satirEki={kasaHesaplari ? (r, i) => <OdemeSatiriHesap satir={r} i={i} currency={form.currency || "TRY"} hesaplar={kasaHesaplari} varsayilan={tahsilatHesapVarsayilan}
-              onChange={(idx, v) => setForm(p => ({ ...p, _ilkOdemeSatirlari: (p._ilkOdemeSatirlari || []).map((x, j) => j === idx ? { ...x, hesapId: v } : x) }))} /> : null} />
+            satirEki={(r, i) => <>
+              {kasaHesaplari && <OdemeSatiriHesap satir={r} i={i} currency={form.currency || "TRY"} hesaplar={kasaHesaplari} varsayilan={tahsilatHesapVarsayilan}
+                onChange={(idx, v) => setForm(p => ({ ...p, _ilkOdemeSatirlari: (p._ilkOdemeSatirlari || []).map((x, j) => j === idx ? { ...x, hesapId: v } : x) }))} />}
+              {/* Spec 0169 Karar 36: öneri satış kurunun salt okunur önizlemesi (satisKuruUygula değişmez, C6); kayıtta dokunulmamış
+                  satıra kaydın satış kuru yazılır, aynı gün fark sıfır (AC-36). */}
+              <OdemeSatiriKur satir={r} i={i} currency={form.currency || "TRY"} gununKurlari={gununKurlari} kurAlinamadi={kurAlinamadi} tarih={form.installDate}
+                oneriKur={satisKuruUygula(null, form, gununKurlari, form.installDate || "").satisKuru ?? null}
+                onChange={(idx, yama) => setForm(p => ({ ...p, _ilkOdemeSatirlari: (p._ilkOdemeSatirlari || []).map((x, j) => j === idx ? { ...x, ...yama } : x) }))} />
+            </>} />
           <Ipucu>Satış anında alınan kapora varsa girin. Sonraki ödemeler detay görünümünden ("Ödeme Ekle") eklenir.</Ipucu>
         </Field>
       ) : (

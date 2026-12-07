@@ -91,6 +91,7 @@ export const KILITSIZ_DOSYALAR = {
   "src/components/gider/KdvKarsilastirmaKarti.jsx": "salt okunur kart",
   "src/components/gider/OdemeHatirlatma.jsx": "liste; Ödendi düğmesi Anasayfa'nın gider kilitli ödeme penceresini açar",
   "src/components/kasa/TahsilatHesap.jsx": "satış kaydının formuna gömülü alan / pencere; kaydın kendi kilidi (müşteri, yedek parça) altında",
+  "src/components/kasa/TahsilatKur.jsx": "tahsilat formuna gömülü kur alanı (spec 0169); veri yazmaz, formun kendi kilidi (müşteri) altında",
   "src/components/cek/CekEklePenceresi.jsx": "yeni kayıt (kimlik yok, R17)",
   "src/components/settings/csvUtils.js": "yardımcı",
   "src/components/settings/serverPermissionDefs.js": "izin tanımları",
