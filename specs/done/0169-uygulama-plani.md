@@ -1,6 +1,6 @@
 # 0169 Uygulama Planı: Tahsilatta döviz kuru ve satış kur farkı
 
-Spec: `specs/0169-tahsilatta-doviz-kuru.md` (revizyon 3). Takım Yöneticisi 2026-12-07'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 33–44. Taban: `19134b0f`.
+Spec: `specs/done/0169-tahsilatta-doviz-kuru.md` (revizyon 3). Takım Yöneticisi 2026-12-07'de planı ve bütün önerileri onayladı. Tamamlandı: commit `e029deb8`. Plan turu kararları spec'te Karar 33–44. Taban: `19134b0f`.
 
 ## 1. Dosyalar
 

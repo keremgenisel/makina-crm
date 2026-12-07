@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0169-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `e029deb8`; plan `specs/done/0169-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-07 plan turu) |
 | **Sahip** | Analist yazdı; geliştirme: Claude |
 | **Onaylayan** | Takım Yöneticisi |
@@ -340,10 +340,10 @@ Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/0169-uyg
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 3 | QA turu (32 bulgu) ve plan turu (Karar 33–44) |
+| **Düzeltme turu sayısı** | 1 | Triyaj: 6 bulgu |
+| **Bulgu gerçek/gürültü oranı** | 6 / 0 | Beşi test boşluğu ya da küçük kusur; biri bilgi (sahipsizHaric adımı, dokunulmadı) |
+| **Regresyon sayısı** | 0 | Kıyas altını ve tam takım yeşil |
+| **Kaçan hata** | 0 | |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** İki yoldan aynı rakama varan bir güvence (formun önizlemesi ile kaydın satış kuru) testte ölçülemez: yollardan birini silen mutasyon eşdeğer kalır. Önizleme günün kurunu izlediği sürece ilk ödemenin satış kuru aktarımı arayüzden sınanamıyordu; öneri bağlama bağlanınca (para birimi, çek) aktarım gerçek bir iş yaptı ve test onu yakaladı. Bir korumanın testini yazarken önce o korumayı silip testin düşüp düşmediğine bakmak gerekir.

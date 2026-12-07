@@ -7207,16 +7207,14 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-para-birimi",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-31"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-formu-0169-ilk-odeme",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-36"
+        "beklenen": "ayni"
       },
       {
         "rapor": "docs/evidence/0169-piksel-raporu.json",
@@ -7495,16 +7493,14 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-tahsilat",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-37"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-duzenle",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-44"
+        "beklenen": "ayni"
       },
       {
         "rapor": "docs/evidence/0169-piksel-raporu.json",
@@ -10132,10 +10128,9 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-rozet",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-45"
+        "beklenen": "ayni"
       }
     ],
     "src/components/customers/detail/CustomerFilesSection.jsx": [
@@ -15328,16 +15323,14 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "karvergi-0167",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-29"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "karvergi-0169",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-45"
+        "beklenen": "ayni"
       },
       {
         "rapor": "docs/evidence/0169-piksel-raporu.json",
@@ -15437,46 +15430,39 @@
     ],
     "src/components/kasa/TahsilatKur.jsx": [
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-tahsilat",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-1"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-tahsilat-kart",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-10"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-cevrimdisi",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-4"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-sapma",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-46"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-duzenle",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-44"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-0169-duzenle-kursuz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-44"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0169-piksel-raporu.json",
+        "rapor": "docs/evidence/0169-taban-piksel-raporu.json",
         "ekran": "musteri-formu-0169-ilk-odeme",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-07 · spec 0169 AC-36"
+        "beklenen": "ayni"
       }
     ]
   }
