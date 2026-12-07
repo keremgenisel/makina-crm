@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0171-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `6299f004`; plan `specs/done/0171-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-07 plan turu, Karar 34–46) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -256,7 +256,7 @@ Bütün ölçümler `2df87922` üzerinde yapıldı.
 
 ### Plan turunda verilen kararlar (2026-12-07)
 
-Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/0171-uygulama-plani.md`). Ölçümler `2df87922` üzerinde.
+Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/done/0171-uygulama-plani.md`). Ölçümler `2df87922` üzerinde.
 
 34. **İade tutarı girilmez, satıştan kayıt anında dondurulur; satış başına tek iade** (R4, R5, R5/2, R6/2 yorumu) — iade kaydı satışın üç tutarını donmuş saklar: ciro düşümü `gercekSatisBedeli` (aylık raporun ve Kâr ve Vergi'nin saydığı tutar), KDV `satisKdvBolumu(faturali, faturaBedeli, …)` (raporun saydığı KDV), borç düşümü kayıt anındaki `calcCiro`. AC-4 "ikinci iade reddedilir" olarak sınanır. *neden:* R5/2'nin tabanı `faturaBedeliOf` faturasız satışta 0 döner (faturasız makina hiç iade edilemezdi, R6 ve AC-10 ile çelişki); rapor ciroyu `gercekSatisBedeli` ile sayıyor, borç `calcCiro` ile; matrahla düşmek tam iadeden sonra ciro ve borç bırakırdı.
 35. **Parti adedi ve makina başı pay iadeyle değişmez** (R26, AC-27–AC-30 yorumu) — dönen stok satırı `partiId` taşır (R17) ve müşteri kolundan düşülür (R29); `makinaListesi`'nde −1 +1, adet aynı. Makina partinin üretimidir ve stoktadır. Parti Hesabı'nda iade edilen makina "satıldı"dan "stokta"ya geçer (kâr kendiliğinden düzelir); AC-27 "parti adedi değişmez, satılmış sayısı azalır" diye sınanır. Donmuş partide görüntü stok satırının `iadeId`'si üzerinden müşterinin `musteri:<id>` anahtarıyla bulunur (AC-28). AC-29 ve AC-30: sapma kutusu konuşmaz (fark yok); Üretim Partileri ve Parti Hesabı'nda "n makina iade edildi, stokta" ibaresi. *neden:* R17 ve R29 birlikte uygulanınca R26'nın istediği azalma imkânsızdır ve ekonomik olarak da yanlıştır.

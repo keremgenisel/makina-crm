@@ -1,6 +1,6 @@
 # 0171 Uygulama Planı: Satıştan iade (makina)
 
-Spec: `specs/0171-satistan-iade.md` (revizyon 3). Takım Yöneticisi 2026-12-07'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 34–46. Taban: `2df87922`.
+Spec: `specs/done/0171-satistan-iade.md` (revizyon 3). Takım Yöneticisi 2026-12-07'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 34–46. Taban: `2df87922`.
 
 ## 1. Dosyalar
 

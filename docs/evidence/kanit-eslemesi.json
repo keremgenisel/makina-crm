@@ -15497,23 +15497,23 @@
     ],
     "src/components/customers/detail/IadeBolumu.jsx": [
       {
-        "rapor": "docs/evidence/0171-piksel-raporu.json",
+        "rapor": "docs/evidence/0171-taban-piksel-raporu.json",
         "ekran": "musteri-detay-0171-iade-form"
       },
       {
-        "rapor": "docs/evidence/0171-piksel-raporu.json",
+        "rapor": "docs/evidence/0171-taban-piksel-raporu.json",
         "ekran": "musteri-detay-0171-iade"
       }
     ],
     "src/components/customers/detail/IadeSilPenceresi.jsx": [
       {
-        "rapor": "docs/evidence/0171-piksel-raporu.json",
+        "rapor": "docs/evidence/0171-taban-piksel-raporu.json",
         "ekran": "musteri-detay-0171-iade-sil"
       }
     ],
     "src/components/kasa/IadeOdemeFormu.jsx": [
       {
-        "rapor": "docs/evidence/0171-piksel-raporu.json",
+        "rapor": "docs/evidence/0171-taban-piksel-raporu.json",
         "ekran": "musteri-detay-0171-geri-odeme"
       }
     ]
