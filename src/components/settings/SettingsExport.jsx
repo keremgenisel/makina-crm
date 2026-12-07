@@ -16,6 +16,7 @@ import { cekBilgisi, tahsilatHaritasi, yonOf, CEK_DURUM_AD, CEK_TUR_AD } from ".
 import { SATIS_TEVKIFAT_EXPORT_HEAD, satisTevkifatExportHucreleri } from "../../lib/satisTevkifat";
 import { IHRAC_EXPORT_HEAD, ihracKayitliExportHucreleri } from "../../lib/ihracKayitli";
 import { ISTISNA_EXPORT_HEAD, kdvIstisnasiExportHucreleri } from "../../lib/kdvIstisnasi";
+import { IADE_EXPORT_HEAD, iadeExportHucreleri, iadeOzeti } from "../../lib/iade"; // spec 0171 R15
 import { kalipListesiMetni, kalipDonusuParcalari } from "../../lib/kalipTamiri";
 import { firmaKimligi } from "../../lib/firmaKimligi";
 
@@ -67,7 +68,7 @@ export const yedekParcaExportRow = (s, { dealers = [], customers = [], parts = [
 // KDV HARİÇ girilir → KDV üstüne eklenir (calcKDV: yalnız Faturalı Yurtiçi). Eskiden burada ücret KDV
 // dahil varsayılıp içinden ayrıştırılıyordu (extractKDV) ve dış firma servisleri de sayılıyordu; aynı
 // servis için Excel ile aylık rapor farklı KDV gösteriyordu (Derya Yemek: 2.270 vs 1.892).
-export const finansOzetiHesapla = ({ customers = [], services = [], partSales = [], kdvRates = DEFAULT_KDV_RATES, factoryName = "Altuntaş Makina" } = {}) => {
+export const finansOzetiHesapla = ({ customers = [], services = [], partSales = [], kdvRates = DEFAULT_KDV_RATES, factoryName = "Altuntaş Makina", iadeler = null } = {}) => {
   // 2. el devir olsa bile orijinal satışın bedeli sayılır (Finance.jsx ile tutarlı)
   const real = customers;
   const cur = (x) => (CURRENCIES.includes(x) ? x : "TRY");
@@ -106,17 +107,20 @@ export const finansOzetiHesapla = ({ customers = [], services = [], partSales = 
   // Toplam Extra Kalıp Satışı — donmuş extraKalipFiyati yerine canlı Extra Kalıp sekmesi verisi
   partSales.forEach(p => { extra[cur(p.currency)] += parseMoney(p.ucret); });
   const net = e3();
-  CURRENCIES.forEach(k => { net[k] = gercekCiro[k] + extra[k] + servisUc[k] + servisParca[k] + anlasmaliParca[k] - komisyon[k]; });
+  // Spec 0171 R15: satıştan iade (KDV hariç) ayrı satır ve net toplamdan düşer; iade yoksa alan yok (çıktı spec öncesiyle aynı).
+  const iadeOz = iadeler ? iadeOzeti(iadeler) : null;
+  const iade = iadeOz ? CURRENCIES.reduce((a, k) => ({ ...a, [k]: iadeOz.net[k] || 0 }), {}) : null;
+  CURRENCIES.forEach(k => { net[k] = gercekCiro[k] + extra[k] + servisUc[k] + servisParca[k] + anlasmaliParca[k] - komisyon[k] - (iade ? iade[k] : 0); });
   const kalipAdet = real.reduce((t, c) => t + (Array.isArray(c.kaliplar) ? c.kaliplar.length : (parseInt(c.kalipSayisi, 10) || 0)), 0);
   // Satış tipi kırılımı
   const tipAdet = { "Faturalı Yurtiçi": 0, "Faturalı Yurtdışı": 0, "Faturasız Yurtiçi": 0, "Faturasız Yurtdışı": 0 };
   real.forEach(c => { const t = normalizeSaleType(c.faturali); if (tipAdet[t] != null) tipAdet[t]++; });
-  return { real, gercekCiro, toplamCiro, faturaliTutar, kdv, komisyon, extra, alacak, servisUc, servisParca, anlasmaliParca, net, kalipAdet, tipAdet };
+  return { real, gercekCiro, toplamCiro, faturaliTutar, kdv, komisyon, extra, alacak, servisUc, servisParca, anlasmaliParca, net, kalipAdet, tipAdet, ...(iade ? { iade } : {}) };
 };
 
 // Finans Özeti satırları (saf; Excel/CSV'ye bu haliyle yazılır).
 export const finansOzetiSatirlari = (oz, services = [], tarih = new Date().toLocaleDateString("tr-TR")) => {
-  const { real, gercekCiro, toplamCiro, faturaliTutar, kdv, komisyon, extra, alacak, servisUc, servisParca, anlasmaliParca, net, kalipAdet, tipAdet } = oz;
+  const { real, gercekCiro, toplamCiro, faturaliTutar, kdv, komisyon, extra, alacak, servisUc, servisParca, anlasmaliParca, net, kalipAdet, tipAdet, iade } = oz;
   const line = (label, obj) => [label, obj.TRY, obj.USD, obj.EUR];
   return [
     ["FİNANS ÖZETİ", tarih, "", ""],
@@ -139,6 +143,7 @@ export const finansOzetiSatirlari = (oz, services = [], tarih = new Date().toLoc
     line("Toplam Servis Parça Ücreti — Altuntaş servisi (KDV hariç)", servisParca),
     line("Toplam Anlaşmalı Servise Parça Ücreti (KDV hariç)", anlasmaliParca),
     line("Toplam Ödenen Komisyon", komisyon),
+    ...(iade ? [line("Satıştan İade (KDV hariç)", iade)] : []), // spec 0171 R15
     line("NET GENEL TOPLAM", net),
     line("Kalan Alacak / Tahsil Edilecek", alacak),
   ];
@@ -188,7 +193,7 @@ export const cekExportRow = (c, pById, customers = []) => {
     CEK_DURUM_AD[c.durum] || c.durum || "", verilen ? "" : (musteri || b.kimden || ""), c.alacakliAd || "", b.bagli ? "Evet" : "Hayır"];
 };
 
-export const SettingsExport = ({ customers, services, dealers, stock, partSales, payments, notes, parts, faturalar = [], appSettings, factory = null, flash, teklifler = [], uretimFormlari = [], partStock = [], partStockLog = [], gorusmeler = [], calisanlar = [], yedekParcaSatislar = [], malzemeler = [], serverPermissions = null, cekler = null }) => {
+export const SettingsExport = ({ customers, services, dealers, stock, partSales, payments, notes, parts, faturalar = [], appSettings, factory = null, flash, teklifler = [], uretimFormlari = [], partStock = [], partStockLog = [], gorusmeler = [], calisanlar = [], yedekParcaSatislar = [], malzemeler = [], serverPermissions = null, cekler = null, iadeler = [] }) => {
   const [exportTooltip, setExportTooltip] = useState(null); // tablodaki üzerine gelinen rapor başlığı (native title yerine elle çizilen tooltip)
 
   // ── Dışa aktarımları e-posta ile gönder (CSV/XLSX, içerik otomatik ek olarak eklenir) ──
@@ -223,7 +228,7 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
     if (res?.ok) flash("ok", "E-posta gönderildi.");
   };
   const exportFinance = async (mode = "download") => {
-    const oz = finansOzetiHesapla({ customers, services, partSales, kdvRates: appSettings?.kdvRates ?? DEFAULT_KDV_RATES, factoryName: factory?.name });
+    const oz = finansOzetiHesapla({ customers, services, partSales, kdvRates: appSettings?.kdvRates ?? DEFAULT_KDV_RATES, factoryName: factory?.name, iadeler });
     const rows = finansOzetiSatirlari(oz, services);
     try {
       if (mode === "email") { const b64 = await xlsxToBase64(rows, "Finans"); openExportMailXLSXBase64(b64, "finans-ozeti.xlsx", "Finans Özeti"); return; }
@@ -234,7 +239,7 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
     }
   };
   const exportCustomers = async (mode = "download") => {
-    const head = ["Firma", "Telefon", "E-posta", "Ülke", "Şehir", "Adres", "Model", "Makina Kalıp Çapı", "Seri No", "Kalıplar", "Satış Tarihi", "Garanti Bitiş", "Satış Yapan", "Satış Tipi", "Para Birimi", "Fabrika Satış Bedeli", "Fatura Bedeli", "KDV", "Komisyon", "Extra Kalıp", "Kalan Borç", "2. El mi?", "Yetkili1 Ad", "Yetkili1 Telefon", "Yetkili2 Ad", "Yetkili2 Telefon", "Ödeme Planı", "Kaynak Teklif No", "Brüt Kg", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD, ...ISTISNA_EXPORT_HEAD]; // spec 0164 R18: sona
+    const head = ["Firma", "Telefon", "E-posta", "Ülke", "Şehir", "Adres", "Model", "Makina Kalıp Çapı", "Seri No", "Kalıplar", "Satış Tarihi", "Garanti Bitiş", "Satış Yapan", "Satış Tipi", "Para Birimi", "Fabrika Satış Bedeli", "Fatura Bedeli", "KDV", "Komisyon", "Extra Kalıp", "Kalan Borç", "2. El mi?", "Yetkili1 Ad", "Yetkili1 Telefon", "Yetkili2 Ad", "Yetkili2 Telefon", "Ödeme Planı", "Kaynak Teklif No", "Brüt Kg", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD, ...ISTISNA_EXPORT_HEAD, ...IADE_EXPORT_HEAD]; // spec 0164 R18: sona; spec 0171 R15: iade en sonda
     const curName = { TRY: "TL", USD: "USD", EUR: "EUR" };
     const kdvRates = appSettings?.kdvRates ?? DEFAULT_KDV_RATES;
     const rows = [head, ...customers.map(c => [
@@ -252,6 +257,7 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
       ...satisTevkifatExportHucreleri(c.faturali, c.faturaBedeli, c.installDate, kdvRates, c), // spec 0079 R32
       ...ihracKayitliExportHucreleri(c.faturali, c.faturaBedeli, c.installDate, kdvRates, c), // spec 0114 R34
       ...kdvIstisnasiExportHucreleri(c.faturali, c), // spec 0164 R18
+      ...iadeExportHucreleri(c, iadeler), // spec 0171 R15
     ])];
     try {
       if (mode === "email") { const b64 = await xlsxToBase64(rows, "Müşteriler"); openExportMailXLSXBase64(b64, "musteriler.xlsx", "Müşteri Listesi"); return; }

@@ -654,3 +654,27 @@ describe("Spec 0170: diğer gelirler birleştirmede", () => {
     expect(a).toMatch(/silmeUygula\(setGelirTurleri, "gelirTurleri"\)/);
   });
 });
+
+// ── Spec 0171 C6 (AC-34): iade kaydı çakışma birleştirmesinde korunur; satış bağı, dönen stok satırının ve geri ödemenin iade bağı
+// yeniden atanan kimlikleri izler.
+describe("Spec 0171: satıştan iade birleştirmede", () => {
+  it("AC-34: bu PC'de eklenen iade, stok satırı ve geri ödeme yeniden yüklenen kopyaya eklenir; bağlar yeni kimlikleri izler", () => {
+    const c = uid(), i = uid(), s = uid(), h = uid();
+    const sunucu = { customers: [{ id: c, name: "Başka" }], iadeler: [{ id: i, satisId: c, satisTur: "makina", tarih: "2026-09-01" }], stock: [], hesapHareketleri: [] };
+    const yerel = { customers: [{ id: c, name: "Bizim müşteri" }], iadeler: [{ id: i, satisId: c, satisTur: "makina", tarih: "2026-09-02" }],
+      stock: [{ id: s, model: "AK100", iadeId: i }], hesapHareketleri: [{ id: h, tur: "iadeOdemesi", iadeId: i, hesapId: 51, tutar: 5, tarih: "2026-09-02" }] };
+    const plan = buildMergePlan(yerel, sunucu);
+    const musteri = plan.adds.customers.find(x => x.name === "Bizim müşteri");
+    const iade = plan.adds.iadeler.find(x => x.tarih === "2026-09-02");
+    expect(iade.id).not.toBe(i);
+    expect(String(iade.satisId)).toBe(String(musteri.id));
+    expect(String(plan.adds.stock[0].iadeId)).toBe(String(iade.id));
+    expect(String(plan.adds.hesapHareketleri[0].iadeId)).toBe(String(iade.id));
+  });
+  it("C6: MERGE_KEYS'te ve App'te apply ve silmeUygula satırları var", () => {
+    expect(MERGE_KEYS).toContain("iadeler");
+    const a = kaynak("src/App.jsx");
+    expect(a).toMatch(/apply\(setIadeler, "iadeler"\)/);
+    expect(a).toMatch(/silmeUygula\(setIadeler, "iadeler"\)/);
+  });
+});

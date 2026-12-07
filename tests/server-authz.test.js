@@ -1837,7 +1837,7 @@ describe("Spec 0138: dış işlem bölümü sunucuda yok", () => {
   it("AC-32: BLOB_SECTIONS, SECTION_GROUP ve BOLUM_SEKMELERI dış işlemi tanımaz; gövdedeki bölüm değişen sayılmaz", () => {
     const sa = require("../electron/serverAuth.cjs");
     expect(sa.BLOB_SECTIONS).not.toContain("disIslemler");
-    expect(sa.BLOB_SECTIONS).toHaveLength(37); // spec 0167 ile: vergiDonemleri; spec 0168 ile: ortaklar; spec 0170 ile: digerGelirler, gelirTurleri
+    expect(sa.BLOB_SECTIONS).toHaveLength(38); // spec 0167 ile: vergiDonemleri; spec 0168 ile: ortaklar; spec 0170 ile: digerGelirler, gelirTurleri; spec 0171 ile: iadeler
     expect(sa.degisenBolumler({ parts: [] }, { parts: [], disIslemler: [{ id: 1, ad: "X" }] })).toEqual([]);
     const ayarsiz = JSON.stringify({ tabs: ["gider"] });
     expect(yazmaYetkisiVar(ayarsiz, "user", sa.degisenBolumler({}, { disIslemler: [{ id: 1 }] }), {}, {}).ok).toBe(true);
@@ -2009,7 +2009,7 @@ describe("Spec 0169: tahsilat kuru sunucu kapısı", () => {
     expect(tahsilatHesabiYalnizMi("payments", eski, { payments: [{ ...eski.payments[0], hesapId: 52, kur: 42 }] })).toBe(false);
   });
   it("AC-28: yeni veri bölümü ya da eylem kimliği yok", () => {
-    expect(BLOB_SECTIONS).toHaveLength(37); // spec 0170 ile: digerGelirler, gelirTurleri (0169'un iddiası: kur bölüm açmaz)
+    expect(BLOB_SECTIONS).toHaveLength(38); // spec 0170 ile: digerGelirler, gelirTurleri; spec 0171 ile: iadeler (0169'un iddiası: kur bölüm açmaz)
     expect(JSON.stringify(EYLEM_IDLERI)).not.toMatch(/kur_farki|tahsilat_kur/);
   });
 });
@@ -2061,5 +2061,69 @@ describe("Spec 0170: diğer gelirler sunucu kapısı", () => {
     expect(SECTION_GROUP.gelirTurleri).toBe("giderActions");
     expect(BOLUM_SEKMELERI.digerGelirler).toEqual(["gider"]);
     expect(BOLUM_SEKMELERI.gelirTurleri).toEqual(["settings", "gider"]);
+  });
+});
+
+// ── Spec 0171 C9, C15, R23/2, Karar 37 (AC-35, AC-53): iade `cust_iade` ile eklenir ve silinir; iadenin stok dönüşü stok grubu
+// kısıtlı kullanıcıda da cust_iade ile geçer (yalnız iadeId taşıyan satır ve makina üretimi kütüğünün bağı); geri ödeme
+// `iade_odemesi` ve Kasa sekmesi ister.
+describe("Spec 0171: satıştan iade sunucu kapısı", () => {
+  const db = { customers: [{ id: 11, name: "M" }], iadeler: [], stock: [{ id: 703, model: "AK100" }],
+    partStockLog: [{ id: 1, partId: 50, miktar: -2, tip: "makina_uretimi", referansId: 702, tarih: "2026-02-10" }] };
+  const iade = { id: 9001, satisTur: "makina", satisId: 11, tarih: "2026-09-15" };
+  const donus = { ...db, iadeler: [iade], stock: [{ id: 7998, model: "AK120", iadeId: 9001 }, ...db.stock],
+    partStockLog: [{ ...db.partStockLog[0], referansId: 7998 }] };
+  const sonuc = (perms, yeni, eski = db) => {
+    const y = yazmaYetkisiVar(perms, "user", degisenBolumler(eski, yeni), eski, yeni);
+    return y.ok ? eylemDenetimi(eski, yeni, perms, "user").ok : false;
+  };
+  it("AC-35: bölüm müşteri grubunda; ekleme ve silme cust_iade", () => {
+    expect(BLOB_SECTIONS).toContain("iadeler");
+    expect(SECTION_GROUP.iadeler).toBe("customerActions");
+    expect(BOLUM_SEKMELERI.iadeler).toEqual(["customers"]);
+    expect(EYLEM_IDLERI.iadeler).toEqual({ ekle: "cust_iade", sil: "cust_iade" });
+    const izin = (ids) => JSON.stringify({ tabs: ["customers"], customerActions: ids });
+    expect(sonuc(izin(["cust_iade"]), { ...db, iadeler: [iade] })).toBe(true);
+    expect(sonuc(izin(["cust_edit"]), { ...db, iadeler: [iade] })).toBe(false);
+  });
+  it("Karar 37: stok grubu kısıtlı kullanıcı iadenin dönüşünü cust_iade ile yazar; iadesiz stok eklemesi reddedilir", () => {
+    const kisitli = (ids) => JSON.stringify({ tabs: ["customers"], customerActions: ids, stockActions: [] });
+    expect(sonuc(kisitli(["cust_iade"]), donus)).toBe(true);
+    expect(sonuc(kisitli(["cust_edit"]), donus)).toBe(false);
+    const sahte = { ...donus, stock: [...donus.stock, { id: 7997, model: "AK100" }] };
+    expect(sonuc(kisitli(["cust_iade"]), sahte)).toBe(false);
+    const sahteLog = { ...donus, partStockLog: [{ ...donus.partStockLog[0], miktar: -9 }] };
+    expect(sonuc(kisitli(["cust_iade"]), sahteLog)).toBe(false);
+  });
+  it("Karar 37 (triyaj M11): stok satırı bu yazımda eklenen ya da silinen iadenin kimliğini taşımalı; başka (eski) iadenin kimliği geçmez", () => {
+    const kisitli = JSON.stringify({ tabs: ["customers"], customerActions: ["cust_iade"], stockActions: [] });
+    const eskiIade = { id: 9000, satisTur: "makina", satisId: 12, tarih: "2026-08-01" };
+    const eski = { ...db, customers: [...db.customers, { id: 12, name: "N" }], iadeler: [eskiIade] };
+    const yeni = { ...eski, iadeler: [eskiIade, iade], stock: [{ id: 7998, model: "AK120", iadeId: 9001 }, { id: 7997, model: "AK100", iadeId: 9000 }, ...db.stock],
+      partStockLog: [{ ...db.partStockLog[0], referansId: 7998 }] };
+    expect(sonuc(kisitli, yeni, eski)).toBe(false);
+    expect(sonuc(kisitli, { ...yeni, stock: yeni.stock.filter(r => r.id !== 7997) }, eski)).toBe(true);
+  });
+  it("Triyaj bulgu 5: iade kaydının alanını değiştirmek cust_iade ister; çöpe atma ve geri alma (damga) düzenleme sayılmaz", () => {
+    const kayitli = { ...db, iadeler: [{ ...iade, donmus: { netTutar: 100000, bizKdv: 20000, ciro: 120000 } }] };
+    const degismis = { ...kayitli, iadeler: [{ ...kayitli.iadeler[0], donmus: { netTutar: 1, bizKdv: 0, ciro: 1 } }] };
+    const izin = (ids) => JSON.stringify({ tabs: ["customers"], customerActions: ids });
+    expect(sonuc(izin(["cust_edit"]), degismis, kayitli)).toBe(false);
+    expect(sonuc(izin(["cust_iade"]), degismis, kayitli)).toBe(true);
+    expect(eylemDenetimi(kayitli, degismis, izin(["cust_edit"]), "user")).toMatchObject({ ok: false, reddedilenBolum: "iadeler", gerekli: "cust_iade" });
+    // AC-49: müşteri silme kaskadı iadeyi aynı damgayla çöpe atar; cust_delete yeter (cust_iade istenmez).
+    const ts = "2026-12-01T00:00:00.000Z";
+    const kaskad = { ...kayitli, customers: [{ ...db.customers[0], deletedAt: ts }], iadeler: [{ ...kayitli.iadeler[0], deletedAt: ts }] };
+    expect(sonuc(izin(["cust_delete"]), kaskad, kayitli)).toBe(true);
+    // Geri alma: iki damga birlikte kalkar.
+    expect(sonuc(izin(["cust_delete"]), kayitli, kaskad)).toBe(true);
+  });
+  it("AC-53 / R23/2: geri ödeme iade_odemesi ve Kasa sekmesi ister", () => {
+    const k = { kasaHesaplari: [{ id: 51, ad: "B", paraBirimi: "TRY" }], hesapHareketleri: [] };
+    const y = { ...k, hesapHareketleri: [{ id: 1, tur: "iadeOdemesi", iadeId: 9001, hesapId: 51, tutar: 5, tarih: "2026-09-16" }] };
+    const tabs = ["gider", "finance", "kasa"];
+    expect(sonuc(JSON.stringify({ tabs, giderActions: ["iade_odemesi"] }), y, k)).toBe(true);
+    expect(sonuc(JSON.stringify({ tabs, giderActions: ["gider_odeme"] }), y, k)).toBe(false);
+    expect(sonuc(JSON.stringify({ tabs: ["gider", "finance"], giderActions: ["iade_odemesi"] }), y, k)).toBe(false);
   });
 });

@@ -264,9 +264,11 @@ describe("Spec 0164 D: dışa aktarma (AC-47–AC-49, AC-72)", () => {
       notes={[]} parts={PARTS} appSettings={{ kdvRates: KDV }} factory={{ name: "Altuntaş Makina" }} flash={vi.fn()} yedekParcaSatislar={[]} />);
     fireEvent.click(within(e.container).getByText(/^Müşteri & Servis \(/));
     for (const b of within(e.container).getAllByTitle("İndir")) await act(async () => { fireEvent.click(b); });
-    const sayfalar = Object.entries(yakalanan.satirlar).filter(([, r]) => r[0]?.slice(-2).join("|") === ISTISNA_EXPORT_HEAD.join("|"));
+    // Spec 0171 ile (R15): müşteri raporunun en sonuna iadenin iki sütunu eklendi; önce onlar ayıklanır.
+    const iadesiz = (r) => (r[0]?.at(-1) === "İade Tarihi" ? r.map(x => x.slice(0, -2)) : r);
+    const sayfalar = Object.entries(yakalanan.satirlar).map(([ad, r]) => [ad, iadesiz(r)]).filter(([, r]) => r[0]?.slice(-2).join("|") === ISTISNA_EXPORT_HEAD.join("|"));
     expect(sayfalar.map(([ad]) => ad).sort()).toEqual(["extra-kalip-satislari.xlsx", "musteriler.xlsx"]);
-    const mus = yakalanan.satirlar["musteriler.xlsx"];
+    const mus = iadesiz(yakalanan.satirlar["musteriler.xlsx"]);
     const sut = (ad) => mus[0].indexOf(ad);
     const ist = mus.find(r => r[0] === IST_MAKINA.name);
     expect(ist.slice(-2)).toEqual(["Evet", "TB-2026/123"]);

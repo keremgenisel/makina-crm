@@ -36,8 +36,8 @@ export const tahsilatHesapKapisi = (izinler, perdeIndi) => !perdeIndi && makeCan
 // Spec 0052 R11: Kasa ekranının eylemleri. Spec 0098 R13/2 (C5): iki ayrı küme. `KASA_EYLEM_IDLERI` Kasa akordeonuna YERLEŞİMİ
 // belirler (0066 AC-12'nin eşitliği korunur); `KASA_ETKISIZ_IDLERI` "Kasa sekmesi olmayanda etkisiz" ipucusunun kapsamıdır ve
 // tahsilat hesabı ona girmez (Kasa'sız kullanıcıda işe yarayan kutudur).
-export const KASA_EYLEM_IDLERI = new Set(["kasa_hesap", "virman", "avans", "ortak_cari", TAHSILAT_HESAP_ID]); // spec 0168 R25
-export const KASA_ETKISIZ_IDLERI = new Set(["kasa_hesap", "virman", "avans", "ortak_cari"]);
+export const KASA_EYLEM_IDLERI = new Set(["kasa_hesap", "virman", "avans", "ortak_cari", "iade_odemesi", TAHSILAT_HESAP_ID]); // spec 0168 R25; spec 0171 R23/2
+export const KASA_ETKISIZ_IDLERI = new Set(["kasa_hesap", "virman", "avans", "ortak_cari", "iade_odemesi"]);
 export const KASA_ETKISIZ_IPUCU = "Kasa sekmesi olmayan kullanıcıda bu eylemler kullanılmaz.";
 
 export function parseTabPerms(permissions) {
@@ -120,6 +120,10 @@ export const CUSTOMER_ACTION_GROUPS = [
     { id: "cust_kalip_edit",    label: "Kalıp satışını düzenle" },
     { id: "cust_kalip_payment", label: "Kalıp ödeme durumu" },
     { id: "cust_kalip_delete",  label: "Kalıp satışını sil" },
+  ]},
+  // Spec 0171 C9, AC-53: makina iadesi satışın kendi grubunda; ekleme ve silme tek izin.
+  { grup: "Satıştan İade", items: [
+    { id: "cust_iade", label: "Makina iadesi gir ve sil" },
   ]},
   { grup: "Yedek Parça Satışı", items: [
     // Müşteri detay modalındaki "Yedek Parça Satışı" düğmesi + makina geçmişindeki kargo satırı işlemleri.
@@ -277,6 +281,7 @@ export const GIDER_ACTION_GROUPS = [
     { id: "virman",     label: "Hesaplar arası virman" },
     { id: "avans",      label: "Avans ver ve sil (çalışan ve tedarikçi)" }, // spec 0168 R25/2
     { id: "ortak_cari", label: "Ortak cari hareketi ve temettü gir, düzenle ve sil" }, // spec 0168 R25
+    { id: "iade_odemesi", label: "Satıştan iadenin geri ödemesini gir, düzenle ve sil" }, // spec 0171 R23/2
   ]},
 ];
 

@@ -25,7 +25,7 @@ export const KarVergi = ({
   vergiDonemleri = [], setVergiDonemleri, aktifKullanici = null,
   customers = [], services = [], partSales = [], payments = [], teklifler = [], dealers = [], yedekParcaSatislar = [],
   giderler = [], giderTurleri = [], tedarikciler = [], stock = [], hesapHareketleri = [],
-  digerGelirler = [], gelirTurleri = [], // spec 0170 R9/2: satışa bağlı olmayan gelirler (aylık rapor motorundan okunur)
+  digerGelirler = [], gelirTurleri = [], iadeler = [], /* spec 0171 R12 */ // spec 0170 R9/2: satışa bağlı olmayan gelirler (aylık rapor motorundan okunur)
   factory = null, appSettings = {}, serverPermissions = null, showToast = () => {},
 }) => {
   const bugun = useBugun();
@@ -46,10 +46,10 @@ export const KarVergi = ({
   const kilitBak = (d = secili) => !!d && kilitliIse("vergi_donemi", [d.id], donemAdi(d), showToast);
 
   const veri = useMemo(() => ({
-    satisVeri: { customers, services, partSales, payments, teklifler, dealers, yedekParcaSatislar, digerGelirler, gelirTurleri },
+    satisVeri: { customers, services, partSales, payments, teklifler, dealers, yedekParcaSatislar, digerGelirler, gelirTurleri, iadeler },
     satisSecenek: { factoryName: factory?.name || "Altuntaş Makina", kdvRates: appSettings?.kdvRates, factory },
     giderler, turler: giderTurleri, tedarikciler, stock, customers, yururlukAy: appSettings?.giderAyarlari?.yururlukAy || null, hareketler: hesapHareketleri,
-  }), [customers, services, partSales, payments, teklifler, dealers, yedekParcaSatislar, digerGelirler, gelirTurleri, factory, appSettings?.kdvRates, appSettings?.giderAyarlari?.yururlukAy, giderler, giderTurleri, tedarikciler, stock, hesapHareketleri]);
+  }), [customers, services, partSales, payments, teklifler, dealers, yedekParcaSatislar, digerGelirler, gelirTurleri, iadeler, factory, appSettings?.kdvRates, appSettings?.giderAyarlari?.yururlukAy, giderler, giderTurleri, tedarikciler, stock, hesapHareketleri]);
   // R39, R33/2: hesap yalnız seçili dönem ve en çok iki karşılaştırılan dönem için (dönem başına tek motor turu).
   const hesaplanacak = useMemo(() => {
     const ids = new Set([secili?.id, ...karsilastir].filter(x => x != null).map(String));

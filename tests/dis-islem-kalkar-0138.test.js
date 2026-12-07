@@ -222,9 +222,9 @@ describe("Spec 0138: kaynak taramaları", () => {
   it("AC-42 / C7: çöp tablosu 23, otuz günlük temizlik 27, bölüm listesi 33 (spec 0167 ile 24, 28, 34; spec 0170 ile 25, 29, 37)", () => {
     const db = kod("electron/db.cjs");
     const liste = db.slice(db.indexOf("const TABLES_WITH_TRASH = ["), db.indexOf("];", db.indexOf("const TABLES_WITH_TRASH = [")));
-    expect((liste.replace(/\/\/[^\n]*/g, "").match(/"[a-z_]+"/g) || []).length).toBe(25);
-    expect((kod("src/App.jsx").match(/purgeOldTrash\(/g) || []).length).toBe(29);
-    expect(require_("../electron/serverAuth.cjs").BLOB_SECTIONS).toHaveLength(37); // spec 0168 ile: ortaklar; spec 0170 ile: digerGelirler, gelirTurleri
+    expect((liste.replace(/\/\/[^\n]*/g, "").match(/"[a-z_]+"/g) || []).length).toBe(26); // spec 0171 ile: iadeler
+    expect((kod("src/App.jsx").match(/purgeOldTrash\(/g) || []).length).toBe(30); // spec 0171 ile: iade kayıtları
+    expect(require_("../electron/serverAuth.cjs").BLOB_SECTIONS).toHaveLength(38); // spec 0168 ile: ortaklar; spec 0170 ile: digerGelirler, gelirTurleri; spec 0171 ile: iadeler
     expect(db).not.toMatch(/data\.disIslemler/); // R24: kimlik sayacının yedek hesabı dış işlem okumaz
   });
   it("AC-45 / R19: iki ağırlık yardımcısı ve neden sabitleri kaynakta yok", () => {

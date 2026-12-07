@@ -220,7 +220,7 @@ describe("Spec 0151: kaynak taramaları", () => {
   it("R10/2: izin beş yerde birlikte (sunucu eşlemesi + Kasa sekmesi, ekran satırı, çöp kutusu)", () => {
     const s = fs.readFileSync("electron/serverAuth.cjs", "utf8");
     expect(s).toMatch(/r\?\.tur === "duzeltme" \? "kasa_hesap"/);
-    expect(s).toMatch(/KASA_SEKMELI_HAREKETLER = new Set\(\["virman", "avans", "duzeltme"(, "ortakCari", "temettuStopaji")?\]\)/ /* spec 0168 ile: iki ortak türü */);
+    expect(s).toMatch(/KASA_SEKMELI_HAREKETLER = new Set\(\["virman", "avans", "duzeltme"(, "ortakCari", "temettuStopaji")?(, "iadeOdemesi")?\]\)/ /* spec 0168 ile: iki ortak türü; spec 0171 ile: iade geri ödemesi */);
     expect(yorumsuz("src/components/Kasa.jsx")).toMatch(/m\.tur === DUZELTME_TUR \? canDo\("kasa_hesap"\)/);
     expect(yorumsuz("src/components/settings/SettingsTrash.jsx")).toMatch(/h\.tur === "duzeltme" \? giderCanDo\("kasa_hesap"\) && kasaVeriYetki/);
   });

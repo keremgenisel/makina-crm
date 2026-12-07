@@ -14,7 +14,7 @@ import { BLOB_SECTIONS, EYLEM_IDLERI, AYAR_ALAN_SEKMELERI } from "../electron/se
 import { KILIT_ALANLARI } from "../src/lib/kilitAlanlari";
 import * as V from "./fixtures/0097-veri";
 // Spec 0132 ile (C5): malzeme bölümü bilinçli yeni bölümdür; bekçi onu ayıklayıp aynı iddiayı sürdürür.
-import { yeniAlanlariAyikla } from "./fixtures/0170-yeni-bolum"; // spec 0170 ile: digerGelirler ve gelirTurleri bölümleri de ayıklanır; spec 0168 ile: ortaklar bölümü de ayıklanır; spec 0167 ile: vergiDonemleri bölümü ve vergiAyarlari alanı da ayıklanır; spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
+import { yeniAlanlariAyikla } from "./fixtures/0171-yeni-bolum"; // spec 0170 ile: digerGelirler ve gelirTurleri bölümleri de ayıklanır; spec 0168 ile: ortaklar bölümü de ayıklanır; spec 0167 ile: vergiDonemleri bölümü ve vergiAyarlari alanı da ayıklanır; spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
 
 const BUGUN = V.BUGUN;
 const parca = (o = {}) => ({ id: 1, ad: "Rulman", models: [], ...o });

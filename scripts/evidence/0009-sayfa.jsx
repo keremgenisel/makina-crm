@@ -84,6 +84,7 @@ import { SettingsTrash } from "../../src/components/settings/SettingsTrash";
 import { SettingsMalzemeAktar } from "../../src/components/settings/SettingsMalzemeAktar";
 import * as K139 from "../../tests/fixtures/0139-kaynak.js";
 import * as V170 from "../../tests/fixtures/0170-veri.js";
+import { iadeGoruntusu } from "../../src/lib/iade.js"; // spec 0171
 import LOGO from "../../src/assets/logo.avif?inline";
 import { UserManager } from "../../src/components/settings/UserManager";
 import { GlobalSearch } from "../../src/components/GlobalSearch";
@@ -655,6 +656,12 @@ const DETAY_DOSYA = [{ id: 641, customerId: 601, refType: "makina", refId: 601, 
 const MALIYET_0067 = hesaplaMakinaMaliyetleri({ customers: [{ ...DETAY_MAKINA, uretimTarihi: "2025-01-05", komisyon: 10000 }], stock: [], partStockLog: [],
   giderler: [{ id: 50501, tarih: "2025-01-12", turId: 5, tutar: 40000, kdvOrani: 0 }], giderTurleri: TURLER, standardModels: MODELLER, customModels: [],
   giderAyarlari: { yururlukAy: "2024-12" }, uretimPartileri: [] }, { bugun: "2026-09-23" });
+// Spec 0171: satıştan iade (müşteri detayı). Satış DETAY_MAKINA'dan dondurulur; geri ödeme için bir tahsilat ve hesap.
+const IADE_HESAP = { id: 51, ad: "Ziraat TL", tur: "banka", paraBirimi: "TRY" };
+const IADE_TAHSILAT = [{ id: 9111, customerId: 601, tarih: "2026-08-05", tutar: 40000, currency: "TRY", yontem: "Havale", hesapId: 51 }];
+const iade0171 = () => [{ id: 9101, satisTur: "makina", satisId: 601, tarih: "2026-09-15", paraBirimi: "TRY", neden: "Arızalı teslim", donmus: iadeGoruntusu(DETAY_MAKINA, { payments: IADE_TAHSILAT }) }];
+const IADE_GERI = [{ id: 9121, tur: "iadeOdemesi", iadeId: 9101, hesapId: 51, tutar: 15000, tarih: "2026-09-16" }];
+const iadeDetay = (o = {}) => detay(601, { payments: IADE_TAHSILAT, setIadeler: bos, iadeKasa: { hesaplar: [IADE_HESAP], setHareketler: bos }, iadeHareketleri: [], iadeler: [], ...o });
 const detay = (id, o = {}) => <Customers customers={[DETAY_MAKINA, DETAY_IKINCI, DETAY_BOS]} setCustomers={bos} services={DETAY_SERVIS} setServices={bos}
   partSales={DETAY_KALIP} setPartSales={bos} payments={[]} dealers={DEALERS} parts={[{ id: 7, ad: "Rulman" }]} factory={{ name: "Altuntaş Makina" }}
   gorusmeler={DETAY_GORUSME} setGorusmeler={bos} dosyalar={DETAY_DOSYA} setDosyalar={bos} yedekParcaSatislar={[]} setYedekParcaSatislar={bos}
@@ -1976,6 +1983,11 @@ const EKRANLAR = {
   "ayarlar-cinssira": [ayarlar("cinssira", { appSettings: { ...AYAR, cinsSirasi: ["Rulman", "Keçe", "Cıvata"] } }), []],
   // Spec 0167: Kâr ve Vergi ekranı ve Vergi Ayarları.
   "karvergi-0167": [<KarVergi0167 />, []],
+  // Spec 0171: satıştan iade formu, zaman çizelgesindeki iade olayı, silme penceresi ve geri ödeme formu.
+  "musteri-detay-0171-iade-form": [iadeDetay(), ["dugme:İade Et"]],
+  "musteri-detay-0171-iade": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["kaydir:Satıştan İade"]],
+  "musteri-detay-0171-iade-sil": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["dugme:İadeyi sil"]],
+  "musteri-detay-0171-geri-odeme": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["dugme:Geri ödeme ekle"]],
   // Spec 0170: Giderler › Diğer Gelirler, form, boş durumlar, Gelir Türleri paneli, Finans kartı, Kâr ve Vergi satırları.
   "giderler-0170-gelir": [<Gelir0170 />, []],
   "giderler-0170-gelir-form": [<Gelir0170 />, ["dugme:Yeni Gelir"]],

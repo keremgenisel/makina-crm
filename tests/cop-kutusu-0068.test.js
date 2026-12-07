@@ -136,7 +136,8 @@ describe("Spec 0068 R3–R5: çek dışa aktarma satırı", () => {
     const s = oku("src/components/settings/SettingsExport.jsx");
     // Spec 0132 ile (R21, AC-72): parça şablonunun dışa aktarması malzeme listesini alır (malzeme kaynaklı parçanın çözülmüş
     // maliyeti); iddia (gider/kasa bölümleri okunmaz) aynı.
-    expect(s).toMatch(/yedekParcaSatislar = \[\], malzemeler = \[\], serverPermissions = null, cekler = null \}\) => \{/);
+    // Spec 0171 ile (R15): müşteri raporunun iade sütunları için canlı iade listesi; gider/kasa bölümü değildir.
+    expect(s).toMatch(/yedekParcaSatislar = \[\], malzemeler = \[\], serverPermissions = null, cekler = null(, iadeler = \[\])? \}\) => \{/);
     expect(s).not.toMatch(/tedarikciler|hesapHareketleri|giderler|kasaHesaplari/);
   });
 });

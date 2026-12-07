@@ -826,9 +826,12 @@ export const benzerKayitBul = (kayitlar = [], aday = {}) => {
 export const customerHasAnyDebt = (customer, services = [], partSales = [], factoryName = "Altuntaş Makina", yedekParcaSatislar = [], opts = null) => {
   // opts.payments verilirse kalan borç = max(kayıtlı, canlı) — bloke KK / tahsil edilmemiş çeki yakalar,
   // kayıtlı kalanBorc'u olan ama ciro alanı olmayan (içe aktarılmış) kayıtları gizlemez. Yoksa kayıtlı.
-  const kalan = opts && opts.payments
-    ? Math.max(parseMoney(customer.kalanBorc), calcKalanBorc(customer, opts.payments, opts.kdvRates))
-    : parseMoney(customer.kalanBorc);
+  // Spec 0171 Karar 45: iadesi olan makinada kayıtlı kalanBorc iadeden öncesine aittir; kalan borç yalnız canlı hesaptan.
+  const kalan = opts && opts.iadeler && iadeEdildiMi(customer, opts.iadeler) && opts.payments
+    ? calcKalanBorc(customer, opts.payments, opts.kdvRates, opts.iadeler)
+    : opts && opts.payments
+      ? Math.max(parseMoney(customer.kalanBorc), calcKalanBorc(customer, opts.payments, opts.kdvRates))
+      : parseMoney(customer.kalanBorc);
   if (kalan > 0) return true;
   if (services.some(s => s.customerId === customer.id && isServisBorcluMu(s, factoryName))) return true;
   if (partSales.some(p => p.customerId === customer.id && partSaleMusteriBorcuMu(p, factoryName))) return true; // spec 0007: bayi/dış firma satışı müşteri borcu değil
@@ -884,8 +887,21 @@ export const taksitGecikmisMi = (c) => (c?.odemePlani || []).some(r => !r.odemeI
 // Kalan Borç = Ciro - (o makinaya yapılan, alınmış sayılan ödemelerin toplamı). En yakın tam liraya
 // yuvarlanır (KDV yüzdesi tam sayı vermeyince ortaya çıkan kuruş artıkları "borçlu" sayılmasın) ve
 // 0'ın altına düşürülmez — bu uygulamada "fazla ödeme/alacak" diye bir kavram takip edilmiyor.
-export const calcKalanBorc = (customer, payments = [], kdvRates = DEFAULT_KDV_RATES) =>
-  Math.max(0, Math.round(calcCiro(customer, kdvRates, payments) - sumPayments(customer.id, payments)));
+// Spec 0171 R14/2 (Karar 34): isteğe bağlı dördüncü parametre `iadeler`. İade tahsilatla aynı tarafta düşülür ama
+// `sumPayments`'a karışmaz (tahsilat yöntem kırılımı ve kur farkı kümesi iadeyi görmez). Verilmezse çıktı birebir eski.
+export const calcKalanBorc = (customer, payments = [], kdvRates = DEFAULT_KDV_RATES, iadeler = null) =>
+  Math.max(0, Math.round(calcCiro(customer, kdvRates, payments) - (iadeler ? iadeBorcPayi(iadeler, customer.id) : 0) - sumPayments(customer.id, payments)));
+
+// Spec 0171 C12: satış bağı `satisTur` + `satisId`; bu spec'te yalnız makina. Çöpteki iade hiçbir toplama girmez (R8/2).
+export const IADE_SATIS_MAKINA = "makina";
+const canliMakinaIadesi = (i, musteriId) => i && !i.deletedAt && i.satisTur === IADE_SATIS_MAKINA && String(i.satisId) === String(musteriId);
+// Karar 34: borçtan düşen tutar kayıt anında dondurulan `calcCiro`'dur (makina tam iade edilir).
+export const iadeBorcPayi = (iadeler = [], musteriId) =>
+  (iadeler || []).filter(i => canliMakinaIadesi(i, musteriId)).reduce((a, i) => a + (Number(i.donmus?.ciro) || 0), 0);
+// Karar 36: `iadeEdildi` saklanmaz, canlı iade kayıtlarından türer.
+export const iadeliMusteriIdleri = (iadeler = []) =>
+  new Set((iadeler || []).filter(i => i && !i.deletedAt && i.satisTur === IADE_SATIS_MAKINA).map(i => String(i.satisId)));
+export const iadeEdildiMi = (c, iadeler = []) => !!c && (iadeler || []).some(i => canliMakinaIadesi(i, c.id));
 
 // Çöp Kutusu: deletedAt'i retention süresinden eski olan kayıtları kalıcı olarak süzer
 // (uygulama açılışında bir defa çalışır) — 12 farklı dizi için aynı mantık birebir tekrarlandığı

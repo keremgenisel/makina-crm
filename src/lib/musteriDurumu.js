@@ -22,6 +22,9 @@ export const URETIM_FORMU_GONDERILMEDI = "Üretim formuna gönderilmedi";
 // token'larıyla birebir aynı (R16/2); kalıp paleti amber / nötr / mavi / teal (R18/2). Yalnız nötr ve teal kenar taşır.
 export const PILLER = Object.freeze({
   // Triyaj bulgu 4: borçlu satırın hover zemini de redBg2; ince redBr kenarı pili fare üstündeyken de ayırt ettirir.
+  // Spec 0171 R30: satıştan iade edilmiş makina (iade pili önde, öteki piller yerine).
+  // Nötr (renk bütçesi 0106 AC-24'te altı renkli pille dolu): koyu gri metin, kenarlı.
+  iade: { metin: "İADE EDİLDİ", renk: "var(--n800, #1e293b)", zemin: "var(--n100, #f1f5f9)", kenar: "var(--n300, #cbd5e1)" },
   odeme: { metin: "ÖDEME BEKLİYOR", renk: "var(--red700, #b91c1c)", zemin: "var(--redBg2, #fee2e2)", kenar: "var(--redBr, #fecaca)" },
   montaj: { metin: "MONTAJ YAPILIYOR", renk: "var(--pur700, #6d28d9)", zemin: "var(--purBg, #f5f3ff)" },
   makinaHazir: { metin: "MAKİNA HAZIR", renk: "var(--grn700, #15803d)", zemin: "var(--grnBg, #f0fdf4)" },
@@ -185,7 +188,9 @@ export const kalipPili = (durumlar) => {
 export const odemePili = (borclu) => (borclu ? PILLER.odeme : null);
 
 // R14, R23, Karar 36: satırın bütün durumu tek çağrıda. Hücre, süzgeç ölçütü ve süzgeç sayısı bunu okur.
-export const satirDurumu = (musteri, { harita, grup, borclu = false } = {}) => {
+export const satirDurumu = (musteri, { harita, grup, borclu = false, iadeEdildi = false } = {}) => {
+  // Spec 0171 R30: iade edilmiş makina yalnız iade pilini taşır ve teslim bekleyenlere girmez.
+  if (iadeEdildi) return { piller: [PILLER.iade], teslimBekliyor: false };
   const makina = makinaDurumuOf(musteri);
   const durumlar = kalipKumesi(musteri, grup, harita);
   const piller = [odemePili(borclu), makinaPili(musteri), kalipPili(durumlar)].filter(Boolean);

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { today, uid, cekBekliyorMu, fmtTR, fmtCur, parseMoney, trLower, isServisBorcluMu, kalipBorcTarafi, partSaleMusteriBorcuMu, isServisUcretliMi, isParcaUcretliMi, isParcaBorcluAnlasmaliFirmaya, isCekVadesiGecmis, effectiveTeklifTur, servisKanali, isYedekParcaBorcluMu, yedekParcaBedeli, UCRETSIZ_IBARESI, parcaAdi, calcKalanBorc, calcCiro, sumPayments, tahsilEdilecekKdv, tahsilKdvOrani } from "../lib/utils";
+import { today, uid, iadeBorcPayi, cekBekliyorMu, fmtTR, fmtCur, parseMoney, trLower, isServisBorcluMu, kalipBorcTarafi, partSaleMusteriBorcuMu, isServisUcretliMi, isParcaUcretliMi, isParcaBorcluAnlasmaliFirmaya, isCekVadesiGecmis, effectiveTeklifTur, servisKanali, isYedekParcaBorcluMu, yedekParcaBedeli, UCRETSIZ_IBARESI, parcaAdi, calcKalanBorc, calcCiro, sumPayments, tahsilEdilecekKdv, tahsilKdvOrani } from "../lib/utils";
 import { kartTahsilEdildiMi, yansitilanKomisyon } from "../lib/krediKarti";
 import { makeCanDo } from "../lib/permissions";
 import { sonSatislar } from "../lib/dashboardStats";
@@ -24,6 +24,7 @@ import { stokDurumOzeti, kutuModelleri, kutuAltSatiri, kalanModelMetni, KUTU_ETI
 export const Dashboard = ({ customers, dealers, services, stock = [], partSales = [], yedekParcaSatislar = [], parts = [], payments = [], rates, ratesErr, factory = null, onGoStock, onGoCustomers, onGoDealers, onGoDealerDebtors, onGoExpired, onGoDebtors, onGoCustomerDetail, onGoWarrantyActive, onGoSerialPending, teklifler = [], onEvrakKaydet = null, onDismissTeklif = null, serverPermissions = null, uretimFormlari = [], onGoUretim = null, gorusmeler = [], setGorusmeler = null, teklifTakipGun = 7, onOpenTeklif = null, onDismissTakip = null, kdvRates = [], onGoYedekParca = null,
   // Ödeme hatırlatıcısı (spec 0003 R10): yalnız gider yetkisiyle; yetkisizde App boş dizi verir.
   giderYetki = false, giderler = [], giderTurleri = [], tedarikciler = [], giderAyarlari = {}, onGoGiderHatirlatma = null,
+  iadeler = [], // spec 0171 R14/2: iade edilen makinanın borcu iadeyle düşer
   // Spec 0024 R17: hatırlatıcıdaki "Ödendi" ödeme penceresini açar; ödeme hareket kaydıdır.
   hesapHareketleri = [], setHesapHareketleri = null, kasaHesaplari = [], kasaYetki = false,
   // Spec 0100 R30/2, C13: parti listesi KAPISIZ gelir (yalnız "önceki partiden" sayısı için); parti adı hiçbir yerde çizilmez.
@@ -138,7 +139,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
     // Kalan borç = max(kayıtlı, CANLI). Canlı hesap blokajlı kredi kartı / tahsil edilmemiş çeki borçta
     // gösterir (ör. ilk satış kredi kartı tek çekim — kayıtlı kalanBorc yanlışlıkla 0 kalmış olabilir);
     // max() ise kayıtlı kalanBorc'u olan ama ciro alanı olmayan (içe aktarılmış/eski) kayıtları gizlemez.
-    const musteriKalan = (c) => Math.max(parseMoney(c.kalanBorc), calcKalanBorc(c, payments, kdvRates));
+    const musteriKalan = (c) => Math.max(parseMoney(c.kalanBorc), calcKalanBorc(c, payments, kdvRates, iadeler));
     const borcluMusteriler = customers.filter(c => musteriKalan(c) > 0);
     const borcluServisler = services.filter(s => isServisBorcluMu(s, factoryName));
     // Spec 0007: bayinin / dış firmanın sattığı ödenmemiş kalıp müşterinin değil o firmanın borcu (kalipBorcTarafi).
@@ -197,7 +198,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
     const recentServices = [...services].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 20);
 
     return { expiredCount, seriNoBekleyenCount, garantiDevamCount, borcluMusteriler, borcluServisler, borcluKaliplar, borcluYedekParcalar, borcluCount, dealerBorcMap, borcluBayiCount, recentSales, recentServices };
-  }, [customers, services, partSales, yedekParcaSatislar, dealers, parts, payments, kdvRates, todayStr, factoryName]);
+  }, [customers, services, partSales, yedekParcaSatislar, dealers, parts, payments, kdvRates, todayStr, factoryName, iadeler]);
 
   const donusturBekleyenlar = useMemo(() => {
     // Spec 0006: kayıt onaylanan TEKLİFTEN doğar (X3); tamamen kaydedilmemiş (kısmen dahil) her onaylı teklif bekler.
@@ -709,7 +710,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
                   const komToplam = kalemler.reduce((s, k) => s + (k.kk && k.kk.yansitildi ? (Number(k.kk.toplamKesinti) || 0) : 0), 0);
                   // Yuvarlanmamış canlı kalan borç (ciro − alınan) + komisyon → Beklenen Tahsilat / müşteri modalıyla
                   // birebir aynı çıksın (calcKalanBorc'un Math.round'u ile komisyonu toplamak 1 TL saptırıyordu).
-                  const sagToplam = Math.max(parseMoney(c.kalanBorc), calcCiro(c, kdvRates, payments) - sumPayments(c.id, payments)) + komToplam;
+                  const sagToplam = Math.max(parseMoney(c.kalanBorc), calcCiro(c, kdvRates, payments) - iadeBorcPayi(iadeler, c.id) - sumPayments(c.id, payments)) + komToplam;
                   return (
                     <div key={c.id} onClick={() => goToCustomer(c.id)} title="Müşteri detayını aç"
                       style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", borderRadius: 10, background: "var(--redBg, #fef2f2)", border: "1px solid var(--redBr, #fecaca)", marginBottom: 6, cursor: "pointer" }}

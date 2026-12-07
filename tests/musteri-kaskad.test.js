@@ -19,9 +19,9 @@ const veri = {
 
 describe("musteriBagliSayilar / bagliKayitOzeti", () => {
   it("yalnız canlı ve bu müşteriye bağlı kayıtları sayar; bayi tahsisi ayrı", () => {
-    expect(musteriBagliSayilar(M, veri)).toEqual({ servis: 1, kalip: 1, odeme: 2, yedekParca: 1, tahsis: 1, gorusme: 1, dosya: 1 });
-    expect(musteriBagliSayilar(999, veri)).toEqual({ servis: 0, kalip: 0, odeme: 0, yedekParca: 0, tahsis: 0, gorusme: 0, dosya: 0 });
-    expect(musteriBagliSayilar(M, {})).toEqual({ servis: 0, kalip: 0, odeme: 0, yedekParca: 0, tahsis: 0, gorusme: 0, dosya: 0 });
+    expect(musteriBagliSayilar(M, veri)).toEqual({ servis: 1, kalip: 1, odeme: 2, yedekParca: 1, tahsis: 1, gorusme: 1, dosya: 1, iade: 0 }); // spec 0171 ile: iade sayısı (AC-49)
+    expect(musteriBagliSayilar(999, veri)).toEqual({ servis: 0, kalip: 0, odeme: 0, yedekParca: 0, tahsis: 0, gorusme: 0, dosya: 0, iade: 0 });
+    expect(musteriBagliSayilar(M, {})).toEqual({ servis: 0, kalip: 0, odeme: 0, yedekParca: 0, tahsis: 0, gorusme: 0, dosya: 0, iade: 0 });
   });
   it("özet sıfırları atlar, hiçbiri yoksa boş", () => {
     expect(bagliKayitOzeti(musteriBagliSayilar(M, veri))).toBe("1 servis kaydı, 1 Extra Kalıp satışı, 1 yedek parça satışı, 2 ödeme/kapora kaydı, 1 görüşme, 1 dosya");

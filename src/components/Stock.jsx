@@ -11,7 +11,7 @@ import { PANO_SEKME_ADI } from "../lib/stokDurumu";
 import { Segment } from "./tasarim";
 
 export const Stock = ({
-  factory = null,
+  factory = null, iadeler = [], // spec 0171 R9: parti panosu
   stock, setStock,
   models = ALTUNMAK_MODELS,
   showToast = () => {},
@@ -71,7 +71,7 @@ export const Stock = ({
           canDoStock={canDoStock} serverPermissions={serverPermissions} aktifKullanici={aktifKullanici} copMusteriler={copMusteriler} uretimPartileri={uretimPartileri} giderYetki={giderYetki} />
       )}
       {subTab === "pano" && giderYetki && (
-        <PartiUretimPanosu stock={stock} customers={customers} uretimPartileri={uretimPartileri} />
+        <PartiUretimPanosu stock={stock} customers={customers} uretimPartileri={uretimPartileri} iadeler={iadeler} />
       )}
       {subTab === "parca" && (
         <PartStokTab fiyatBaglami={fiyatBaglami} parts={parts} rawParts={rawParts} partStock={partStock} setPartStock={setPartStock}

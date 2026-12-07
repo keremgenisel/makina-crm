@@ -38,8 +38,8 @@ describe("Spec 0078 A: kapsam ve veri", () => {
     const m = db.match(/const TABLES_WITH_TRASH = \[([\s\S]*?)\];/);
     const tablolar = [...m[1].matchAll(/"([a-z_]+)"/g)].map(x => x[1]);
     // Spec 0132 ile (C7): malzeme kartı da çöp kutusuna gider; liste yirmi üç, iddia (dört kasa/gider tablosu var, kapsam dışı yok) aynı.
-    // Spec 0167 ile (C7): vergi dönemi de çöp kutusuna gider; liste yirmi dört. Spec 0170 ile (R6): gelir kaydı da; yirmi beş.
-    expect(tablolar).toHaveLength(25);
+    // Spec 0167 ile (C7): vergi dönemi de çöp kutusuna gider; liste yirmi dört. Spec 0170 ile (R6): gelir kaydı da; yirmi beş. Spec 0171 ile (R8): iade kaydı da; yirmi altı.
+    expect(tablolar).toHaveLength(26);
     expect(tablolar).toContain("malzemeler");
     for (const t of ["hesap_hareketleri", "cekler", "gider_tanimlari", "kasa_hesaplari"]) expect(tablolar, t).toContain(t);
     expect(tablolar).not.toContain("kasa_kapsam_disi");
@@ -182,7 +182,7 @@ describe("Spec 0078 D: geri alma, kalıcı silme, çek koruması", () => {
   it("AC-8, R22: beş bölüm için ayrı 30 günlük temizlik çağrısı (toplam yirmi altı)", () => {
     const app = oku("src/App.jsx");
     // Spec 0132 ile (C7, AC-20): malzeme kartının otuz günlük temizliği yirmi yedinci çağrı.
-    expect((app.match(/purgeOldTrash\(/g) || []).length).toBe(29); // spec 0167 ile: vergi dönemleri; spec 0170 ile: gelir kayıtları
+    expect((app.match(/purgeOldTrash\(/g) || []).length).toBe(30); // spec 0167 ile: vergi dönemleri; spec 0170 ile: gelir kayıtları; spec 0171 ile: iade kayıtları
     expect(app).toMatch(/data\.malzemeler = purgeOldTrash\(data\.malzemeler/);
     for (const b of ["hesapHareketleri", "cekler", "giderTanimlari", "giderTurleri", "kasaHesaplari"]) expect(app, b).toMatch(new RegExp(`data\\.${b} = purgeOldTrash\\(data\\.${b}`));
   });
@@ -214,7 +214,7 @@ describe("Spec 0078 D: geri alma, kalıcı silme, çek koruması", () => {
   it("AC-6, AC-46, R24: satır etiketleri sabit eşlemeden; kalem, tedarikçi, çalışan adı ve keşideci geçmez", () => {
     // Spec 0151 ile (R8/2): beşinci tür bakiye düzeltmesi.
     expect(cop.HAREKET_COP_TUR).toEqual({ odeme: "Ödeme", virman: "Virman", avans: "Avans", mahsup: "Avanstan mahsup", duzeltme: "Bakiye düzeltmesi",
-      ortakCari: "Ortak cari hareketi", temettuStopaji: "Temettü stopajı" }); // spec 0168 ile: iki tür daha
+      ortakCari: "Ortak cari hareketi", temettuStopaji: "Temettü stopajı", iadeOdemesi: "İade geri ödemesi" }); // spec 0168 ile: iki tür daha; spec 0171 ile: iade geri ödemesi
     const h = { id: 1, tur: "avans", tarih: "2026-09-05", tutar: 1500, calisanId: 7, calisanAd: "Ahmet Yılmaz", aciklama: "Ahmet'e avans" };
     expect(cop.hareketCopEtiketi(h)).toBe(`${fmtTR("2026-09-05")} · ${fmtCur(1500, "TRY")}`);
     expect(cop.hareketCopEtiketi(h)).not.toMatch(/Ahmet/);

@@ -211,7 +211,7 @@ describe("Spec 0106: kaynak taramaları", () => {
       expect(k, f).not.toMatch(/\bPILLER\b|makinaPili\(|kalipPili\(|odemePili\(/); // pil kütüphanede seçilir, ekran yalnız çizer
       expect(k, f).not.toMatch(/kalipDurumu\s*===|makinaDurumu\s*===/);
     }
-    expect(kod("src/components/Customers.jsx")).toMatch(/satirDurumu\(c, \{ \.\.\.durumBaglami, borclu: debtorIds\.has\(c\.id\) \}\)/);
+    expect(kod("src/components/Customers.jsx")).toMatch(/satirDurumu\(c, \{ \.\.\.durumBaglami, borclu: debtorIds\.has\(c\.id\)(, iadeEdildi: iadeliIdler\.has\(String\(c\.id\)\))? \}\)/); // spec 0171 ile: iade pili
   });
   it("AC-35 (R2/2, R6/2): uretimDurumuOf yalnız stokDurumu.js, Stok ekranı ve satisKaydi.js'te çağrılır", () => {
     const cagiran = tara("src").filter(f => /uretimDurumuOf\(/.test(kod(f))).sort();

@@ -2,7 +2,8 @@ import { useState, useMemo } from "react";
 import { CUR_SYM, ODEME_YONTEMLERI, tipRenk } from "../../lib/constants";
 import { fmtCur, calcKDV, parseMoney, sumPayments, calcCiro, isFaturali, isYurtIci, normalizeSaleType, getKdvRateForDate, isPaymentReceived, tahsilEdilecekKdv, tahsilKdvOrani, kalipCapiOnDoldur, trLower } from "../../lib/utils";
 import { Icon, Field, Input, EMAIL_RE, PHONE_RE, Select, MoneyInput, Btn, Modal, CountryCityFields, KalipCapiFields, PickOrType, PaymentRowsEditor, LockConflict, SearchSelect, DateInput } from "../ui";
-import { HataMetni, Ipucu, BolumBasligi, BosDurum } from "../tasarim";
+import { HataMetni, Ipucu, BolumBasligi, BosDurum, UyariSeridi } from "../tasarim";
+import { satisIadesi, iadeBorcPayi, IADE_METIN } from "../../lib/iade"; // spec 0171
 import { serisizDusulecek, serisizSecenekMetni, seriliSecenekMetni, partiSecenekAdi, PANO_SEKME_ADI, modelStokSayaci, modelStokOku, modelStokMetni } from "../../lib/stokDurumu";
 import { uretimdeSuzulmusModeller, URETIM_DEGIL_IBARESI } from "../../lib/uretimdekiModeller";
 import { makinaDurumuOnDoldur, MAKINA_DURUMU_KAYNAK, satisKuruUygula } from "../../lib/satisKaydi";
@@ -29,6 +30,7 @@ const makinaDurumuTemizle = (p) => (p[MAKINA_DURUMU_KAYNAK.ALAN] === MAKINA_DURU
 
 export const CustomerAddEditForm = ({
   modal, form, setForm, save, onClose,
+  iadeler = null, // spec 0171 R14/2, Karar 44: iadesi olan makinanın borcu iadeyle; düzenleme kilitlenmez, uyarı yazılır
   stock, models, kalipDefs = [], dealers, factory,
   kdvRates, payments, geoData, loadingGeo,
   addLabel, entity, parts = [], partTypeDefs = [], krediKartiKomisyonlari = null,
@@ -104,7 +106,8 @@ export const CustomerAddEditForm = ({
   // ciro − alınan ödeme + yansıtılan (bloke) komisyon; tek yuvarlama fmtCur'da (çift yuvarlama 1 TL saptırıyordu).
   const kalanBorcGoster = modal === "add"
     ? Math.max(0, parseMoney(form.fabrikaSatisBedeli) + faturaKdvEfektif + parseMoney(form.komisyon) - ilkBorcDusen) + ilkKomBloke
-    : Math.max(0, calcCiro({ ...form, id: form.id ?? -1 }, kdvRates, payments) - sumPayments(form.id ?? -1, payments)) + mevcutKomBloke;
+    : Math.max(0, calcCiro({ ...form, id: form.id ?? -1 }, kdvRates, payments) - (iadeler ? iadeBorcPayi(iadeler, form.id ?? -1) : 0) - sumPayments(form.id ?? -1, payments)) + mevcutKomBloke;
+  const iadesi = modal !== "add" && iadeler && form.id != null ? satisIadesi(iadeler, form.id) : null;
 
   // Seçilen stok makinanın kit parçalarından, "makinada seç" tipli her tip için bir parça
   // eşleştirir ve tipSecimleri haritasına doldurur. Kit'ten gelen tipler _kitTipler'e yazılır
@@ -140,6 +143,7 @@ export const CustomerAddEditForm = ({
         <Btn onClick={save} disabled={!!serialLock} title={serialLock ? "Seçilen seri no başka kullanıcı tarafından işleniyor" : undefined}><Icon name="check" size={14} /> Kaydet</Btn>
       </div>}>
       {draftBar}
+      {iadesi && <UyariSeridi aile="uyari" testId="iade-duzenleme-uyarisi">{IADE_METIN.satisDuzenlemeUyarisi}</UyariSeridi>}
       <BolumBasligi>Firma Bilgileri</BolumBasligi>
 
       <Field label="Satın Alan">

@@ -68,6 +68,7 @@ export const MachineTimeline = ({
   odakTaksitId = null, // anasayfa Beklenen Tahsilat: bu taksit (ödeme planı) olayını vurgula + kaydır
   odakOdemeId = null,  // anasayfa Borçlu Firmalar: bu ödeme (kapora/çek/kredi kartı) olayını vurgula + kaydır
   odakNonce = 0,       // her navigasyonda artar → aynı kayda tekrar tıklamada da kaydırma/flaş yeniden tetiklenir
+  onIade = null, iadeOlayi = null, // spec 0171 R30: satış olayındaki "İade Et" ve iade olayının içeriği (müşteri detayı çizer)
   detailTimelineEvents,
   factoryName,
   kdvRates,
@@ -304,6 +305,12 @@ export const MachineTimeline = ({
               )}
               {ev.desc && <div style={{ fontSize: 12, color: "var(--n500, #64748b)", marginTop: 3, lineHeight: 1.5 }}>{ev.desc}</div>}
               {ev.kind === "sale" && <TevkifatRozeti blok kayit={detailView} tip={detailView?.faturali} bedel={detailView?.faturaBedeli} tarih={detailView?.installDate} kdvRates={kdvRates} currency={detailView?.currency} />}
+              {/* Spec 0171 R30 (AC-54): makina iadesi satışın kendi yerinden, zaman çizelgesinden girilir. */}
+              {ev.kind === "sale" && onIade && (
+                <button type="button" data-testid="iade-et" onClick={onIade} title="Makina iade edildi: satışı kendi ayında bırakır, iadeyi kendi ayında düşer"
+                  style={{ ...SIL_BTN, marginTop: 5 }}>İade Et</button>
+              )}
+              {ev.kind === "iade" && iadeOlayi?.(ev)}
               {ev.yp && (() => {
                 // Toplu satış → grubun toplam bedeli + KDV (tek satır); tek satışta grup = [yp].
                 const grup = ev.ypGrup && ev.ypGrup.length ? ev.ypGrup : [ev.yp];

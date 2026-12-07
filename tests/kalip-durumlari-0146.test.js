@@ -135,7 +135,8 @@ describe("Spec 0146: kaynak taramaları", () => {
     expect(detay()).not.toMatch(/kalipOnay\w*\]|teslimOnay\w*\] = useState/);
   });
   it("AC-37 / A-R10/2: detayın iki kapanma yolu aynı kapıdan", () => {
-    expect(detay()).toMatch(/const detayKapat = kalipPenceresi \? KAPANMAZ : onClose;/);
+    // Spec 0171 ile: iade pencereleri de aynı kapıya katıldı.
+    expect(detay()).toMatch(/const detayKapat = kalipPenceresi( \|\| iadeFormu \|\| iadeSilinecek \|\| iadeOdemeFormu)? \? KAPANMAZ : onClose;/);
     expect(detay()).toMatch(/title=\{detailView\.name\} onClose=\{detayKapat\} footer=\{detailLock \? null : \(<Btn variant="ghost" onClick=\{detayKapat\}>Kapat<\/Btn>\)\}/);
   });
   it("AC-9 / A-R9 / AC-9/2: pencere 560, footersüz, overflowVisible'sız; liste detay gövdesinde çizilmez", () => {

@@ -195,7 +195,7 @@ describe("Spec 0079 C: türev rakamlar", () => {
     const k = { ...c, faturaBedeli: 1333.33, fabrikaSatisBedeli: 1333.33, ...T(3) };
     expect(calcCiro(k, KDV20, [])).toBeCloseTo(1333.33 + 186.67, 6);
     expect(calcKalanBorc(k, [], KDV20)).toBe(1520);
-    expect(oku("src/lib/utils.js")).toMatch(/Math\.max\(0, Math\.round\(calcCiro\(customer, kdvRates, payments\) - sumPayments/);
+    expect(oku("src/lib/utils.js")).toMatch(/Math\.max\(0, Math\.round\(calcCiro\(customer, kdvRates, payments\)( - \(iadeler \? iadeBorcPayi\(iadeler, customer\.id\) : 0\))? - sumPayments/); // spec 0171 ile: iade payı
   });
   const SERVIS = [
     { id: 11, customerId: 1, date: "2026-09-12", type: "Garanti Dışı", servisUcreti: 10000, currency: "TRY", islemFirma: "Altuntaş Makina", faturaTipi: FY, odendi: true, tahsilatTarihi: "2026-09-12", ...T(7) },

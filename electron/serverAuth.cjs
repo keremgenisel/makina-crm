@@ -31,6 +31,8 @@ const BLOB_SECTIONS = [
   "vergiDonemleri",
   // Satışa bağlı olmayan gelirler ve gelir türleri (spec 0170 C3)
   "digerGelirler", "gelirTurleri",
+  // Satıştan iade (spec 0171 C6)
+  "iadeler",
 ];
 
 // Her veri bölümü hangi izin grubuna bağlı. Gruplar src/lib/permissions.js ile aynı:
@@ -73,6 +75,7 @@ const SECTION_GROUP = {
   uretimPartileri: "giderActions",
   vergiDonemleri: "giderActions", // spec 0167 C7, Karar 41: yeni eylem izni yok, gider_tanim
   digerGelirler: "giderActions", gelirTurleri: "giderActions", // spec 0170 C7, C12
+  iadeler: "customerActions", // spec 0171 C9, C15: makina iadesi satışın kendi grubunda (cust_iade)
   // Spec 0024 C6/Q7: hesaplar ve hareketler gider izin boyutunda; kendi eylem kimlikleri (kasa_hesap, gider_odeme, virman).
   kasaHesaplari: "giderActions",
   hesapHareketleri: "giderActions",
@@ -166,6 +169,8 @@ const BOLUM_SEKMELERI = {
   // Spec 0170 C12: gelir kaydı yalnız Giderler'de, tür listesi Ayarlar › Giderler'de (gider türü deseni).
   digerGelirler:    ["gider"],
   gelirTurleri:     ["settings", "gider"],
+  // Spec 0171 C15: iade müşteri detayının zaman çizelgesinden girilir (R30); ikinci spec'te "stock" ve "servis" eklenir.
+  iadeler:          ["customers"],
 };
 
 // appSettings tek bir bölüm ama iki ayrı sahibi var: asıl ayarlar (KDV, otomatik yedek) Ayarlar
@@ -502,6 +507,11 @@ function yazmaYetkisiVar(permissionsJson, role, changedSections, oldBlob, newBlo
     if (!group) return { ok: false, reddedilenBolum: section }; // haritada yok → güvenli tarafta reddet
     if (tahsilatHesabiYalnizMi(section, oldBlob, newBlob) && kasaGorunurMu(perms)) continue;
     if (section === "kasaKapsamDisi" && kapsamDisiTemizlikMi(oldBlob, newBlob)) continue; // spec 0058 R20
+    // Spec 0171 Karar 37: stok grubu kısıtlı müşteri kullanıcısı iadenin stok dönüşünü cust_iade ile yazar (yalnız dönüş).
+    if ((section === "stock" || section === "partStockLog") && grupEngelli(perms, group) && iadeStokIzinli(perms, oldBlob, newBlob)) {
+      if (sekmeEngelli(perms, section)) return { ok: false, reddedilenBolum: section };
+      continue;
+    }
     if (TASIMA_BOLUMLERI.includes(section) && tasima) continue; // spec 0056 R25
     // Gider bölümleri (C6, K6): Giderler sekmesi yoksa yalnız zincir değişikliği geçer (model adı taşıma,
     // çalışan silmede tanım kapatma), o da yazan Ayarlar sekmesi açıksa. Grup kısıtı (giderActions)
@@ -583,6 +593,7 @@ const EYLEM_IDLERI = {
   vergiDonemleri:   { ekle: "gider_tanim", sil: "gider_tanim" }, // spec 0167 Karar 41
   digerGelirler:    { ekle: "gelir_add", sil: "gelir_delete" }, // spec 0170 C7
   gelirTurleri:     { ekle: "gider_tanim", sil: "gider_tanim" },
+  iadeler:          { ekle: "cust_iade", sil: "cust_iade" }, // spec 0171 C9, AC-53
   tedarikciler:     { ekle: "tedarikci_add", sil: "tedarikci_delete" },
   // Spec 0024 C6/Q7: ödemenin izni hareket bölümünün ekleme ve silmesindedir (kalemin odendi alanında değil).
   kasaHesaplari:    { ekle: "kasa_hesap", sil: "kasa_hesap" },
@@ -613,15 +624,18 @@ const ALAN_IZINLERI = {
 // Spec 0024 B (B3): avans kendi iznine (`avans`) bağlı; mahsup bir gider borcunu kapattığı için `gider_odeme`.
 // Spec 0151 R10/2 (Karar 3): bakiye düzeltmesi hesap yönetimi iznine (`kasa_hesap`) bağlı; varsayılan gider_odeme dalına düşmez.
 // Spec 0168 R25, Karar 40: ortak cari hareketi ve temettü stopajı `ortak_cari` (tanınmayan tür gider_odeme'ye düşerdi).
-function hareketIzni(r) { return r?.tur === "virman" ? "virman" : r?.tur === "avans" ? "avans" : r?.tur === "duzeltme" ? "kasa_hesap" : r?.tur === "ortakCari" || r?.tur === "temettuStopaji" ? "ortak_cari" : "gider_odeme"; }
-const DAMGA_DUZENLEME_DISI = new Set(["digerGelirler"]); // spec 0170 C7
-const KAYIT_DUZENLE_IZINLERI = { kasaHesaplari: () => "kasa_hesap", hesapHareketleri: hareketIzni, kasaKapsamDisi: () => "kasa_hesap", vergiDonemleri: () => "gider_tanim", digerGelirler: () => "gelir_edit", gelirTurleri: () => "gider_tanim" }; // spec 0167 Karar 41; spec 0170 C7
+function hareketIzni(r) { return r?.tur === "virman" ? "virman" : r?.tur === "avans" ? "avans" : r?.tur === "duzeltme" ? "kasa_hesap" : r?.tur === "ortakCari" || r?.tur === "temettuStopaji" ? "ortak_cari" : r?.tur === "iadeOdemesi" ? "iade_odemesi" : "gider_odeme"; } // spec 0171 R23/2
+const DAMGA_DUZENLEME_DISI = new Set(["digerGelirler", "iadeler"]); // spec 0170 C7; spec 0171 (çöpe atma SİL dalında, kaskad dahil)
+// Spec 0171 triyaj: iade kaydının alanını değiştirmek (tarih, neden, donmuş rakam) eklemeyle aynı izni ister; yoksa bölüm düzeyinde
+// cust_edit gibi bir müşteri izniyle dondurulmuş ciro ve KDV değiştirilebilirdi.
+const KAYIT_DUZENLE_IZINLERI = { kasaHesaplari: () => "kasa_hesap", hesapHareketleri: hareketIzni, kasaKapsamDisi: () => "kasa_hesap", vergiDonemleri: () => "gider_tanim", digerGelirler: () => "gelir_edit", gelirTurleri: () => "gider_tanim", iadeler: () => "cust_iade" }; // spec 0167 Karar 41; spec 0170 C7
+const KAYIT_DUZENLE_GRUBU = { iadeler: "customerActions" }; // tanımsız bölüm giderActions
 
 // Spec 0052 triyaj bulgu 1: hesap bakiyesini yalnız Kasa ekranından değiştiren kayıtlar Kasa sekmesi ister (önkoşul
 // Giderler + Finans, ON_KOSUL_SEKMELERI ile aynı). Virman ve avans hareketi ile verilen (kendi) çek eklenemez, silinemez,
 // düzenlenemez; ödeme ve mahsup Giderler'de kalır (R8), çünkü gider formundan ve ödeme penceresinden de yazılır.
 // Güncellenmemiş PC'de Kasa ekranı açık kalsa da (R17) bu yazımlar sunucuda reddedilir.
-const KASA_SEKMELI_HAREKETLER = new Set(["virman", "avans", "duzeltme", "ortakCari", "temettuStopaji"]); // spec 0151 R10/2, P5; spec 0168 R25
+const KASA_SEKMELI_HAREKETLER = new Set(["virman", "avans", "duzeltme", "ortakCari", "temettuStopaji", "iadeOdemesi"]); // spec 0151 R10/2, P5; spec 0168 R25
 const kasaSekmesiVar = (perms) => Array.isArray(perms?.tabs) && ["kasa", ...ON_KOSUL_SEKMELERI.kasaHesaplari].every(t => perms.tabs.includes(t));
 const KASA_SEKMELI_KAYITLAR = {
   hesapHareketleri: (r) => KASA_SEKMELI_HAREKETLER.has(r?.tur),
@@ -703,9 +717,10 @@ function dosyalarYalnizBayiMi(oldBlob, newBlob) {
 // silme yetkisinin (cust_delete) doğal parçasıdır; her biri için ayrı silme izni aramak, yalnız
 // cust_delete taşıyan meşru kullanıcıyı 403'e düşürürdü. Kural: kaydın müşterisi bu yazımda
 // siliniyorsa (eskide aktif, yenide yok/damgalı) ve kullanıcı cust_delete taşıyorsa serbest.
-const KASKAD_BOLUMLERI = new Set(["services", "partSales", "payments", "gorusmeler", "dosyalar", "yedekParcaSatislar"]);
+const KASKAD_BOLUMLERI = new Set(["services", "partSales", "payments", "gorusmeler", "dosyalar", "yedekParcaSatislar", "iadeler"]);
 function kaskadMusteriId(section, r) {
   if (section === "yedekParcaSatislar") return r?.aliciTipi === "musteri" ? r.musteriId : null;
+  if (section === "iadeler") return r?.satisTur === "makina" ? r.satisId : null; // spec 0171 C13
   return r?.customerId ?? null;
 }
 // Bayi kaskadı (SimpleDealers.jsx confirmDel): alıcısı bayi olan yedek parça satışı + bayi dosyası.
@@ -745,6 +760,43 @@ function tanimliUretimMi(r, eski, yeni) {
 }
 
 // Gelen blob'daki izinsiz EKLE/SİL'leri yakalar. Dönüş { ok:true } | { ok:false, reddedilenBolum, islem, gerekli }.
+// Spec 0171 Karar 37: iadenin stok dönüşü. Bu yazımda eklenen ya da silinen (damgalanan) iadelerin kimlikleri.
+function iadeDegisenIdleri(eski, yeni) {
+  const e = new Map((Array.isArray(eski?.iadeler) ? eski.iadeler : []).map(r => [String(r.id), r]));
+  const y = new Map((Array.isArray(yeni?.iadeler) ? yeni.iadeler : []).map(r => [String(r.id), r]));
+  const ids = new Set();
+  for (const [id, r] of y) { const o = e.get(id); if (!o || (!o.deletedAt && r.deletedAt)) ids.add(id); }
+  for (const [id, o] of e) if (!o.deletedAt && !y.has(id)) ids.add(id);
+  return ids;
+}
+// Yazımdaki stok ve kütük değişikliklerinin HEPSİ bu yazımda eklenen/silinen iadelerin dönüşü mü: stok satırı o iadenin
+// `iadeId`'sini taşır (eklenen ya da çıkarılan), kütükte yalnız makina üretimi satırlarının `referansId`'si değişir.
+function iadeStokYazimiMi(eski, yeni) {
+  const ids = iadeDegisenIdleri(eski, yeni);
+  if (!ids.size) return false;
+  const es = new Map((Array.isArray(eski?.stock) ? eski.stock : []).map(r => [String(r.id), r]));
+  const ys = new Map((Array.isArray(yeni?.stock) ? yeni.stock : []).map(r => [String(r.id), r]));
+  for (const id of new Set([...es.keys(), ...ys.keys()])) {
+    const a = es.get(id), b = ys.get(id);
+    if (a && b && stableStringify(a) === stableStringify(b)) continue;
+    const r = b || a;
+    if (r?.iadeId == null || !ids.has(String(r.iadeId))) return false;
+  }
+  const el = Array.isArray(eski?.partStockLog) ? eski.partStockLog : [], yl = Array.isArray(yeni?.partStockLog) ? yeni.partStockLog : [];
+  if (Array.isArray(yeni?.partStockLog)) {
+    if (el.length !== yl.length) return false;
+    const em = new Map(el.map(l => [String(l.id), l]));
+    for (const l of yl) {
+      const o = em.get(String(l.id));
+      if (!o) return false;
+      if (stableStringify(o) === stableStringify(l)) continue;
+      if (!String(l.tip || "").startsWith("makina_uretimi") /* üretim hareketi ve karşı hareketi (0065 AC-18: tip adları burada yazılmaz) */ || stableStringify({ ...o, referansId: null }) !== stableStringify({ ...l, referansId: null })) return false;
+    }
+  }
+  return true;
+}
+const iadeStokIzinli = (perms, eski, yeni) => eylemIzinli(perms, "customerActions", "cust_iade") && iadeStokYazimiMi(eski, yeni);
+
 function eylemDenetimi(oldBlob, newBlob, permissionsJson, role) {
   if (role === "admin") return { ok: true };
   const perms = parsePerms(permissionsJson);
@@ -773,6 +825,8 @@ function eylemDenetimi(oldBlob, newBlob, permissionsJson, role) {
         if (!eylemIzinli(perms, "giderActions", "gider_odeme")) return { ok: false, reddedilenBolum: section, islem: "ekle", gerekli: "gider_odeme" };
         continue;
       }
+      // Spec 0171 Karar 37: iadeyle stoğa dönen satır cust_iade ile eklenir.
+      if (section === "stock" && r.iadeId != null && iadeStokIzinli(perms, eski, yeni)) continue;
       // Tanımdan üretilmiş gider kalemi: gider_tekrar_uret yeterli (gider_add gerekmez).
       if (section === "giderler" && tanimliUretimMi(r, eski, yeni) && eylemIzinli(perms, group, "gider_tekrar_uret")) continue;
       const bayiDosyasi = map.bayi && kaskadBayiId(section, r) != null; // bayi dosyası → bayi grubu izinleri
@@ -785,6 +839,7 @@ function eylemDenetimi(oldBlob, newBlob, permissionsJson, role) {
       const y = yeniById.get(r.id);
       if (y && !y.deletedAt) continue; // duruyor ve aktif → silme değil
       if (kaskadSilmeMi(section, r, eski, yeni, perms)) continue; // müşteri silme kaskadı (cust_delete yeter)
+      if (section === "stock" && r.iadeId != null && iadeStokIzinli(perms, eski, yeni)) continue; // spec 0171 Karar 37 (iade silinince)
       if (section === "kasaKapsamDisi" && kapsamGirisiGecersizMi(r, yeni)) continue; // spec 0058 R20: temizlik
       if (section === "cekler" && bagsizCek(r)) {
         if (!eylemIzinli(perms, "giderActions", "gider_odeme")) return { ok: false, reddedilenBolum: section, islem: "sil", gerekli: "gider_odeme" };
@@ -861,7 +916,8 @@ function eylemDenetimi(oldBlob, newBlob, permissionsJson, role) {
       // alma bölüm düzeyindedir (0068 emsali). Damga dışında bir alan değiştiyse düzenleme sayılır.
       if (DAMGA_DUZENLEME_DISI.has(section) && stableStringify({ ...e, deletedAt: undefined }) === stableStringify({ ...r, deletedAt: undefined })) continue;
       const id = idOf(e) === idOf(r) ? idOf(r) : null;
-      if (id ? !eylemIzinli(perms, "giderActions", id) : !(eylemIzinli(perms, "giderActions", idOf(e)) && eylemIzinli(perms, "giderActions", idOf(r))))
+      const grup = KAYIT_DUZENLE_GRUBU[section] || "giderActions";
+      if (id ? !eylemIzinli(perms, grup, id) : !(eylemIzinli(perms, grup, idOf(e)) && eylemIzinli(perms, grup, idOf(r))))
         return { ok: false, reddedilenBolum: section, islem: "duzenle", gerekli: id || idOf(r) };
     }
   }
@@ -922,6 +978,6 @@ function sonAdminiDusururMu(users, targetId, patch = {}) {
 }
 
 module.exports = {
-  cekYalnizCiroMu, cekYalnizBagsizMi, tahsilatHesabiYalnizMi, hesapTasimaYazimiMi, denemeDonemiAcikSunucu, kapsamGirisiGecersizMi, kapsamDisiTemizlikMi, BLOB_SECTIONS, SECTION_GROUP, IZIN_GRUPLARI, BOLUM_SEKMELERI, ON_KOSUL_SEKMELERI, KASA_SEKMELI_KAYITLAR, kasaKaydiDegistiMi, AYAR_ALAN_SEKMELERI, GIDER_BOLUMLERI, giderAynaEngeli, giderZincirDegisikligiMi,
+  iadeStokYazimiMi, cekYalnizCiroMu, cekYalnizBagsizMi, tahsilatHesabiYalnizMi, hesapTasimaYazimiMi, denemeDonemiAcikSunucu, kapsamGirisiGecersizMi, kapsamDisiTemizlikMi, BLOB_SECTIONS, SECTION_GROUP, IZIN_GRUPLARI, BOLUM_SEKMELERI, ON_KOSUL_SEKMELERI, KASA_SEKMELI_KAYITLAR, kasaKaydiDegistiMi, AYAR_ALAN_SEKMELERI, GIDER_BOLUMLERI, giderAynaEngeli, giderZincirDegisikligiMi,
   SEKME_ON_KOSULLARI, etkinSekmeler, stableStringify, degisenBolumler, parsePerms, grupEngelli, sekmeEngelli, ayarAlanEngelli, kisitliMi, yazmaYetkisiVar, eylemDenetimi, EYLEM_IDLERI, ALAN_IZINLERI, dosyaIslemYetkisi, dosyaSilmeYetkisi, sonAdminiDusururMu,
 };

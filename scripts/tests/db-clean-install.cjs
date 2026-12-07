@@ -330,6 +330,15 @@ check("temiz kurulumda appSettings krediKartiKomisyonlari kolonu oluştu", (() =
   check("spec 0168: temiz kurulumda ortaklar ve stopaj hareketi yazıldı", h === null && b.ortaklar?.[0]?.ad === "Ali" && b.hesapHareketleri?.[0]?.vade === "2026-12-26" && b.hesapHareketleri?.[0]?.odendi === false);
 }
 
+// Spec 0171 C6: temiz kurulumda iadeler tablosu ve stock/hesap_hareketleri.iadeId sütunları var.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ parts: [], iadeler: [{ id: 91, satisTur: "makina", satisId: 1, tarih: "2026-09-01", paraBirimi: "TRY", donmus: { netTutar: 5 } }],
+    stock: [{ id: 92, model: "AK100", iadeId: 91, parcalar: [] }], hesapHareketleri: [{ id: 93, tur: "iadeOdemesi", tarih: "2026-09-02", tutar: 1, hesapId: 1, iadeId: 91 }] }); } catch (e) { h = e; }
+  const b = dbmod.readBlobFromDb();
+  check("spec 0171: temiz kurulumda iade, dönen stok satırı ve geri ödeme yazıldı", h === null && b.iadeler?.[0]?.donmus?.netTutar === 5 && b.stock?.[0]?.iadeId === 91 && b.hesapHareketleri?.[0]?.iadeId === 91);
+}
+
 // Spec 0170 C3: temiz kurulumda diger_gelirler tablosu var; gelir kaydı ve türü yazılır ve okunur.
 {
   let h = null;

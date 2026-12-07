@@ -1370,6 +1370,33 @@ check("yetim dosya atlandı, geçerli + bayi dosyası korundu", (() => {
   check("spec 0167 AC-84 (db): bölümü göndermeyen yazım dönem listesini silmez", b.vergiDonemleri.length === 1 && b.vergiDonemleri[0].id === 802);
 }
 
+// ── Spec 0171: satıştan iade (C6, C12; AC-34, AC-39): iade tablosu, stok ve hareket iade bağı ──
+{
+  const sirali = (x) => (Array.isArray(x) ? x.map(sirali) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sirali(x[k])])) : x);
+  const esit = (a, c) => JSON.stringify(sirali(a)) === JSON.stringify(sirali(c));
+  dbmod.writeBlobToDb({ customers: [] });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0171: iadesiz gövdede iade bölümü boş liste", esit(b.iadeler, []));
+  const i1 = { id: 9001, satisTur: "makina", satisId: 811, tarih: "2026-09-15", paraBirimi: "TRY", neden: "Arıza",
+    donmus: { faturaTipi: "Faturalı Yurtiçi", matrah: 90000, netTutar: 100000, toplamKdv: 18000, bizKdv: 18000, tevkifat: 0, ciro: 118000 } };
+  const i2 = { id: 9002, satisTur: "makina", satisId: 812, tarih: "2026-09-16", paraBirimi: "USD", kur: 41.25, donmus: { netTutar: 1000 }, deletedAt: "2026-09-20T00:00:00Z" };
+  const st = { id: 7998, model: "AK100", serialNo: "S-811", addedDate: "2026-09-15", iadeId: 9001, parcalar: [] };
+  const st2 = { id: 7997, model: "AK100", serialNo: "S-1", addedDate: "2026-09-15", parcalar: [] };
+  const hr = { id: 1, tur: "iadeOdemesi", tarih: "2026-09-16", tutar: 5000, hesapId: 51, iadeId: 9001 };
+  dbmod.writeBlobToDb({ customers: [], iadeler: [i1, i2], stock: [st, st2], hesapHareketleri: [hr] });
+  dbmod.close();
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  check("spec 0171 AC-34: iade kaydı birebir döner (donmus JSON, kur, çöp damgası)", esit(b.iadeler.find(x => x.id === 9001), i1) && esit(b.iadeler.find(x => x.id === 9002), i2));
+  check("spec 0171 C12: stok satırının iadeId'si döner; iadesiz satırda anahtar yok", b.stock.find(x => x.id === 7998)?.iadeId === 9001 && !("iadeId" in b.stock.find(x => x.id === 7997)));
+  check("spec 0171 R23/2: geri ödeme hareketi iadeId ile döner", b.hesapHareketleri.find(x => x.id === 1)?.iadeId === 9001 && b.hesapHareketleri.find(x => x.id === 1)?.tur === "iadeOdemesi");
+  check("spec 0171 AC-39: iadeEdildi saklanmaz", !b.customers?.some?.(c => "iadeEdildi" in c));
+  dbmod.writeBlobToDb({ customers: [] });
+  b = dbmod.readBlobFromDb();
+  check("spec 0171: bölümü göndermeyen yazım iade kayıtlarını silmez", b.iadeler.length === 2);
+  dbmod.writeBlobToDb({ customers: [], iadeler: [], stock: [], hesapHareketleri: [] });
+}
+
 // ── Spec 0170: satışa bağlı olmayan gelirler ve gelir türleri (C3, R1, R2/3; AC-1, AC-12, AC-28, AC-32) ──
 {
   const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);

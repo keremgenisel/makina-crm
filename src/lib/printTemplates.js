@@ -1669,6 +1669,22 @@ export function buildAylikRaporHtml(rapor, factory) {
       ${st("Toplam", `${dg.adet} kayıt · ${dgPara(dg.toplamK)}${ga(o?.digerGelir ? dgPara(o.digerGelir.toplamK) : "—")}`)}
     </table>`) : "";
 
+  // Spec 0171 R11, R11/2, R10 (AC-12, AC-51, AC-52): satıştan iade kendi kutusunda, gelir başlıklarından sonra ve TAHSİLAT'tan
+  // önce; yalnız ayda kayıt varken. Rakamlar motorun satistanIade nesnesinden; kutu yeniden hesaplamaz.
+  const ia = rapor.satistanIade || null;
+  const iadeKutusu = ia ? bolum("SATIŞTAN İADE", `${ia.adet} makina · ${paraSatir(ia.net)}`, `
+    ${rozetSatiri(rozet(rapor.ayEtiketi, ""))}
+    <div style="font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;">İade kendi ayında ciro ve KDV'den düşülür; satışın ayı ve fatura tipi kırılımları değişmez.</div>
+    <table>
+      ${st("İade edilen makina", `${ia.adet} adet`)}
+      ${st("İade tutarı (KDV hariç)", paraSatir(ia.net))}
+      ${st("İade KDV'si (bu ay doğan KDV'den düşülen)", paraSatir(ia.kdv))}${ia.aliciBeyan ? st("Alıcının beyanından düşen KDV (tevkifat)", `-${paraSatir(ia.aliciBeyan)}`) : ""}${ia.ertelenen ? st("Tecil edilen KDV'den düşen (ihraç kayıtlı)", `-${paraSatir(ia.ertelenen)}`) : ""}
+    </table>${detayTablo("İADE EDİLEN MAKİNALAR", ["Firma", "İade tarihi", "Model", "Fatura", "Tutar", "KDV"],
+      (ia.detay || []).map(d => [d.satisSilinmis ? `${d.firma} (satışı silinmiş)` : d.firma, gun(d.tarih), d.model, d.faturaTipi, paraSatir({ [d.paraBirimi]: d.net }), paraSatir({ [d.paraBirimi]: d.kdv })]),
+      ["left", "left", "left", "left", "right", "right"])}`) : "";
+  const iadeKdvSatiri = ia ? st("Satıştan iade KDV'si (düşüldü)", `-${paraSatir(ia.kdv)}`) : "";
+  const iadeDipnot = ia ? `<div style="font-size:9.5px;color:#64748b;margin-top:4px;">Bu ay doğan KDV'den satıştan iadelerin KDV'si düşüldü.</div>` : "";
+
   // ── Firma firma detay tabloları ──
   // Detay tablosu: başlık + kolon başlıkları + satırlar (hücreler HTML). Boşsa hiç basılmaz.
 
@@ -1851,7 +1867,7 @@ export function buildAylikRaporHtml(rapor, factory) {
     ${faturaTablo("FATURA TİPİ KIRILIMI", rapor.yedekKargoFaturaKirilimi)}
     ${yedekKargoDetayTablo}`)}
 
-  ${digerGelirKutusu}${bolum("TAHSİLAT — BU AY GİREN PARA", `${paraSatir(rapor.tahsilatTutar)} · KDV dahil`, `
+  ${digerGelirKutusu}${iadeKutusu}${bolum("TAHSİLAT — BU AY GİREN PARA", `${paraSatir(rapor.tahsilatTutar)} · KDV dahil`, `
     ${rozetSatiri(rozet("Tutarlar KDV dahil", "dahil"), rozet(rapor.ayEtiketi, ""))}
     <div style="font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;background:#f8fafc;border-left:3px solid #0d9488;padding:6px 10px;">
       <b>Ne demek?</b> Bu ay fiilen kasaya/hesaba giren paradır: nakit/havale girildiği anda, çekler ancak tahsil edildiklerinde
@@ -1895,10 +1911,10 @@ export function buildAylikRaporHtml(rapor, factory) {
     ${st("Servis + parça KDV'si", paraSatir(rapor.kdvKalemleri?.servis))}
     ${st("Extra kalıp KDV'si", paraSatir(rapor.kdvKalemleri?.extraKalip))}
     ${st("Yedek parça (kargo ve fabrika teslim) KDV'si", paraSatir(rapor.kdvKalemleri?.yedekKargo))}
-    ${st("Anlaşmalı servis parçası KDV'si", paraSatir(rapor.kdvKalemleri?.anlasmaliParca))}
+    ${st("Anlaşmalı servis parçası KDV'si", paraSatir(rapor.kdvKalemleri?.anlasmaliParca))}${iadeKdvSatiri}
     <tr><td style="padding:6px 8px 3px 0;font-size:12px;font-weight:800;border-top:2px solid #1a1a1a;">BU AY DOĞAN TOPLAM KDV</td><td style="padding:6px 0 3px;font-weight:800;font-size:13px;text-align:right;border-top:2px solid #1a1a1a;">${paraSatir(rapor.toplamKdv)}</td></tr>
   </table>
-  <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">Yalnızca Faturalı Yurtiçi işlemler KDV doğurur; faturasız ve yurtdışı işlemler bu toplama girmez. Beyanname öncesi kontrol amaçlıdır.</div>${tevkifatDipnot}${ihracDipnot}${istisnaDipnot}`)}${tevkifatKutusu}${ihracKutusu}${istisnaKutusu}
+  <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">Yalnızca Faturalı Yurtiçi işlemler KDV doğurur; faturasız ve yurtdışı işlemler bu toplama girmez. Beyanname öncesi kontrol amaçlıdır.</div>${tevkifatDipnot}${ihracDipnot}${istisnaDipnot}${iadeDipnot}`)}${tevkifatKutusu}${ihracKutusu}${istisnaKutusu}
 
   ${bolum("VERİLEN TEKLİFLER", "", `
     ${rozetSatiri(rozet(rapor.ayEtiketi, ""))}

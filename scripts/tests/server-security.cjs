@@ -106,6 +106,8 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
   dbmod.createUser("tasiyici",    bcrypt.hashSync("tasi1234", 10), "user", TASIYICI);
   // Spec 0168 R25 (AC-30): ortak cari izinli Kasa kullanıcısı (ortak listesi için Ayarlar sekmesi yok).
   dbmod.createUser("gelirci", bcrypt.hashSync("gelir123", 10), "user", JSON.stringify({ tabs: ["gider"], giderActions: ["gelir_add"], customerActions: [] }));
+  // Spec 0171 Karar 37: müşteri sekmeli, stok grubu kısıtlı iade kullanıcısı (iadenin stok dönüşü cust_iade ile geçer).
+  dbmod.createUser("iadeci", bcrypt.hashSync("iade1234", 10), "user", JSON.stringify({ tabs: ["customers"], customerActions: ["cust_iade"], stockActions: [] }));
   dbmod.createUser("gelirsiz", bcrypt.hashSync("gelir123", 10), "user", JSON.stringify({ tabs: ["finance"], customerActions: [] }));
   dbmod.createUser("ortakci", bcrypt.hashSync("ortak123", 10), "user", JSON.stringify({ tabs: ["gider", "finance", "kasa"], giderActions: ["ortak_cari"], customerActions: [] }));
   // Spec 0151 P10 (AC-41): Kasa sekmeli, ödeme/virman/avans izinli ama kasa_hesap'sız kullanıcı.
@@ -708,6 +710,25 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
       r2.status === 200 && son.digerGelirler?.some(g => g.id === 17002) && son.gelirTurleri?.some(t => t.id === 17001));
     const a70 = await (await api("/api/audit?limit=300", {}, adminTok)).json();
     check("spec 0170 C12: gelir yazımının işlem geçmişi bölüm adını yazar", (a70.rows || []).some(r => r.action === "veri_kaydedildi" && r.username === "gelirci" && /Diğer Gelirler/.test(r.entity_name || "")));
+  }
+
+  // ── Spec 0171 C9, Karar 37 (AC-35): iade cust_iade ile eklenir; stok grubu kısıtlı kullanıcının yalnız iadenin dönüşü olan stok
+  // yazımı geçer, iadesiz stok eklemesi 403; işlem geçmişi bölüm adını yazar.
+  {
+    let v = await gUst(adminTok);
+    await postData({ ...v, dataVersion: undefined, customers: [...(v.customers || []), { id: 17101, name: "İade Müşterisi", model: "AK100", serialNo: "S-17101", kaliplar: [] }] }, v.dataVersion, adminTok);
+    const iTok = (await login("iadeci", "iade1234")).body.token;
+    v = await gUst(iTok);
+    const iade = { id: 17102, satisTur: "makina", satisId: 17101, tarih: "2026-09-15", paraBirimi: "TRY", donmus: { netTutar: 1 } };
+    const satir = { id: 17103, model: "AK100", serialNo: "S-17101", addedDate: "2026-09-15", iadeId: 17102, parcalar: [] };
+    check("spec 0171 Karar 37: stok kısıtlı iade kullanıcısı iadeyi ve dönen satırı yazar → 200",
+      (await postData({ ...v, dataVersion: undefined, iadeler: [...(v.iadeler || []), iade], stock: [satir, ...(v.stock || [])] }, v.dataVersion, iTok)).status === 200
+      && (await gUst(adminTok)).stock?.some(x => x.id === 17103 && x.iadeId === 17102));
+    v = await gUst(iTok);
+    check("spec 0171 Karar 37: iadesiz stok eklemesi → 403",
+      (await postData({ ...v, dataVersion: undefined, stock: [{ id: 17104, model: "AK100", parcalar: [] }, ...(v.stock || [])] }, v.dataVersion, iTok)).status === 403);
+    const a71 = await (await api("/api/audit?limit=300", {}, adminTok)).json();
+    check("spec 0171: iade yazımının işlem geçmişi bölüm adını yazar", (a71.rows || []).some(r => r.action === "veri_kaydedildi" && r.username === "iadeci" && /Satıştan İadeler/.test(r.entity_name || "")));
   }
 
   // ── Spec 0040: çek portföyü (AC-20, AC-33, AC-34) ─────────────────────────────

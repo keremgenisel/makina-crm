@@ -213,7 +213,8 @@ describe("Spec 0170 F: kaynak taramaları", () => {
   });
   it("AC-16 / C4: ciroNet'in altı bileşeni aynı; gelir onlara karışmaz", () => {
     const a = kod("src/lib/aylikRapor.js");
-    expect(a).toMatch(/const ciroNet = topla\(satisTutar, iscilikTutar, servisParcaTutar, extraKalipTutar, anlasmaliParcaTutar, yedekKargoTutar\);/);
+    // Spec 0171 ile: satıştan iade ayrı kova olarak düşülür; altı bileşen aynı, diğer gelir yine karışmaz.
+    expect(a).toMatch(/const ciroNet = topla\(satisTutar, iscilikTutar, servisParcaTutar, extraKalipTutar, anlasmaliParcaTutar, yedekKargoTutar, eksi\(satistanIade\?\.net\)\);/);
     expect(kod("src/components/settings/SettingsExport.jsx")).not.toMatch(/digerGelir/);
   });
   it("AC-22 / C2: gider motorunun tutar kuralları değişmedi", () => {
@@ -253,17 +254,18 @@ describe("Spec 0170 F: kaynak taramaları", () => {
   });
   it("C3: yeni veri bölümü zinciri (dokuz adres) yazılı", () => {
     const db = oku("electron/db.cjs");
-    expect(db).toMatch(/"diger_gelirler"\];/);
-    expect(db).toMatch(/data\.digerGelirler, data\.gelirTurleri\]\) \+ 1;/);
-    expect(db).toMatch(/malzemeler, vergiDonemleri, digerGelirler, gelirTurleri,\n  \};/);
+    // Spec 0171 ile: zincirin sonuna iadeler eklendi (listelerin kuyruğu isteğe bağlı).
+    expect(db).toMatch(/"diger_gelirler",[\s\S]{0,80}?\];|"diger_gelirler"\];/);
+    expect(db).toMatch(/data\.digerGelirler, data\.gelirTurleri(, data\.iadeler)?\]\) \+ 1;/);
+    expect(db).toMatch(/malzemeler, vergiDonemleri, digerGelirler, gelirTurleri,( iadeler,)?\n  \};/);
     const app = oku("src/App.jsx");
     for (const r of [/apply\(setDigerGelirler, "digerGelirler"\)/, /apply\(setGelirTurleri, "gelirTurleri"\)/, /silmeUygula\(setDigerGelirler, "digerGelirler"\)/,
       /data\.digerGelirler = purgeOldTrash\(data\.digerGelirler\)/, /setDigerGelirler\(data\.digerGelirler\)/, /setGelirTurleri\(data\.gelirTurleri\)/]) expect(app).toMatch(r);
-    expect(oku("src/lib/merge.js")).toMatch(/"digerGelirler", "gelirTurleri"\];/);
+    expect(oku("src/lib/merge.js")).toMatch(/"digerGelirler", "gelirTurleri",[\s\S]{0,400}?"iadeler"\];/); // spec 0171 ile: iadeler kuyrukta
     expect(oku("src/lib/yedekPaketleri.js")).toMatch(/"vergiDonemleri", "digerGelirler", "gelirTurleri"\]/);
     expect(oku("src/lib/bolumAdlari.js")).toMatch(/digerGelirler: "Diğer Gelirler", gelirTurleri: "Gelir Türleri"/);
     expect(oku("electron/server.cjs")).toMatch(/digerGelirler: "Diğer Gelirler", gelirTurleri: "Gelir Türleri"/);
-    expect(oku("src/components/settings/SettingsBackup.jsx")).toMatch(/"ortaklar", "digerGelirler", "gelirTurleri"\]/);
+    expect(oku("src/components/settings/SettingsBackup.jsx")).toMatch(/"ortaklar", "digerGelirler", "gelirTurleri"(, "iadeler")?\]/);
   });
   it("AC-45: sürüm notu güncellenmemiş sunucunun bölümü düşüreceğini söyler", () => {
     const p = oku(fs.existsSync("specs/0170-uygulama-plani.md") ? "specs/0170-uygulama-plani.md" : "specs/done/0170-uygulama-plani.md");

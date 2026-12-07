@@ -14,6 +14,7 @@ import { finansOzetiHesapla, finansOzetiSatirlari } from "../src/components/sett
 import { donemKaynaklari, donemHesabi } from "../src/lib/karVergi";
 import { karVergiRaporuHtml } from "../src/lib/karVergiRaporu";
 import { ayikla0170, ayikla0170Html } from "./fixtures/0170-ayikla";
+import { ayikla0171 } from "./fixtures/0171-ayikla";
 import { satisVeri, satisSecenek, giderVeri, raporGirdisi, kzVeri, GIDERLER, HAREKETLER, turler, tedarikciler, HESAPLAR, KDV, CUSTOMERS } from "./fixtures/0170-veri";
 
 const DOSYA = "tests/fixtures/0170-once.json";
@@ -83,7 +84,8 @@ describe("Spec 0170 kıyas", () => {
     }
     // Kâr ve Vergi: gider tarafı, kambiyo ve satış satırları aynı; gelir toplamı yalnız iki gelir satırı kadar artar (R9/2).
     const satir = (h, id) => h.tablo.satirlar.find(x => x.id === id);
-    for (const x of g.hesap.tablo.satirlar.filter(x => x.id !== "sgkTesvik")) expect(satir(s.hesap, x.id), x.id).toEqual(x);
+    const sa = ayikla0171(s.hesap); // spec 0171 ile: "Satıştan iade" satırı otomatik (biçim farkı ayıklanır)
+    for (const x of g.hesap.tablo.satirlar.filter(x => x.id !== "sgkTesvik")) expect(satir(sa, x.id), x.id).toEqual(x);
     expect(s.hesap.tablo.giderToplamK).toBe(g.hesap.tablo.giderToplamK);
     expect(s.hesap.tablo.gelirToplamK - g.hesap.tablo.gelirToplamK).toBe(satir(s.hesap, "sgkTesvik").tutarK + satir(s.hesap, "digerGelir").tutarK);
     expect(satir(s.hesap, "sgkTesvik").tutarK).toBeGreaterThan(0);

@@ -86,6 +86,7 @@ export const AYAR_SALT_OKUNUR = ["securitystatus", "export", "sentmail", "auditl
 // testi düşürür (yeni bir pencere kilitsiz doğmasın).
 export const KILITSIZ_DOSYALAR = {
   "src/components/maliyet/PayOzeti.jsx": "salt okunur özet (spec 0088)",
+  "src/components/kasa/IadeOdemeFormu.jsx": "yalnız form (spec 0171): kaydı onKaydet ile döndürür; yazım çağıranda, müşteri detayında kayıt kilidi altında, Kasa'da iadenin müşterisinin kilidine anlık bakılarak",
   "src/components/stock/SiparisPenceresi.jsx": "salt okunur sipariş penceresi (spec 0140 B-R5, C4; 0134 C8/2 emsali): düzenlemeler geçicidir, hiçbir veri bölümüne yazmaz, kilit almaz",
   "src/components/gider/DonemRaporu.jsx": "salt okunur rapor görünümü",
   "src/components/gider/AcikKalemler.jsx": "salt okunur liste (spec 0061); \"Ödeme kaydet\" Giderler'in gider kilitli ödeme penceresini açar",

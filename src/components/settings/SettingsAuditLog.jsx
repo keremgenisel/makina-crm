@@ -13,7 +13,7 @@ const ENTITY_LABELS = {
   gider: "Gider", gider_tanim: "Tekrarlayan Gider", gider_tur: "Gider Türü", tedarikci: "Tedarikçi",
   uretim_partisi: "Üretim Partisi", malzeme: "Malzeme", vergi_donemi: "Vergi Dönemi", ortak: "Ortak", ortak_cari: "Ortak Cari", diger_gelir: "Diğer Gelir", gelir_tur: "Gelir Türü", // spec 0170; spec 0168; spec 0167; spec 0132 // spec 0022; etiketi 0068 ile eklendi (önceden ham anahtar görünüyordu)
   // Kasa (spec 0024)
-  kasa_hesap: "Kasa/Banka Hesabı", kasa_kapsam: "Kasa İş Listesi", kasa_hareketi: "Kasa Hareketi", virman: "Virman", avans: "Çalışan Avansı", cek: "Çek",
+  kasa_hesap: "Kasa/Banka Hesabı", kasa_kapsam: "Kasa İş Listesi", kasa_hareketi: "Kasa Hareketi", iade: "Satıştan İade" /* spec 0171 */, virman: "Virman", avans: "Çalışan Avansı", cek: "Çek",
 };
 const ACTION_LABELS = {
   fiyat_kipi_degisti: "Fiyat Kipi Değişti", // spec 0133 R4

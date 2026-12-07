@@ -21,10 +21,12 @@ const gecerliGorunum = (g) => (GORUNUMLER.some(x => x.value === g) ? g : "modell
 // Tek satıra sığar (AC-58: Model Maliyetleri ekranlarında fark yalnız şeritte kalsın, alttaki içerik kaymasın).
 export const BUGUNKU_AYAR_IBARESI = "Bugünkü tür rolü, varsayılan adet ve dönem yalnız Model Maliyetleri ile planlanan adet satırlarını etkiler; üretilmiş makinalar üretim günü maliyetiyle hesaplanır.";
 
+const BOS_IADELER = []; // spec 0171: kararlı varsayılan (memo her çizimde yeniden kurulmasın, 0136 AC-80)
 export const MakinaMaliyeti = ({
   aktifKullanici = "", giderler = [], giderTurleri = [], setGiderTurleri, tedarikciler = [], stock = [], customers = [], partStockLog = [],
   parts = [], malzemeler = [], standardModels = [], customModels = [], setStandardModels, setCustomModels, uretimPartileri = [], setUretimPartileri,
   appSettings = {}, setAppSettings, rates = null, tumMusteriler = null, serverPermissions = null, showToast = () => {}, baslangicGorunum = "modeller",
+  iadeler = BOS_IADELER, // spec 0171 R9, Karar 35: iade edilen makina satılmış sayılmaz, partideki adedi ve payı değişmez
   // Spec 0140 B-R2: sipariş görünümü kalktığı için parça stoğu, ham tedarikçi ve parça dizileri ve firma bilgisi artık gelmez.
 }) => {
   const [gorunum, setGorunum] = useState(() => gecerliGorunum(baslangicGorunum));
@@ -32,8 +34,8 @@ export const MakinaMaliyeti = ({
   const canDo = makeCanDo(serverPermissions, "giderActions");
   const { baskasiKilitli } = useKilitListesi(aktifKullanici);
   const ayarlar = appSettings?.maliyetAyarlari || null;
-  const veri = useMemo(() => ({ giderler, giderTurleri, tedarikciler, stock, customers, partStockLog, uretimPartileri, yururlukAy: appSettings?.giderAyarlari?.yururlukAy || null }),
-    [giderler, giderTurleri, tedarikciler, stock, customers, partStockLog, uretimPartileri, appSettings?.giderAyarlari?.yururlukAy]);
+  const veri = useMemo(() => ({ giderler, giderTurleri, tedarikciler, stock, customers, partStockLog, uretimPartileri, iadeler, yururlukAy: appSettings?.giderAyarlari?.yururlukAy || null }),
+    [giderler, giderTurleri, tedarikciler, stock, customers, partStockLog, uretimPartileri, iadeler, appSettings?.giderAyarlari?.yururlukAy]);
   const pay = useMemo(() => genelGiderPayi(veri, ayarlar, bugun), [veri, ayarlar, bugun]);
   // Spec 0091 R25/3, R26: model kırılımı (dönem adedi, modeli bulunamayan makina) ve satırların üretim işareti; süzme ekranda (C6).
   const katalog = useMemo(() => [...standardModels, ...customModels].filter(m => m && !m.deletedAt).map(m => m.model), [standardModels, customModels]);

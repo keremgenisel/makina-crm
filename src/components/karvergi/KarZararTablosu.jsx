@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Btn, Icon, Field, Input } from "../ui";
 import { KartBolum, Segment, HataMetni, Ipucu, UyariSeridi } from "../tasarim";
-import { KZ_SATIRLARI, KZ_SATIR, KZ_METIN, TARAF, trKurus, serbestSatirDogrula, tutarGecersizMi } from "../../lib/karVergi";
+import { KZ_SATIRLARI, KZ_SATIR, KZ_METIN, ELLEDEN_OTOYA, TARAF, trKurus, serbestSatirDogrula, tutarGecersizMi } from "../../lib/karVergi";
 import { uid } from "../../lib/utils";
 import { kurFarkiEksikMetni } from "../../lib/kurFarki";
 
@@ -25,11 +25,11 @@ export const KarZararTablosu = ({ donem, hesap: h, duzenlenebilir, girdiYaz }) =
   const bilgi = kap ? kap.bilgi : t.bilgi;
   const kapsam = kap ? kap.kapsam : t.kapsam;
 
-  // Spec 0170 Karar 34 (triyaj bulgu 2): SGK teşviki satırına dokunulunca eski elle değer silinir; yoksa düzeltme boşaltıldığında
+  // Spec 0170 Karar 34, spec 0171 Karar 41 (triyaj bulgu 2): elleden otomatiğe dönen satıra (SGK teşviki, satıştan iade) dokunulunca eski elle değer silinir; yoksa düzeltme boşaltıldığında
   // motor eski değeri yeniden düzeltme sayar ve satır öneriye dönemezdi.
   const duzeltme = (id, v) => girdiYaz(x => {
     const d = { ...(x.duzeltmeler || {}) }; if (v === undefined) delete d[id]; else d[id] = v;
-    if (id !== KZ_SATIR.SGK_TESVIK || x.elleSatirlar?.[id] == null) return { duzeltmeler: d };
+    if (!ELLEDEN_OTOYA.includes(id) || x.elleSatirlar?.[id] == null) return { duzeltmeler: d };
     const e = { ...x.elleSatirlar }; delete e[id];
     return { duzeltmeler: d, elleSatirlar: e };
   });
@@ -45,7 +45,7 @@ export const KarZararTablosu = ({ donem, hesap: h, duzenlenebilir, girdiYaz }) =
   const satirCiz = (s) => {
     const oto = s.kaynak === "oto";
     // Spec 0170 Karar 34: düzeltmesi boş SGK satırında eski elle değer kutuda görünür (motorun saydığı düzeltme budur).
-    const deger = oto ? (g.duzeltmeler?.[s.id] || (s.id === KZ_SATIR.SGK_TESVIK ? g.elleSatirlar?.[s.id] : "") || "") : (g.elleSatirlar?.[s.id] ?? "");
+    const deger = oto ? (g.duzeltmeler?.[s.id] || (ELLEDEN_OTOYA.includes(s.id) ? g.elleSatirlar?.[s.id] : "") || "") : (g.elleSatirlar?.[s.id] ?? "");
     return (
       <tr key={s.id} data-testid={`kz-satir-${s.id}`}>
         <td style={hucre}>{s.ad}{s.duzeltildi && <span data-testid="kz-duzeltildi" style={{ marginLeft: 6, fontSize: 11, color: "var(--amb700, #b45309)" }}>elle düzeltildi</span>}

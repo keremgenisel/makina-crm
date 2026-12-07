@@ -40,6 +40,11 @@ import { yedekParcaGeriAl, yedekParcaDus } from "../../lib/yedekParcaStok";
 import { netDusum, netDusumAyni } from "../../lib/stokHareketi";
 import { useLock } from "../../hooks/useLock";
 import { useKilitListesi } from "../../hooks/useKilitListesi";
+import { IadeFormu, IadeOlayi } from "./detail/IadeBolumu";
+import { IadeSilPenceresi } from "./detail/IadeSilPenceresi";
+import { IadeOdemeFormu } from "../kasa/IadeOdemeFormu";
+import { satisIadesi, iadeOdemeleri, geriOdemeyiBirak, IADE_ODEME_TUR, IADE_METIN } from "../../lib/iade";
+import { makinaDonusPlani, iadeDonusuGeriAlPlani } from "../../lib/makinaDonusu";
 import { kilitRedMesaji } from "../../lib/kilitAlanlari";
 import { useFormDraft } from "../../hooks/useFormDraft";
 import { renderMailTemplate } from "../../lib/mailTemplates";
@@ -100,6 +105,10 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
   cekler = [], setCekler = null,
   // Spec 0169 R2, R3: tahsilat kurunun önerisi için günün kuru ve çevrimdışılık (yalnız öneri; maliyet bu bileşene gelmez, 0067).
   gununKurlari = null, kurAlinamadi = false,
+  // Spec 0171 R30: satıştan iade (zaman çizelgesinden). `stock` dönüşün çakışma uyarısı ve iade silmenin yeniden düşümü için;
+  // `iadeHareketleri` canlı geri ödemeler (salt okunur liste ve sınır); `iadeKasa` { hesaplar, setHareketler } yalnız Kasa yetkisi
+  // ve `iade_odemesi` ile dolu (Karar 40).
+  stock = [], iadeler = [], setIadeler = null, iadeHareketleri = [], iadeKasa = null,
 }) => {
   const [svModal, setSvModal] = useState(null);
   const [svForm, setSvForm] = useState({});
@@ -124,6 +133,10 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
   const [sandikModal, setSandikModal] = useState(null);
   // Spec 0146 B-R7/2: kalıp durumları penceresi ve teslim onayı tek durumda: null | "liste" | { onay: n } (ikisi aynı anda açılamaz).
   const [kalipPenceresi, setKalipPenceresi] = useState(null);
+  // Spec 0171: iade formu, silme onayı ve geri ödeme formu.
+  const [iadeFormu, setIadeFormu] = useState(false);
+  const [iadeSilinecek, setIadeSilinecek] = useState(null);
+  const [iadeOdemeFormu, setIadeOdemeFormu] = useState(null); // { iade, hareket? }
   useEffect(() => { setKalipPenceresi(null); }, [detailView?.id]);
   const { mailDraft, setMailDraft, mailSendState, setMailSendState, sendMail } = useMailSender(serverPermissions);
 
@@ -153,8 +166,8 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     detailBorcFromPrevOwner, detailServisNet, detailServisKdv, detailExtraKalipNet, detailExtraKalipKdv,
     detailYedekParcaNet, detailYedekParcaKdv,
   } = useMemo(
-    () => deriveCustomerDetail({ detailView, services, partSales, payments, kdvRates, models, todayStr, factoryName, yedekParcaSatislar, dealers, parts, customers }),
-    [detailView, services, partSales, payments, kdvRates, models, todayStr, factoryName, yedekParcaSatislar, dealers, parts, customers]
+    () => deriveCustomerDetail({ detailView, services, partSales, payments, kdvRates, models, todayStr, factoryName, yedekParcaSatislar, dealers, parts, customers, iadeler: setIadeler ? iadeler : null }),
+    [detailView, services, partSales, payments, kdvRates, models, todayStr, factoryName, yedekParcaSatislar, dealers, parts, customers, iadeler, setIadeler]
   );
   // Spec 0079: makina faturasının KDV bölümü (tahsil edilecek / toplam / alıcının beyanı); tek kapıdan.
   const makinaKdv = detailView ? satisKdvBolumu(detailView.faturali, detailView.faturaBedeli, detailView.installDate, kdvRates, detailView) : { bizKdv: 0 };
@@ -674,6 +687,69 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
       _taksitId: taksit.id,
     });
   };
+  // ── Spec 0171: satıştan iade (R1–R8, R16–R20, R23–R25, C3, C13) ──
+  const iadeKaydet = (kayit, odeme) => {
+    const c = detailView;
+    if (!c || !setIadeler || kilitliIse("customer", c.id, c.name, showToast)) return;
+    bumpId(iadeler, iadeHareketleri);
+    const id = uid();
+    setIadeler(p => [...p, { id, ...kayit }]);
+    // C3, R16–R17: stoğa dönüş tek planlayıcıdan; iade yolu kapıyı uygulamaz, satır `iadeId` taşır (R16/2, R16/3).
+    if (setStock) {
+      bumpId(stock);
+      const plan = makinaDonusPlani(c, { stock, partStockLog, kitTasi: !!setPartStockLog, yeniId: uid(), bugun: kayit.tarih, iadeId: id });
+      if (plan) {
+        setStock(p => [plan.satir, ...p]);
+        if (plan.logBagla && setPartStockLog) setPartStockLog(plan.logBagla);
+      }
+    }
+    if (odeme && iadeKasa?.setHareketler) iadeKasa.setHareketler(p => [...(p || []), { id: uid(), ...odeme, iadeId: id }]);
+    logAction({ serverPermissions, action: "olusturuldu", entity: "iade", entityId: id, entityName: c.name, detail: { model: c.model, seri: c.serialNo, tarih: kayit.tarih } });
+    setIadeFormu(false);
+    showToast("İade kaydedildi; makina stoğa döndü.");
+  };
+  const iadeSilAc = (iade) => {
+    if (iadeOdemeleri(iadeHareketleri, iade.id).length && !iadeKasa) { showToast("Bu iadenin geri ödemesi var; silmek için Kasa yetkisi ve geri ödeme izni gerekir.", "err"); return; }
+    setIadeSilinecek(iade);
+  };
+  const iadeSilOnayla = (secim) => {
+    const iade = iadeSilinecek, c = detailView;
+    setIadeSilinecek(null);
+    if (!iade || !c || kilitliIse("customer", c.id, c.name, showToast)) return;
+    // R19, Karar 38: dönen makina stoktan yeniden düşülür; stokta değilse (satıldı, silindi) iade silinmez.
+    const plan = iadeDonusuGeriAlPlani(iade, c, stock);
+    if (!plan) { showToast(IADE_METIN.donusYok, "err"); return; }
+    const ts = new Date().toISOString();
+    setIadeler(p => p.map(x => (x.id === iade.id ? { ...x, deletedAt: ts } : x)));
+    setStock?.(p => p.filter(x => x.id !== plan.satirId));
+    if (plan.logBagla && setPartStockLog) setPartStockLog(plan.logBagla);
+    // R25: geri ödeme ya iadeyle çöpe gider ya da bağı düşerek kalır.
+    if (iadeKasa?.setHareketler && iadeOdemeleri(iadeHareketleri, iade.id).length) {
+      iadeKasa.setHareketler(p => (p || []).map(m => (m && !m.deletedAt && m.tur === IADE_ODEME_TUR && String(m.iadeId) === String(iade.id)
+        ? (secim === "birak" ? geriOdemeyiBirak(m) : { ...m, deletedAt: ts }) : m)));
+    }
+    logAction({ serverPermissions, action: "silindi", entity: "iade", entityId: iade.id, entityName: c.name });
+    showToast("İade çöp kutusuna taşındı; makina stoktan yeniden düşüldü.");
+  };
+  const iadeOdemeKaydet = (hareket) => {
+    const f = iadeOdemeFormu;
+    setIadeOdemeFormu(null);
+    if (!f || !iadeKasa?.setHareketler) return;
+    if (f.hareket) iadeKasa.setHareketler(p => (p || []).map(m => (m.id === f.hareket.id ? hareket : m)));
+    else { bumpId(iadeHareketleri); iadeKasa.setHareketler(p => [...(p || []), { id: uid(), ...hareket }]); }
+    logAction({ serverPermissions, action: f.hareket ? "duzenlendi" : "olusturuldu", entity: "kasa_hareketi", entityId: f.hareket?.id, entityName: detailView?.name, detail: { tur: IADE_ODEME_TUR } });
+    showToast(f.hareket ? "Geri ödeme düzenlendi." : "Geri ödeme kaydedildi.");
+  };
+  const iadeOdemeSil = (m) => {
+    if (!iadeKasa?.setHareketler) return;
+    const ts = new Date().toISOString();
+    iadeKasa.setHareketler(p => (p || []).map(x => (x.id === m.id ? { ...x, deletedAt: ts } : x)));
+    logAction({ serverPermissions, action: "silindi", entity: "kasa_hareketi", entityId: m.id, entityName: detailView?.name, detail: { tur: IADE_ODEME_TUR } });
+    showToast("Geri ödeme çöp kutusuna taşındı.");
+  };
+  const detailIade = detailView && setIadeler ? satisIadesi(iadeler, detailView.id) : null;
+  const iadeEdilebilir = !!(isCustomer && setIadeler && detailView && !detailView.isResale && canDo("cust_iade") && !detailIade);
+
   const openEditPayment = (p) => {
     setPaymentForm({
       id: p.id, customerId: p.customerId, tarih: p.tarih || today(), tutar: p.tutar || "", currency: p.currency || "TRY", not: p.not || "",
@@ -978,7 +1054,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
   const kalipBaglami = { satisAdedi: detailKalipSatisAdedi, harita: durumBaglami?.harita };
   const detayMakinaKaliplari = makinaKaliplari(detailView, kalipBaglami);
   const detayKalipOzeti = kalipOzetMetni(detayMakinaKaliplari);
-  const detayKapat = kalipPenceresi ? KAPANMAZ : onClose;
+  const detayKapat = kalipPenceresi || iadeFormu || iadeSilinecek || iadeOdemeFormu ? KAPANMAZ : onClose; // spec 0171: iade pencereleri de (0126 deseni)
   const kaydaYaz = (donustur) => setCustomers(p => p.map(c => (c.id === detailView.id ? donustur(c) : c)));
   // B-R2: makina durumu seçim anında yazılır, sonra (gerekirse) onay açılır; onay yalnız sayıyı taşır.
   const makinaDurumuDegis = (v) => {
@@ -1287,6 +1363,13 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
               onTahsilTaksit={tahsilTaksit}
               dosyaAdet={setDosyalar ? dosyaAdet : null}
               onDosyaBadge={setDosyalar ? openDosyalarFiltreli : null}
+              onIade={iadeEdilebilir ? () => setIadeFormu(true) : null}
+              iadeOlayi={(ev) => (
+                <IadeOlayi iade={ev.iade} musteri={detailView} kdvRates={kdvRates} hesaplar={iadeKasa?.hesaplar || []} iadeHareketleri={iadeHareketleri}
+                  canIade={canDo("cust_iade") && !!setIadeler} kasaYetkisi={!!iadeKasa}
+                  onSil={() => iadeSilAc(ev.iade)} onGeriOdemeEkle={() => setIadeOdemeFormu({ iade: ev.iade })}
+                  onGeriOdemeDuzenle={(m) => setIadeOdemeFormu({ iade: ev.iade, hareket: m })} onGeriOdemeSil={iadeOdemeSil} />
+              )}
             />
           </div>
         </div>
@@ -1294,6 +1377,17 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
 
       </Modal>
 
+      {/* Spec 0171: iade formu, silme onayı ve geri ödeme formu detay Modal'ından sonra (üstte). */}
+      {iadeFormu && detailView && (
+        <IadeFormu musteri={detailView} iadeler={iadeler} stock={stock} kdvRates={kdvRates} payments={payments} bugun={yerelBugun()}
+          gununKurlari={gununKurlari} kurAlinamadi={kurAlinamadi} kasa={iadeKasa ? { hesaplar: iadeKasa.hesaplar, hareketler: iadeHareketleri } : null}
+          onKaydet={iadeKaydet} onClose={() => setIadeFormu(false)} />
+      )}
+      {iadeSilinecek && <IadeSilPenceresi geriOdemeSayisi={iadeOdemeleri(iadeHareketleri, iadeSilinecek.id).length} onOnayla={iadeSilOnayla} onClose={() => setIadeSilinecek(null)} />}
+      {iadeOdemeFormu && iadeKasa && (
+        <IadeOdemeFormu iade={iadeOdemeFormu.iade} hareket={iadeOdemeFormu.hareket || null} hesaplar={iadeKasa.hesaplar} payments={payments}
+          hareketler={iadeHareketleri} bugun={yerelBugun()} onKaydet={iadeOdemeKaydet} onClose={() => setIadeOdemeFormu(null)} />
+      )}
       {/* Spec 0146 T9: detay Modal'ından sonra kardeş, yani üstte; Escape yalnız bunu kapatır (A-R10). */}
       {kalipPenceresi === "liste" && (
         <KalipDurumlariPenceresi liste={detayMakinaKaliplari} extraSayisi={detailKalipSatisAdedi}

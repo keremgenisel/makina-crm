@@ -11,7 +11,7 @@ import {
   ayOf, ayEkle, ayinSonGunu, tamAylar, turHaritasi, davranisOf, makinaCozucuOlustur,
   canliModelSeti, kalemKovalariKurus, kisitEtkiliMi, kalemGorunenAd, kurus, tl, dagitimPaylari, dagitimAraligi,
 } from "./gider";
-import { trLower, parseMoney, gercekSatisBedeli, yerelBugun } from "./utils";
+import { trLower, parseMoney, gercekSatisBedeli, yerelBugun, iadeliMusteriIdleri } from "./utils";
 import { CURRENCIES } from "./constants";
 import { GERI_DONEN_STOK_NOTU } from "./musteriKaskad";
 import { partiAylari, canliPartiler } from "./uretimPartisi";
@@ -103,12 +103,15 @@ const stokUretimTarihi = (s, copMusteriler, hareketMap) => {
 
 // Canlı makina listesi (R27). İkinci el devir aynı kaydı değiştirdiği için isResale kaydı fabrikanın ilk
 // satışıdır ve bir kez listelenir (plan M1); devrin kendisi hiçbir hesap üretmez.
-export const makinaListesi = ({ customers = [], stock = [], partStockLog = [] } = {}) => {
+// Spec 0171 R29, Karar 36: iade edilen müşteri kaydı müşteri kolundan düşer (makina stok kolunda, dönen satırla sayılır);
+// `iadeler` verilmezse çıktı birebir eski (C10).
+export const makinaListesi = ({ customers = [], stock = [], partStockLog = [], iadeler = null } = {}) => {
   const hareketMap = hareketTarihHaritasi(partStockLog);
   const copMusteriler = customers.filter(c => c.deletedAt);
+  const iadeli = iadeler ? iadeliMusteriIdleri(iadeler) : null;
   const liste = [];
   for (const c of customers) {
-    if (c.deletedAt) continue;
+    if (c.deletedAt || iadeli?.has(String(c.id))) continue;
     const u = musteriUretimTarihi(c, hareketMap);
     liste.push({
       anahtar: `musteri:${c.id}`, tur: "musteri", id: c.id, model: c.model || "", modelKey: trLower(c.model || ""),

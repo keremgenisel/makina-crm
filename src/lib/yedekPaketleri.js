@@ -29,7 +29,7 @@ export const DOSYA_NOTU = "Yedekteki dosyaların kendisi yedek açılırken depo
 // R4: çek bölümü iki pakete bölünür (0049 triyajı); her paket kendi payını söyler. P2: teklifler proformaları da taşır.
 export const YEDEK_PAKETLERI = [
   { id: "musteri", ad: "Müşteri verileri",
-    bolumler: ["customers", "services", "partSales", "payments", { bolum: "cekler", metin: "tahsilata bağlı çekler" }, "gorusmeler"] },
+    bolumler: ["customers", "services", "partSales", "payments", { bolum: "cekler", metin: "tahsilata bağlı çekler" }, "gorusmeler", "iadeler"] },
   { id: "evrak", ad: "Evraklar", bolumler: [{ bolum: "teklifler", metin: "teklifler ve proformalar" }, "faturalar"] },
   { id: "stok", ad: "Stok ve üretim", bolumler: ["stock", "partStock", "partStockLog", "uretimFormlari", "yedekParcaSatislar"] },
   { id: "bayi", ad: "Bayiler", bolumler: ["dealers"] },

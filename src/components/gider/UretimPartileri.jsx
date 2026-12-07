@@ -12,6 +12,7 @@ import { AyInput } from "./GiderAlanlari";
 import { KartBolum, BosDurum, HataMetni, Ipucu } from "../tasarim";
 import { Rozet } from "./DonemRaporu";
 import { yayilanKalemMetni } from "../maliyet/PayOzeti";
+import { partiIadeSayisi, IADE_METIN } from "../../lib/iade"; // spec 0171 Karar 35 (AC-30)
 
 // Makina Maliyeti › Üretim Partileri (spec 0088 ile Giderler'den taşındı; spec 0022 R1, R3, R7, R11; plan P5, P8). Parti yalnız
 // genel gider payının tabanıdır (C7). Spec 0090 R12–R37: rakamlar Makina Maliyeti ekranının kurduğu `partiGenelPaylari`
@@ -128,6 +129,7 @@ export const UretimPartileri = ({ uretimPartileri = [], setUretimPartileri, stoc
                       <b>{o ? o.adet : "—"}</b>
                       {o?.kapanisAdet != null && o.kapanisAdet !== o.adet && <div data-testid="parti-kapanis-adet" style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>{kapanistaAdetMetni(o.kapanisAdet)}</div>}
                       {o?.durum === PARTI_DURUM.MAKINA_YOK && <Ipucu>{o.neden}</Ipucu>}
+                      {partiIadeSayisi(stock, p.id) > 0 && <div data-testid="parti-iade" style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>{IADE_METIN.partiIbaresi(partiIadeSayisi(stock, p.id))}</div>}
                     </td>
                     <td style={{ ...td, textAlign: "right", fontVariantNumeric: "tabular-nums" }} data-testid="parti-havuz">
                       {!o ? "—" : (o.durum === PARTI_DURUM.ROL_YOK || o.durum === PARTI_DURUM.BASLAMADI || o.durum === PARTI_DURUM.YURURLUK_ONCESI)

@@ -23,6 +23,8 @@ import { hedefEtiketi, cokHedefliMi, taksitAdi, tutarMetni } from "./gider/Gider
 import { CalisanAvanslari, AvansFormu } from "./kasa/CalisanAvanslari";
 import { TedarikciAvanslari, tedarikciAvansIzi } from "./kasa/TedarikciAvanslari";
 import { OrtakCarileri, OrtakCariFormu, ortakCariIzi } from "./kasa/OrtakCarileri";
+import { IadeOdemeFormu } from "./kasa/IadeOdemeFormu";
+import { IADE_ODEME_TUR, IADE_ODEME_TUR_ADI } from "../lib/iade";
 import { ORTAK_CARI_TUR, TEMETTU_STOPAJ_TUR, ORTAK_CARI_YON, ORTAK_CARI_METIN, temettuHareketiMi, temettuIslemKimlikleri, TEMETTU_ISLEM_SILME_NOTU } from "../lib/ortakCari";
 import { OdemeKayitPenceresi } from "./gider/OdemeKayitPenceresi";
 import { GiderKasaRaporuDugmesi } from "./rapor/GiderKasaRaporuDugmesi";
@@ -206,6 +208,7 @@ export const Kasa = ({
   calisanlar = [], yururlukAy = null,
   // Spec 0168: ortaklar listesi ve vergi ayarı (temettü stopaj oranı).
   ortaklar = [], vergiAyarlari = undefined,
+  iadeler = [], // spec 0171 R23/2: iade geri ödemesinin satırı ve düzenlemesi (canlı iadeler)
   // Spec 0064 R14, R15: anlık işlemlerde "başkasının kilidinde mi" denetimi için oturumdaki kullanıcı.
   aktifKullanici = "",
   // Spec 0040: çek portföyü görünümü.
@@ -274,6 +277,12 @@ export const Kasa = ({
     return m;
   }, [hesapHareketleri, giderById, turMap]);
 
+  // Spec 0171: iade geri ödemesinin iadesi ve müşterisi (satır metni, kilit, iz adı).
+  const iadeById = useMemo(() => new Map((iadeler || []).map(i => [String(i.id), i])), [iadeler]);
+  // Spec 0171 triyaj: iadesi bulunmayan geri ödeme "Silinmiş iade", iadesi duran ama müşterisi (satışı) canlı listede olmayan "Satışı silinmiş".
+  const iadeFirmaAdi = (m) => { const i = iadeById.get(String(m?.iadeId)); if (!i) return "Silinmiş iade"; const c = customers.find(x => String(x.id) === String(i.satisId)); return c ? c.name || "—" : "Satışı silinmiş"; };
+  // Spec 0171 triyaj: geri ödemenin kilidi iadenin müşterisidir; bağı düşmüşse (["customer", undefined] olmasın) hesabın kilidi.
+  const iadeKilidi = (m) => { const sid = iadeById.get(String(m?.iadeId))?.satisId; return sid != null ? ["customer", sid] : ["kasa_hesap", m?.hesapId]; };
   const satirAciklamasi = (s) => {
     // Spec 0044 R10, AC-14: tahsilat satırlarının türü ve firma adı motordan gelir.
     if (s.tahsilat) return { tur: s.turAdi, metin: [s.firma, s.tahsilat.yontem || "Nakit"].filter(Boolean).join(" · ") };
@@ -287,6 +296,8 @@ export const Kasa = ({
     }
     // Spec 0155 R1/3, R22/2 (AC-47, AC-64): tedarikçi avansı tedarikçinin adını ve döviz ibaresini yazar.
     if (s.tur === "avans" && m?.tedarikciId != null) return { tur: m.yon === AVANS_YON.GIREN ? "Avans geri ödemesi" : "Tedarikçi avansı", metin: [tedAdi(m.tedarikciId), dovizOdemeIbaresi(m), m.aciklama].filter(Boolean).join(" · ") };
+    // Spec 0171 R23/2 (AC-24): iade geri ödemesi müşterinin adıyla.
+    if (m?.tur === IADE_ODEME_TUR) return { tur: IADE_ODEME_TUR_ADI, metin: [iadeFirmaAdi(m), dovizOdemeIbaresi(m), m.aciklama].filter(Boolean).join(" · ") };
     // Spec 0168 R24 (AC-14): ortak cari hareketi ortağın adıyla.
     if (m?.tur === ORTAK_CARI_TUR || m?.tur === TEMETTU_STOPAJ_TUR) {
       const o = ortaklar.find(x => String(x.id) === String(m.ortakCariId));
@@ -340,6 +351,7 @@ export const Kasa = ({
       return ["yedek_parca", sat.kayit.id];
     }
     if (sat?.tur === ORTAK_CARI_TUR || sat?.tur === TEMETTU_STOPAJ_TUR) return ["ortak_cari", sat.ortakCariId]; // spec 0168 C10
+    if (sat?.tur === IADE_ODEME_TUR) return iadeKilidi(sat); // spec 0171
     return sat?.tur === "avans" ? (sat.tedarikciId != null ? ["tedarikci", sat.tedarikciId] : ["calisan", sat.calisanId]) : ["gider", sat?.giderId];
   };
   // R16, AC-24: kapatılan hesap yeni harekette seçilemez, geçmişi durur; yeniden açılabilir.
@@ -426,6 +438,7 @@ export const Kasa = ({
   const kapsamAdi = (sat) => {
     if (sat.kaynak && sat.kayit) return [sat.turAdi, sat.firma].filter(Boolean).join(" · ");
     if (sat.tur === ORTAK_CARI_TUR || sat.tur === TEMETTU_STOPAJ_TUR) return ORTAK_CARI_METIN.turAdi; // spec 0168 (adsız iz)
+    if (sat.tur === IADE_ODEME_TUR) return `${IADE_ODEME_TUR_ADI} · ${iadeFirmaAdi(sat)}`; // spec 0171
     if (sat.tur === "avans") return sat.tedarikciId != null ? `Tedarikçi avansı · ${tedAdi(sat.tedarikciId)}` : "Avans";
     const k = giderById.get(String(sat.giderId));
     return k ? (tedById.get(String(k.tedarikciId))?.ad || turById.get(String(k.turId))?.ad || "Gider ödemesi") : "Gider ödemesi";
@@ -474,21 +487,21 @@ export const Kasa = ({
   // R13: dört türün bugünkü izni (mahsup ödemeyle aynı); Kasa ekranının kendisi sekme ve önkoşul kapısıdır (App).
   // Spec 0151 R10/2: bakiye düzeltmesi `kasa_hesap` ile (varsayılan ödeme dalına düşmez).
   const hareketYetkisi = (m) => !!setHesapHareketleri && (m.tur === "virman" ? canDo("virman") : m.tur === "avans" ? canDo("avans") : m.tur === DUZELTME_TUR ? canDo("kasa_hesap")
-    : m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR ? canDo("ortak_cari") : canDo("gider_odeme")); // spec 0168 R25
+    : m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR ? canDo("ortak_cari") : m.tur === IADE_ODEME_TUR ? canDo("iade_odemesi") : canDo("gider_odeme")); // spec 0168 R25, 0171 R23/2
   // R14: anlık silmenin kilit alanı (pencerenin aldığı kilitle aynı kayıt).
-  const hareketKilidi = (m) => (m.tur === "virman" || m.tur === DUZELTME_TUR ? ["kasa_hesap", m.hesapId] : m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR ? ["ortak_cari", m.ortakCariId] : m.tur === "avans" ? (m.tedarikciId != null ? ["tedarikci", m.tedarikciId] : ["calisan", m.calisanId]) : ["gider", m.giderId]);
-  const hareketDurumu = (m) => hareketDuzenlemeDurumu(m, { giderVar: (id) => giderById.has(String(id)) });
+  const hareketKilidi = (m) => (m.tur === IADE_ODEME_TUR ? iadeKilidi(m) : m.tur === "virman" || m.tur === DUZELTME_TUR ? ["kasa_hesap", m.hesapId] : m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR ? ["ortak_cari", m.ortakCariId] : m.tur === "avans" ? (m.tedarikciId != null ? ["tedarikci", m.tedarikciId] : ["calisan", m.calisanId]) : ["gider", m.giderId]);
+  const hareketDurumu = (m) => hareketDuzenlemeDurumu(m, { giderVar: (id) => giderById.has(String(id)), iadeVar: (id) => iadeById.has(String(id)) });
   const [duzenlenecek, setDuzenlenecek] = useState(null); // düzenleme penceresi açık hareket
   const [silinecekHareket, setSilinecekHareket] = useState(null); // onay bekleyen ödeme / avans
   // R14: ödeme ve mahsup penceresi açıkken kalemin `gider` kilidi (Giderler'in ödeme penceresiyle aynı alan).
   const duzenKalemi = duzenlenecek && (duzenlenecek.tur === "odeme" || duzenlenecek.tur === "mahsup") ? giderById.get(String(duzenlenecek.giderId)) || null : null;
   const { lockConflict: odemeKilidi, forceAcquire: odemeKilidiDevral } = useLock("gider", duzenKalemi?.id ?? null);
-  const hareketAdi = (m) => (m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR ? ortaklar.find(x => String(x.id) === String(m.ortakCariId))?.ad || "Silinmiş ortak" : m.tur === DUZELTME_TUR ? hesapById.get(String(m.hesapId))?.ad || "Silinmiş hesap" : m.tur === "virman" ? `${hesapById.get(String(m.hesapId))?.ad || ""} → ${hesapById.get(String(m.karsiHesapId))?.ad || ""}`
+  const hareketAdi = (m) => (m.tur === IADE_ODEME_TUR ? iadeFirmaAdi(m) : m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR ? ortaklar.find(x => String(x.id) === String(m.ortakCariId))?.ad || "Silinmiş ortak" : m.tur === DUZELTME_TUR ? hesapById.get(String(m.hesapId))?.ad || "Silinmiş hesap" : m.tur === "virman" ? `${hesapById.get(String(m.hesapId))?.ad || ""} → ${hesapById.get(String(m.karsiHesapId))?.ad || ""}`
     : m.tur === "avans" ? (m.tedarikciId != null ? tumTedById.get(String(m.tedarikciId))?.ad || "" : calisanlar.find(c => String(c.id) === String(m.calisanId))?.ad || "")
       : (() => { const k = giderById.get(String(m.giderId)); return k ? k.aciklama || k.calisanAd || "" : ""; })());
   // R21: hesabı (virmanda kaynak hesabı) değişen satır seçili listeden çıkar; bildirim nereye gittiğini söyler.
   const duzenlemeBildirimi = (g, onceki) => {
-    const temel = g.tur === ORTAK_CARI_TUR ? "Ortak cari hareketi güncellendi." : g.tur === "virman" ? "Virman güncellendi." : g.tur === "avans" ? "Avans güncellendi." : g.tur === "mahsup" ? "Mahsup güncellendi." : "Ödeme güncellendi.";
+    const temel = g.tur === IADE_ODEME_TUR ? "Geri ödeme güncellendi." : g.tur === ORTAK_CARI_TUR ? "Ortak cari hareketi güncellendi." : g.tur === "virman" ? "Virman güncellendi." : g.tur === "avans" ? "Avans güncellendi." : g.tur === "mahsup" ? "Mahsup güncellendi." : "Ödeme güncellendi.";
     if (String(g.hesapId ?? "") === String(onceki.hesapId ?? "")) return temel;
     return g.hesapId == null ? `${temel} Hareket hesapsız kaldı.` : `${temel} Hareket “${hesapById.get(String(g.hesapId))?.ad || ""}” hesabına taşındı.`;
   };
@@ -496,6 +509,7 @@ export const Kasa = ({
     // R14 (Q7, AC-45): virmanın yeni kaynak hesabı başkasının kilidindeyse kayıt reddedilir (eski kaynak pencerede kilitli).
     if (g.tur === "virman" && String(g.hesapId) !== String(onceki.hesapId) && kilitliMi("kasa_hesap", g.hesapId)) return;
     // Spec 0168 triyaj (bulgu 6, AC-56): ortak cari hareketi yazımı eski ve (değiştiyse) yeni ortağın kilidine bakar.
+    if (g.tur === IADE_ODEME_TUR && kilitliMi(...hareketKilidi(onceki))) return; // spec 0171: iadenin müşterisinin kilidi
     if (g.tur === ORTAK_CARI_TUR && (kilitliMi("ortak_cari", onceki.ortakCariId) || (String(g.ortakCariId) !== String(onceki.ortakCariId) && kilitliMi("ortak_cari", g.ortakCariId)))) return;
     odemeGirisiYaz({ guncellenenler: [g] }, { setHesapHareketleri, setCekler, uid });
     hareketDuzenlemeKaydi({ serverPermissions, guncellenen: g, onceki, ad: hareketAdi(g) });
@@ -522,6 +536,11 @@ export const Kasa = ({
       const h = hesapById.get(String(m.hesapId));
       logAction({ serverPermissions, action: "silindi", entity: "kasa_hareketi", entityId: m.id, entityName: hareketAdi(m), detail: { tutar: m.tutar, yon: m.yon, tarih: m.tarih, paraBirimi: h?.paraBirimi || "TRY" } });
       showToast(`${DUZELTME_TUR_ADI} silindi.`);
+      return;
+    }
+    if (m.tur === IADE_ODEME_TUR) { // spec 0171 R23/2
+      logAction({ serverPermissions, action: "silindi", entity: "kasa_hareketi", entityId: m.id, entityName: hareketAdi(m), detail: { tur: IADE_ODEME_TUR, tutar: m.tutar, tarih: m.tarih } });
+      showToast("Geri ödeme silindi.");
       return;
     }
     if (m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR) { // spec 0168 R26
@@ -876,6 +895,10 @@ export const Kasa = ({
       {virmanAcik && <VirmanFormu rates={rates} ratesErr={ratesErr} hesaplar={kasaHesaplari} onKaydet={virmanKaydet} onClose={() => setVirmanAcik(false)} />}
       {/* Spec 0073 C1: düzenleme, o türü ekleyen pencerenin kendisidir (yeni kipi). */}
       {duzenlenecek?.tur === "virman" && <VirmanFormu rates={rates} ratesErr={ratesErr} hesaplar={kasaHesaplari} hareket={duzenlenecek} onKaydet={g => hareketGuncelle(g, duzenlenecek)} onClose={() => setDuzenlenecek(null)} />}
+      {duzenlenecek?.tur === IADE_ODEME_TUR && iadeById.get(String(duzenlenecek.iadeId)) && (
+        <IadeOdemeFormu iade={iadeById.get(String(duzenlenecek.iadeId))} hareket={duzenlenecek} hesaplar={kasaHesaplari} payments={payments}
+          hareketler={hesapHareketleri} bugun={bugun} onKaydet={g => hareketGuncelle(g, duzenlenecek)} onClose={() => setDuzenlenecek(null)} />
+      )}
       {duzenlenecek?.tur === ORTAK_CARI_TUR && <OrtakCariFormu ortaklar={ortaklar} hesaplar={kasaHesaplari} hareket={duzenlenecek} bugun={bugun}
         onKaydet={g => hareketGuncelle(g, duzenlenecek)} onClose={() => setDuzenlenecek(null)} />}
       {duzenlenecek?.tur === "avans" && <AvansFormu calisanlar={calisanlar} hesaplar={kasaHesaplari} hareket={duzenlenecek} hareketler={hesapHareketleri} giderler={giderler}

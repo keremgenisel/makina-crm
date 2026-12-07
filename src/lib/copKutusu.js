@@ -7,6 +7,7 @@ import { DUZELTME_TUR, DUZELTME_TUR_ADI, hareketParaBirimi } from "./kasa";
 import { dovizOdemeMi, bozdurmaMi } from "./doviz";
 import { ORTAK_CARI_TUR, TEMETTU_STOPAJ_TUR } from "./ortakCari";
 import { gelirTurAdi, GELIR_METIN } from "./digerGelir";
+import { IADE_ODEME_TUR, IADE_ODEME_TUR_ADI } from "./iade";
 
 // R20: geri alınacak kayıtla aynı adda (Türkçe harf duyarsız) canlı bir kayıt varsa geri alma yapılmaz; neden döner.
 export const geriAlmaAdCakismasi = (kayit, liste = [], tur = "kayıt") => {
@@ -19,7 +20,8 @@ export const geriAlmaAdCakismasi = (kayit, liste = [], tur = "kayıt") => {
 // ── Spec 0078 R24: satır etiketleri sabit eşlemeden. Kalem adı, tedarikçi adı, çalışan adı ve çekte keşideci YAZILMAZ
 // (0058 R21 işlem geçmişi kuralı ve 0001 K21 gizliliği). ──
 export const HAREKET_COP_TUR = { odeme: "Ödeme", virman: "Virman", avans: "Avans", mahsup: "Avanstan mahsup", [DUZELTME_TUR]: DUZELTME_TUR_ADI,
-  [ORTAK_CARI_TUR]: "Ortak cari hareketi", [TEMETTU_STOPAJ_TUR]: "Temettü stopajı" }; // spec 0168
+  [ORTAK_CARI_TUR]: "Ortak cari hareketi", [TEMETTU_STOPAJ_TUR]: "Temettü stopajı", // spec 0168
+  [IADE_ODEME_TUR]: IADE_ODEME_TUR_ADI }; // spec 0171 R23/2
 // Spec 0151 R8/2 (AC-49): tutar isteğe bağlı para biriminde (döviz hesabın düzeltmesi); parametresiz çağrı bugünkü çıktı (TL).
 // Spec 0152 R15/2 (Karar 14, AC-48): döviz ödemede hesaptan çıkan döviz tutar, bozdurmada çıkan bacak; ikisi de kayıttaki para
 // birimiyle (hesap kalıcı silinmiş olsa da). Öteki hareketlerde çıktı birebir eski.
@@ -57,3 +59,10 @@ export const vergiDonemiCopEtiketi = (d, ad) => `${ad} · ${ayMetni(d?.baslangic
 export const DIGER_GELIR_COP_TURU = "Diğer Gelir";
 // Triyaj bulgu 7: tarih uygulamanın tek biçimleyicisiyle (`fmtTR`), metin ve ad çözümü gelir motorundan (tek tanım).
 export const digerGelirCopEtiketi = (k, turler = []) => `${gelirTurAdi(k?.turId, turler) || GELIR_METIN.turuSilinmis} · ${fmtTR(k?.tarih)}`;
+
+// Spec 0171 R8 (AC-6): satıştan iadenin çöp kutusu satırı; firma, model ve iade tarihi (neden ve açıklama yazılmaz).
+export const IADE_COP_TURU = "Satıştan İade";
+export const iadeCopEtiketi = (i, customers = []) => {
+  const c = (customers || []).find(x => String(x.id) === String(i?.satisId));
+  return `${c ? (c.name || c.firma || "—") : "—"}${c?.model ? ` · ${c.model}` : ""} · ${fmtTR(i?.tarih)}`;
+};

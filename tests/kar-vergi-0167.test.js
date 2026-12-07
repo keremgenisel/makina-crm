@@ -215,7 +215,7 @@ describe("Spec 0167 C: kâr zarar tablosu (R13–R19)", () => {
     const bos = { id: 5, tur: "yillik", baslangicAy: "2025-01", bitisAy: "2025-12" };
     const t = karZararTablosu(donemKaynaklari(bos, { ...VERI, giderler: [], hareketler: [] }), {}, T);
     // Spec 0170 R9/2 ile: SGK teşviki satırı otomatiğe döndü ve "Diğer gelirler" satırı eklendi (10 → 12).
-    expect(t.satirlar.filter(x => x.kaynak === "oto")).toHaveLength(12);
+    expect(t.satirlar.filter(x => x.kaynak === "oto")).toHaveLength(13); // spec 0171 ile: "Satıştan iade" otomatik (R12)
     expect(t.karK).toBe(0);
   });
   it("AC-57 / R38: yürürlük ayından önce başlayan dönem kapsam dışı aralığı yazar; bütünüyle öncesindeyse vergi bloğu yok", () => {

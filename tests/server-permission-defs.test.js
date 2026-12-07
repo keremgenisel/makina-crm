@@ -118,6 +118,7 @@ describe("Spec 0066: Gider ve Kasa akordeonlarının ayrımı (R4, R10, R14, R15
       { id: "virman", label: "Hesaplar arası virman" },
       { id: "avans", label: "Avans ver ve sil (çalışan ve tedarikçi)" },
       { id: "ortak_cari", label: "Ortak cari hareketi ve temettü gir, düzenle ve sil" }, // spec 0168 ile
+      { id: "iade_odemesi", label: "Satıştan iadenin geri ödemesini gir, düzenle ve sil" }, // spec 0171 ile (R23/2)
     ]);
   });
   it("AC-8 / AC-11: tek tanım; ad eşleşmesi ve yeni bayrak yok", () => {

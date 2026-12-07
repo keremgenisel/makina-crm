@@ -6,6 +6,7 @@ import { kurus, esitBol, hesaplaGiderRaporu, turHaritasi, tutarCoz, DAVRANIS } f
 import { kurFarkiToplami } from "./kasa";
 import { satisKurFarki } from "./kurFarki";
 import { gelirSatirToplamlari, eslemesizGelirMetni } from "./digerGelir"; // spec 0170 R9/2, C4
+import { iadeKzToplami } from "./iade"; // spec 0171 R12
 import { hesaplaAylikRapor } from "./aylikRapor";
 import { firmaKimligi, vergiRejimi, sirketTuruAdi, donemSonuGunu, VERGI_REJIMI } from "./firmaKimligi";
 import { gecerliGunMu, gunMetni } from "./gecerlilik";
@@ -53,9 +54,12 @@ export const KZ_SATIRLARI = Object.freeze([
   { id: S.FINANSMAN, ad: "Finansman giderleri", taraf: TARAF.GIDER, kaynak: "oto" },
   { id: S.KAMBIYO_ZARAR, ad: "Kambiyo zararı", taraf: TARAF.GIDER, kaynak: "oto" },
   { id: S.KKEG_GIDER, ad: "Kanunen kabul edilmeyen giderler", taraf: TARAF.GIDER, kaynak: "oto" },
-  { id: S.IADE, ad: "Satıştan iade", taraf: TARAF.GIDER, kaynak: "elle" },
+  // Spec 0171 R12 (AC-14): satıştan iade kayıtlarından otomatik dolar; gelir satırlarına dokunulmaz (çift sayım yok, R9).
+  { id: S.IADE, ad: "Satıştan iade", taraf: TARAF.GIDER, kaynak: "oto" },
   { id: S.AMORTISMAN, ad: "Amortisman", taraf: TARAF.GIDER, kaynak: "elle" },
 ]);
+// Elle girişten otomatiğe dönen satırlar (spec 0170 Karar 34, spec 0171 Karar 41).
+export const ELLEDEN_OTOYA = Object.freeze([S.SGK_TESVIK, S.IADE]);
 const ESLEME_SATIRI = { [KZ_ESLEME.ALIS]: S.ALIS, [KZ_ESLEME.GENEL_URETIM]: S.GENEL_URETIM, [KZ_ESLEME.GENEL_YONETIM]: S.GENEL_YONETIM, [KZ_ESLEME.FINANSMAN]: S.FINANSMAN, [KZ_ESLEME.KKEG]: S.KKEG_GIDER };
 // Mali kâr düzeltmeleri (R21): kâra eklenen ve düşülenler.
 export const MALI_ALANLAR = Object.freeze([
@@ -305,13 +309,20 @@ export const karZararTablosu = (kaynak, girdiler = {}, turler = []) => {
     ...Object.fromEntries(toplamlar),
     // Spec 0170 R9/2, Karar 37: satışa bağlı olmayan gelirler aylık rapor motorunun alanından (tek yol, C4).
     [S.SGK_TESVIK]: gelirSatirlari.sgkK, [S.DIGER_GELIR]: gelirSatirlari.digerK,
+    // Spec 0171 R12, Karar 42: TRY iade artı döviz iade × iadenin kuru (aylık raporun satistanIade alanından, tek yol).
+    [S.IADE]: iadeKzToplami((kaynak?.aylik || []).map(a => a?.satistanIade)),
   };
   const elle = girdiler?.elleSatirlar || {};
   // Spec 0170 Karar 34: SGK teşviki satırı elle girişten otomatiğe döndü; açık dönemde eski elle değer yazılmış ve düzeltme boşsa
   // o değer okuma anında düzeltme sayılır (girilmiş rakam sessizce kaybolmasın; göç ve yazım yok).
-  const eskiSgk = elle[S.SGK_TESVIK];
-  const etkinGirdi = eskiSgk != null && eskiSgk !== "" && (girdiler?.duzeltmeler?.[S.SGK_TESVIK] == null || girdiler.duzeltmeler[S.SGK_TESVIK] === "")
-    ? { ...girdiler, duzeltmeler: { ...(girdiler.duzeltmeler || {}), [S.SGK_TESVIK]: eskiSgk } } : girdiler;
+  // Spec 0170 Karar 34, spec 0171 Karar 41: elle girişten otomatiğe dönen satırlarda açık dönemin eski elle değeri yazılmış ve
+  // düzeltme boşsa o değer okuma anında düzeltme sayılır (girilmiş rakam sessizce kaybolmasın; göç ve yazım yok). Ekran satıra
+  // dokunulunca eski değeri siler (KarZararTablosu).
+  const etkinGirdi = ELLEDEN_OTOYA.reduce((g, id) => {
+    const eski = elle[id];
+    return eski != null && eski !== "" && (g?.duzeltmeler?.[id] == null || g.duzeltmeler[id] === "")
+      ? { ...g, duzeltmeler: { ...(g?.duzeltmeler || {}), [id]: eski } } : g;
+  }, girdiler);
   const satirlar = KZ_SATIRLARI.map(s => {
     if (s.kaynak === "oto") return { ...s, oneriK: oneri[s.id], ...satirDegeri(etkinGirdi, s.id, oneri[s.id]) };
     return { ...s, oneriK: null, tutarK: kurusOf(elle[s.id]), duzeltildi: false };

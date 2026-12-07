@@ -88,6 +88,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
   ortaklar = [], setOrtaklar = null, // spec 0168
   // Spec 0170: satışa bağlı olmayan gelirler (ham dizi: yedek, çöp kutusu, tür kullanımı) ve gelir türleri.
   digerGelirler = [], setDigerGelirler = null, gelirTurleri = [], setGelirTurleri = null,
+  iadeler = [], setIadeler = null, // spec 0171: yedek ve çöp kutusu (ham dizi)
   appUpd = null, onCheckUpdate = null, onStartUpdate = null,
   initialTab = null, onInitialTabConsumed = null, // genel arama: doğrudan bir bölümü aç (ör. Firma Çalışanları)
 }) => {
@@ -250,7 +251,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
           malzemeler={rawMalzemeler ?? malzemeler} setMalzemeler={setMalzemeler}
           vergiDonemleri={vergiDonemleri} setVergiDonemleri={setVergiDonemleri}
           digerGelirler={digerGelirler} setDigerGelirler={setDigerGelirler} gelirTurleri={gelirTurleri} setGelirTurleri={setGelirTurleri}
-          ortaklar={ortaklar} setOrtaklar={setOrtaklar}
+          ortaklar={ortaklar} setOrtaklar={setOrtaklar} iadeler={iadeler} setIadeler={setIadeler}
           version={version} appSettings={appSettings} setAppSettings={setAppSettings} flash={flash}
         />
       )}
@@ -382,7 +383,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
       {settingsTab === "export" && (
         <SettingsExport
           customers={customers} services={services} dealers={dealers} stock={stock} partSales={partSales} payments={payments}
-          notes={notes} parts={parts} faturalar={faturalar} appSettings={appSettings} factory={factory} flash={flash}
+          notes={notes} parts={parts} faturalar={faturalar} appSettings={appSettings} factory={factory} flash={flash} iadeler={(iadeler || []).filter(i => !i.deletedAt)}
           teklifler={rawTeklifler} uretimFormlari={rawUretimFormlari} partStock={partStock} partStockLog={partStockLog}
          gorusmeler={rawGorusmeler} calisanlar={calisanlar} yedekParcaSatislar={yedekParcaSatislar} serverPermissions={serverPermissions}
          cekler={kasaVeriYetki && giderYetki ? withoutDeleted(cekler) : null} malzemeler={malzemeler} />
@@ -445,6 +446,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
          rawMalzemeler={rawMalzemeler ?? malzemeler} setMalzemeler={setMalzemeler}
          rawVergiDonemleri={vergiDonemleri} setVergiDonemleri={setVergiDonemleri} ortaklar={ortaklar}
          rawDigerGelirler={digerGelirler} setDigerGelirler={setDigerGelirler} gelirTurleri={gelirTurleri}
+         rawIadeler={iadeler} setIadeler={setIadeler}
          serverPermissions={serverPermissions}/>
       )}
       </>)}

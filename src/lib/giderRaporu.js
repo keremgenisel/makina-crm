@@ -336,6 +336,7 @@ export const GUN_NOTU = (son) => `Gün sütunu ay sonuna (${fmtTR(son)}) göre �
 export const DUZELTME_TABLO_BASLIGI = "BAKİYE DÜZELTMELERİ";
 export const ORTAK_RAPOR_SATIRI = "Ortak cari hareketi";
 export const TEMETTU_RAPOR_SATIRI = "Temettü stopajı (vergi dairesi)";
+export const IADE_ODEME_RAPOR_SATIRI = "Satıştan iade geri ödemesi"; // spec 0171 R23/2 (yalnız varsa)
 export const buildGiderKasaRaporuHtml = (r) => {
   const donem = `${esc(fmtTR(r.bas))} – ${esc(fmtTR(r.son))}`;
   const itibariyla = `${esc(fmtTR(r.son))} itibarıyla`;
@@ -441,7 +442,8 @@ export const buildGiderKasaRaporuHtml = (r) => {
         ...(oz.duzeltme ? [[esc(DUZELTME_TUR_ADI), String(oz.duzeltme.adet), kp(oz.duzeltme.tutarK)]] : []),
         // Spec 0168 R21, Karar 36 (AC-26): iki adsız satır, yalnız ayda hareket varken (ortağın adı yazılmaz).
         ...(oz.ortakCari ? [[ORTAK_RAPOR_SATIRI, String(oz.ortakCari.adet), `${kp(oz.ortakCari.girenK)} giren · ${kp(oz.ortakCari.cikanK)} çıkan`]] : []),
-        ...(oz.temettuStopaji ? [[TEMETTU_RAPOR_SATIRI, String(oz.temettuStopaji.adet), kp(oz.temettuStopaji.tutarK)]] : [])], [SOL, R, R])}${K.duzeltmeler?.length ? tablo(DUZELTME_TABLO_BASLIGI, ["Tarih", "Hesap", "Yön", "Tutar"], K.duzeltmeler.map(d => [tarihHucre(d.tarih), esc(d.hesap), esc(d.yon), kp(d.tutarK, d.paraBirimi)]), [SOL, SOL, SOL, R]) : ""}
+        ...(oz.temettuStopaji ? [[TEMETTU_RAPOR_SATIRI, String(oz.temettuStopaji.adet), kp(oz.temettuStopaji.tutarK)]] : []),
+        ...(oz.iadeOdemesi ? [[IADE_ODEME_RAPOR_SATIRI, String(oz.iadeOdemesi.adet), kp(oz.iadeOdemesi.tutarK)]] : [])], [SOL, R, R])}${K.duzeltmeler?.length ? tablo(DUZELTME_TABLO_BASLIGI, ["Tarih", "Hesap", "Yön", "Tutar"], K.duzeltmeler.map(d => [tarihHucre(d.tarih), esc(d.hesap), esc(d.yon), kp(d.tutarK, d.paraBirimi)]), [SOL, SOL, SOL, R]) : ""}
       ${not(esc(NOT_MAHSUP))}`);
   // Spec 0059 R10, R14 (AC-11, AC-15, AC-29): yeni tablolar boşsa hiç basılmaz; ikisi de boşsa kutu da basılmaz.
   const odemeTablo = tablo("ÖDEME HAREKETLERİ", ["Tarih", "Hesap", "Yöntem", "Kalem", "Hedef", "Tutar"],

@@ -21,6 +21,10 @@ export const silinenMakinaEtiketi = (c) => {
   return `${[ad, seri].filter(Boolean).join(" · ") || "?"} (silinen müşteri)`;
 };
 
+/** Spec 0171 C13: makina iadesi satışın (müşteri kaydının) kendisine bağlıdır, müşteriyle birlikte çöpe gider. */
+export const iadeKaskadMi = (i, musteriId) =>
+  i?.satisTur === "makina" && String(i.satisId) === String(musteriId);
+
 /**
  * Müşteriyle birlikte Çöp Kutusu'na gidecek canlı kayıt sayıları. Onay penceresi bunu gösterir.
  * Bayi alımı + bu makinaya tahsis edilen satışlar SİLİNMEZ (bayi borçlu kalır); ayrı sayılır.
@@ -35,6 +39,7 @@ export const musteriBagliSayilar = (musteriId, veri = {}) => {
     tahsis: canli(veri.yedekParcaSatislar).filter(s => yedekParcaTahsisliMi(s, musteriId)).length,
     gorusme: canli(veri.gorusmeler).filter(g => g.customerId === musteriId).length,
     dosya: canli(veri.dosyalar).filter(d => d.customerId === musteriId).length,
+    iade: canli(veri.iadeler).filter(i => iadeKaskadMi(i, musteriId)).length,
   };
 };
 
@@ -47,6 +52,7 @@ export const bagliKayitOzeti = (sayilar) => {
     [sayilar.odeme, "ödeme/kapora kaydı"],
     [sayilar.gorusme, "görüşme"],
     [sayilar.dosya, "dosya"],
+    [sayilar.iade, "satıştan iade kaydı"],
   ].filter(([n]) => n > 0).map(([n, ad]) => `${n} ${ad}`);
   return parcalar.join(", ");
 };

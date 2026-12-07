@@ -4,7 +4,7 @@ import { fmtTR, fmtCur, calcKalanBorc, mergeAndUpdate, totalMiktar, uid, today, 
 import { yedekParcaDus } from "../../lib/yedekParcaStok";
 import { servisParcalariYenidenDus } from "../../lib/servisStok";
 import { IADE_TIPI } from "../../lib/stokHareketi";
-import { yedekParcaAlicisiMi, geriDonenStokBul } from "../../lib/musteriKaskad";
+import { yedekParcaAlicisiMi, geriDonenStokBul, iadeKaskadMi } from "../../lib/musteriKaskad";
 import { yedekParcaBayininMi, bayiDosyasiMi } from "../../lib/bayiKaskad";
 import { Icon, Btn, Pagination, ConfirmDialog } from "../ui";
 import { useFilteredList } from "../../hooks/useFilteredList";
@@ -14,7 +14,9 @@ import { turHaritasi, kalemdeGecenTedarikciler, tedarikciKorumaCumlesi, tedarikc
 import { copHareketGeriAlmaNedeni, avansliTedarikciler, AVANSLI_TEDARIKCI_NEDENI } from "../../lib/kasa";
 import { makeCanDo } from "../../lib/permissions";
 import { ortakCariHareketiMi, temettuIslemKimlikleri } from "../../lib/ortakCari";
-import { geriAlmaAdCakismasi, HAREKET_COP_TUR, hareketCopEtiketi, cekCopEtiketi, tanimCopEtiketi, hesapCopEtiketi, VERGI_DONEMI_COP_TURU, vergiDonemiCopEtiketi, DIGER_GELIR_COP_TURU, digerGelirCopEtiketi } from "../../lib/copKutusu";
+import { geriAlmaAdCakismasi, HAREKET_COP_TUR, hareketCopEtiketi, cekCopEtiketi, tanimCopEtiketi, hesapCopEtiketi, VERGI_DONEMI_COP_TURU, vergiDonemiCopEtiketi, DIGER_GELIR_COP_TURU, digerGelirCopEtiketi, IADE_COP_TURU, iadeCopEtiketi } from "../../lib/copKutusu";
+import { IADE_METIN } from "../../lib/iade";
+import { makinaDonusPlani } from "../../lib/makinaDonusu";
 import { uretimFormDonemMetni } from "../stock/uretimFormPrint";
 import { setteGecenParcalar, setteGecenParcaMi, setteBirakilanEki, SETTE_PARCA_NEDENI, SETTE_PARCA_RED_METNI } from "../../lib/urunAgaci";
 import { donemAdi, donemDogrula } from "../../lib/karVergi";
@@ -40,6 +42,8 @@ export const SettingsTrash = ({
   rawMalzemeler = [], setMalzemeler = null,
   // Spec 0170 R6, AC-20: satışa bağlı olmayan gelir kaydı (gider yetkisi ve gelir_delete). Tür listesi çöpe girmez.
   rawDigerGelirler = [], setDigerGelirler = null, gelirTurleri = [],
+  // Spec 0171 R8: satıştan iade (cust_iade). Geri alma makinayı yeniden stoğa döndürür; aynı satışın canlı iadesi varsa reddedilir.
+  rawIadeler = [], setIadeler = null,
   // Spec 0167 C7: vergi dönemleri (gider yetkisi + gider_tanim + Kâr ve Vergi; yazıcı App'ten yalnız o yetkiyle gelir).
   rawVergiDonemleri = [], setVergiDonemleri = null,
   ortaklar = [], // spec 0168 C7: çöp satırında ortak adı
@@ -66,6 +70,7 @@ export const SettingsTrash = ({
   // Müşteriyle aynı damgayla çöpe giden çocuk kayıt (kaskad) — bkz. lib/musteriKaskad.js
   const kaskadCocuk = (c) => (x) => x.customerId === c.id && x.deletedAt === c.deletedAt;
   const kaskadYedekParca = (c) => (x) => yedekParcaAlicisiMi(x, c.id) && x.deletedAt === c.deletedAt;
+  const kaskadIade = (c) => (x) => iadeKaskadMi(x, c.id) && x.deletedAt === c.deletedAt; // spec 0171 C13, AC-49
   const restoreCustomer = (c) => {
     setCustomers(p => p.map(x => x.id === c.id ? { ...x, deletedAt: undefined } : x));
     setServices(p => p.map(s => kaskadCocuk(c)(s) ? { ...s, deletedAt: undefined } : s));
@@ -77,6 +82,7 @@ export const SettingsTrash = ({
     setYedekParcaSatislar?.(p => p.map(x => kaskadYedekParca(c)(x) ? { ...x, deletedAt: undefined } : x));
     setGorusmeler?.(p => p.map(x => kaskadCocuk(c)(x) ? { ...x, deletedAt: undefined } : x));
     setDosyalar?.(p => p.map(x => kaskadCocuk(c)(x) ? { ...x, deletedAt: undefined } : x));
+    setIadeler?.(p => p.map(x => kaskadIade(c)(x) ? { ...x, deletedAt: undefined } : x));
     // Silinirken Makina Stoğu'na "geri dönen" makina, müşteri geri alınınca stoktan çıkar (yoksa aynı
     // makina hem müşteride hem stokta görünür, stok sayısı şişer); kit parça logu eski kaynağa bağlanır.
     const donen = geriDonenStokBul(rawStock, c);
@@ -96,6 +102,7 @@ export const SettingsTrash = ({
     setPayments?.(p => p.filter(x => !kaskadCocuk(c)(x)));
     cekleriSil(rawPayments.filter(kaskadCocuk(c)));
     setYedekParcaSatislar?.(p => p.filter(x => !kaskadYedekParca(c)(x)));
+    setIadeler?.(p => p.filter(x => !kaskadIade(c)(x)));
     // Müşteri gidince ona bağlı görüşme/dosyalar da silinmeli — yoksa customerId artık olmayan bir
     // müşteriye işaret eder (yetim FK) ve TÜM save transaction'ı "FOREIGN KEY constraint failed" ile
     // çöker (uygulamada hiçbir alan kaydedilemez). Dosyaların fiziksel kopyalarını da temizle.
@@ -144,7 +151,7 @@ export const SettingsTrash = ({
       .filter(x => x.customerId === pay.customerId && (x.id === pay.id || !x.deletedAt))
       .map(x => x.id === pay.id ? { ...x, deletedAt: undefined } : x);
     setPayments?.(p => p.map(x => x.id === pay.id ? { ...x, deletedAt: undefined } : x));
-    setCustomers(p => p.map(c => c.id === pay.customerId ? { ...c, kalanBorc: calcKalanBorc(c, liveCustomerPayments, appSettings?.kdvRates ?? DEFAULT_KDV_RATES) } : c));
+    setCustomers(p => p.map(c => c.id === pay.customerId ? { ...c, kalanBorc: calcKalanBorc(c, liveCustomerPayments, appSettings?.kdvRates ?? DEFAULT_KDV_RATES, (rawIadeler || []).filter(i => !i.deletedAt)) } : c));
     showToast("Ödeme kaydı geri alındı.");
   };
   // Spec 0040 Q7: kalıcı silinen tahsilatların çek kayıtları.
@@ -219,6 +226,16 @@ export const SettingsTrash = ({
   const partiYetki = giderYetki && !!setUretimPartileri && giderCanDo("gider_tanim");
   const vergiDonemYetki = giderYetki && !!setVergiDonemleri && giderCanDo("gider_tanim"); // spec 0167 Karar 41
   const gelirYetki = giderYetki && !!setDigerGelirler && giderCanDo("gelir_delete"); // spec 0170 C7
+  const iadeYetki = !!setIadeler && makeCanDo(serverPermissions, "customerActions")("cust_iade"); // spec 0171 R8
+  const restoreIade = (i) => {
+    if ((rawIadeler || []).some(x => !x.deletedAt && x.id !== i.id && String(x.satisId) === String(i.satisId))) { showToast(IADE_METIN.zatenVar, "err"); return; }
+    const c = rawCustomers.find(x => String(x.id) === String(i.satisId));
+    if (!c || c.deletedAt) { showToast(IADE_METIN.satisSilinmis, "err"); return; }
+    setIadeler(p => p.map(x => (x.id === i.id ? { ...x, deletedAt: undefined } : x)));
+    const plan = makinaDonusPlani(c, { stock: rawStock, partStockLog, kitTasi: !!setPartStockLog, yeniId: uid(), bugun: i.tarih, iadeId: i.id });
+    if (plan && setStock) { setStock(p => [plan.satir, ...p]); if (plan.logBagla && setPartStockLog) setPartStockLog(plan.logBagla); }
+    showToast("İade geri alındı; makina yeniden stoğa döndü.");
+  };
   // R20: aynı adda canlı kayıt varsa geri alma yapılmaz, nedeni söylenir.
   const restoreTedarikci = (t) => {
     const h = geriAlmaAdCakismasi(t, rawTedarikciler, "tedarikçi");
@@ -366,6 +383,7 @@ export const SettingsTrash = ({
     if (partiYetki && rawUretimPartileri.some(x => x.deletedAt)) setUretimPartileri(p => p.filter(x => !x.deletedAt));
     if (vergiDonemYetki && (rawVergiDonemleri || []).some(x => x.deletedAt)) setVergiDonemleri(p => p.filter(x => !x.deletedAt)); // spec 0167 C7
     if (gelirYetki && (rawDigerGelirler || []).some(x => x.deletedAt)) setDigerGelirler(p => p.filter(x => !x.deletedAt)); // spec 0170 AC-20
+    if (iadeYetki && (rawIadeler || []).some(x => x.deletedAt)) setIadeler(p => p.filter(x => !x.deletedAt)); // spec 0171 R8
     // Spec 0078 R23, AC-45: altı kasa/gider bölümü; yalnız görebildiği ve izni olan kullanıcının boşaltması dokunur.
     // Hareket satırı türüne göre izinli olanlar silinir; çeke bağlı canlı hareketi olan çek kalır (R21).
     if (hareketler.some(x => x.deletedAt && hareketIzinli(x))) setHesapHareketleri(p => (Array.isArray(p) ? p.filter(x => !(x.deletedAt && hareketIzinli(x))) : p));
@@ -414,6 +432,10 @@ export const SettingsTrash = ({
       const parcaAd = parcaAdi(rawParts.find(p => String(p.id) === String(s.partId))) || "(parça)";
       items.push({ key: `ypsatis-${s.id}`, type: "Yedek Parça Satışı", label: `${alici} · ${parcaAd} · ${s.miktar || 0} adet`, deletedAt: s.deletedAt, restore: () => restoreYedekParca(s), purge: () => purgeYedekParca(s) });
     });
+    // Spec 0171 R8: iade satırı (firma, model, seri, iade tarihi).
+    (rawIadeler || []).filter(i => i.deletedAt).forEach(i => items.push({ key: `iade-${i.id}`, type: IADE_COP_TURU, label: iadeCopEtiketi(i, rawCustomers), deletedAt: i.deletedAt,
+      restore: iadeYetki ? () => restoreIade(i) : null,
+      purge: iadeYetki ? () => { setIadeler(p => p.filter(x => x.id !== i.id)); showToast("İade kalıcı olarak silindi."); } : null }));
     if (giderYetki) {
       const turAd = new Map(giderTurleri.map(t => [String(t.id), t]));
       rawGiderler.filter(g => g.deletedAt).forEach(g => {
@@ -463,7 +485,7 @@ export const SettingsTrash = ({
         neden: korunanCekler.has(String(c.id)) ? BAGLI_HAREKETLI_CEK_NEDENI : null }));
     }
     return items.sort((a, b) => (b.deletedAt || "").localeCompare(a.deletedAt || ""));
-  }, [rawHesapHareketleri, rawGiderTanimlari, rawKasaHesaplari, cekler, kasaVeriYetki, setHesapHareketleri, setKasaHesaplari, setCekler, rawGiderler, giderTurleri, giderYetki, rawTedarikciler, rawUretimPartileri, rawMalzemeler, rawVergiDonemleri, ortaklar, vergiDonemYetki, rawDigerGelirler, gelirTurleri, gelirYetki, tedarikciYetki, partiYetki, rawCustomers, rawServices, rawPartSales, rawPayments, rawDealers, rawStock, rawNotes, rawKalipDefs, rawParts, rawCustomModels, rawTeklifler, rawFaturalar, rawUretimFormlari, rawGorusmeler, rawDosyalar, rawPartTypeDefs, rawCalisanlar, rawYedekParcaSatislar, partStock, partStockLog]); // spec 0065: geri alma kapanışları güncel stok ve log'u görsün
+  }, [rawHesapHareketleri, rawGiderTanimlari, rawKasaHesaplari, cekler, kasaVeriYetki, setHesapHareketleri, setKasaHesaplari, setCekler, rawGiderler, giderTurleri, giderYetki, rawTedarikciler, rawUretimPartileri, rawMalzemeler, rawVergiDonemleri, ortaklar, vergiDonemYetki, rawDigerGelirler, gelirTurleri, gelirYetki, rawIadeler, iadeYetki, tedarikciYetki, partiYetki, rawCustomers, rawServices, rawPartSales, rawPayments, rawDealers, rawStock, rawNotes, rawKalipDefs, rawParts, rawCustomModels, rawTeklifler, rawFaturalar, rawUretimFormlari, rawGorusmeler, rawDosyalar, rawPartTypeDefs, rawCalisanlar, rawYedekParcaSatislar, partStock, partStockLog]); // spec 0065: geri alma kapanışları güncel stok ve log'u görsün
 
   const { search: trashSearch, setSearch: setTrashSearch, page: trashPage, setPage: setTrashPage, filtered: trashItemsFiltered, paged: trashItemsPaged, perPage: TRASH_PER_PAGE } =
     useFilteredList(trashItems, { searchFields: ["type", "label"], perPage: 10 });

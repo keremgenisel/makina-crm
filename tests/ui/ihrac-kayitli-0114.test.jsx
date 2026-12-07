@@ -282,7 +282,9 @@ describe("Spec 0114 R34: dışa aktarma (AC-65)", () => {
     const yp = within(e.container).getByText("Yedek Parça (Kargo) Satışları").closest("tr");
     await act(async () => { fireEvent.click(within(yp).getByTitle("İndir")); });
     // Spec 0164 ile (R18): müşteri ve Extra Kalıp raporunun sonuna istisnanın iki sütunu eklendi; ihraç sütunları onların önünde.
-    const ihr = (r) => (r[0]?.at(-1) === "Teşvik Belgesi No" ? r.map(x => x.slice(0, -2)) : r);
+    // Spec 0171 ile (R15): müşteri raporunun en sonuna iadenin iki sütunu eklendi; önce onlar ayıklanır.
+    const iadesiz = (r) => (r[0]?.at(-1) === "İade Tarihi" ? r.map(x => x.slice(0, -2)) : r);
+    const ihr = (r0) => { const r = iadesiz(r0); return r[0]?.at(-1) === "Teşvik Belgesi No" ? r.map(x => x.slice(0, -2)) : r; };
     const sayfalar = Object.values(yakalanan.satirlar).map(ihr).filter(r => r[0]?.slice(-2).join("|") === IHRAC_EXPORT_HEAD.join("|"));
     expect(sayfalar).toHaveLength(3);
     const isaretli = sayfalar.flatMap(r => r.slice(1)).filter(r => r.at(-2) === "Evet").map(r => r.at(-1)).sort((a, b) => a - b);
