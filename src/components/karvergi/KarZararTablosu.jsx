@@ -17,14 +17,22 @@ export const KarZararTablosu = ({ donem, hesap: h, duzenlenebilir, girdiYaz }) =
   const [yeni, setYeni] = useState({ ad: "", taraf: TARAF.GELIR, tutar: "" });
   const [yeniHata, setYeniHata] = useState(null);
   const satirlar = kap
-    ? KZ_SATIRLARI.map(s => ({ ...s, tutarK: kap.satirlar?.[s.id]?.tutarK ?? 0, oneriK: kap.satirlar?.[s.id]?.oneriK ?? null, duzeltildi: !!kap.satirlar?.[s.id]?.duzeltildi }))
+    // Spec 0170 Karar 35: donmuş dönem yalnız kapanış görüntüsündeki satırları çizer (sonradan eklenen satır kapanmış dönemde yok).
+    ? KZ_SATIRLARI.filter(s => kap.satirlar?.[s.id]).map(s => ({ ...s, tutarK: kap.satirlar?.[s.id]?.tutarK ?? 0, oneriK: kap.satirlar?.[s.id]?.oneriK ?? null, duzeltildi: !!kap.satirlar?.[s.id]?.duzeltildi }))
     : t.satirlar;
   const serbest = kap ? (kap.serbest || []).map((s, i) => ({ ...s, id: `k${i}` })) : t.serbest;
   const toplam = kap ? { gelir: kap.gelirToplamK, gider: kap.giderToplamK, kar: kap.karK } : { gelir: t.gelirToplamK, gider: t.giderToplamK, kar: t.karK };
   const bilgi = kap ? kap.bilgi : t.bilgi;
   const kapsam = kap ? kap.kapsam : t.kapsam;
 
-  const duzeltme = (id, v) => girdiYaz(x => { const d = { ...(x.duzeltmeler || {}) }; if (v === undefined) delete d[id]; else d[id] = v; return { duzeltmeler: d }; });
+  // Spec 0170 Karar 34 (triyaj bulgu 2): SGK teşviki satırına dokunulunca eski elle değer silinir; yoksa düzeltme boşaltıldığında
+  // motor eski değeri yeniden düzeltme sayar ve satır öneriye dönemezdi.
+  const duzeltme = (id, v) => girdiYaz(x => {
+    const d = { ...(x.duzeltmeler || {}) }; if (v === undefined) delete d[id]; else d[id] = v;
+    if (id !== KZ_SATIR.SGK_TESVIK || x.elleSatirlar?.[id] == null) return { duzeltmeler: d };
+    const e = { ...x.elleSatirlar }; delete e[id];
+    return { duzeltmeler: d, elleSatirlar: e };
+  });
   const elle = (id, v) => girdiYaz(x => ({ elleSatirlar: { ...(x.elleSatirlar || {}), [id]: v } }));
   const serbestYaz = (f) => girdiYaz(x => ({ serbestSatirlar: f(x.serbestSatirlar || []) }));
   const serbestEkle = () => {
@@ -36,7 +44,8 @@ export const KarZararTablosu = ({ donem, hesap: h, duzenlenebilir, girdiYaz }) =
 
   const satirCiz = (s) => {
     const oto = s.kaynak === "oto";
-    const deger = oto ? (g.duzeltmeler?.[s.id] ?? "") : (g.elleSatirlar?.[s.id] ?? "");
+    // Spec 0170 Karar 34: düzeltmesi boş SGK satırında eski elle değer kutuda görünür (motorun saydığı düzeltme budur).
+    const deger = oto ? (g.duzeltmeler?.[s.id] || (s.id === KZ_SATIR.SGK_TESVIK ? g.elleSatirlar?.[s.id] : "") || "") : (g.elleSatirlar?.[s.id] ?? "");
     return (
       <tr key={s.id} data-testid={`kz-satir-${s.id}`}>
         <td style={hucre}>{s.ad}{s.duzeltildi && <span data-testid="kz-duzeltildi" style={{ marginLeft: 6, fontSize: 11, color: "var(--amb700, #b45309)" }}>elle düzeltildi</span>}
@@ -103,6 +112,7 @@ export const KarZararTablosu = ({ donem, hesap: h, duzenlenebilir, girdiYaz }) =
         <span>{KZ_METIN.devir}</span>
         {bilgi?.sahipsizAdet > 0 && <span data-testid="kz-sahipsiz">{KZ_METIN.sahipsiz(bilgi.sahipsizAdet)}</span>}
         {t && t.eslesmemisTurSayisi > 0 && <span data-testid="kz-eslesmemis">{KZ_METIN.eslesmemis(t.eslesmemisTurSayisi)}</span>}
+        {t && t.eslemesizGelirTurSayisi > 0 && <span data-testid="kz-eslesmemis-gelir">{KZ_METIN.eslesmemisGelir(t.eslemesizGelirTurSayisi)}</span>}
       </div>
       {duzenlenebilir && (g.serbestSatirlar || []).length < 30 && (
         <div data-testid="serbest-satir-formu" style={{ display: "grid", gridTemplateColumns: "1fr 200px 160px auto", gap: 10, alignItems: "end", marginTop: 10 }}>

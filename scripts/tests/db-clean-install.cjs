@@ -330,6 +330,14 @@ check("temiz kurulumda appSettings krediKartiKomisyonlari kolonu oluştu", (() =
   check("spec 0168: temiz kurulumda ortaklar ve stopaj hareketi yazıldı", h === null && b.ortaklar?.[0]?.ad === "Ali" && b.hesapHareketleri?.[0]?.vade === "2026-12-26" && b.hesapHareketleri?.[0]?.odendi === false);
 }
 
+// Spec 0170 C3: temiz kurulumda diger_gelirler tablosu var; gelir kaydı ve türü yazılır ve okunur.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ parts: [], gelirTurleri: [{ id: 81, ad: "SGK teşviki", karZararSatiri: "sgkTesvik" }], digerGelirler: [{ id: 82, tarih: "2026-09-01", turId: 81, tutar: 100 }] }); } catch (e) { h = e; }
+  const b = dbmod.readBlobFromDb();
+  check("spec 0170: temiz kurulumda gelir kaydı ve türü yazıldı", h === null && b.digerGelirler?.[0]?.tutar === 100 && b.gelirTurleri?.[0]?.karZararSatiri === "sgkTesvik");
+}
+
 // Spec 0169 C4: temiz kurulumda payments.kur sütunu var; kur yazılır, boş kur gövdeye girmez.
 {
   let h = null;

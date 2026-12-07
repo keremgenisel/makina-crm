@@ -35,12 +35,12 @@ const secili = (ad) => screen.getByRole("radio", { name: ad }).getAttribute("ari
 describe("Spec 0083 A: Giderler görünüm çubuğu (R1–R4)", () => {
   it("AC-1 (spec 0089 ile): iki sekme sırayla Dönem Raporu · Tedarikler ve Ekstre", () => {
     render(<GH />);
-    expect(cubuk().map(r => r.textContent)).toEqual(["Dönem Raporu", "Tedarikler ve Ekstre"]);
+    expect(cubuk().map(r => r.textContent)).toEqual(["Dönem Raporu", "Tedarikler ve Ekstre", "Diğer Gelirler"] /* spec 0170 ile (R15): üçüncü görünüm Diğer Gelirler */);
   });
   it("AC-2: ikinci ve son sekme 'Tedarikler ve Ekstre' (spec 0089 ile)", () => {
     render(<GH />);
     expect(cubuk()[1].textContent).toBe("Tedarikler ve Ekstre");
-    expect(cubuk()).toHaveLength(2);
+    expect(cubuk()).toHaveLength(3); // spec 0170 ile (R15): Diğer Gelirler üçüncü ve son
   });
   it("AC-3: açılışta Dönem Raporu seçili; her sekme kendi görünümünü çizer", () => {
     render(<GH />);
@@ -55,7 +55,7 @@ describe("Spec 0083 A: Giderler görünüm çubuğu (R1–R4)", () => {
   });
   it("AC-4 (spec 0088 AC-42/2 ile): dönem seçicisi bütün görünümlerde çizilir; geçersiz aralık uyarısı her görünümde", () => {
     render(<GH />);
-    for (const ad of ["Dönem Raporu", "Tedarikler ve Ekstre"]) { // spec 0089 ile iki görünüm
+    for (const ad of ["Dönem Raporu", "Tedarikler ve Ekstre", "Diğer Gelirler"] /* spec 0170 ile (R15): üçüncü görünüm Diğer Gelirler */) { // spec 0089 ile iki görünüm
       gorunum(ad);
       expect(screen.queryByLabelText("Dönem ayı"), ad).toBeTruthy();
     }

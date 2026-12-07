@@ -11,7 +11,7 @@ import { kalipSatisiEkle } from "../src/lib/kalipSatisi.js";
 import { BLOB_SECTIONS, EYLEM_IDLERI, AYAR_ALAN_SEKMELERI } from "../electron/serverAuth.cjs";
 import { MERGE_KEYS } from "../src/lib/merge.js";
 // Spec 0132 ile (C5): malzeme bölümü bilinçli yeni bölümdür; bekçi onu ayıklayıp aynı iddiayı sürdürür.
-import { yeniAlanlariAyikla } from "./fixtures/0168-yeni-bolum"; // spec 0168 ile: ortaklar bölümü de ayıklanır; spec 0167 ile: vergiDonemleri bölümü ve vergiAyarlari alanı da ayıklanır; spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
+import { yeniAlanlariAyikla } from "./fixtures/0170-yeni-bolum"; // spec 0170 ile: digerGelirler ve gelirTurleri bölümleri de ayıklanır; spec 0168 ile: ortaklar bölümü de ayıklanır; spec 0167 ile: vergiDonemleri bölümü ve vergiAyarlari alanı da ayıklanır; spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
 
 const kok = path.join(__dirname, "..");
 const oku = (f) => readFileSync(path.join(kok, f), "utf-8");

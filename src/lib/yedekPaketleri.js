@@ -38,7 +38,7 @@ export const YEDEK_PAKETLERI = [
   { id: "not", ad: "Notlar", bolumler: ["notes"] },
   { id: "gider", ad: "Giderler",
     bolumler: ["giderler", "giderTanimlari", "giderTurleri", "tedarikciler", "uretimPartileri", "kasaHesaplari", "hesapHareketleri",
-      { bolum: "cekler", metin: "bağsız ve verilen çekler" }, "kasaKapsamDisi", "vergiDonemleri"],
+      { bolum: "cekler", metin: "bağsız ve verilen çekler" }, "kasaKapsamDisi", "vergiDonemleri", "digerGelirler", "gelirTurleri"],
     notlar: [{ metin: GIDER_AYAR_NOTU }, { metin: KASASIZ_NOTU, yalnizKasasiz: true }] },
   { id: "ayar", ad: "Firma ve ayarlar", bolumler: ["factory", "appSettings"], ekler: ["mailConfig", "mailLog"],
     notlar: [{ metin: MALIYET_AYAR_NOTU }, { metin: YEREL_AYAR_NOTU }] },

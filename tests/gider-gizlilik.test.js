@@ -405,3 +405,18 @@ describe("Spec 0168: ortak cari çıktılara adsız girer", () => {
     for (const f of CIKTI) expect(kod(f), f).not.toMatch(/\bortaklar\b|ortakCariId|ortakCariBakiyeleri|ortakCariEkstresi/);
   });
 });
+
+// Spec 0170 R16 (AC-38): satışa bağlı olmayan gelirin açıklaması (çalışan adı taşıyabilir) hiçbir yazdırma ve dışa aktarma çıktısına
+// girmez. Çıktı kurucuları ham gelir kayıtlarını okumaz; aylık rapor motoru yalnız dönem özetini (`digerGelirOzeti`, açıklamasız)
+// alana yazar. Gerçek çıktı ayırt edici adla tests/diger-gelir-0170.test.js'te taranır.
+describe("Spec 0170: gelir açıklaması çıktıya girmez", () => {
+  const kod = (f) => oku(f).split("\n").filter(l => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join("\n");
+  it("AC-38: çıktı kurucuları ham gelir kayıtlarını okumaz; aylık rapor yalnız özet fonksiyonunu çağırır", () => {
+    for (const f of ["src/lib/printTemplates.js", "src/components/settings/SettingsExport.jsx", "src/lib/giderRaporu.js", "src/lib/raporSunumu.js",
+      "src/lib/karVergiRaporu.js", "src/lib/siparisRaporu.js", "src/lib/fiyatListesiRaporu.js"]) expect(kod(f), f).not.toMatch(/digerGelirler|gelirTurleri/);
+    const a = kod("src/lib/aylikRapor.js");
+    expect(a.match(/digerGelirler/g)).toHaveLength(2); // parametre ve özet çağrısı
+    expect(a).toMatch(/digerGelirOzeti\(digerGelirler, gelirTurleri,/);
+    expect(kod("src/lib/printTemplates.js").slice(kod("src/lib/printTemplates.js").indexOf("rapor.digerGelir"), kod("src/lib/printTemplates.js").indexOf("const digerGelirKutusu") + 900)).not.toMatch(/aciklama/);
+  });
+});

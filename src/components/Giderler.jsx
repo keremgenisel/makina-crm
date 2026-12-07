@@ -23,6 +23,7 @@ import { Segment, BosDurum, UyariSeridi } from "./tasarim";
 import { StatKart, TurKirilimi, TedarikciKirilimi, BorcOzeti, KalemListesi, YontemKirilimi } from "./gider/DonemRaporu";
 import { AcikKalemler } from "./gider/AcikKalemler";
 import { yontemKirilimlari, donemYontemKirilimi } from "../lib/odemeYontemi";
+import { DigerGelirler } from "./gider/DigerGelirler"; // spec 0170 R15
 import { KdvKarsilastirmaKarti } from "./gider/KdvKarsilastirmaKarti";
 import { Tedarikciler } from "./gider/Tedarikciler";
 import { OdemePlaniPenceresi } from "./gider/OdemePlaniPenceresi";
@@ -38,7 +39,7 @@ import { useKilitListesi } from "../hooks/useKilitListesi";
 // Hesaplar saf motorda (lib/gider.js); bu bileşen yalnız gösterir ve kayıtları yazar. Satış KDV'si
 // aylık rapor motorundan alınır, yeniden hesaplanmaz (C10, lib/giderKdv.js).
 const ayAdi = (ay) => { const [y, m] = ay.split("-").map(Number); const s = new Date(y, m - 1, 1).toLocaleDateString("tr-TR", { month: "long", year: "numeric" }); return s.charAt(0).toLocaleUpperCase("tr") + s.slice(1); };
-const GORUNUMLER = [{ value: "rapor", label: "Dönem Raporu" }, { value: "tedarikci", label: "Tedarikler ve Ekstre" }];
+const GORUNUMLER = [{ value: "rapor", label: "Dönem Raporu" }, { value: "tedarikci", label: "Tedarikler ve Ekstre" }, { value: "gelir", label: "Diğer Gelirler" }];
 
 // Spec 0082 R1, R12: "Tedarikler ve Ekstre" görünümün adıdır, kayıt türü "Tedarikçi" kalır (R14). Spec 0088 R23/2: Üretim
 // Partileri Makina Maliyeti ekranına taşındı, dönem seçicisi olmayan görünüm kalmadı. Spec 0089 R1: iki görünüm; Makina
@@ -66,6 +67,8 @@ export const Giderler = ({
   hareketBolumuYok = false,
   // Spec 0084 R19 (AC-29): toplu stopaj ödemesi kalemlerin gider kilidine anlık bakar; kendi kilidini ayırt etmek için.
   aktifKullanici = "",
+  // Spec 0170 R15: satışa bağlı olmayan gelirler (ham dizi, işlevsel güncelleyiciyle yazılır) ve gelir türleri.
+  digerGelirler = [], setDigerGelirler = null, gelirTurleri = [],
 }) => {
   const canDo = makeCanDo(serverPermissions, "giderActions");
   // Canlı yerel gün (spec 0003 C3, H1): hatırlatma kapsamı Anasayfa kartıyla aynı "bugün"e bakmalı (AC-14).
@@ -403,6 +406,11 @@ export const Giderler = ({
             {rapor.bos && <BorcOzeti ozet={borc} />}
           </>
         )
+      )}
+      {gorunum === "gelir" && (
+        <DigerGelirler digerGelirler={digerGelirler} setDigerGelirler={setDigerGelirler} gelirTurleri={gelirTurleri} baslangic={baslangic} bitis={bitis}
+          donemEtiketi={donemEtiketi} aralikGecerli={aralikGecerli} canDo={canDo} serverPermissions={serverPermissions} showToast={showToast}
+          aktifKullanici={aktifKullanici} bugun={bugun} />
       )}
       {gorunum === "tedarikci" && (
         <Tedarikciler tedarikciler={tedarikciler} setTedarikciler={setTedarikciler} giderler={giderler} giderTanimlari={giderTanimlari}

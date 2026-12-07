@@ -1657,6 +1657,18 @@ export function buildAylikRaporHtml(rapor, factory) {
   const tahsilatYontemRows = (rapor.tahsilatYontemKirilimi || []).map(x =>
     `<tr><td style="padding:3px 8px 3px 0;font-size:11px;">${x.yontem}</td><td style="padding:3px 8px;font-size:11px;text-align:right;color:#64748b;">${x.adet} kayıt</td><td style="padding:3px 0;font-size:11px;text-align:right;font-weight:700;">${paraSatir(x.tutar)}</td></tr>`).join("");
 
+  // Spec 0170 R7, R7/2, R16 (Karar 43): satışa bağlı olmayan gelirler kendi kutusunda, gelir başlıklarından sonra ve TAHSİLAT'tan
+  // önce; yalnız ayda kayıt varken. Yalnız tür adı ve tutar basılır, açıklama motor alanında hiç yoktur.
+  const dg = rapor.digerGelir || null;
+  const dgPara = (k) => paraSatir({ TRY: (Number(k) || 0) / 100 });
+  const digerGelirKutusu = dg ? bolum("DİĞER GELİRLER", `${dgPara(dg.toplamK)} · KDV'siz`, `
+    ${rozetSatiri(rozet("KDV'siz", "haric"), rozet(rapor.ayEtiketi, ""))}
+    <div style="font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;">Satışa bağlı olmayan gelirler (SGK teşviki, hibe, prim). Satış tutarlarına ve KDV özetine girmez.</div>
+    <table>
+      ${(dg.turler || []).map(t => st(t.ad, `${t.adet} kayıt · ${dgPara(t.tutarK)}`)).join("")}
+      ${st("Toplam", `${dg.adet} kayıt · ${dgPara(dg.toplamK)}${ga(o?.digerGelir ? dgPara(o.digerGelir.toplamK) : "—")}`)}
+    </table>`) : "";
+
   // ── Firma firma detay tabloları ──
   // Detay tablosu: başlık + kolon başlıkları + satırlar (hücreler HTML). Boşsa hiç basılmaz.
 
@@ -1839,7 +1851,7 @@ export function buildAylikRaporHtml(rapor, factory) {
     ${faturaTablo("FATURA TİPİ KIRILIMI", rapor.yedekKargoFaturaKirilimi)}
     ${yedekKargoDetayTablo}`)}
 
-  ${bolum("TAHSİLAT — BU AY GİREN PARA", `${paraSatir(rapor.tahsilatTutar)} · KDV dahil`, `
+  ${digerGelirKutusu}${bolum("TAHSİLAT — BU AY GİREN PARA", `${paraSatir(rapor.tahsilatTutar)} · KDV dahil`, `
     ${rozetSatiri(rozet("Tutarlar KDV dahil", "dahil"), rozet(rapor.ayEtiketi, ""))}
     <div style="font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;background:#f8fafc;border-left:3px solid #0d9488;padding:6px 10px;">
       <b>Ne demek?</b> Bu ay fiilen kasaya/hesaba giren paradır: nakit/havale girildiği anda, çekler ancak tahsil edildiklerinde

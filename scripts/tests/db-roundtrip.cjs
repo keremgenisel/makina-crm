@@ -1370,6 +1370,43 @@ check("yetim dosya atlandı, geçerli + bayi dosyası korundu", (() => {
   check("spec 0167 AC-84 (db): bölümü göndermeyen yazım dönem listesini silmez", b.vergiDonemleri.length === 1 && b.vergiDonemleri[0].id === 802);
 }
 
+// ── Spec 0170: satışa bağlı olmayan gelirler ve gelir türleri (C3, R1, R2/3; AC-1, AC-12, AC-28, AC-32) ──
+{
+  const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+  dbmod.writeBlobToDb({ customers: [] });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0170 AC-17: gelirsiz gövdede iki bölüm boş liste", esit(b.digerGelirler, []) && esit(b.gelirTurleri, []));
+  const turler = [{ id: 901, ad: "SGK teşviki", karZararSatiri: "sgkTesvik" }, { id: 902, ad: "KOSGEB hibesi" }];
+  const g1 = { id: 911, tarih: "2026-09-01", turId: 901, tutar: 26304.62, aciklama: "Ağustos" };
+  const g2 = { id: 912, tarih: "2026-09-02", turId: 902, tutar: 5000 };
+  // Okuma savunması (AC-12, AC-28): para birimi ya da KDV anahtarı taşıyan gövde yazılsa da sütunu yok, okunmaz.
+  const g3 = { id: 913, tarih: "2026-09-03", turId: 902, tutar: 1, paraBirimi: "USD", kdvOrani: 20, deletedAt: "2026-09-04T00:00:00Z" };
+  dbmod.writeBlobToDb({ customers: [], gelirTurleri: turler, digerGelirler: [g1, g2, g3] });
+  const dbYol = dbmod.getDbPath();
+  dbmod.close();
+  const ham = new Database(dbYol);
+  const meta = ham.prepare(`SELECT value FROM meta WHERE key = 'gelirTurleri'`).get();
+  const sutunlar = ham.prepare(`PRAGMA table_info(diger_gelirler)`).all().map(r => r.name);
+  ham.close();
+  check("spec 0170 R2/3: gelir türleri meta JSON satırında", esit(JSON.parse(meta?.value || "null"), turler));
+  check("spec 0170 AC-28 / AC-32: tabloda para birimi ve KDV sütunu yok", esit(sutunlar, ["id", "tarih", "turId", "tutar", "aciklama", "deletedAt"]));
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  check("spec 0170 AC-1: gelir kaydı birebir döner (boş açıklama gövdede yok)", esit(b.digerGelirler.find(x => x.id === 911), g1) && esit(b.digerGelirler.find(x => x.id === 912), g2));
+  check("spec 0170 AC-12 / R6: para birimi ve KDV anahtarı okunmaz; çöp damgası korunur", esit(b.digerGelirler.find(x => x.id === 913), { id: 913, tarih: "2026-09-03", turId: 902, tutar: 1, deletedAt: "2026-09-04T00:00:00Z" }));
+  check("spec 0170 R2: gelir türleri birebir döner", esit(b.gelirTurleri, turler));
+  dbmod.writeBlobToDb({ customers: [] });
+  b = dbmod.readBlobFromDb();
+  check("spec 0170: bölümü göndermeyen yazım gelir kayıtlarını ve türlerini silmez", b.digerGelirler.length === 3 && b.gelirTurleri.length === 2);
+  dbmod.writeBlobToDb({ customers: [], gelirTurleri: [], digerGelirler: [] });
+  dbmod.close();
+  const ham2 = new Database(dbYol);
+  const meta2 = ham2.prepare(`SELECT value FROM meta WHERE key = 'gelirTurleri'`).get();
+  ham2.close();
+  check("spec 0170: boş tür listesi meta satırını siler", meta2 === undefined);
+  dbmod.migrateFromJsonIfNeeded();
+}
+
 // ── Spec 0168: ortaklar listesi ve ortak cari hareketleri (C9, Karar 32, 37; AC-12, AC-31, AC-61) ──
 {
   const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);

@@ -57,7 +57,7 @@ describe("Spec 0103: kayıt ve veri tarafı değişmedi (R9, R15, C4, Karar 30)"
   it("AC-25: KILIT_ALANLARI'nda yeni alan yok (bugünkü liste; alan ekleyen spec bu listeyi günceller)", () => {
     expect(Object.keys(KILIT_ALANLARI)).toEqual(["customer", "dealer", "note", "teklif", "fatura", "yedek_parca", "part_sale", "partstock", "stock",
       "stok-seri", "uretim_formu", "gider", "cek", "kasa_hesap", "tedarikci", "uretim_partisi", "calisan", "ayar", "maliyet_ayar",
-      "vergi_donemi", "ortak_cari"]); // spec 0167 ile: Kâr ve Vergi dönemin kilit alanını ekledi; spec 0168 ile ortak cari
+      "vergi_donemi", "ortak_cari", "diger_gelir"]); // spec 0167 ile: Kâr ve Vergi dönemin kilit alanını ekledi; spec 0168 ile ortak cari; spec 0170 ile gelir kaydı
   });
   it("AC-25: MERGE_KEYS customers'ı taşır ve müşteri satırının parti remap'i aynı", () => {
     expect(MERGE_KEYS).toContain("customers");

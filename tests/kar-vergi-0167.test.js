@@ -214,7 +214,8 @@ describe("Spec 0167 C: kâr zarar tablosu (R13–R19)", () => {
   it("AC-28 / AC-76: kayıtsız dönemde tablo sıfırlarla çizilir; sıfır tutarlı otomatik satır da listede", () => {
     const bos = { id: 5, tur: "yillik", baslangicAy: "2025-01", bitisAy: "2025-12" };
     const t = karZararTablosu(donemKaynaklari(bos, { ...VERI, giderler: [], hareketler: [] }), {}, T);
-    expect(t.satirlar.filter(x => x.kaynak === "oto")).toHaveLength(10);
+    // Spec 0170 R9/2 ile: SGK teşviki satırı otomatiğe döndü ve "Diğer gelirler" satırı eklendi (10 → 12).
+    expect(t.satirlar.filter(x => x.kaynak === "oto")).toHaveLength(12);
     expect(t.karK).toBe(0);
   });
   it("AC-57 / R38: yürürlük ayından önce başlayan dönem kapsam dışı aralığı yazar; bütünüyle öncesindeyse vergi bloğu yok", () => {
@@ -366,7 +367,7 @@ describe("Spec 0167 G: kaynak taramaları", () => {
   it("AC-27 benzeri (C7, C8): bölüm ve ayar zinciri yazılı", () => {
     const db = oku("electron/db.cjs");
     expect(db).toMatch(/CREATE TABLE IF NOT EXISTS vergi_donemleri/);
-    expect(db).toMatch(/"vergi_donemleri"\]/);
+    expect(db).toMatch(/"vergi_donemleri"[,\]]/); // spec 0170 ile: liste diger_gelirler ile devam ediyor
     expect(db).toMatch(/APP_SETTINGS_VERGI_COLUMN/);
     expect(oku("src/App.jsx")).toMatch(/vergiAyarlari: data\.appSettings\.vergiAyarlari/);
     expect(oku("src/App.jsx")).toMatch(/data\.vergiDonemleri = purgeOldTrash\(data\.vergiDonemleri\)/);

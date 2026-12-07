@@ -104,7 +104,8 @@ describe("Spec 0089: kanıt ve kayıtlar (R10, R14, R15, C9)", () => {
   });
   it("AC-25: Electron yerleşim betiği iki sekmeli çubuğu ve iki genişlikte tek satırı ölçer; stopaj düğmesi iddiası yerinde", () => {
     const b = oku("scripts/tests/donem-raporu-yerlesim.cjs");
-    expect(b).toContain('=== "Dönem Raporu|Tedarikler ve Ekstre"');
+    // Spec 0170 ile (Karar 39): çubuk üç sekme; tek satır ve pencere içi iddiaları aynen.
+    expect(b).toContain('=== "Dönem Raporu|Tedarikler ve Ekstre|Diğer Gelirler"');
     expect(b).not.toMatch(/Makina Kârlılığı|Makina ve Model/);
     expect(b).toMatch(/check\(`\$\{ad0\}: görünüm çubuğu tek satır \(spec 0083 AC-7, spec 0089 AC-25\)`/);
     expect(b).not.toMatch(/if \(genislik === 1280\) check\(`\$\{ad0\}: görünüm çubuğu tek satır/);

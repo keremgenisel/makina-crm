@@ -168,6 +168,7 @@ const BOLUM_ADLARI = {
   tedarikciler: "Tedarikçiler",
   uretimPartileri: "Üretim Partileri",
   vergiDonemleri: "Vergi Dönemleri", // spec 0167
+  digerGelirler: "Diğer Gelirler", gelirTurleri: "Gelir Türleri", // spec 0170
   kasaHesaplari: "Kasa ve Banka Hesapları", hesapHareketleri: "Hesap Hareketleri",
   cekler: "Çek Portföyü",
   kasaKapsamDisi: "Kasa İş Listesi (kapsam dışı)",

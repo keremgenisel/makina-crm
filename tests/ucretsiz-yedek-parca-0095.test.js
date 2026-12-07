@@ -17,7 +17,7 @@ import { ucretsizUygula, yedekParcaRec, yedekParcaGuncelle, yeniYedekParcaSatisC
 import { BLOB_SECTIONS, EYLEM_IDLERI, AYAR_ALAN_SEKMELERI } from "../electron/serverAuth.cjs";
 import { MERGE_KEYS } from "../src/lib/merge";
 // Spec 0132 ile (C5): malzeme bölümü bilinçli yeni bölümdür; bekçi onu ayıklayıp aynı iddiayı sürdürür.
-import { yeniAlanlariAyikla } from "./fixtures/0168-yeni-bolum"; // spec 0168 ile: ortaklar bölümü de ayıklanır; spec 0167 ile: vergiDonemleri bölümü ve vergiAyarlari alanı da ayıklanır; spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
+import { yeniAlanlariAyikla } from "./fixtures/0170-yeni-bolum"; // spec 0170 ile: digerGelirler ve gelirTurleri bölümleri de ayıklanır; spec 0168 ile: ortaklar bölümü de ayıklanır; spec 0167 ile: vergiDonemleri bölümü ve vergiAyarlari alanı da ayıklanır; spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
 
 const KDV = [{ from: "2000-01-01", rate: 20 }];
 const FAB = { name: "Altuntaş Makina" };

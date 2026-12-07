@@ -38,8 +38,8 @@ describe("Spec 0078 A: kapsam ve veri", () => {
     const m = db.match(/const TABLES_WITH_TRASH = \[([\s\S]*?)\];/);
     const tablolar = [...m[1].matchAll(/"([a-z_]+)"/g)].map(x => x[1]);
     // Spec 0132 ile (C7): malzeme kartı da çöp kutusuna gider; liste yirmi üç, iddia (dört kasa/gider tablosu var, kapsam dışı yok) aynı.
-    // Spec 0167 ile (C7): vergi dönemi de çöp kutusuna gider; liste yirmi dört.
-    expect(tablolar).toHaveLength(24);
+    // Spec 0167 ile (C7): vergi dönemi de çöp kutusuna gider; liste yirmi dört. Spec 0170 ile (R6): gelir kaydı da; yirmi beş.
+    expect(tablolar).toHaveLength(25);
     expect(tablolar).toContain("malzemeler");
     for (const t of ["hesap_hareketleri", "cekler", "gider_tanimlari", "kasa_hesaplari"]) expect(tablolar, t).toContain(t);
     expect(tablolar).not.toContain("kasa_kapsam_disi");
@@ -182,7 +182,7 @@ describe("Spec 0078 D: geri alma, kalıcı silme, çek koruması", () => {
   it("AC-8, R22: beş bölüm için ayrı 30 günlük temizlik çağrısı (toplam yirmi altı)", () => {
     const app = oku("src/App.jsx");
     // Spec 0132 ile (C7, AC-20): malzeme kartının otuz günlük temizliği yirmi yedinci çağrı.
-    expect((app.match(/purgeOldTrash\(/g) || []).length).toBe(28); // spec 0167 ile: vergi dönemleri
+    expect((app.match(/purgeOldTrash\(/g) || []).length).toBe(29); // spec 0167 ile: vergi dönemleri; spec 0170 ile: gelir kayıtları
     expect(app).toMatch(/data\.malzemeler = purgeOldTrash\(data\.malzemeler/);
     for (const b of ["hesapHareketleri", "cekler", "giderTanimlari", "giderTurleri", "kasaHesaplari"]) expect(app, b).toMatch(new RegExp(`data\\.${b} = purgeOldTrash\\(data\\.${b}`));
   });

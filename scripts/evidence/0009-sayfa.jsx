@@ -83,6 +83,7 @@ import { KayitPerdesi } from "../../src/components/KayitPerdesi";
 import { SettingsTrash } from "../../src/components/settings/SettingsTrash";
 import { SettingsMalzemeAktar } from "../../src/components/settings/SettingsMalzemeAktar";
 import * as K139 from "../../tests/fixtures/0139-kaynak.js";
+import * as V170 from "../../tests/fixtures/0170-veri.js";
 import LOGO from "../../src/assets/logo.avif?inline";
 import { UserManager } from "../../src/components/settings/UserManager";
 import { GlobalSearch } from "../../src/components/GlobalSearch";
@@ -491,6 +492,13 @@ function KarVergi0167({ donemler = [D167], factory = F167, vergiAyarlari = VA167
   return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V167.CUSTOMERS} services={V167.SERVICES} partSales={V167.PART_SALES} payments={[]} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
     giderler={V167.GIDERLER} giderTurleri={T167} tedarikciler={V167.tedarikciler} stock={[]} hesapHareketleri={V167.HAREKETLER} factory={factory}
     appSettings={{ kdvRates: V167.KDV, vergiAyarlari, giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos} />;
+}
+function KarVergi0170() {
+  const [l, setL] = useState([D167]);
+  return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V167.CUSTOMERS} services={V167.SERVICES} partSales={V167.PART_SALES} payments={[]} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
+    digerGelirler={V170.GELIRLER} gelirTurleri={V170.GELIR_TURLERI}
+    giderler={V167.GIDERLER} giderTurleri={T167} tedarikciler={V167.tedarikciler} stock={[]} hesapHareketleri={V167.HAREKETLER} factory={F167}
+    appSettings={{ kdvRates: V167.KDV, vergiAyarlari: VA167, giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos} />;
 }
 // Spec 0169: tahsilat kuru. USD satış (satış kuru 40), günün kuru 41,1235; kurlu ve kursuz tahsilat; Kâr ve Vergi kambiyo.
 const USD169 = { id: 169, name: "Dolar Ltd", model: "AK100", serialNo: "U-1", installDate: "2026-03-05", currency: "USD", faturali: "Faturalı Yurtdışı", fabrikaSatisBedeli: 50000, satisKuru: 40, kalanBorc: 34000 };
@@ -1171,6 +1179,14 @@ function Gider155() {
     calisanlar={[]} standardModels={[]} customModels={[]} appSettings={{ giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos}
     kasaHesaplari={V155.HESAP} kasaYetki hesapHareketleri={h} setHesapHareketleri={setH} rates={{ usd: 41, eur: 45 }} ratesErr={false} cekler={[]} setCekler={bos} payments={[]}
     satisVerisi={{ customers: [], services: [], partSales: [], payments: [], teklifler: [], dealers: [], yedekParcaSatislar: [] }} factory={{ name: "Altuntaş Makina" }} />;
+}
+// Spec 0170: satışa bağlı olmayan gelirler. Veri tests/fixtures/0170-veri.js (motor ve ekran testleriyle aynı); Eylül 2026 dönemi.
+function Gelir0170({ gelirler = V170.GELIRLER, turler = V170.GELIR_TURLERI }) {
+  const [l, setL] = useState(gelirler);
+  return <Giderler giderler={[]} setGiderler={bos} giderTanimlari={[]} setGiderTanimlari={bos} giderTurleri={TURLER} tedarikciler={[]} setTedarikciler={bos}
+    calisanlar={[]} standardModels={[]} customModels={[]} appSettings={{ giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos}
+    satisVerisi={SATIS} factory={{ name: "Altuntaş Makina" }} rates={{}} ratesErr={false} baslangicGorunum="gelir" baslangicAy="2026-09"
+    digerGelirler={l} setDigerGelirler={setL} gelirTurleri={turler} />;
 }
 // Spec 0168: ortaklar cari hesabı. Üç ortak (biri hareketsiz), TL ve USD hareket, hesapsız hareket, temettü ve ödenmemiş stopajı.
 const ORTAK168 = [{ id: 71, ad: "Ali Ortak", payOrani: 60 }, { id: 72, ad: "Veli Ortak", payOrani: 40 }, { id: 73, ad: "Hareketsiz Ortak" }];
@@ -1960,6 +1976,16 @@ const EKRANLAR = {
   "ayarlar-cinssira": [ayarlar("cinssira", { appSettings: { ...AYAR, cinsSirasi: ["Rulman", "Keçe", "Cıvata"] } }), []],
   // Spec 0167: Kâr ve Vergi ekranı ve Vergi Ayarları.
   "karvergi-0167": [<KarVergi0167 />, []],
+  // Spec 0170: Giderler › Diğer Gelirler, form, boş durumlar, Gelir Türleri paneli, Finans kartı, Kâr ve Vergi satırları.
+  "giderler-0170-gelir": [<Gelir0170 />, []],
+  "giderler-0170-gelir-form": [<Gelir0170 />, ["dugme:Yeni Gelir"]],
+  "giderler-0170-gelir-bos": [<Gelir0170 gelirler={[]} />, []],
+  "giderler-0170-gelir-tursuz": [<Gelir0170 gelirler={[]} turler={[]} />, []],
+  "ayarlar-gelirtur-0170": [ayarlar("gelirtur", { gelirTurleri: V170.GELIR_TURLERI, digerGelirler: V170.GELIRLER, setGelirTurleri: bos }), []],
+  "ayarlar-gelirtur-0170-bos": [ayarlar("gelirtur", { setGelirTurleri: bos }), []],
+  "finans-0170-diger-gelir": [<Finance customers={[]} services={[]} dealers={[]} partSales={[]} yedekParcaSatislar={[]} factory={{ name: "Altuntaş Makina" }} rates={{}}
+    payments={[]} teklifler={[]} serverPermissions={null} digerGelirler={V170.GELIRLER} gelirTurleri={V170.GELIR_TURLERI} />, ["Göster"]],
+  "karvergi-0170-gelir": [<KarVergi0170 />, []],
   "karvergi-0167-bos": [<KarVergi0167 donemler={[]} />, []],
   "karvergi-0167-donmus": [<KarVergi0167 donemler={[donmus167()]} />, []],
   "karvergi-0167-oransiz": [<KarVergi0167 vergiAyarlari={undefined} />, []],

@@ -50,13 +50,17 @@ export const KILIT_ALANLARI = {
     // Spec 0167 C8: Vergi Ayarları paneli `ayar:vergi` kilidi altında.
     "src/components/settings/SettingsVergi.jsx",
     // Spec 0168 C10: ortaklar paneli `ayar:ortaklar` kilidi altında.
-    "src/components/settings/OrtakManager.jsx"] },
+    "src/components/settings/OrtakManager.jsx",
+    // Spec 0170 Karar 44: gelir türü paneli `ayar:gelirtur` kilidi altında.
+    "src/components/settings/GelirTurManager.jsx"] },
   // Spec 0088 R32 (plan sapması S2): Hesap Ayarları formu; Ayarlar paneli olmadığı için `ayar` alanına giremez (AYAR_KILITLI kuralı).
   maliyet_ayar: { etiket: "Makina Maliyeti hesap ayarları", pencereler: ["src/components/maliyet/HesapAyarlari.jsx"] },
   // Spec 0167: dönem formu, girdiler, kapatma ve taksit işareti dönemin kilidini paylaşır.
   vergi_donemi: { etiket: "Vergi dönemi", pencereler: ["src/components/karvergi/KarVergi.jsx"] },
   // Spec 0168 C10: ortak cari hareketi, temettü ve stopaj işareti ortağın kilidini paylaşır.
   ortak_cari: { etiket: "Ortak cari", pencereler: ["src/components/kasa/OrtakCarileri.jsx", "src/components/kasa/TemettuPenceresi.jsx", "src/components/Kasa.jsx"] },
+  // Spec 0170 Karar 44: gelir kaydının formu kaydın kilidini tutar, listeden silme kayıt anında aynı alana bakar.
+  diger_gelir: { etiket: "Gelir kaydı", pencereler: ["src/components/gider/DigerGelirler.jsx", "src/components/gider/DigerGelirForm.jsx"] },
 };
 
 // R9, R27: kilitlenen Ayarlar panelleri (Settings.jsx'teki sabit kimlikler) ve insan okunur adları. "Çalışma saatleri"
@@ -72,6 +76,7 @@ export const AYAR_KILITLI = {
   malzemeaktar: "Malzeme Listesinden Aktar", // spec 0139 B-R1/2 (AC-56)
   vergi: "Vergi Ayarları", // spec 0167 C8
   ortaklar: "Ortaklar", // spec 0168 C10
+  gelirtur: "Gelir Türleri", // spec 0170 Karar 44
 };
 // R31: kilitli panelde "Geri Dön" ilk görünen salt okunur panele geçer.
 export const AYAR_SALT_OKUNUR = ["securitystatus", "export", "sentmail", "auditlog", "securitylog"];

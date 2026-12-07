@@ -631,3 +631,26 @@ describe("Spec 0167: vergi dönemleri birleştirmede", () => {
     for (const k of MERGE_KEYS.filter(x => x !== "partStockLog")) expect(a, k).toMatch(new RegExp(`apply\\(set\\w+, "${k}"\\)`));
   });
 });
+
+// ── Spec 0170 C3, C10, Karar 36 (AC-19): gelir kaydı ve gelir türü çakışma birleştirmesinde korunur; yeniden atanan tür kimliğini
+// kayıt izler (iki bilgisayar aynı kimlikle farklı tür eklediğinde).
+describe("Spec 0170: diğer gelirler birleştirmede", () => {
+  it("AC-19: bu PC'de eklenen tür ve kayıt yeniden yüklenen kopyaya eklenir; kaydın turId'si yeni tür kimliğini izler", () => {
+    const t = uid(), g1 = uid(), g2 = uid();
+    const sunucu = { gelirTurleri: [{ id: t, ad: "Başka bilgisayarın türü" }], digerGelirler: [{ id: g1, tarih: "2026-09-01", turId: t, tutar: 5 }] };
+    const yerel = { gelirTurleri: [{ id: t, ad: "SGK teşviki", karZararSatiri: "sgkTesvik" }],
+      digerGelirler: [{ id: g1, tarih: "2026-09-02", turId: t, tutar: 7 }, { id: g2, tarih: "2026-09-03", turId: t, tutar: 9 }] };
+    const plan = buildMergePlan(yerel, sunucu);
+    const tur = plan.adds.gelirTurleri.find(t => t.ad === "SGK teşviki");
+    expect(tur).toBeTruthy();
+    expect(tur.id).not.toBe(t);
+    expect(plan.adds.digerGelirler.map(g => g.tutar).sort()).toEqual([7, 9]);
+    for (const g of plan.adds.digerGelirler) expect(String(g.turId)).toBe(String(tur.id));
+  });
+  it("C3: iki bölüm MERGE_KEYS'te ve App'te apply ve silmeUygula satırları var", () => {
+    expect(MERGE_KEYS).toEqual(expect.arrayContaining(["digerGelirler", "gelirTurleri"]));
+    const a = kaynak("src/App.jsx");
+    expect(a).toMatch(/silmeUygula\(setDigerGelirler, "digerGelirler"\)/);
+    expect(a).toMatch(/silmeUygula\(setGelirTurleri, "gelirTurleri"\)/);
+  });
+});

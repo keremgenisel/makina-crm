@@ -13,6 +13,7 @@ import { customerHasAnyDebt, isCekVadesiGecmis, taksitGecikmisMi, isYedekParcaBo
 import { makeCanDo } from "../lib/permissions";
 import { hesaplaGiderRaporu, kdvKarsilastir, yururlukKapsami, ayinSonGunu, tevkifatOzeti, turHaritasi } from "../lib/gider";
 import { satisKdvAylar } from "../lib/giderKdv";
+import { digerGelirOzeti, GELIR_METIN } from "../lib/digerGelir"; // spec 0170 R8
 import { KdvKarsilastirmaKarti } from "./gider/KdvKarsilastirmaKarti";
 import { Segment, KartBolum, BosDurum } from "./tasarim";
 
@@ -31,7 +32,9 @@ export const TAHSIL_ALT_TOPLAM_ETIKETI = "Tahsil edilen alt toplamı (KDV hariç
 
 export const Finance = ({ customers, services: servicesHam = [], dealers = [], partSales: partSalesHam = [], yedekParcaSatislar: yedekParcaHam = [], factory = null, kdvRates = DEFAULT_KDV_RATES, rates, payments: paymentsHam = [], teklifler = [], serverPermissions = null, giderYetki = false, giderler = [], giderTurleri = [], giderYururlukAy = null,
   // Spec 0047 R2: Aylık Gider ve Kasa Raporu düğmesi; veri App'in tek memosundan, yalnız kasa yetkisiyle.
-  giderKasaRaporVerisi = null, kasaYetki = false }) => {
+  giderKasaRaporVerisi = null, kasaYetki = false,
+  // Spec 0170 R8 (Karar 38): satışa bağlı olmayan gelirler; dönem kartı ve aylık rapor kutusu. Bütün Finans kullanıcılarına.
+  digerGelirler = [], gelirTurleri = [] }) => {
   const canDoFin = makeCanDo(serverPermissions, "financeActions");
   // Sahipsiz kayıtlar (müşterisi artık olmayan servis/kalıp/yedek parça/ödeme) ekran hesaplarına
   // ve aylık rapora girmez — ikisi aynı süzgeci (lib/sahipsiz.js) kullanır ki rakamlar ayrışmasın.
@@ -58,7 +61,7 @@ export const Finance = ({ customers, services: servicesHam = [], dealers = [], p
     // Hesap motoru saf ve testli (src/lib/aylikRapor.js); seçilen ay + önceki ay birlikte
     // HAM dizilerle çağrılır: motor sahipsizleri kendisi ayıklar (sahipsizHaric) ve adedini
     // raporun altına not düşer; ekran için süzülmüş dizileri verirsek not hiç görünmez (görüldü).
-    const veri = { customers, services: servicesHam, partSales: partSalesHam, payments: paymentsHam, teklifler, dealers, yedekParcaSatislar: yedekParcaHam };
+    const veri = { customers, services: servicesHam, partSales: partSalesHam, payments: paymentsHam, teklifler, dealers, yedekParcaSatislar: yedekParcaHam, digerGelirler, gelirTurleri };
     const secenekler = { factoryName, kdvRates, factory, rates };
     const rapor = hesaplaAylikRapor(veri, raporAy, secenekler);
     rapor.onceki = hesaplaAylikRapor(veri, oncekiAyStr(raporAy), secenekler);
@@ -66,6 +69,17 @@ export const Finance = ({ customers, services: servicesHam = [], dealers = [], p
     if (window.appPrint?.printHtml) window.appPrint.printHtml(html, null, `Aylik-Rapor-${raporAy}.pdf`);
   };
   const M = v => moneyVisible ? v : "———";
+  // Spec 0170 R8, C5 (AC-10, AC-44): dönem toplamı motordan, ekranın tarih aralığıyla (iki uç dahil). Kayıt yoksa kart çizilmez (R14).
+  const digerGelir = useMemo(() => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const ay = `${y}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const aralik = range === "thisMonth" ? { baslangic: `${ay}-01`, bitis: ayinSonGunu(ay) }
+      : range === "thisYear" ? { baslangic: `${y}-01-01`, bitis: `${y}-12-31` }
+      : range === "lastYear" ? { baslangic: `${y - 1}-01-01`, bitis: `${y - 1}-12-31` }
+      : range === "custom" ? { baslangic: customStart || null, bitis: customEnd || null } : {};
+    return digerGelirOzeti(digerGelirler, gelirTurleri, aralik);
+  }, [digerGelirler, gelirTurleri, range, customStart, customEnd]);
   // KDV Karşılaştırması (spec 0001 R9, AC-14/15/29/30, plan K1/K10): Aylık Rapor seçicisiyle AYNI aya bağlı.
   // Satış KDV'si aylık rapor motorundan (aylikRapor ile aynı ham diziler), indirilecek KDV gider motorundan.
   // Yalnız gider yetkisiyle hesaplanır ve çizilir; mevcut "Ödenmesi Muhtemel KDV" kartı değişmez.
@@ -681,6 +695,7 @@ export const Finance = ({ customers, services: servicesHam = [], dealers = [], p
           <MultiCard label="Toplam Kredi Kartı ile Satış" obj={krediKartiSatisNet} kdvObj={krediKartiSatisKdv} color="#8b5cf6" sub={"Ödeme yöntemi kredi kartı olan satış/tahsilat toplamı (KDV hariç)" + (canDoFin("fin_kart_detay") ? " · detay için tıklayın" : "")} />
         </div>
         <MultiCard label="Toplam Ödenen Banka Komisyonu" obj={bankaKomisyonu} color="var(--red600, #dc2626)" sub="Kredi kartı satışlarında bankaya ödenen komisyon (gider)" />
+        {digerGelir && <div data-testid="finans-diger-gelir"><MultiCard label="Diğer Gelirler" obj={{ TRY: digerGelir.toplamK / 100 }} color="#0f766e" sub={GELIR_METIN.finansAltYazi} /></div>}
       </div>
 
       {/* AYLIK TREND */}

@@ -310,6 +310,11 @@ CREATE TABLE IF NOT EXISTS tedarikciler (
 -- Spec 0132 C5, C5/2: malzeme kataloğu. bantlar ve fiyatGecmisi JSON; boş alan okumada gövdeye yazılmaz (AC-61).
 -- Spec 0167: vergi dönemleri (Kâr ve Vergi). Kullanıcı girdileri tek JSON (girdiler), taksit ödeme işaretleri ayrı JSON
 -- (taksitOdemeleri, kapanıştan etkilenmez), kapanış görüntüsü JSON (kapanis, kapanisGunu markörü). Çöp kutusuna gider.
+-- Spec 0170 C3, C9: satışa bağlı olmayan gelirler (SGK teşviki, hibe, prim). Yalnız TL, KDV alanı yok (R1, R4); çöp kutusuna gider.
+CREATE TABLE IF NOT EXISTS diger_gelirler (
+  id INTEGER PRIMARY KEY,
+  tarih TEXT, turId INTEGER, tutar REAL, aciklama TEXT, deletedAt TEXT
+);
 CREATE TABLE IF NOT EXISTS vergi_donemleri (
   id INTEGER PRIMARY KEY,
   ad TEXT, tur TEXT, baslangicAy TEXT, bitisAy TEXT, girdiler TEXT, taksitOdemeleri TEXT, kapanis TEXT, deletedAt TEXT
@@ -705,7 +710,9 @@ const TABLES_WITH_TRASH = ["customers", "dealers", "services", "stock", "notes",
   // Spec 0078 R1, R5: kasa ve gider kayıtları çöp kutusuna (giderTurleri meta JSON, alan kayıtla taşınır).
   "hesap_hareketleri", "cekler", "gider_tanimlari", "kasa_hesaplari",
   // Spec 0132 C7: malzeme kartı çöp kutusuna gider (tablo SCHEMA_SQL'de deletedAt ile doğar; liste eski kurulumlar için).
-  "malzemeler", "vergi_donemleri"];
+  "malzemeler", "vergi_donemleri",
+  // Spec 0170 R6: gelir kaydı çöp kutusuna gider (tür listesi meta JSON, kalıcı silinir).
+  "diger_gelirler"];
 
 const toInt = (b) => (b ? 1 : 0);
 const toBool = (v) => !!v;
@@ -1024,6 +1031,11 @@ function populateAll(conn, data, skip = new Set()) {
     if (data.ortaklar.length) conn.prepare(`INSERT INTO meta (key, value) VALUES ('ortaklar', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(JSON.stringify(data.ortaklar));
     else conn.prepare(`DELETE FROM meta WHERE key = 'ortaklar'`).run();
   }
+  // Spec 0170 R2/3: gelir türleri meta JSON (calisanlar deseni; kalıcı silinir). Boş liste satırı siler (0168 emsali).
+  if (Array.isArray(data.gelirTurleri) && !skip.has("gelirTurleri")) {
+    if (data.gelirTurleri.length) conn.prepare(`INSERT INTO meta (key, value) VALUES ('gelirTurleri', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(JSON.stringify(data.gelirTurleri));
+    else conn.prepare(`DELETE FROM meta WHERE key = 'gelirTurleri'`).run();
+  }
   if (Array.isArray(data.calisanlar) && !skip.has("calisanlar")) {
     conn.prepare(`INSERT INTO meta (key, value) VALUES ('calisanlar', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(JSON.stringify(data.calisanlar));
   }
@@ -1112,6 +1124,12 @@ function populateAll(conn, data, skip = new Set()) {
     for (const t of data.tedarikciler) stmt.run(t.id, t.ad ?? null, t.yetkili ?? null, t.telefon ?? null, t.eposta ?? null, t.vergiDairesi ?? null, t.vergiNo ?? null, t.adres ?? null, t.not ?? null, t.deletedAt ?? null, t.hammadde === true ? 1 : null);
   }
   // Spec 0132 C5: malzeme kataloğu.
+  // Spec 0170 C3, AC-28, AC-32: gelir kaydı yalnız beş alan; para birimi ve KDV yazılmaz (sütunu yok).
+  if (Array.isArray(data.digerGelirler) && !skip.has("digerGelirler")) {
+    conn.prepare(`DELETE FROM diger_gelirler`).run();
+    const stmt = conn.prepare(`INSERT INTO diger_gelirler (id, tarih, turId, tutar, aciklama, deletedAt) VALUES (?, ?, ?, ?, ?, ?)`);
+    for (const g of data.digerGelirler) stmt.run(g.id, g.tarih ?? null, g.turId ?? null, g.tutar ?? null, g.aciklama || null, g.deletedAt ?? null);
+  }
   if (Array.isArray(data.vergiDonemleri) && !skip.has("vergiDonemleri")) { // spec 0167
     conn.prepare(`DELETE FROM vergi_donemleri`).run();
     const stmt = conn.prepare(`INSERT INTO vergi_donemleri (id, ad, tur, baslangicAy, bitisAy, girdiler, taksitOdemeleri, kapanis, deletedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
@@ -1175,7 +1193,7 @@ function populateAll(conn, data, skip = new Set()) {
 
   const nextId = typeof data.nextId === "number"
     ? data.nextId
-    : maxIdAcross([data.customers, data.dealers, data.services, data.stock, data.partSales, data.payments, data.kalipDefs, data.partStock, data.partStockLog, data.uretimFormlari, data.yedekParcaSatislar, data.giderler, data.giderTanimlari, data.tedarikciler, data.uretimPartileri, data.kasaHesaplari, data.hesapHareketleri, data.cekler, data.kasaKapsamDisi, data.malzemeler, data.vergiDonemleri, data.ortaklar]) + 1;
+    : maxIdAcross([data.customers, data.dealers, data.services, data.stock, data.partSales, data.payments, data.kalipDefs, data.partStock, data.partStockLog, data.uretimFormlari, data.yedekParcaSatislar, data.giderler, data.giderTanimlari, data.tedarikciler, data.uretimPartileri, data.kasaHesaplari, data.hesapHareketleri, data.cekler, data.kasaKapsamDisi, data.malzemeler, data.vergiDonemleri, data.ortaklar, data.digerGelirler, data.gelirTurleri]) + 1;
   conn.prepare(`INSERT INTO meta (key, value) VALUES ('nextId', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(String(nextId));
 }
 
@@ -1846,6 +1864,8 @@ function readBlobFromDb() {
 
   const calisanlarRow = db.prepare(`SELECT value FROM meta WHERE key = 'calisanlar'`).get();
   const calisanlar = calisanlarRow ? parseJsonCol(calisanlarRow.value, []) : [];
+  const gelirTurleriRow = db.prepare(`SELECT value FROM meta WHERE key = 'gelirTurleri'`).get(); // spec 0170
+  const gelirTurleri = gelirTurleriRow ? parseJsonCol(gelirTurleriRow.value, []) : [];
   const ortaklarRow = db.prepare(`SELECT value FROM meta WHERE key = 'ortaklar'`).get(); // spec 0168
   const ortaklar = ortaklarRow ? parseJsonCol(ortaklarRow.value, []) : [];
 
@@ -1885,6 +1905,8 @@ function readBlobFromDb() {
   // Spec 0141 D-R1, AC-58: ölü `emniyetPayi` sütunu ayıklanır (genel null süzgeci dolu değeri gövdeye taşırdı).
   // Spec 0143 D-R2/2 (AC-54): iki ölü sütun açık ayıklamayla gövdeye girmez (0141 emniyetPayi emsali).
   // Spec 0167 C7: boş alan gövdeye yazılmaz (null ile yokluk sunucu karşılaştırmasında ayrı).
+  // Spec 0170 C3: boş alan gövdeye yazılmaz (null ile yokluk sunucu karşılaştırmasında ayrı).
+  const digerGelirler = db.prepare(`SELECT * FROM diger_gelirler`).all().map(r => Object.fromEntries(Object.entries(r).filter(([, v]) => v != null)));
   const vergiDonemleri = db.prepare(`SELECT * FROM vergi_donemleri`).all().map(({ girdiler, taksitOdemeleri, kapanis, ...rest }) => ({
     ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null)),
     ...(girdiler ? { girdiler: parseJsonCol(girdiler, {}) } : {}),
@@ -1931,7 +1953,7 @@ function readBlobFromDb() {
     services, notes, parts, partSales, payments, gorusmeler, dosyalar, teklifler, appSettings, nextId,
     partStock, partStockLog, faturalar, uretimFormlari, yedekParcaSatislar,
     giderler, giderTanimlari, giderTurleri, tedarikciler, uretimPartileri, kasaHesaplari, hesapHareketleri, cekler, kasaKapsamDisi,
-    malzemeler, vergiDonemleri,
+    malzemeler, vergiDonemleri, digerGelirler, gelirTurleri,
   };
 }
 

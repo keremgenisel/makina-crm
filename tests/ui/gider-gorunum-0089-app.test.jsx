@@ -126,8 +126,8 @@ describe("Spec 0089: maliyet sekmesi olmayan gider kullanıcısı (R4/2, X5)", (
     expect(menudeMi("Makina Maliyeti")).toBe(false);
     menu("Giderler");
     await waitFor(() => expect(screen.getByRole("radio", { name: "Dönem Raporu" })).toBeTruthy());
-    expect(within(screen.getByRole("radiogroup", { name: "Görünüm" })).getAllByRole("radio").map(r => r.textContent)).toEqual(["Dönem Raporu", "Tedarikler ve Ekstre"]);
-    for (const ad of ["Dönem Raporu", "Tedarikler ve Ekstre"]) {
+    expect(within(screen.getByRole("radiogroup", { name: "Görünüm" })).getAllByRole("radio").map(r => r.textContent)).toEqual(["Dönem Raporu", "Tedarikler ve Ekstre", "Diğer Gelirler"] /* spec 0170 ile (R15): üçüncü görünüm Diğer Gelirler */);
+    for (const ad of ["Dönem Raporu", "Tedarikler ve Ekstre", "Diğer Gelirler"] /* spec 0170 ile (R15): üçüncü görünüm Diğer Gelirler */) {
       gorunum(ad);
       expect(document.body.textContent, ad).not.toMatch(/Makina Kârlılığı|Makina ve Model|Marj|Toplam maliyet|Makina başı pay/);
       for (const id of ["makina-karliligi", "maliyet-detay", "karlilik-tablosu", "fiyat-onerisi"]) expect(screen.queryByTestId(id), `${ad} ${id}`).toBeNull();

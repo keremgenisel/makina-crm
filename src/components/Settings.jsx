@@ -42,6 +42,7 @@ import { SettingsAuditLog } from "./settings/SettingsAuditLog";
 import { SettingsSecurityLog } from "./settings/SettingsSecurityLog";
 import { SettingsSecurityStatus } from "./settings/SettingsSecurityStatus";
 import { GiderTurManager } from "./settings/GiderTurManager";
+import { GelirTurManager } from "./settings/GelirTurManager"; // spec 0170
 import { SettingsGiderTanimlari } from "./settings/SettingsGiderTanimlari";
 import { useLock } from "../hooks/useLock";
 import { useKilitListesi } from "../hooks/useKilitListesi";
@@ -62,7 +63,7 @@ const SETTINGS_GROUPS = [
   { grup: "Katalog", items: [{ id: "models", label: "Makina Modelleri", icon: "machine" }, { id: "kaliplar", label: "Kalıp Modelleri", icon: "box" }, { id: "yedekparca", label: "Parça/Yedek Parça", icon: "parts" }, { id: "parcatipi", label: "Parça Tipleri", icon: "parts" }, { id: "malzemeler", label: "Malzemeler", icon: "box" }, { id: "cinssira", label: "Cins Sıralaması", icon: "parts" }, { id: "fiyat", label: "Fiyat Ayarları", icon: "parts" }] }, // 2026-11-24 kullanıcı isteği: Uygulama grubundan Katalog'a
   // Gider kaydı (spec 0001): grup yalnız gider yetkisi (Giderler sekmesi görünen kullanıcı) olanlara
   // görünür (plan K7). Tedarikçi Ayarlar'da DEĞİL, Giderler sekmesinde yaşar (R13).
-  { grup: "Giderler", items: [{ id: "gidertur", label: "Gider Türleri", icon: "gider" }, { id: "gidertanim", label: "Tekrarlayan Giderler", icon: "gider" }, { id: "giderayar", label: "Gider Ayarları", icon: "gider" }] },
+  { grup: "Giderler", items: [{ id: "gidertur", label: "Gider Türleri", icon: "gider" }, { id: "gidertanim", label: "Tekrarlayan Giderler", icon: "gider" }, { id: "giderayar", label: "Gider Ayarları", icon: "gider" }, { id: "gelirtur", label: "Gelir Türleri", icon: "gider" }] },
   { grup: "Evrak & Süreçler", items: [{ id: "kdv", label: "KDV Oranı", icon: "settings" }, { id: "kkkomisyon", label: "Kredi Kartı Komisyonları", icon: "settings" }, { id: "evrak", label: "Teklif/Proforma/Yurt Dışı Fatura", icon: "settings" }, { id: "ceviri", label: "Çeviriler", icon: "settings" }, { id: "takip", label: "Takip Süreleri", icon: "notes" }] },
   { grup: "Veri Yönetimi", items: [{ id: "backup", label: "Yedekleme", icon: "download" }, { id: "export", label: "Dışa Aktar", icon: "download" }, { id: "import", label: "İçe Aktar", icon: "box" }, { id: "optimize", label: "Resim Optimize", icon: "settings" }, { id: "trash", label: "Çöp Kutusu", icon: "trash" }, { id: "sahipsiz", label: "Sahipsiz Kayıtlar", icon: "search" }, { id: "malzemeaktar", label: MALZEME_AKTAR_PANEL_ADI, icon: "box" }] },
 ];
@@ -85,6 +86,8 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
   // Spec 0167: vergi dönemleri (yedek ve çöp kutusu; yazıcı yalnız Kâr ve Vergi yetkisiyle).
   vergiDonemleri = [], setVergiDonemleri = null,
   ortaklar = [], setOrtaklar = null, // spec 0168
+  // Spec 0170: satışa bağlı olmayan gelirler (ham dizi: yedek, çöp kutusu, tür kullanımı) ve gelir türleri.
+  digerGelirler = [], setDigerGelirler = null, gelirTurleri = [], setGelirTurleri = null,
   appUpd = null, onCheckUpdate = null, onStartUpdate = null,
   initialTab = null, onInitialTabConsumed = null, // genel arama: doğrudan bir bölümü aç (ör. Firma Çalışanları)
 }) => {
@@ -97,7 +100,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
   const isAdmin = !_perms;
   const clientVisible = isAdmin ? null : (_perms?.settings ?? null);
 
-  const GIDER_AYAR_IDLERI = new Set(["gidertur", "gidertanim", "giderayar"]);
+  const GIDER_AYAR_IDLERI = new Set(["gidertur", "gidertanim", "giderayar", "gelirtur"]); // spec 0170 R15
   const visibleGroups = SETTINGS_GROUPS.map(g => ({
     ...g,
     items: g.items.filter(item => (giderYetki || !GIDER_AYAR_IDLERI.has(item.id)) && (isAdmin || !clientVisible || clientVisible.includes(item.id))),
@@ -246,6 +249,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
           cekler={cekler} setCekler={setCekler}
           malzemeler={rawMalzemeler ?? malzemeler} setMalzemeler={setMalzemeler}
           vergiDonemleri={vergiDonemleri} setVergiDonemleri={setVergiDonemleri}
+          digerGelirler={digerGelirler} setDigerGelirler={setDigerGelirler} gelirTurleri={gelirTurleri} setGelirTurleri={setGelirTurleri}
           ortaklar={ortaklar} setOrtaklar={setOrtaklar}
           version={version} appSettings={appSettings} setAppSettings={setAppSettings} flash={flash}
         />
@@ -345,6 +349,12 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
             giderTanimlari={giderTanimlari} setGiderTanimlari={setGiderTanimlari} showToast={showToast} canDo={giderCanDo} serverPermissions={serverPermissions} />
         </KartBolum>
       )}
+      {giderYetki && settingsTab === "gelirtur" && (
+        <KartBolum title="Gelir Türleri" icon="gider">
+          <div className="section-desc">Satışa bağlı olmayan gelirlerin (SGK teşviki, hibe, prim) türleri. Kayıtlar Giderler › Diğer Gelirler'den girilir.</div>
+          <GelirTurManager gelirTurleri={gelirTurleri} setGelirTurleri={setGelirTurleri} digerGelirler={digerGelirler} canDo={giderCanDo} serverPermissions={serverPermissions} showToast={showToast} />
+        </KartBolum>
+      )}
       {giderYetki && settingsTab === "gidertanim" && (
         <SettingsGiderTanimlari giderTanimlari={withoutDeleted(giderTanimlari)} setGiderTanimlari={setGiderTanimlari} giderTurleri={giderTurleri}
           tedarikciler={withoutDeleted(tedarikciler)} calisanlar={calisanlar}
@@ -434,6 +444,7 @@ export const Settings = ({ katalogAcilis = null, aktifKullanici = "", customers,
          rawKasaHesaplari={kasaHesaplari} setKasaHesaplari={setKasaHesaplari} kasaVeriYetki={kasaVeriYetki} setUretimPartileri={setUretimPartileri}
          rawMalzemeler={rawMalzemeler ?? malzemeler} setMalzemeler={setMalzemeler}
          rawVergiDonemleri={vergiDonemleri} setVergiDonemleri={setVergiDonemleri} ortaklar={ortaklar}
+         rawDigerGelirler={digerGelirler} setDigerGelirler={setDigerGelirler} gelirTurleri={gelirTurleri}
          serverPermissions={serverPermissions}/>
       )}
       </>)}

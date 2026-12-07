@@ -1837,7 +1837,7 @@ describe("Spec 0138: dış işlem bölümü sunucuda yok", () => {
   it("AC-32: BLOB_SECTIONS, SECTION_GROUP ve BOLUM_SEKMELERI dış işlemi tanımaz; gövdedeki bölüm değişen sayılmaz", () => {
     const sa = require("../electron/serverAuth.cjs");
     expect(sa.BLOB_SECTIONS).not.toContain("disIslemler");
-    expect(sa.BLOB_SECTIONS).toHaveLength(35); // spec 0167 ile: vergiDonemleri; spec 0168 ile: ortaklar
+    expect(sa.BLOB_SECTIONS).toHaveLength(37); // spec 0167 ile: vergiDonemleri; spec 0168 ile: ortaklar; spec 0170 ile: digerGelirler, gelirTurleri
     expect(sa.degisenBolumler({ parts: [] }, { parts: [], disIslemler: [{ id: 1, ad: "X" }] })).toEqual([]);
     const ayarsiz = JSON.stringify({ tabs: ["gider"] });
     expect(yazmaYetkisiVar(ayarsiz, "user", sa.degisenBolumler({}, { disIslemler: [{ id: 1 }] }), {}, {}).ok).toBe(true);
@@ -2009,7 +2009,57 @@ describe("Spec 0169: tahsilat kuru sunucu kapısı", () => {
     expect(tahsilatHesabiYalnizMi("payments", eski, { payments: [{ ...eski.payments[0], hesapId: 52, kur: 42 }] })).toBe(false);
   });
   it("AC-28: yeni veri bölümü ya da eylem kimliği yok", () => {
-    expect(BLOB_SECTIONS).toHaveLength(35);
+    expect(BLOB_SECTIONS).toHaveLength(37); // spec 0170 ile: digerGelirler, gelirTurleri (0169'un iddiası: kur bölüm açmaz)
     expect(JSON.stringify(EYLEM_IDLERI)).not.toMatch(/kur_farki|tahsilat_kur/);
+  });
+});
+
+// ── Spec 0170 C7, C12 (AC-21, AC-43): gelir kaydı `gelir_add/edit/delete` ve Giderler sekmesiyle; tür listesi `gider_tanim` ve
+// Ayarlar ya da Giderler sekmesiyle; iki bölüm de gider bölümüdür (K6 aynası: sekme listesi tanımsız kullanıcı yazamaz).
+describe("Spec 0170: diğer gelirler sunucu kapısı", () => {
+  const db = { gelirTurleri: [{ id: 901, ad: "SGK teşviki" }], digerGelirler: [{ id: 911, tarih: "2026-09-01", turId: 901, tutar: 5 }] };
+  const sonuc = (perms, yeni) => {
+    const y = yazmaYetkisiVar(perms, "user", degisenBolumler(db, yeni), db, yeni);
+    return y.ok ? eylemDenetimi(db, yeni, perms, "user").ok : false;
+  };
+  const ekle = { ...db, digerGelirler: [...db.digerGelirler, { id: 912, tarih: "2026-09-02", turId: 901, tutar: 7 }] };
+  const duzenle = { ...db, digerGelirler: [{ ...db.digerGelirler[0], tutar: 9 }] };
+  const sil = { ...db, digerGelirler: [{ ...db.digerGelirler[0], deletedAt: "2026-09-03T00:00:00Z" }] };
+  const tur = { ...db, gelirTurleri: [...db.gelirTurleri, { id: 902, ad: "Hibe" }] };
+  it("AC-21 / AC-43: Giderler sekmeli kullanıcı ekler, düzenler, siler; her işlem kendi iznini ister", () => {
+    const tam = JSON.stringify({ tabs: ["gider"] });
+    for (const [ad, y] of Object.entries({ ekle, duzenle, sil })) expect(sonuc(tam, y), ad).toBe(true);
+    const izin = (id) => JSON.stringify({ tabs: ["gider"], giderActions: [id] });
+    expect(sonuc(izin("gelir_add"), ekle)).toBe(true);
+    expect(sonuc(izin("gelir_edit"), ekle)).toBe(false);
+    expect(sonuc(izin("gelir_edit"), duzenle)).toBe(true);
+    expect(sonuc(izin("gelir_add"), duzenle)).toBe(false);
+    expect(sonuc(izin("gelir_delete"), sil)).toBe(true);
+    expect(sonuc(izin("gelir_edit"), sil)).toBe(false);
+    // Çöpe atmayla birlikte tutar da değişirse düzenleme izni de aranır.
+    expect(sonuc(izin("gelir_delete"), { ...db, digerGelirler: [{ ...db.digerGelirler[0], tutar: 1, deletedAt: "2026-09-03T00:00:00Z" }] })).toBe(false);
+    // Çöpten geri alma bölüm düzeyinde (0068 emsali).
+    const copte = { ...db, digerGelirler: [{ ...db.digerGelirler[0], deletedAt: "2026-09-03T00:00:00Z" }] };
+    const y = yazmaYetkisiVar(izin("gelir_add"), "user", degisenBolumler(copte, db), copte, db);
+    expect(y.ok && eylemDenetimi(copte, db, izin("gelir_add"), "user").ok).toBe(true);
+  });
+  it("AC-21: Giderler sekmesi olmayan ya da sekme listesi tanımsız kullanıcı gelir kaydı yazamaz (K6 aynası)", () => {
+    for (const [ad, y] of Object.entries({ ekle, duzenle, sil })) {
+      expect(sonuc(JSON.stringify({ tabs: ["finance"] }), y), ad).toBe(false);
+      expect(sonuc(JSON.stringify({}), y), ad).toBe(false);
+    }
+  });
+  it("AC-43: tür listesi gider_tanim ile; Ayarlar ya da Giderler sekmesiyle", () => {
+    expect(sonuc(JSON.stringify({ tabs: ["gider"] }), tur)).toBe(true);
+    expect(sonuc(JSON.stringify({ tabs: ["settings", "gider"], giderActions: ["gelir_add"] }), tur)).toBe(false);
+    expect(sonuc(JSON.stringify({ tabs: ["settings", "gider"], giderActions: ["gider_tanim"] }), tur)).toBe(true);
+    expect(sonuc(JSON.stringify({ tabs: ["finance"] }), tur)).toBe(false);
+  });
+  it("C12: bölüm eşlemesi", () => {
+    expect(BLOB_SECTIONS).toEqual(expect.arrayContaining(["digerGelirler", "gelirTurleri"]));
+    expect(SECTION_GROUP.digerGelirler).toBe("giderActions");
+    expect(SECTION_GROUP.gelirTurleri).toBe("giderActions");
+    expect(BOLUM_SEKMELERI.digerGelirler).toEqual(["gider"]);
+    expect(BOLUM_SEKMELERI.gelirTurleri).toEqual(["settings", "gider"]);
   });
 });

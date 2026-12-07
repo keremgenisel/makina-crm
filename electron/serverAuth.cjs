@@ -29,6 +29,8 @@ const BLOB_SECTIONS = [
   "malzemeler",
   // Kâr ve Vergi dönemleri (spec 0167)
   "vergiDonemleri",
+  // Satışa bağlı olmayan gelirler ve gelir türleri (spec 0170 C3)
+  "digerGelirler", "gelirTurleri",
 ];
 
 // Her veri bölümü hangi izin grubuna bağlı. Gruplar src/lib/permissions.js ile aynı:
@@ -70,6 +72,7 @@ const SECTION_GROUP = {
   tedarikciler: "giderActions",
   uretimPartileri: "giderActions",
   vergiDonemleri: "giderActions", // spec 0167 C7, Karar 41: yeni eylem izni yok, gider_tanim
+  digerGelirler: "giderActions", gelirTurleri: "giderActions", // spec 0170 C7, C12
   // Spec 0024 C6/Q7: hesaplar ve hareketler gider izin boyutunda; kendi eylem kimlikleri (kasa_hesap, gider_odeme, virman).
   kasaHesaplari: "giderActions",
   hesapHareketleri: "giderActions",
@@ -83,7 +86,7 @@ const IZIN_GRUPLARI = ["customerActions", "dealerActions", "evrakActions", "stoc
 // Gider bölümleri (spec 0001 C6 kural 3 + plan K6): bu uygulamanın "tabs tanımsız = serbest" kuralının
 // TEK istisnası. Sekme listesi tanımsız (veya izin gövdesi hiç olmayan) user rolü gider bölümlerini
 // YAZAMAZ; arayüzde de gider sekmesi yalnız açıkça verildiğinde görünür.
-const GIDER_BOLUMLERI = new Set(["giderler", "giderTanimlari", "giderTurleri", "tedarikciler", "uretimPartileri", "kasaHesaplari", "hesapHareketleri", "kasaKapsamDisi", "vergiDonemleri"]);
+const GIDER_BOLUMLERI = new Set(["giderler", "giderTanimlari", "giderTurleri", "tedarikciler", "uretimPartileri", "kasaHesaplari", "hesapHareketleri", "kasaKapsamDisi", "vergiDonemleri", "digerGelirler", "gelirTurleri"]);
 
 // ── Sekme (tabs) düzeyi yazma kısıtı ────────────────────────────────────────────
 // REGRESYON: arayüzün "Kullanıcı Ekle" formu izin gövdesine YALNIZ {tabs:[...]} yazıyordu.
@@ -160,6 +163,9 @@ const BOLUM_SEKMELERI = {
   uretimPartileri:  ["gider", "maliyet"], // spec 0088 R23: parti yönetimi Makina Maliyeti ekranında
   // Spec 0167 C9: dönem kayıtları yalnız Kâr ve Vergi ekranında yazılır (önkoşul Giderler, SEKME_ON_KOSULLARI).
   vergiDonemleri:   ["karvergi"],
+  // Spec 0170 C12: gelir kaydı yalnız Giderler'de, tür listesi Ayarlar › Giderler'de (gider türü deseni).
+  digerGelirler:    ["gider"],
+  gelirTurleri:     ["settings", "gider"],
 };
 
 // appSettings tek bir bölüm ama iki ayrı sahibi var: asıl ayarlar (KDV, otomatik yedek) Ayarlar
@@ -575,6 +581,8 @@ const EYLEM_IDLERI = {
   giderTurleri:     { ekle: "gider_tanim", sil: "gider_tanim" },
   uretimPartileri:  { ekle: "gider_tanim", sil: "gider_tanim" },
   vergiDonemleri:   { ekle: "gider_tanim", sil: "gider_tanim" }, // spec 0167 Karar 41
+  digerGelirler:    { ekle: "gelir_add", sil: "gelir_delete" }, // spec 0170 C7
+  gelirTurleri:     { ekle: "gider_tanim", sil: "gider_tanim" },
   tedarikciler:     { ekle: "tedarikci_add", sil: "tedarikci_delete" },
   // Spec 0024 C6/Q7: ödemenin izni hareket bölümünün ekleme ve silmesindedir (kalemin odendi alanında değil).
   kasaHesaplari:    { ekle: "kasa_hesap", sil: "kasa_hesap" },
@@ -606,7 +614,8 @@ const ALAN_IZINLERI = {
 // Spec 0151 R10/2 (Karar 3): bakiye düzeltmesi hesap yönetimi iznine (`kasa_hesap`) bağlı; varsayılan gider_odeme dalına düşmez.
 // Spec 0168 R25, Karar 40: ortak cari hareketi ve temettü stopajı `ortak_cari` (tanınmayan tür gider_odeme'ye düşerdi).
 function hareketIzni(r) { return r?.tur === "virman" ? "virman" : r?.tur === "avans" ? "avans" : r?.tur === "duzeltme" ? "kasa_hesap" : r?.tur === "ortakCari" || r?.tur === "temettuStopaji" ? "ortak_cari" : "gider_odeme"; }
-const KAYIT_DUZENLE_IZINLERI = { kasaHesaplari: () => "kasa_hesap", hesapHareketleri: hareketIzni, kasaKapsamDisi: () => "kasa_hesap", vergiDonemleri: () => "gider_tanim" }; // spec 0167 Karar 41
+const DAMGA_DUZENLEME_DISI = new Set(["digerGelirler"]); // spec 0170 C7
+const KAYIT_DUZENLE_IZINLERI = { kasaHesaplari: () => "kasa_hesap", hesapHareketleri: hareketIzni, kasaKapsamDisi: () => "kasa_hesap", vergiDonemleri: () => "gider_tanim", digerGelirler: () => "gelir_edit", gelirTurleri: () => "gider_tanim" }; // spec 0167 Karar 41; spec 0170 C7
 
 // Spec 0052 triyaj bulgu 1: hesap bakiyesini yalnız Kasa ekranından değiştiren kayıtlar Kasa sekmesi ister (önkoşul
 // Giderler + Finans, ON_KOSUL_SEKMELERI ile aynı). Virman ve avans hareketi ile verilen (kendi) çek eklenemez, silinemez,
@@ -848,6 +857,9 @@ function eylemDenetimi(oldBlob, newBlob, permissionsJson, role) {
     for (const r of yeniArr) {
       const e = eskiById.get(r.id);
       if (!e || stableStringify(e) === stableStringify(r)) continue;
+      // Spec 0170 C7: gelir kaydında çöpe atma kendi iznini (gelir_delete, SİL dalı) ister, düzenleme iznini değil; çöpten geri
+      // alma bölüm düzeyindedir (0068 emsali). Damga dışında bir alan değiştiyse düzenleme sayılır.
+      if (DAMGA_DUZENLEME_DISI.has(section) && stableStringify({ ...e, deletedAt: undefined }) === stableStringify({ ...r, deletedAt: undefined })) continue;
       const id = idOf(e) === idOf(r) ? idOf(r) : null;
       if (id ? !eylemIzinli(perms, "giderActions", id) : !(eylemIzinli(perms, "giderActions", idOf(e)) && eylemIzinli(perms, "giderActions", idOf(r))))
         return { ok: false, reddedilenBolum: section, islem: "duzenle", gerekli: id || idOf(r) };

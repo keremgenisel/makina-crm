@@ -61,6 +61,8 @@ const ekranCiktisi = () => {
   // Spec 0092 ile (R19, C18): bu veride kapsamı 12 olan "Yıllık sigorta" kalemi var; kapsam rozeti spec 0092'nin bilinen tek
   // farkıdır ve karşılaştırmadan önce ayıklanır (altın yenilenmez). Rozet varlığı tests/ui/gider-kapsami-0092.test.jsx'te ölçülür.
   c.querySelectorAll('[data-testid="kapsam-rozeti"]').forEach(x => x.remove());
+  // Spec 0170 ile (R15): görünüm çubuğunun üçüncü düğmesi "Diğer Gelirler" bilinçli eklemedir; karşılaştırmadan önce ayıklanır.
+  c.querySelectorAll('[role="radiogroup"][aria-label="Görünüm"] [role="radio"]').forEach(x => { if (x.textContent === "Diğer Gelirler") x.remove(); });
   return { tam: metin(c), kalemListesi: metin(c.querySelector('[data-testid="kalem-listesi"]')) };
 };
 const partiOnce = () => {

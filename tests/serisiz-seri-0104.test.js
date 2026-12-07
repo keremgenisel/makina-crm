@@ -66,7 +66,7 @@ describe("Spec 0104: değişmeyenler (AC-21, R14)", () => {
   it("AC-21: KILIT_ALANLARI aynı liste", () => {
     expect(Object.keys(KILIT_ALANLARI)).toEqual(["customer", "dealer", "note", "teklif", "fatura", "yedek_parca", "part_sale", "partstock", "stock",
       "stok-seri", "uretim_formu", "gider", "cek", "kasa_hesap", "tedarikci", "uretim_partisi", "calisan", "ayar", "maliyet_ayar",
-      "vergi_donemi", "ortak_cari"]); // spec 0167 ile: Kâr ve Vergi dönemin kilit alanını ekledi; spec 0168 ile ortak cari
+      "vergi_donemi", "ortak_cari", "diger_gelir"]); // spec 0167 ile: Kâr ve Vergi dönemin kilit alanını ekledi; spec 0168 ile ortak cari; spec 0170 ile gelir kaydı
   });
   it("AC-21: birleştirmenin müşteri parti remap'i ve db.cjs'in müşteri maliyet sütunları aynı", () => {
     expect(oku("src/lib/merge.js")).toMatch(/\.\.\.\(c\.partiId != null \? \{ partiId: remapRef\(maps\.uretimPartileri, c\.partiId\) \} : \{\}\),/);

@@ -15464,6 +15464,36 @@
         "ekran": "musteri-formu-0169-ilk-odeme",
         "beklenen": "ayni"
       }
+    ],
+    "src/components/gider/DigerGelirler.jsx": [
+      {
+        "rapor": "docs/evidence/0170-piksel-raporu.json",
+        "ekran": "giderler-0170-gelir"
+      },
+      {
+        "rapor": "docs/evidence/0170-piksel-raporu.json",
+        "ekran": "giderler-0170-gelir-bos"
+      },
+      {
+        "rapor": "docs/evidence/0170-piksel-raporu.json",
+        "ekran": "giderler-0170-gelir-tursuz"
+      }
+    ],
+    "src/components/gider/DigerGelirForm.jsx": [
+      {
+        "rapor": "docs/evidence/0170-piksel-raporu.json",
+        "ekran": "giderler-0170-gelir-form"
+      }
+    ],
+    "src/components/settings/GelirTurManager.jsx": [
+      {
+        "rapor": "docs/evidence/0170-piksel-raporu.json",
+        "ekran": "ayarlar-gelirtur-0170"
+      },
+      {
+        "rapor": "docs/evidence/0170-piksel-raporu.json",
+        "ekran": "ayarlar-gelirtur-0170-bos"
+      }
     ]
   }
 }

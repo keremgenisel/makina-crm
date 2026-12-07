@@ -105,6 +105,8 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
   dbmod.createUser("kasafinsiz",  bcrypt.hashSync("kasa1234", 10), "user", KASA_FINANSSIZ);
   dbmod.createUser("tasiyici",    bcrypt.hashSync("tasi1234", 10), "user", TASIYICI);
   // Spec 0168 R25 (AC-30): ortak cari izinli Kasa kullanıcısı (ortak listesi için Ayarlar sekmesi yok).
+  dbmod.createUser("gelirci", bcrypt.hashSync("gelir123", 10), "user", JSON.stringify({ tabs: ["gider"], giderActions: ["gelir_add"], customerActions: [] }));
+  dbmod.createUser("gelirsiz", bcrypt.hashSync("gelir123", 10), "user", JSON.stringify({ tabs: ["finance"], customerActions: [] }));
   dbmod.createUser("ortakci", bcrypt.hashSync("ortak123", 10), "user", JSON.stringify({ tabs: ["gider", "finance", "kasa"], giderActions: ["ortak_cari"], customerActions: [] }));
   // Spec 0151 P10 (AC-41): Kasa sekmeli, ödeme/virman/avans izinli ama kasa_hesap'sız kullanıcı.
   dbmod.createUser("duzeltmesiz", bcrypt.hashSync("duz12345", 10), "user", JSON.stringify({ tabs: ["gider", "finance", "kasa"], giderActions: ["gider_odeme", "virman", "avans"], customerActions: [] }));
@@ -678,6 +680,34 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
       r2.status === 200 && (await gUst(adminTok)).vergiDonemleri?.find(d => d.id === 16701)?.girdiler?.mali?.kkeg === "7.500");
     const a67 = await (await api("/api/audit?limit=300", {}, adminTok)).json();
     check("spec 0167 C7: dönem yazımının işlem geçmişi bölüm adını yazar", (a67.rows || []).some(r => r.action === "veri_kaydedildi" && /Vergi Dönemleri/.test(r.entity_name || "")));
+  }
+
+  // ── Spec 0170 C7, C12 (AC-21, AC-43): gelir kaydı Giderler sekmesi ve gelir_add ile yazılır; sekmesi olmayan ya da eklemeden başka
+  // izni olmayan kullanıcı 403 alır; bölümü göndermeyen eski istemci yazımı saklı kayıtları silmez; işlem geçmişi bölüm adını yazar.
+  {
+    let v = await gUst(adminTok);
+    await postData({ ...v, dataVersion: undefined, gelirTurleri: [{ id: 17001, ad: "SGK teşviki", karZararSatiri: "sgkTesvik" }] }, v.dataVersion, adminTok);
+    const gTok = (await login("gelirci", "gelir123")).body.token;
+    v = await gUst(gTok);
+    const kayit = { id: 17002, tarih: "2026-09-01", turId: 17001, tutar: 26304.62 };
+    check("spec 0170 AC-21: Giderler sekmeli, gelir_add'li kullanıcı gelir kaydı ekler → 200",
+      (await postData({ ...v, dataVersion: undefined, digerGelirler: [...(v.digerGelirler || []), kayit] }, v.dataVersion, gTok)).status === 200
+      && (await gUst(adminTok)).digerGelirler?.some(g => g.id === 17002));
+    v = await gUst(gTok);
+    check("spec 0170 AC-43: gelir_edit olmadan düzenleme → 403",
+      (await postData({ ...v, dataVersion: undefined, digerGelirler: v.digerGelirler.map(g => g.id === 17002 ? { ...g, tutar: 1 } : g) }, v.dataVersion, gTok)).status === 403);
+    const sTok = (await login("gelirsiz", "gelir123")).body.token;
+    v = await gUst(sTok);
+    check("spec 0170 AC-21: Giderler sekmesi olmayan kullanıcı gelir kaydı ekleyemez → 403",
+      (await postData({ ...v, dataVersion: undefined, digerGelirler: [...(v.digerGelirler || []), { ...kayit, id: 17003 }] }, v.dataVersion, sTok)).status === 403);
+    v = await gUst(adminTok);
+    const { digerGelirler: _y1, gelirTurleri: _y2, ...eskiGovde } = v;
+    const r2 = await postData({ ...eskiGovde, dataVersion: undefined }, v.dataVersion, adminTok);
+    const son = await gUst(adminTok);
+    check("spec 0170 sürüm notu: bölümleri göndermeyen eski istemci yazımı → 200 ve saklı kayıtlar yerinde",
+      r2.status === 200 && son.digerGelirler?.some(g => g.id === 17002) && son.gelirTurleri?.some(t => t.id === 17001));
+    const a70 = await (await api("/api/audit?limit=300", {}, adminTok)).json();
+    check("spec 0170 C12: gelir yazımının işlem geçmişi bölüm adını yazar", (a70.rows || []).some(r => r.action === "veri_kaydedildi" && r.username === "gelirci" && /Diğer Gelirler/.test(r.entity_name || "")));
   }
 
   // ── Spec 0040: çek portföyü (AC-20, AC-33, AC-34) ─────────────────────────────

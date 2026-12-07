@@ -6,6 +6,7 @@ import { davranisOf, DAVRANIS } from "./gider";
 import { DUZELTME_TUR, DUZELTME_TUR_ADI, hareketParaBirimi } from "./kasa";
 import { dovizOdemeMi, bozdurmaMi } from "./doviz";
 import { ORTAK_CARI_TUR, TEMETTU_STOPAJ_TUR } from "./ortakCari";
+import { gelirTurAdi, GELIR_METIN } from "./digerGelir";
 
 // R20: geri alınacak kayıtla aynı adda (Türkçe harf duyarsız) canlı bir kayıt varsa geri alma yapılmaz; neden döner.
 export const geriAlmaAdCakismasi = (kayit, liste = [], tur = "kayıt") => {
@@ -50,3 +51,9 @@ export const hesapCopEtiketi = (h) => `${h?.ad || "—"} · ${HESAP_TUR_COP[h?.t
 export const VERGI_DONEMI_COP_TURU = "Vergi Dönemi";
 const ayMetni = (a) => (/^\d{4}-\d{2}$/.test(a || "") ? `${a.slice(5)}.${a.slice(0, 4)}` : (a || "—"));
 export const vergiDonemiCopEtiketi = (d, ad) => `${ad} · ${ayMetni(d?.baslangicAy)} – ${ayMetni(d?.bitisAy)}`;
+
+// Spec 0170 R6, R16: satışa bağlı olmayan gelir kaydının çöp kutusu satırı; tür adı ve tarih, açıklama yazılmaz (çalışan adı
+// taşıyabilir). Türü silinmiş kayıtta "türü silinmiş".
+export const DIGER_GELIR_COP_TURU = "Diğer Gelir";
+// Triyaj bulgu 7: tarih uygulamanın tek biçimleyicisiyle (`fmtTR`), metin ve ad çözümü gelir motorundan (tek tanım).
+export const digerGelirCopEtiketi = (k, turler = []) => `${gelirTurAdi(k?.turId, turler) || GELIR_METIN.turuSilinmis} · ${fmtTR(k?.tarih)}`;

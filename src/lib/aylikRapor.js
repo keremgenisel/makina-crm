@@ -14,6 +14,7 @@ import { yansitilanKomisyon, kartTahsilEdildiMi } from "./krediKarti";
 import { sahipsizHaric } from "./sahipsiz";
 import { satisTahsilatKalemleri } from "./satisTahsilat";
 import { yasKovaAdi, YAS_SIRA } from "./yaslandirma";
+import { digerGelirOzeti } from "./digerGelir"; // spec 0170 C4: satışa bağlı olmayan gelir ayrı kova, ciroNet'e karışmaz
 
 
 const paraEkle = (obj, cur, v) => { const k = cur || "TRY"; obj[k] = (obj[k] || 0) + (parseMoney(v) || 0); };
@@ -51,7 +52,7 @@ const kovaEkle = (map, key, cur, net, kdv) => {
 };
 
 // ay: "YYYY-MM". Dönem etiketi için ayın ilk/son günü gg.aa.yyyy biçiminde üretilir.
-export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [], payments = [], teklifler = [], dealers = [], yedekParcaSatislar = [] }, ay, { factoryName = "Altuntaş Makina", kdvRates, factory = null, rates = null } = {}) => {
+export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [], payments = [], teklifler = [], dealers = [], yedekParcaSatislar = [], digerGelirler = [], gelirTurleri = [] }, ay, { factoryName = "Altuntaş Makina", kdvRates, factory = null, rates = null } = {}) => {
   const [yil, ayNo] = String(ay).split("-").map(Number);
   const ayIci = (t) => !!t && String(t).slice(0, 7) === ay;
   const gunSayisi = new Date(yil, ayNo, 0).getDate();
@@ -564,6 +565,7 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   ayYedekKargo.forEach(s => { if (s.yontem === "Kredi Kartı") kartSatisEkle(kargoBedeli(s), s.currency, s.faturaTipi, s.tarih, s); });
   ayServisler.forEach(s => { if (s.yontem === "Kredi Kartı") kartSatisEkle(parseMoney(s.servisUcreti) + (s.parcaUcretsizMi ? 0 : parseMoney(s.parcaUcreti)), s.currency, s.faturaTipi, s.date, s); });
   ayOdemeler.forEach(p => { if (p.yontem === "Kredi Kartı") paraEkle(krediKartiSatisTutar, p.currency, parseMoney(p.tutar)); }); // ödeme zaten KDV dahil kart tutarı
+  const digerGelir = digerGelirOzeti(digerGelirler, gelirTurleri, { baslangic: `${ay}-01`, bitis: `${ay}-${String(gunSayisi).padStart(2, "0")}` });
   const ozet = {
     ciroNet, tahsilat: tahsilatTutar, alacak,
     ciroNetTL: rates ? toTL(ciroNet) : null,
@@ -618,6 +620,9 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
     ...(ihracKayitlari.size ? { ihracKayitliTeslim: { adet: ihracKayitlari.size, matrah: ihrMatrah, toplamKdv: ihrToplamKdv, ertelenenKdv: ihrErtelenen, faturaToplami: { ...ihrMatrah },
       detay: detaySirali(ihrDetay) } } : {}),
     // Spec 0164 R12–R14: istisnalı teslim yoksa anahtar hiç yok (kıyas testleri buna dayanır).
+    // Spec 0170 R7/2, C4: satışa bağlı olmayan gelirler kendi alanında, yalnız ayda kayıt varken (yoksa anahtar hiç yok, AC-17).
+    // ciroNet, toplamKdv, alacak ve tahsilat bu alanı okumaz; açıklama taşınmaz (R16).
+    ...(digerGelir ? { digerGelir } : {}),
     ...(istisnaKayitlari.size ? { kdvIstisnaliTeslim: { adet: istisnaKayitlari.size, matrah: istMatrah,
       numarasiz: istisnaKayitlari.size - istisnaNumarali.size, detay: detaySirali(istDetay) } } : {}),
   };

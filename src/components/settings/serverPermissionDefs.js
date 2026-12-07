@@ -258,6 +258,13 @@ export const GIDER_ACTION_GROUPS = [
     { id: "tedarikci_edit",   label: "Tedarikçi düzenle" },
     { id: "tedarikci_delete", label: "Tedarikçi sil" },
   ]},
+  // Spec 0170 C7: satışa bağlı olmayan gelir kayıtları; izin ekranında kendi "Diğer gelir işlemleri" akordeonunda (0066 deseni).
+  // Gelir türlerinin yönetimi `gider_tanim` ile (ayrı kimlik yok).
+  { grup: "Diğer gelirler", items: [
+    { id: "gelir_add",    label: "Gelir kaydı ekle" },
+    { id: "gelir_edit",   label: "Gelir kaydı düzenle" },
+    { id: "gelir_delete", label: "Gelir kaydı sil (çöp kutusuna)" },
+  ]},
   // Spec 0098 R2, R2/2, R13: kendi grubu, Kasa akordeonunda "Hesaplar ve hareketler"in önünde; `notu` grubun kendi ipucusudur
   // (etkisizlik ipucusu `ipucu` alanında ve ayrı testId ile kalır, R13/2).
   { grup: "Tahsilat hesabı", notu: TAHSILAT_HESAP_IPUCU, items: [
@@ -279,11 +286,16 @@ export const GIDER_ACTION_GROUPS = [
 export const kasaGrubuMu = (g) => g.items.some(i => KASA_EYLEM_IDLERI.has(i.id));
 // Spec 0098 R13/2: etkisizlik ipucusu yalnız bu yüklemi sağlayan gruplara basılır.
 export const kasaEtkisizGrupMu = (g) => g.items.some(i => KASA_ETKISIZ_IDLERI.has(i.id));
-export const GIDER_AKORDEON_GRUPLARI = GIDER_ACTION_GROUPS.filter(g => !kasaGrubuMu(g));
+// Spec 0170 C7: gelir kimlikli grup kendi akordeonunda; o da aynı `giderActions` dizisini yazar.
+export const GELIR_EYLEM_IDLERI = new Set(["gelir_add", "gelir_edit", "gelir_delete"]);
+export const gelirGrubuMu = (g) => g.items.some(i => GELIR_EYLEM_IDLERI.has(i.id));
+export const GIDER_AKORDEON_GRUPLARI = GIDER_ACTION_GROUPS.filter(g => !kasaGrubuMu(g) && !gelirGrubuMu(g));
+export const GELIR_AKORDEON_GRUPLARI = GIDER_ACTION_GROUPS.filter(gelirGrubuMu);
 export const KASA_AKORDEON_GRUPLARI = GIDER_ACTION_GROUPS.filter(kasaGrubuMu);
 // Spec 0066 R5, R9, R17: ortak "özelleştir" anahtarı ve tek dizi gerçeği ekranda yazılı.
-export const GIDER_KASA_ORTAK_NOT = "Bu ayar Gider ve Kasa işlemlerini birlikte yönetir; birini özelleştirmek ikisini de özelleştirir.";
+export const GIDER_KASA_ORTAK_NOT = "Bu ayar Gider, Diğer gelir ve Kasa işlemlerini birlikte yönetir; birini özelleştirmek hepsini özelleştirir.";
 export const GIDER_VARSAYILAN_METNI = "Varsayılan (Giderler sekmesi açıksa tüm gider ve kasa işlemleri açık)";
+export const GELIR_VARSAYILAN_METNI = "Varsayılan (Giderler sekmesi açıksa tüm gelir işlemleri açık)"; // spec 0170
 export const KASA_VARSAYILAN_METNI = "Varsayılan (Kasa sekmesi açıksa tüm kasa ve gider işlemleri açık)";
 
 export const DANGER_SECTION = { id: "danger", label: "Uygulamayı Kaldır", grup: "Tehlikeli Bölge" };

@@ -5,6 +5,7 @@
 import { kurus, esitBol, hesaplaGiderRaporu, turHaritasi, tutarCoz, DAVRANIS } from "./gider";
 import { kurFarkiToplami } from "./kasa";
 import { satisKurFarki } from "./kurFarki";
+import { gelirSatirToplamlari, eslemesizGelirMetni } from "./digerGelir"; // spec 0170 R9/2, C4
 import { hesaplaAylikRapor } from "./aylikRapor";
 import { firmaKimligi, vergiRejimi, sirketTuruAdi, donemSonuGunu, VERGI_REJIMI } from "./firmaKimligi";
 import { gecerliGunMu, gunMetni } from "./gecerlilik";
@@ -30,7 +31,7 @@ export const eslenebilirMi = (tur) => (tur?.davranis || DAVRANIS.NORMAL) !== DAV
 
 // Kâr zarar satırları: kaynak "oto" (uygulamadan, elle düzeltilebilir) ya da "elle". Taraf sabittir (R17/2).
 export const KZ_SATIR = Object.freeze({
-  SATISLAR: "satislar", YURTDISI: "yurtdisi", DOVIZ_TL: "dovizSatisTl", KAMBIYO_KAR: "kambiyoKar", SGK_TESVIK: "sgkTesvik", STOK_FARKI: "stokFarki",
+  SATISLAR: "satislar", YURTDISI: "yurtdisi", DOVIZ_TL: "dovizSatisTl", KAMBIYO_KAR: "kambiyoKar", SGK_TESVIK: "sgkTesvik", DIGER_GELIR: "digerGelir", STOK_FARKI: "stokFarki",
   ALIS: "alis", ISCI: "isciUcretleri", GENEL_URETIM: "genelUretim", GENEL_YONETIM: "genelYonetim", FINANSMAN: "finansman",
   KAMBIYO_ZARAR: "kambiyoZarar", KKEG_GIDER: "kkegGider", IADE: "satistanIade", AMORTISMAN: "amortisman",
 });
@@ -40,7 +41,10 @@ export const KZ_SATIRLARI = Object.freeze([
   { id: S.YURTDISI, ad: "Yurtdışı satış", taraf: TARAF.GELIR, kaynak: "oto" },
   { id: S.DOVIZ_TL, ad: "Döviz satışların TL karşılığı", taraf: TARAF.GELIR, kaynak: "elle" },
   { id: S.KAMBIYO_KAR, ad: "Kambiyo kârı", taraf: TARAF.GELIR, kaynak: "oto" },
-  { id: S.SGK_TESVIK, ad: "SGK teşviki", taraf: TARAF.GELIR, kaynak: "elle" },
+  // Spec 0170 R9/2 (Karar 34): SGK teşviki satırı satışa bağlı olmayan gelir kayıtlarından (eşlemesi sgkTesvik olan türler);
+  // öteki gelir türleri tek "Diğer gelirler" satırında. Satır listesi sabit kalır (dinamik satır yok).
+  { id: S.SGK_TESVIK, ad: "SGK teşviki", taraf: TARAF.GELIR, kaynak: "oto" },
+  { id: S.DIGER_GELIR, ad: "Diğer gelirler", taraf: TARAF.GELIR, kaynak: "oto" },
   { id: S.STOK_FARKI, ad: "Dönem sonu stok farkı", taraf: TARAF.GELIR, kaynak: "elle" },
   { id: S.ALIS, ad: "Alış", taraf: TARAF.GIDER, kaynak: "oto" },
   { id: S.ISCI, ad: "İşçi ücretleri", taraf: TARAF.GIDER, kaynak: "oto" },
@@ -88,6 +92,7 @@ export const KZ_METIN = Object.freeze({
   devir: "İkinci el devirler satış sayılmaz (devir yeni satış değildir).",
   kkegIpucu: "Kısıtlı kalemlerin indirilemeyen KDV'si gider satırlarının içindedir; buraya ikinci kez yazılmaz. Öneri: kısıtlı kalemlerin KKEG'i ve KKEG eşlemeli türler.",
   matrahElle: "Matrah elle girildi; düzeltme satırları hesaba girmiyor.",
+  eslesmemisGelir: eslemesizGelirMetni, // spec 0170 AC-27
   eslesmemis: (n) => `${n} gider türü kâr zarar satırına eşlenmemiş; tutarları tabloya girmedi (Ayarlar › Giderler › Gider Türleri).`,
   ikiKimlik: "Dönem iki şirket türüne yayılıyor; beyan kapanıştaki türle verilir. Gerekirse dönemi bölün.",
   sapma: "Kapanıştan sonra değişen kayıt var: aşağıdaki satırların canlı rakamı donmuş rakamdan farklı.",
@@ -292,15 +297,23 @@ export const karZararTablosu = (kaynak, girdiler = {}, turler = []) => {
     toplamlar.set(ESLEME_SATIRI[e], toplamlar.get(ESLEME_SATIRI[e]) + kurus(t.toplam));
   }
   const pd = gr.personelDonem || { resmiK: 0, eldenK: 0 };
+  const gelirSatirlari = gelirSatirToplamlari((kaynak?.aylik || []).map(a => a?.digerGelir));
   const oneri = {
     [S.SATISLAR]: tryOf(gelir, YURTICI_TIPLER), [S.YURTDISI]: tryOf(gelir, [YURTDISI_TIP]),
     // Spec 0169 R11, AC-38: kambiyo kârı ve zararı iki kaynaktan ayrı ayrı (gider ödemesi + tedarikçi avansı, satış tahsilatı).
     [S.KAMBIYO_KAR]: (kaynak?.kur?.karK || 0) + (kaynak?.kur?.satis?.karK || 0), [S.KAMBIYO_ZARAR]: (kaynak?.kur?.zararK || 0) + (kaynak?.kur?.satis?.zararK || 0), [S.ISCI]: pd.resmiK,
     ...Object.fromEntries(toplamlar),
+    // Spec 0170 R9/2, Karar 37: satışa bağlı olmayan gelirler aylık rapor motorunun alanından (tek yol, C4).
+    [S.SGK_TESVIK]: gelirSatirlari.sgkK, [S.DIGER_GELIR]: gelirSatirlari.digerK,
   };
   const elle = girdiler?.elleSatirlar || {};
+  // Spec 0170 Karar 34: SGK teşviki satırı elle girişten otomatiğe döndü; açık dönemde eski elle değer yazılmış ve düzeltme boşsa
+  // o değer okuma anında düzeltme sayılır (girilmiş rakam sessizce kaybolmasın; göç ve yazım yok).
+  const eskiSgk = elle[S.SGK_TESVIK];
+  const etkinGirdi = eskiSgk != null && eskiSgk !== "" && (girdiler?.duzeltmeler?.[S.SGK_TESVIK] == null || girdiler.duzeltmeler[S.SGK_TESVIK] === "")
+    ? { ...girdiler, duzeltmeler: { ...(girdiler.duzeltmeler || {}), [S.SGK_TESVIK]: eskiSgk } } : girdiler;
   const satirlar = KZ_SATIRLARI.map(s => {
-    if (s.kaynak === "oto") return { ...s, oneriK: oneri[s.id], ...satirDegeri(girdiler, s.id, oneri[s.id]) };
+    if (s.kaynak === "oto") return { ...s, oneriK: oneri[s.id], ...satirDegeri(etkinGirdi, s.id, oneri[s.id]) };
     return { ...s, oneriK: null, tutarK: kurusOf(elle[s.id]), duzeltildi: false };
   });
   const serbest = (girdiler?.serbestSatirlar || []).map((x, i) => ({ id: x.id ?? `s${i + 1}`, ad: x.ad, taraf: x.taraf === TARAF.GIDER ? TARAF.GIDER : TARAF.GELIR, kaynak: "serbest", tutarK: kurusOf(x.tutar) }));
@@ -320,6 +333,7 @@ export const karZararTablosu = (kaynak, girdiler = {}, turler = []) => {
     },
     kkegOneriK: kurus(gr.kisitli?.kkegToplam || 0) + kkegTurK,
     eslesmemisTurSayisi: eslesmemis.size,
+    ...(gelirSatirlari.eslemesizSayisi ? { eslemesizGelirTurSayisi: gelirSatirlari.eslemesizSayisi } : {}), // spec 0170 AC-27
     kapsam: gr.yururlukOncesi ? { durum: "oncesi" } : gr.kapsamDisi ? { durum: "kismi", ...gr.kapsamDisi } : { durum: "tam" },
   };
 };

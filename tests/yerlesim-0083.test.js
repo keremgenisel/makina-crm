@@ -13,7 +13,8 @@ const gez = (d) => readdirSync(resolve(kok, d)).flatMap(ad => {
 });
 // Spec 0088 ile: Üretim Partileri Makina Maliyeti ekranına taşındı (R23/2). Spec 0089 ile (R1, C7 0083 AC-1): Giderler iki görünüm;
 // Makina Kârlılığı ve Makina ve Model kalktı.
-const ETIKETLER = ["Dönem Raporu", "Tedarikler ve Ekstre"];
+// Spec 0170 ile (R15): üçüncü görünüm Diğer Gelirler.
+const ETIKETLER = ["Dönem Raporu", "Tedarikler ve Ekstre", "Diğer Gelirler"];
 // P5: sıra, beş etiketi TEK bir dizi değişmezinde birlikte taşıyan yerde yazılıdır. İç içe köşeli parantezi olmayan her dizi
 // parçası taranır (GORUNUMLER nesne dizisi süslü parantez taşır, köşeli değil).
 const siraDizisiVarMi = (metin) => [...metin.matchAll(/\[[^[\]]*\]/g)].some(m => ETIKETLER.every(e => m[0].includes(`"${e}"`)));
@@ -40,7 +41,7 @@ describe("Spec 0083: kaynak taramaları", () => {
     const satir = g.split("\n").find(l => l.startsWith("const GORUNUMLER = ["));
     expect(satir).toMatch(/\];$/);
     expect([...satir.matchAll(/label: "([^"]+)"/g)].map(m => m[1])).toEqual(ETIKETLER);
-    expect([...satir.matchAll(/value: "([^"]+)"/g)].map(m => m[1])).toEqual(["rapor", "tedarikci"]); // spec 0089 ile
+    expect([...satir.matchAll(/value: "([^"]+)"/g)].map(m => m[1])).toEqual(["rapor", "tedarikci", "gelir"]); // spec 0089 ile; spec 0170 ile gelir
     expect(g).toMatch(/const DONEMSIZ = new Set\(\);/); // spec 0088 AC-42/2: dönemsiz görünüm kalmadı
     expect(g).toMatch(/GORUNUMLER\.some\(x => x\.value === g\) \? g : "rapor"/); // açılış dizinin sırasından değil (R2)
   });

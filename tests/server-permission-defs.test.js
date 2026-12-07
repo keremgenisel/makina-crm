@@ -84,9 +84,11 @@ describe("Spec 0066: Gider ve Kasa akordeonlarının ayrımı (R4, R10, R14, R15
     expect(ids(Defs.GIDER_AKORDEON_GRUPLARI).filter(id => Defs.KASA_EYLEM_IDLERI.has(id))).toEqual([]);
   });
   it("AC-14 / AC-23: iki görünümün birleşimi GIDER_ACTION_GROUPS'un tamamı; ikisi de aynı diziden süzülür (kasaGrubuMu)", () => {
-    expect([...Defs.GIDER_AKORDEON_GRUPLARI, ...Defs.KASA_AKORDEON_GRUPLARI].map(g => g.grup).sort())
+    // Spec 0170 ile (C7): üçüncü görünüm "Diğer gelir işlemleri" de aynı diziden süzülür (gelirGrubuMu); birleşim yine tam liste.
+    expect([...Defs.GIDER_AKORDEON_GRUPLARI, ...Defs.GELIR_AKORDEON_GRUPLARI, ...Defs.KASA_AKORDEON_GRUPLARI].map(g => g.grup).sort())
       .toEqual(Defs.GIDER_ACTION_GROUPS.map(g => g.grup).sort());
-    expect(new Set([...ids(Defs.GIDER_AKORDEON_GRUPLARI), ...ids(Defs.KASA_AKORDEON_GRUPLARI)])).toEqual(new Set(ids(Defs.GIDER_ACTION_GROUPS)));
+    expect(new Set([...ids(Defs.GIDER_AKORDEON_GRUPLARI), ...ids(Defs.GELIR_AKORDEON_GRUPLARI), ...ids(Defs.KASA_AKORDEON_GRUPLARI)])).toEqual(new Set(ids(Defs.GIDER_ACTION_GROUPS)));
+    expect(Defs.GIDER_ACTION_GROUPS.filter(Defs.gelirGrubuMu)).toEqual(Defs.GELIR_AKORDEON_GRUPLARI);
     for (const g of Defs.KASA_AKORDEON_GRUPLARI) expect(Defs.GIDER_ACTION_GROUPS).toContain(g);
     expect(Defs.GIDER_ACTION_GROUPS.filter(Defs.kasaGrubuMu)).toEqual(Defs.KASA_AKORDEON_GRUPLARI);
   });
@@ -107,6 +109,10 @@ describe("Spec 0066: Gider ve Kasa akordeonlarının ayrımı (R4, R10, R14, R15
       { id: "tedarikci_add", label: "Tedarikçi ekle" },
       { id: "tedarikci_edit", label: "Tedarikçi düzenle" },
       { id: "tedarikci_delete", label: "Tedarikçi sil" },
+      // Spec 0170 ile (C7): gelir kaydının üç kimliği.
+      { id: "gelir_add", label: "Gelir kaydı ekle" },
+      { id: "gelir_edit", label: "Gelir kaydı düzenle" },
+      { id: "gelir_delete", label: "Gelir kaydı sil (çöp kutusuna)" },
       { id: "tahsilat_hesap", label: "Tahsilat hesabını seçme (servis, Extra Kalıp, yedek parça ve makina tahsilatı)" },
       { id: "kasa_hesap", label: "Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme" },
       { id: "virman", label: "Hesaplar arası virman" },

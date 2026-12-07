@@ -13,6 +13,8 @@ import { hesapBakiyeleri } from "../src/lib/kasa";
 import { donemKaynaklari, donemHesabi } from "../src/lib/karVergi";
 import { karVergiRaporuHtml } from "../src/lib/karVergiRaporu";
 import { ayikla0169Html } from "./fixtures/0169-ayikla";
+// Spec 0170 ile: Kâr ve Vergi'nin SGK teşviki satırı otomatik, "Diğer gelirler" satırı eklendi; sıfır satırların biçimi ayıklanır.
+import { ayikla0170, ayikla0170Html } from "./fixtures/0170-ayikla";
 import { CUSTOMERS, PAYMENTS, KURLU_PAYMENTS, KURLU_HEPSI, KDV, HESAPLAR, satisVeri, satisSecenek } from "./fixtures/0169-veri";
 
 const DOSYA = "tests/fixtures/0169-once.json";
@@ -56,8 +58,8 @@ const uret = (payments, { satisKambiyoSifir = false } = {}) => {
   if (satisKambiyoSifir) kaynak.kur = { ...kaynak.kur, satis: { ...kaynak.kur.satis, karK: 0, zararK: 0 } };
   o.kaynak = ayikla(kaynak);
   const h = donemHesabi(DONEM, { kaynak, turler: [], factory: { name: "Altuntaş Makina" }, vergiAyarlari: null, donemler: [DONEM], bugun: "2027-04-15" });
-  o.hesap = ayikla(h);
-  o.raporHtml = ayikla0169Html(karVergiRaporuHtml(DONEM, h, { factory: { name: "Altuntaş Makina" }, bugun: "2027-04-15" }));
+  o.hesap = ayikla0170(ayikla(h));
+  o.raporHtml = ayikla0170Html(ayikla0169Html(karVergiRaporuHtml(DONEM, h, { factory: { name: "Altuntaş Makina" }, bugun: "2027-04-15" })));
   return o;
 };
 
