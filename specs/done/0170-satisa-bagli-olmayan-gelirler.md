@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0170-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `324aa8e3`; plan `specs/done/0170-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-07 plan turu, Karar 33–44) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -205,7 +205,7 @@ Bütün ölçümler `69fa38d8` üzerinde yapıldı.
 
 ### Plan turunda verilen kararlar (2026-12-07)
 
-Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/0170-uygulama-plani.md`).
+Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/done/0170-uygulama-plani.md`).
 
 33. **AC-6 ve AC-11 QA turunda güncellenmemişti; R ve X maddeleri geçerlidir** — AC-6 ters yönde sınanır ("kayıt hiçbir kasa hesabına bağlanamaz ve hiçbir bakiyeye girmez"; R13, X7, AC-29 ve AC-31 ile aynı test), AC-11 AC-26'nın testiyle karşılanır (iki satır, tür başına satır yok; R9/2). *neden:* iki kriter QA kararlarından önce yazılmıştı ve onları açıkça çiğner.
 34. **Eski elle SGK teşviki değeri düzeltme sayılır** (R9/2) — satır `oto`'ya dönünce, açık dönemde `girdiler.elleSatirlar.sgkTesvik` dolu ve `girdiler.duzeltmeler.sgkTesvik` boşsa eski değer okuma anında düzeltme olarak okunur; göç yok, kayıt yazılmaz. *neden:* girilmiş rakam sessizce kaybolmasın; 0167 yayınlanmadığı için yalnız geliştirme verisinde etkili.

@@ -1,6 +1,6 @@
 # 0170 Uygulama Planı: Satışa bağlı olmayan gelirler
 
-Spec: `specs/0170-satisa-bagli-olmayan-gelirler.md` (revizyon 3). Takım Yöneticisi 2026-12-07'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 33–44. Taban: `69fa38d8`.
+Spec: `specs/done/0170-satisa-bagli-olmayan-gelirler.md` (revizyon 3). Takım Yöneticisi 2026-12-07'de planı ve bütün önerileri onayladı. Tamamlandı: commit `324aa8e3`. Plan turu kararları spec'te Karar 33–44. Taban: `69fa38d8`.
 
 ## 1. Dosyalar
 
