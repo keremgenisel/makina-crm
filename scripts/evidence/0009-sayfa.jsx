@@ -21,6 +21,8 @@ import { MailComposeModal } from "../../src/components/MailCompose";
 import { CalisanManager } from "../../src/components/CalisanManager";
 import { GiderForm } from "../../src/components/GiderForm";
 import { Dashboard } from "../../src/components/Dashboard";
+import { GiderKasaRaporuDugmesi } from "../../src/components/rapor/GiderKasaRaporuDugmesi";
+import { Field, Input, DateInput, AyInput } from "../../src/components/ui";
 import { ServisPanosu } from "../../src/components/ServisPanosu";
 import { kalipKargoKapisi, kargoKapisi } from "../../src/lib/permissions";
 import { ServisPencere } from "../../src/components/ServisPencere";
@@ -387,6 +389,7 @@ const SATIS = { customers: MUSTERILER, services: [], partSales: [], payments: []
 // Eski kod alanları yok sayar (önce çekimi aynı sayfayla).
 const T79 = (pay) => ({ tevkifatli: true, tevkifatPay: pay, tevkifatPayda: 10 });
 const KK_0079 = { bsmv: 5, satirlar: [{ taksit: 1, oran: 3.15, katkiPayi: 0.1, blokajGun: 0 }] };
+const MUSTERI_0173 = MUSTERILER.map(c => (c.id === 500 ? { ...c, odemePlani: [{ id: 1, vadeTarihi: "2026-10-01", tutar: 5000, odemeId: 99 }, { id: 2, vadeTarihi: "2026-11-01", tutar: 5000 }] } : c));
 const MUSTERI_0079 = MUSTERILER.map(c => (c.id === 500 ? { ...c, ...T79(5) } : c));
 const SERVIS_0079 = [{ id: 7901, customerId: 500, date: "2026-09-12", type: "Garanti Dışı", repairPlace: "Yerinde Onarım", servisUcreti: 10000, currency: "TRY",
   islemFirma: "Altuntaş Makina", faturaTipi: "Faturalı Yurtiçi", odendi: false, durum: "Bekliyor", degisenParcalar: [], ...T79(7) }];
@@ -1989,6 +1992,17 @@ const EKRANLAR = {
   "musteri-detay-0171-iade": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["kaydir:Satıştan İade"]],
   "musteri-detay-0171-iade-sil": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["dugme:İadeyi sil"]],
   "musteri-detay-0171-geri-odeme": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["dugme:Geri ödeme ekle"]],
+  // Spec 0173: tarih ve ay kutuları; görüşme formu, ödeme planı (ödenmiş satır devre dışı), KDV paneli, rapor ayı, Finans'ın özel aralığı (istisna).
+  "musteri-detay-0173-gorusme": [detay(601), ["*Görüşmeler (", "~Yeni Görüşme"]],
+  "musteri-formu-0173-odeme-plani": [<Customers customers={MUSTERI_0173} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["~Düzenle", "kaydir:Ödeme Planı"]],
+  "ayarlar-kdv-0173": [ayarlar("kdv"), []],
+  "rapor-dugmesi-0173": [<div style={{ width: 600 }}><GiderKasaRaporuDugmesi veri={RAPOR_VERI} kasaYetki /></div>, []],
+  "finans-0173-ozel": [<FINANS />, ["Özel Tarih"]],
+  "tarih-ay-0173-devre-disi": [<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, width: 640 }}>
+    <Field label="Devre dışı ay"><AyInput ariaLabel="Devre dışı ay" value="2026-05" onChange={bos} disabled /></Field>
+    <Field label="Devre dışı tarih"><DateInput aria-label="Devre dışı tarih" value="2026-05-14" onChange={bos} disabled /></Field>
+    <Field label="Devre dışı metin"><Input aria-label="Devre dışı metin" value="Metin" onChange={bos} disabled /></Field>
+  </div>, []],
   // Spec 0172: uzun firma adlı Anasayfa, uzun model adlı Analiz yoğunluk kutusu ve onun "Tümünü göster" penceresi.
   "anasayfa-0172-uzun-ad": [<Dashboard customers={V172.ANASAYFA_MUSTERI} services={V172.ANASAYFA_SERVIS} dealers={[]} payments={[]} rates={{ usd: 41.25, eur: 48.1 }} factory={{ name: "Altuntaş Makina" }} />, []],
   "analiz-0172-yogunluk": [<Analiz customers={V172.ANALIZ_MUSTERI} services={V172.ANALIZ_SERVIS} parts={[]} dealers={[]} appSettings={{}} />, ["kaydir:Model Servis Yoğunluğu"]],

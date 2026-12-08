@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Btn, Icon, Field, Input, Modal, ConfirmDialog } from "../ui";
+import { Btn, Icon, Field, Input, Modal, ConfirmDialog, AyInput } from "../ui";
 import { KartBolum, Segment, HataMetni, Ipucu, BosDurum, UyariSeridi } from "../tasarim";
 import { useBugun } from "../../hooks/useBugun";
 import { useLock } from "../../hooks/useLock";
@@ -194,8 +194,9 @@ export const KarVergi = ({
             <HataMetni>{formHata?.tur}</HataMetni>
           </Field>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-            <Field label="Başlangıç ayı"><Input value={form.baslangicAy} onChange={e => setForm(p => ({ ...p, baslangicAy: e.target.value }))} placeholder="2026-01" /><HataMetni>{formHata?.baslangicAy}</HataMetni></Field>
-            <Field label="Bitiş ayı"><Input value={form.bitisAy} onChange={e => setForm(p => ({ ...p, bitisAy: e.target.value }))} placeholder="2026-12" /><HataMetni>{formHata?.bitisAy}</HataMetni></Field>
+            {/* Spec 0173 R10, R9/3, R9/6: ay seçiciyle; etiket bağlı ve erişilebilir ad; bileşenin `null`'u form durumunda "" (bosForm tipi). */}
+            <Field label="Başlangıç ayı"><AyInput ariaLabel="Başlangıç ayı" value={form.baslangicAy} onChange={v => setForm(p => ({ ...p, baslangicAy: v || "" }))} /><HataMetni>{formHata?.baslangicAy}</HataMetni></Field>
+            <Field label="Bitiş ayı"><AyInput ariaLabel="Bitiş ayı" value={form.bitisAy} onChange={v => setForm(p => ({ ...p, bitisAy: v || "" }))} /><HataMetni>{formHata?.bitisAy}</HataMetni></Field>
           </div>
           <Field label="Dönem adı (isteğe bağlı)"><Input value={form.ad} onChange={e => setForm(p => ({ ...p, ad: e.target.value }))} placeholder={donemAdi({ ...form, ad: "" })} /><HataMetni>{formHata?.ad}</HataMetni></Field>
         </Modal>

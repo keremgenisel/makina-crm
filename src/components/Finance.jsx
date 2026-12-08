@@ -646,10 +646,11 @@ export const Finance = ({ customers, services: servicesHam = [], dealers = [], p
       {range === "custom" && (
         <div style={{ display: "flex", gap: 12, marginBottom: 16, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ fontSize: 13, color: "var(--n500, #64748b)" }}>Başlangıç:</span>
-          <DateInput value={customStart} onChange={e => setCustomStart(e.target.value)}
+          {/* Spec 0173 R4 (Karar 34): çubuk içi istisna, bugünkü görünüm (sınıfsız). */}
+          <DateInput value={customStart} onChange={e => setCustomStart(e.target.value)} className=""
             style={{ padding: "7px 10px", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, fontSize: 13 }} />
           <span style={{ fontSize: 13, color: "var(--n500, #64748b)" }}>Bitiş:</span>
-          <DateInput value={customEnd} onChange={e => setCustomEnd(e.target.value)}
+          <DateInput value={customEnd} onChange={e => setCustomEnd(e.target.value)} className=""
             style={{ padding: "7px 10px", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, fontSize: 13 }} />
         </div>
       )}

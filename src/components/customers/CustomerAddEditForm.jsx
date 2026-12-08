@@ -613,9 +613,9 @@ export const CustomerAddEditForm = ({
       <Field label="Ödeme Planı (isteğe bağlı taksit vadeleri)">
         {(form.odemePlani || []).map((r, i) => (
           <div key={r.id ?? i} style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
-            <DateInput value={r.vadeTarihi || ""} disabled={!!r.odemeId}
-              onChange={e => setForm(p => ({ ...p, odemePlani: p.odemePlani.map((x, xi) => xi === i ? { ...x, vadeTarihi: e.target.value } : x) }))}
-              style={{ padding: "8px 10px", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, fontSize: 13, background: r.odemeId ? "var(--n150, #f1f5f9)" : "var(--n100, #f8fafc)" }} />
+            {/* Spec 0173 R1/2, R5 (Karar 35): genişlik saran kaptan; devre dışı görünüm paylaşılan `.input:disabled` kuralından. */}
+            <div style={{ width: 139 }}><DateInput aria-label={`${i + 1}. taksit vade tarihi`} value={r.vadeTarihi || ""} disabled={!!r.odemeId}
+              onChange={e => setForm(p => ({ ...p, odemePlani: p.odemePlani.map((x, xi) => xi === i ? { ...x, vadeTarihi: e.target.value } : x) }))} /></div>
             <div style={{ width: 160 }}>
               {r.odemeId
                 ? <div style={{ padding: "8px 10px", fontSize: 13, fontWeight: 600, color: "var(--n500, #64748b)" }}>{fmtCur(r.tutar, form.currency)}</div>

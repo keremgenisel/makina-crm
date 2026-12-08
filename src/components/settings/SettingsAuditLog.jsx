@@ -277,9 +277,10 @@ export function SettingsAuditLog({ serverPermissions, geriAl = null, flash = () 
         </select>
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
-        <DateInput value={fDateFrom} onChange={e => setFDateFrom(e.target.value)} style={{ ...inp }} title="Başlangıç tarihi" />
+        {/* Spec 0173 R1, R1/2 (Karar 35): biçim bileşenden, genişlik saran kaptan. */}
+        <div style={{ width: 143 }}><DateInput value={fDateFrom} onChange={e => setFDateFrom(e.target.value)} title="Başlangıç tarihi" /></div>
         <span style={{ color: "var(--n400, #94a3b8)", fontSize: 13 }}>—</span>
-        <DateInput value={fDateTo} onChange={e => setFDateTo(e.target.value)} style={{ ...inp }} title="Bitiş tarihi" />
+        <div style={{ width: 143 }}><DateInput value={fDateTo} onChange={e => setFDateTo(e.target.value)} title="Bitiş tarihi" /></div>
         <Btn onClick={applyFilters}>Ara</Btn>
         {hasActiveFilter && (
           <Btn variant="ghost" onClick={resetFilters}>Sıfırla</Btn>

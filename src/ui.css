@@ -62,6 +62,11 @@ body {
 }
 .input::placeholder { color: var(--n400, #94a3b8); }
 .input:disabled, .select:disabled { opacity: .6; cursor: not-allowed; }
+/* Spec 0173 R2, C2 (Karar 39): tarih, ay ve tarih-saat kutusu metin kutusuyla aynı yükseklikte. Chromium'un tarih düzenleme alanı
+   ve takvim simgesi kendi iç dolgusunu taşıyordu; aynı sınıflı tarih kutusu metin kutusundan 2 px yüksek çiziliyordu (Electron'da
+   ölçüldü). Yeni sınıf değil, paylaşılan sınıfın iç öğeleri; simge yerinde kalır. */
+.input::-webkit-datetime-edit, .input::-webkit-datetime-edit-fields-wrapper { padding-top: 0; padding-bottom: 0; }
+.input::-webkit-calendar-picker-indicator { padding: 0; margin: 0; }
 
 /* ── İstatistik kartı (StatCard) — hover artık CSS, eski JS onMouseEnter yerine ── */
 .stat-card {

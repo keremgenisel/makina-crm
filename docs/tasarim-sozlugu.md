@@ -342,6 +342,29 @@ içeriği kadardır ve kırpılmayan metin sütunu genişletir.
 
 **Örnek:** `src/components/Dashboard.jsx:451` (Son Satışlar firma adı, `minWidth: 0`)
 
+## Tarih girişi (spec 0173)
+
+Tarih ve tarih-saat kutusu `DateInput`'tur ve **biçimini kendisi taşır**: metin kutusunun paylaşılan sınıfı (`.input`); çağıran
+satır içi görünüm (dolgu, zemin, kenarlık) yazmaz. Yükseklik, kenarlık, köşe, yazı büyüklüğü, dolgu ve zemin metin kutusuyla aynıdır
+(tarih düzenleme alanının ve takvim simgesinin iç dolgusu `ui.css`'te paylaşılan sınıfın iç öğesi olarak sıfırlanır, yeni sınıf yok).
+
+- Paylaşılan biçim `width: 100%` taşır: **satır içinde duran tarih kutusunun genişliğini saran kap verir**
+  (`<div style={{ width: 139 }}>`), genişlik kutuya satır içi yazılmaz.
+- Devre dışı kutu `.input:disabled` kuralıyla (saydamlık 0,6) metin kutusu gibi görünür; koşullu satır içi zemin yazılmaz.
+- İstisnalar tam yolla sayılıdır ve `className=""` ile sınıfsız çizilir: belge formlarının ortak `inputStyle`'ı (Evrak'ın iki,
+  yurt dışı faturanın bir tarih alanı) ve Finans'ın tarih aralığı çubuğu. Yeni istisna taramayı kırar.
+
+**Örnek:** `src/components/ui.jsx:95` (`DateInput`, varsayılan `className = "input"`)
+
+## Ay girişi (spec 0173)
+
+Ay tek bileşenden girilir: `AyInput` (`ui.jsx`; `gider/GiderAlanlari` aynı adla yeniden verir). Ham `type="month"` girdisi ekranlarda
+yazılmaz; istisnalar yalnız çubuk içine gömülü iki girdidir (Giderler'in dönem ayı başlığı, Finans'ın rapor ayı). `onChange` olay değil
+**değer** verir ve boşu `null` yapar; form durumu boş dizge tutuyorsa çağıran `v || ""` ile çevirir. `Field` etiketi `AyInput`'u
+girdiye bağlar; `disabled` desteklenir ve tarih kutusuyla aynı görünür.
+
+**Örnek:** `src/components/karvergi/KarVergi.jsx:198` (dönem formunun başlangıç ayı, `AyInput`)
+
 ## Pencere boyutu (spec 0050)
 
 Boyut sayıları **tek yerde**, `Modal`'ın varsayılanlarındadır (`ui.jsx`): dar pencere 520 × 90vh, **geniş pencere
@@ -443,6 +466,7 @@ her biri ilgili ekranın dönüşüm işinde karara bağlanır.
 - **Tamir rozeti, spec 0115 (Karar 55):** `src/components/TamirRozeti.jsx` ("KALIP ATÖLYEDE bitmemiş/toplam", amber `amb700`/`ambBg`/`ambBr`) tek bileşendir; Servis ve Kargo Panosu kartı ile Makina Geçmişi'nin servis satırı onu çağırır. Ölçüsü yukarıdaki durum pili kopyalarıyla değil panonun kart pilleriyle aynı ailedendir (servis türü pili: 7 köşe, "3px 8px" dolgu) ve bilinçli olarak sözlüğe taşınmadı (plan turu kararı). Rozet sözlüğe taşınırken bu bileşen de kapsama alınır.
 - **Kayıt işareti rozeti (tevkifat ve ihraç kayıtlı), spec 0114:** durum pilinden ayrı bir aile (10,5 punto, 700 kalınlık, 5 köşe, "2px 7px" dolgu). Tevkifat rozeti iki yerde satır içi yazılı (`src/components/customers/detail/MachineTimeline.jsx` `TevkifatRozeti`, `src/components/stock/YedekParcaSatisTab.jsx`); ihraç kayıtlı rozeti tek bileşendir (`src/components/IhracKayitliOzet.jsx` `IhracKayitliRozeti`, teal) ve iki ekranda o kullanılır (plan Ö-7). İki aile sözlüğe taşınırken birlikte ele alınır; bu işte taşınmadı.
 - **Form içi katalog daraltma, spec 0120:** aynı soru (formdaki parça kataloğunu daraltmak ve tek tıkla bütününe dönmek) iki biçimde çözülü. `src/components/ServiceForm.jsx` "Değişen Parçalar" alanı `Segment` (düğme kipi, "Kalıp işi (n)" / "Tüm parçalar (m)" rozetli) ve ayrı `Ipucu` ibaresi kullanır; `src/components/stock/MakinaStokTab.jsx` ise tek onay kutusuyla (`showAllParts`, `availableParts`) ibareyi, sayıyı ve kaçış kapısını aynı cümlede taşır. İkisi de kümeyi boşaltmaz (daraltılmış küme boşsa tam liste). Bu iş Segment'i seçti çünkü sözlüğün süzgeç biçimi odur ve rozet ister; onay kutusu yakın kopyadır. **Üçüncü kopya yazılmadan önce bu desen sözlüğe ortak bileşen olarak taşınır** ve iki kopya ona geçer.
+- **Denetim kaydı süzgeç satırı, spec 0173 (C8):** `src/components/settings/SettingsSecurityLog.jsx` ve `src/components/settings/SettingsAuditLog.jsx` süzgeç satırlarının iki metin kutusu ve açılır listesi birebir aynı yerel `inp` nesnesini kopyalıyor (yazı 13, köşe 7); aynı satırdaki tarih kutuları spec 0173'ten beri paylaşılan `.input` biçimindedir (yazı 14, köşe 8). Satır kendi içinde tutarsızdır. Birleştirme (metin kutuları `Input`/`className="input"`, liste `Select`) C8 ile kapsam dışı bırakıldı; iki ekranın dönüşüm işinde birlikte yapılır ve yerel nesne kalkar.
 
 ### Ödenen borç (spec 0014)
 

@@ -43,8 +43,8 @@ describe("Spec 0167 ekran: dönem", () => {
   it("AC-9 / AC-70: yeni dönem formu; ad boşken türden üretilir ve dönem listeye girer", () => {
     render(<Kap ilk={[]} />);
     fireEvent.click(screen.getByTestId("yeni-donem"));
-    fireEvent.change(screen.getByPlaceholderText("2026-01"), { target: { value: "2027-01" } });
-    fireEvent.change(screen.getByPlaceholderText("2026-12"), { target: { value: "2027-12" } });
+    fireEvent.change(screen.getByLabelText("Başlangıç ayı") /* spec 0173 ile: ay seçici, yer tutucu yok */, { target: { value: "2027-01" } });
+    fireEvent.change(screen.getByLabelText("Bitiş ayı"), { target: { value: "2027-12" } });
     fireEvent.click(screen.getByTestId("donem-kaydet"));
     expect(son.l).toHaveLength(1);
     expect(son.l[0]).toMatchObject({ tur: "yillik", baslangicAy: "2027-01", bitisAy: "2027-12" });
@@ -54,8 +54,8 @@ describe("Spec 0167 ekran: dönem", () => {
   it("AC-65: aynı türde çakışan dönem formda reddedilir", () => {
     render(<Kap />);
     fireEvent.click(screen.getByTestId("yeni-donem"));
-    fireEvent.change(screen.getByPlaceholderText("2026-01"), { target: { value: "2026-06" } });
-    fireEvent.change(screen.getByPlaceholderText("2026-12"), { target: { value: "2026-12" } });
+    fireEvent.change(screen.getByLabelText("Başlangıç ayı") /* spec 0173 ile: ay seçici, yer tutucu yok */, { target: { value: "2026-06" } });
+    fireEvent.change(screen.getByLabelText("Bitiş ayı"), { target: { value: "2026-12" } });
     fireEvent.click(screen.getByTestId("donem-kaydet"));
     expect(screen.getByText(/çakışıyor/)).toBeTruthy();
     expect(son.l).toHaveLength(1);

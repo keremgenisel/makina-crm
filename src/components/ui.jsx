@@ -69,7 +69,8 @@ export const Field = ({ label, children, style }) => {
   const autoId = useId();
   const kids = Children.toArray(children);
   const [first, ...rest] = kids;
-  const isSimpleComponent = isValidElement(first) && (first.type === Input || first.type === Select || first.type === MoneyInput);
+  // Spec 0173 R9/3: ay girişi de etiketi girdiye bağlar (Kâr ve Vergi'nin düz metin kutusundan geçişte bağ kopmasın).
+  const isSimpleComponent = isValidElement(first) && (first.type === Input || first.type === Select || first.type === MoneyInput || first.type === AyInput);
   const isNativeField = isValidElement(first) && typeof first.type === "string" && LABELABLE_TYPES.has(first.type);
   const canLabel = (isSimpleComponent || isNativeField) && !first.props.id;
   return (
@@ -89,7 +90,9 @@ export const Field = ({ label, children, style }) => {
 // durumunu sıfırlıyor → yazılan tarih "eski değerine geri dönüyor". Çözüm: alanı KONTROLSÜZ tut
 // (defaultValue) ve DOM değerini yalnız DIŞ value gerçekten değiştiğinde VE alan odakta değilken
 // senkronla — kullanıcı yazarken React araya girip ezmesin. onChange yine parent'a normal iletilir.
-export const DateInput = ({ type = "date", value = "", onChange, ...props }) => {
+// Spec 0173 R1, R1/3, C2 (Karar 34): biçim bileşenden gelir (`className="input"`, metin kutusuyla tek kaynak); çağıranın sınıfı onu ezer
+// (çubuk ve belge istisnaları `className=""` verir), `style` iletilir. Satır içi kutunun genişliğini saran kap verir (R1/2).
+export const DateInput = ({ type = "date", value = "", onChange, className = "input", ...props }) => {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -97,10 +100,16 @@ export const DateInput = ({ type = "date", value = "", onChange, ...props }) => 
     if (el && document.activeElement !== el && el.value !== (value || "")) el.value = value || "";
   }, [value]);
   return (
-    <input ref={ref} lang="tr" {...props} type={type} defaultValue={value || ""}
+    <input ref={ref} lang="tr" {...props} className={className || undefined} type={type} defaultValue={value || ""}
       onChange={e => onChange?.(e)} />
   );
 };
+
+// Spec 0173 R9, R9/2, R9/5, R9/6: ay girişinin tek bileşeni (gider/GiderAlanlari'ndan taşındı, orada yeniden dışa verilir). onChange
+// DEĞER verir, boş `null`; `disabled` paylaşılan `.input:disabled` görünümünü alır.
+export const AyInput = ({ value, onChange, id, ariaLabel, disabled }) => (
+  <input type="month" id={id} aria-label={ariaLabel} className="input" value={value || ""} disabled={disabled} onChange={e => onChange(e.target.value || null)} />
+);
 
 export const Input = ({ style: _ignoredStyle, ...props }) =>
   (props.type === "date" || props.type === "datetime-local")

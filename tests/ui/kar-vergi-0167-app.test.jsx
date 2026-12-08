@@ -35,8 +35,8 @@ describe("Spec 0167: gerçek App", () => {
     menu("Kâr ve Vergi");
     expect(screen.getByTestId("bos-vergi-donemi")).toBeTruthy();
     fireEvent.click(screen.getByTestId("yeni-donem"));
-    fireEvent.change(screen.getByPlaceholderText("2026-01"), { target: { value: "2026-01" } });
-    fireEvent.change(screen.getByPlaceholderText("2026-12"), { target: { value: "2026-12" } });
+    fireEvent.change(screen.getByLabelText("Başlangıç ayı") /* spec 0173 ile: ay seçici, yer tutucu yok */, { target: { value: "2026-01" } });
+    fireEvent.change(screen.getByLabelText("Bitiş ayı"), { target: { value: "2026-12" } });
     fireEvent.click(screen.getByTestId("donem-kaydet"));
     await waitFor(() => expect(kayitlar.some(k => k.vergiDonemleri?.length === 1)).toBe(true));
     expect(kayitlar.pop().vergiDonemleri[0]).toMatchObject({ tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12" });
@@ -78,8 +78,8 @@ describe("Spec 0167: gerçek App", () => {
     const { kayitlar } = await baslat({ yuklemeler: [{ vergiDonemleri: [eski, yeni, KAPALI] }] });
     menu("Kâr ve Vergi");
     fireEvent.click(screen.getByTestId("yeni-donem"));
-    fireEvent.change(screen.getByPlaceholderText("2026-01"), { target: { value: "2027-01" } });
-    fireEvent.change(screen.getByPlaceholderText("2026-12"), { target: { value: "2027-12" } });
+    fireEvent.change(screen.getByLabelText("Başlangıç ayı") /* spec 0173 ile: ay seçici, yer tutucu yok */, { target: { value: "2027-01" } });
+    fireEvent.change(screen.getByLabelText("Bitiş ayı"), { target: { value: "2027-12" } });
     fireEvent.click(screen.getByTestId("donem-kaydet"));
     await waitFor(() => expect(kayitlar.some(k => k.vergiDonemleri?.length === 3)).toBe(true));
     expect(kayitlar.at(-1).vergiDonemleri.map(d => d.id)).not.toContain(902);

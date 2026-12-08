@@ -84,7 +84,7 @@ export const FaturaFormModal = ({
           <div style={{ fontSize: 12, fontWeight: 800, color: "var(--n400, #94a3b8)", textTransform: "uppercase", letterSpacing: .6, marginBottom: 14 }}>Fatura Bilgileri</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <Field label="Fatura No"><input value={faturaForm.no} onChange={e => setFaturaForm(p => ({ ...p, no: e.target.value }))} style={inputStyle} placeholder="INV-2024-001" /></Field>
-            <Field label="Tarih"><DateInput value={faturaForm.tarih} onChange={e => setFaturaForm(p => ({ ...p, tarih: e.target.value }))} style={inputStyle} /></Field>
+            <Field label="Tarih"><DateInput value={faturaForm.tarih} onChange={e => setFaturaForm(p => ({ ...p, tarih: e.target.value }))} className="" style={inputStyle} /></Field>
           </div>
           <Field label="Para Birimi">
             <select value={faturaForm.currency} onChange={e => { const cur = e.target.value; setFaturaForm(p => ({ ...p, currency: cur })); fetchFaturaRate(cur); }} style={inputStyle}>

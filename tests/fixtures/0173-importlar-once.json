@@ -1,0 +1,399 @@
+{
+ "src/components/ui.jsx": {
+  "lib": [
+   "../lib/cek",
+   "../lib/constants",
+   "../lib/map/ilceler",
+   "../lib/tutarGirdisi",
+   "../lib/utils"
+  ],
+  "bolum": [
+   "cekler",
+   "customers",
+   "dosyalar",
+   "notes",
+   "parts"
+  ],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/gider/GiderAlanlari.jsx": {
+  "lib": [
+   "../../lib/gider",
+   "../../lib/odemeYontemi",
+   "../../lib/tutarGirdisi",
+   "../../lib/utils"
+  ],
+  "bolum": [],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/karvergi/KarVergi.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/karVergi",
+   "../../lib/permissions",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "appSettings",
+   "customers",
+   "dealers",
+   "digerGelirler",
+   "factory",
+   "gelirTurleri",
+   "giderTurleri",
+   "giderler",
+   "hesapHareketleri",
+   "iadeler",
+   "partSales",
+   "payments",
+   "services",
+   "stock",
+   "tedarikciler",
+   "teklifler",
+   "vergiDonemleri",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "giderAyarlari",
+   "kdvRates",
+   "vergiAyarlari"
+  ],
+  "izin": [
+   "gider_tanim"
+  ]
+ },
+ "src/components/rapor/GiderKasaRaporuDugmesi.jsx": {
+  "lib": [
+   "../../lib/giderRaporu",
+   "../../lib/utils"
+  ],
+  "bolum": [],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/settings/SettingsGider.jsx": {
+  "lib": [
+   "../../lib/gider",
+   "../../lib/giderKapsami",
+   "../../lib/kasa",
+   "../../lib/odemeHatirlatma",
+   "../../lib/stopajDonemi",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "appSettings",
+   "giderler"
+  ],
+  "ayar": [
+   "giderAyarlari"
+  ],
+  "izin": [
+   "gider_tanim"
+  ]
+ },
+ "src/components/settings/SettingsGiderTanimlari.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/gider",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "calisanlar",
+   "customers",
+   "giderTanimlari",
+   "giderTurleri",
+   "giderler",
+   "tedarikciler"
+  ],
+  "ayar": [
+   "giderAyarlari"
+  ],
+  "izin": [
+   "gider_tanim"
+  ]
+ },
+ "src/components/maliyet/HesapAyarlari.jsx": {
+  "lib": [
+   "../../lib/kilitAlanlari",
+   "../../lib/makinaStandartMaliyet"
+  ],
+  "bolum": [
+   "giderTurleri"
+  ],
+  "ayar": [
+   "maliyetAyarlari"
+  ],
+  "izin": [
+   "gider_tanim"
+  ]
+ },
+ "src/components/customers/CustomerDetailModal.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/cek",
+   "../../lib/constants",
+   "../../lib/firmaKimligi",
+   "../../lib/iade",
+   "../../lib/ihracKayitli",
+   "../../lib/kalipSatisi",
+   "../../lib/kalipTamiri",
+   "../../lib/kdvIstisnasi",
+   "../../lib/kilitAlanlari",
+   "../../lib/krediKarti",
+   "../../lib/kurFarki",
+   "../../lib/mailTemplates",
+   "../../lib/makinaDonusu",
+   "../../lib/musteriDurumu",
+   "../../lib/printTemplates",
+   "../../lib/satisTahsilat",
+   "../../lib/satisTevkifat",
+   "../../lib/servisAlarm",
+   "../../lib/servisStok",
+   "../../lib/stokHareketi",
+   "../../lib/utils",
+   "../../lib/yedekParcaSatis",
+   "../../lib/yedekParcaStok",
+   "../../lib/yerelServis"
+  ],
+  "bolum": [
+   "appSettings",
+   "calisanlar",
+   "cekler",
+   "customers",
+   "dealers",
+   "dosyalar",
+   "factory",
+   "gorusmeler",
+   "iadeler",
+   "kalipDefs",
+   "kasaHesaplari",
+   "partSales",
+   "partStock",
+   "partStockLog",
+   "partTypeDefs",
+   "parts",
+   "payments",
+   "services",
+   "stock",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "kdvRates"
+  ],
+  "izin": [
+   "cust_detail_add_machine",
+   "cust_detail_edit",
+   "cust_detail_new_owner",
+   "cust_detail_print",
+   "cust_dosya_add",
+   "cust_gorusme_add",
+   "cust_gorusme_del",
+   "cust_iade",
+   "cust_kalip_add",
+   "cust_payment_add",
+   "cust_service_add",
+   "cust_yedek_parca_add",
+   "cust_yedek_parca_delete",
+   "cust_yedek_parca_edit",
+   "cust_yedek_parca_payment"
+  ]
+ },
+ "src/components/customers/CustomerAddEditForm.jsx": {
+  "lib": [
+   "../../lib/constants",
+   "../../lib/iade",
+   "../../lib/krediKarti",
+   "../../lib/kurFarki",
+   "../../lib/musteriDurumu",
+   "../../lib/satisKaydi",
+   "../../lib/satisTevkifat",
+   "../../lib/stokDurumu",
+   "../../lib/uretimdekiModeller",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "appSettings",
+   "cekler",
+   "dealers",
+   "factory",
+   "iadeler",
+   "kalipDefs",
+   "kasaHesaplari",
+   "partTypeDefs",
+   "parts",
+   "payments",
+   "stock",
+   "uretimPartileri"
+  ],
+  "ayar": [
+   "kdvRates"
+  ],
+  "izin": []
+ },
+ "src/components/settings/SettingsSecurityLog.jsx": {
+  "lib": [
+   "../../lib/surumOzeti"
+  ],
+  "bolum": [],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/settings/SettingsAuditLog.jsx": {
+  "lib": [
+   "../../lib/audit"
+  ],
+  "bolum": [],
+  "ayar": [],
+  "izin": [
+   "gider_tanim",
+   "kasa_hesap",
+   "ortak_cari"
+  ]
+ },
+ "src/components/settings/SettingsKdv.jsx": {
+  "lib": [
+   "../../lib/constants",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "appSettings"
+  ],
+  "ayar": [
+   "kdvRates"
+  ],
+  "izin": []
+ },
+ "src/components/stock/UretimFormu.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/firmaKimligi",
+   "../../lib/kalipTamiri",
+   "../../lib/mailTemplates",
+   "../../lib/musteriDurumu",
+   "../../lib/utils",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "appSettings",
+   "customers",
+   "factory",
+   "kalipDefs",
+   "partSales",
+   "services",
+   "uretimFormlari"
+  ],
+  "ayar": [],
+  "izin": [
+   "stock_uretim_add",
+   "stock_uretim_delete",
+   "stock_uretim_edit",
+   "stock_uretim_mail",
+   "stock_uretim_print"
+  ]
+ },
+ "src/components/Documents.jsx": {
+  "lib": [
+   "../lib/audit",
+   "../lib/constants",
+   "../lib/evrakUretim",
+   "../lib/firmaKimligi",
+   "../lib/mailTemplates",
+   "../lib/parcaBilgi",
+   "../lib/parcaFiyati",
+   "../lib/permissions",
+   "../lib/printTemplates",
+   "../lib/utils"
+  ],
+  "bolum": [
+   "appSettings",
+   "customers",
+   "dealers",
+   "factory",
+   "faturalar",
+   "kalipDefs",
+   "malzemeler",
+   "partSales",
+   "parts",
+   "stock",
+   "teklifler",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "fiyatAyarlari"
+  ],
+  "izin": [
+   "evrak_fatura_add",
+   "evrak_fatura_delete",
+   "evrak_fatura_edit",
+   "evrak_fatura_mail",
+   "evrak_fatura_print",
+   "evrak_proforma_add",
+   "evrak_proforma_convert",
+   "evrak_proforma_delete",
+   "evrak_proforma_edit",
+   "evrak_proforma_mail",
+   "evrak_proforma_print",
+   "evrak_teklif_add",
+   "evrak_teklif_convert",
+   "evrak_teklif_delete",
+   "evrak_teklif_edit",
+   "evrak_teklif_mail",
+   "evrak_teklif_print"
+  ]
+ },
+ "src/components/documents/FaturaFormModal.jsx": {
+  "lib": [
+   "../../lib/constants",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "appSettings",
+   "kalipDefs",
+   "parts"
+  ],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/Finance.jsx": {
+  "lib": [
+   "../lib/aylikRapor",
+   "../lib/constants",
+   "../lib/digerGelir",
+   "../lib/gider",
+   "../lib/giderKdv",
+   "../lib/iade",
+   "../lib/krediKarti",
+   "../lib/permissions",
+   "../lib/printTemplates",
+   "../lib/sahipsiz",
+   "../lib/utils",
+   "../lib/utils",
+   "../lib/utils"
+  ],
+  "bolum": [
+   "customers",
+   "dealers",
+   "digerGelirler",
+   "factory",
+   "gelirTurleri",
+   "giderTurleri",
+   "giderler",
+   "iadeler",
+   "partSales",
+   "payments",
+   "services",
+   "teklifler",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "kdvRates"
+  ],
+  "izin": [
+   "fin_anlasmali_detay",
+   "fin_kart_detay",
+   "fin_rapor"
+  ]
+ }
+}

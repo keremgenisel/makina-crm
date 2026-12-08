@@ -1,0 +1,1064 @@
+{
+ "musteri-detay-0173-gorusme": [
+  {
+   "ad": "#0",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 139,
+   "yukseklik": 35,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "10px",
+    "paddingBottom": "8px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 8px 10px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 13px; background: var(--surface, #ffffff);",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "#1",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 139,
+   "yukseklik": 31,
+   "stil": {
+    "paddingTop": "6px",
+    "paddingRight": "10px",
+    "paddingBottom": "6px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 6px 10px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 13px; background: var(--surface, #ffffff);",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "musteri-formu-0173-odeme-plani": [
+  {
+   "ad": "#0",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 556,
+   "yukseklik": 36.5,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "14px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "input",
+   "satirStil": "",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "#1",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 556,
+   "yukseklik": 36.5,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "14px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "input",
+   "satirStil": "",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "#2",
+   "tur": "date",
+   "disabled": true,
+   "genislik": 139,
+   "yukseklik": 35,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "10px",
+    "paddingBottom": "8px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(241, 245, 249)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 8px 10px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 13px; background: var(--n150, #f1f5f9);",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "0.6"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "#3",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 139,
+   "yukseklik": 35,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "10px",
+    "paddingBottom": "8px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 8px 10px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 13px; background: var(--n100, #f8fafc);",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "ayarlar-guvenlik-gecmisi": [
+  {
+   "ad": "Başlangıç tarihi",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 143,
+   "yukseklik": 35,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "7px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 8px 12px; font-size: 13px; border-radius: 7px; border: 1px solid var(--n200, #e2e8f0); background: var(--n100, #f8fafc); outline: none;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "Bitiş tarihi",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 143,
+   "yukseklik": 35,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "7px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 8px 12px; font-size: 13px; border-radius: 7px; border: 1px solid var(--n200, #e2e8f0); background: var(--n100, #f8fafc); outline: none;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "ayarlar-0068-auditlog": [
+  {
+   "ad": "Başlangıç tarihi",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 143,
+   "yukseklik": 35,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "7px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 8px 12px; font-size: 13px; border-radius: 7px; border: 1px solid var(--n200, #e2e8f0); background: var(--n100, #f8fafc); outline: none;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "Bitiş tarihi",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 143,
+   "yukseklik": 35,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "7px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 8px 12px; font-size: 13px; border-radius: 7px; border: 1px solid var(--n200, #e2e8f0); background: var(--n100, #f8fafc); outline: none;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "ayarlar-kdv-0173": [
+  {
+   "ad": "#0",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 139,
+   "yukseklik": 35,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "10px",
+    "paddingBottom": "8px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 8px 10px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 13px; background: var(--n100, #f8fafc);",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "#1",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 139,
+   "yukseklik": 35,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "10px",
+    "paddingBottom": "8px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 8px 10px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 13px; background: var(--n100, #f8fafc);",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "uretim-formu-0115-tamir": [
+  {
+   "ad": "#0",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 138.5,
+   "yukseklik": 32,
+   "stil": {
+    "paddingTop": "6px",
+    "paddingRight": "10px",
+    "paddingBottom": "6px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1.5px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "7px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "border: 1.5px solid var(--n200, #e2e8f0); border-radius: 7px; padding: 6px 10px; font-size: 13px; font-family: inherit;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": true
+  },
+  {
+   "ad": "#1",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 138.5,
+   "yukseklik": 32,
+   "stil": {
+    "paddingTop": "6px",
+    "paddingRight": "10px",
+    "paddingBottom": "6px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1.5px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "7px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "border: 1.5px solid var(--n200, #e2e8f0); border-radius: 7px; padding: 6px 10px; font-size: 13px; font-family: inherit;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": true
+  }
+ ],
+ "giderler-0170-gelir-form": [
+  {
+   "ad": "Dönem ayı",
+   "tur": "month",
+   "disabled": false,
+   "genislik": 147.5,
+   "yukseklik": 17,
+   "stil": {
+    "paddingTop": "0px",
+    "paddingRight": "0px",
+    "paddingBottom": "0px",
+    "paddingLeft": "1px",
+    "borderTopWidth": "0px",
+    "borderTopColor": "rgb(15, 23, 42)",
+    "borderTopLeftRadius": "0px",
+    "fontSize": "13px",
+    "backgroundColor": "rgba(0, 0, 0, 0)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "border-width: medium; border-style: none; border-color: currentcolor; border-image: none; font-weight: 700; font-size: 13px; background: transparent; color: var(--n900, #0f172a);",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "Gelir tarihi",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 124.828125,
+   "yukseklik": 21.5,
+   "stil": {
+    "paddingTop": "0px",
+    "paddingRight": "0px",
+    "paddingBottom": "0px",
+    "paddingLeft": "1px",
+    "borderTopWidth": "2px",
+    "borderTopColor": "rgb(118, 118, 118)",
+    "borderTopLeftRadius": "0px",
+    "fontSize": "13.3333px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "musteri-detay-0171-iade-form": [
+  {
+   "ad": "İade tarihi",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 124.828125,
+   "yukseklik": 21.5,
+   "stil": {
+    "paddingTop": "0px",
+    "paddingRight": "0px",
+    "paddingBottom": "0px",
+    "paddingLeft": "1px",
+    "borderTopWidth": "2px",
+    "borderTopColor": "rgb(118, 118, 118)",
+    "borderTopLeftRadius": "0px",
+    "fontSize": "13.3333px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "musteri-detay-0171-geri-odeme": [
+  {
+   "ad": "Geri ödeme tarihi",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 124.828125,
+   "yukseklik": 21.5,
+   "stil": {
+    "paddingTop": "0px",
+    "paddingRight": "0px",
+    "paddingBottom": "0px",
+    "paddingLeft": "1px",
+    "borderTopWidth": "2px",
+    "borderTopColor": "rgb(118, 118, 118)",
+    "borderTopLeftRadius": "0px",
+    "fontSize": "13.3333px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "karvergi-0167-yeni": [
+  {
+   "ad": "1. taksit vadesi",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 261.578125,
+   "yukseklik": 36.5,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "14px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "input",
+   "satirStil": "",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "2. taksit vadesi",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 261.578125,
+   "yukseklik": 36.5,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "14px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "input",
+   "satirStil": "",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "ph:2026-01",
+   "tur": "text",
+   "disabled": false,
+   "genislik": 226,
+   "yukseklik": 34.5,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "14px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "input",
+   "satirStil": "",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "ph:2026-12",
+   "tur": "text",
+   "disabled": false,
+   "genislik": 226,
+   "yukseklik": 34.5,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "14px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "input",
+   "satirStil": "",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "rapor-dugmesi-0173": [
+  {
+   "ad": "Rapor ayı",
+   "tur": "month",
+   "disabled": false,
+   "genislik": 150,
+   "yukseklik": 30.5,
+   "stil": {
+    "paddingTop": "5px",
+    "paddingRight": "8px",
+    "paddingBottom": "5px",
+    "paddingLeft": "8px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "14px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "input",
+   "satirStil": "width: 150px; padding: 5px 8px;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "finans-0173-ozel": [
+  {
+   "ad": "#0",
+   "tur": "month",
+   "disabled": false,
+   "genislik": 168.5,
+   "yukseklik": 33,
+   "stil": {
+    "paddingTop": "7px",
+    "paddingRight": "10px",
+    "paddingBottom": "7px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 7px 10px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 13px; background: var(--n100, #f8fafc);",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "#1",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 139,
+   "yukseklik": 33,
+   "stil": {
+    "paddingTop": "7px",
+    "paddingRight": "10px",
+    "paddingBottom": "7px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 7px 10px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 13px;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "#2",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 139,
+   "yukseklik": 33,
+   "stil": {
+    "paddingTop": "7px",
+    "paddingRight": "10px",
+    "paddingBottom": "7px",
+    "paddingLeft": "10px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "13px",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "padding: 7px 10px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 13px;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ],
+ "evrak-musteri": [
+  {
+   "ad": "#0",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 266,
+   "yukseklik": 36.5,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "14px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 14px; font-family: inherit; background: var(--n100, #f8fafc); outline: none;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  },
+  {
+   "ad": "#1",
+   "tur": "date",
+   "disabled": false,
+   "genislik": 565,
+   "yukseklik": 36.5,
+   "stil": {
+    "paddingTop": "8px",
+    "paddingRight": "12px",
+    "paddingBottom": "8px",
+    "paddingLeft": "12px",
+    "borderTopWidth": "1px",
+    "borderTopColor": "rgb(226, 232, 240)",
+    "borderTopLeftRadius": "8px",
+    "fontSize": "14px",
+    "backgroundColor": "rgb(248, 250, 252)",
+    "opacity": "1"
+   },
+   "sinif": "",
+   "satirStil": "width: 100%; box-sizing: border-box; padding: 8px 12px; border: 1px solid var(--n200, #e2e8f0); border-radius: 8px; font-size: 14px; font-family: inherit; background: var(--n100, #f8fafc); outline: none;",
+   "ref": {
+    "yukseklik": 34.5,
+    "stil": {
+     "paddingTop": "8px",
+     "paddingRight": "12px",
+     "paddingBottom": "8px",
+     "paddingLeft": "12px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgb(226, 232, 240)",
+     "borderTopLeftRadius": "8px",
+     "fontSize": "14px",
+     "backgroundColor": "rgb(248, 250, 252)",
+     "opacity": "1"
+    }
+   },
+   "tasma": false
+  }
+ ]
+}

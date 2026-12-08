@@ -782,6 +782,12 @@
         "rapor": "docs/evidence/0153-taban-piksel-raporu.json",
         "ekran": "gider-formu-0153-kilit",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "gider-formu",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
       }
     ],
     "src/components/Giderler.jsx": [
@@ -6238,6 +6244,12 @@
       {
         "rapor": "docs/evidence/0009-piksel-raporu.json",
         "ekran": "ayarlar-kdv"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "ayarlar-kdv-0173",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
       }
     ],
     "src/components/settings/SettingsKKKomisyon.jsx": [
@@ -7240,6 +7252,12 @@
         "rapor": "docs/evidence/0169-piksel-raporu.json",
         "ekran": "musteri-formu-ilk-odeme",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "musteri-formu-0173-odeme-plani",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
       }
     ],
     "src/components/customers/CustomerDetailModal.jsx": [
@@ -7531,6 +7549,24 @@
         "rapor": "docs/evidence/0169-piksel-raporu.json",
         "ekran": "musteri-tahsilat-cek",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "musteri-detay-0173-gorusme",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "musteri-detay-0171-iade-form",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "musteri-detay-0171-geri-odeme",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
       }
     ],
     "src/components/ServiceForm.jsx": [
@@ -10064,6 +10100,12 @@
       {
         "rapor": "docs/evidence/0118-piksel-raporu.json",
         "ekran": "uretim-formu-0115-tamir"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "uretim-formu-0115-tamir",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
       }
     ],
     "src/components/customers/detail/MachineTimeline.jsx": [
@@ -15329,6 +15371,18 @@
         "rapor": "docs/evidence/0167-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-yeni",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "karvergi-0167-yeni",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "karvergi-0167",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
       }
     ],
     "src/components/karvergi/KarZararTablosu.jsx": [
@@ -15519,6 +15573,12 @@
       {
         "rapor": "docs/evidence/0170-taban-piksel-raporu.json",
         "ekran": "giderler-0170-gelir-form"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "giderler-0170-gelir-form",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
       }
     ],
     "src/components/settings/GelirTurManager.jsx": [
@@ -15547,6 +15607,12 @@
       {
         "rapor": "docs/evidence/0171-taban-piksel-raporu.json",
         "ekran": "musteri-detay-0171-iade"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "musteri-detay-0171-iade-form",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
       }
     ],
     "src/components/customers/detail/IadeSilPenceresi.jsx": [
@@ -15559,6 +15625,12 @@
       {
         "rapor": "docs/evidence/0171-taban-piksel-raporu.json",
         "ekran": "musteri-detay-0171-geri-odeme"
+      },
+      {
+        "rapor": "docs/evidence/0173-piksel-raporu.json",
+        "ekran": "musteri-detay-0171-geri-odeme",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0173 R1–R14"
       }
     ]
   }

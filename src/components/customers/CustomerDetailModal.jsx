@@ -1145,14 +1145,13 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
                       <Select value={gorusmeForm.tur} onChange={e => setGorusmeForm(p => ({ ...p, tur: e.target.value }))}>
                         {["Gelen Arama", "Giden Arama", "Ziyaret", "E-posta", "Diğer"].map(t => <option key={t} value={t}>{t}</option>)}
                       </Select>
-                      <DateInput value={gorusmeForm.tarih} onChange={e => setGorusmeForm(p => ({ ...p, tarih: e.target.value }))}
-                        style={{ padding: "8px 10px", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, fontSize: 13, background: "var(--surface, #ffffff)" }} />
+                      {/* Spec 0173 R1, R1/2 (Karar 35): biçim bileşenden, genişlik saran kaptan (spec öncesi ölçülen genişlik). */}
+                      <div style={{ width: 139 }}><DateInput aria-label="Görüşme tarihi" value={gorusmeForm.tarih} onChange={e => setGorusmeForm(p => ({ ...p, tarih: e.target.value }))} /></div>
                     </div>
                     <Input value={gorusmeForm.not} onChange={e => setGorusmeForm(p => ({ ...p, not: e.target.value }))} placeholder="Görüşme notu (ne konuşuldu, ne bekleniyor)" />
                     <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 8, flexWrap: "wrap" }}>
                       <span style={{ fontSize: 12, color: "var(--n500, #64748b)" }}>Takip tarihi (opsiyonel):</span>
-                      <DateInput value={gorusmeForm.takipTarihi} onChange={e => setGorusmeForm(p => ({ ...p, takipTarihi: e.target.value }))}
-                        style={{ padding: "6px 10px", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, fontSize: 13, background: "var(--surface, #ffffff)" }} />
+                      <div style={{ width: 139 }}><DateInput aria-label="Takip tarihi" value={gorusmeForm.takipTarihi} onChange={e => setGorusmeForm(p => ({ ...p, takipTarihi: e.target.value }))} /></div>
                       <div style={{ marginLeft: "auto", display: "flex", gap: 6 }}>
                         <Btn small variant="ghost" onClick={() => setGorusmeForm(null)}>Vazgeç</Btn>
                         <Btn small onClick={saveGorusme}>Kaydet</Btn>
