@@ -6011,22 +6011,16 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "ayarlar-company-0166-dolu",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "ayarlar-company-0166-dolu"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "ayarlar-company-0166-form",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "ayarlar-company-0166-form"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "ayarlar-company-0166-sil",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "ayarlar-company-0166-sil"
       }
     ],
     "src/components/settings/SettingsDanger.jsx": [
@@ -6953,16 +6947,12 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "analiz-0172-yogunluk",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "analiz-0172-yogunluk"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "analiz-0172-yogunluk-tumu",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "analiz-0172-yogunluk-tumu"
       }
     ],
     "src/components/customers/CustomerAddEditForm.jsx": [
@@ -15390,22 +15380,16 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "karvergi-0167",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "karvergi-0167"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "karvergi-0167-kurum",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "karvergi-0167-kurum"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "karvergi-0167-oransiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "karvergi-0167-oransiz"
       }
     ],
     "src/components/settings/SettingsVergi.jsx": [
@@ -15425,10 +15409,8 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "ayarlar-vergi-form",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "ayarlar-vergi-form"
       }
     ],
     "src/components/kasa/OrtakCarileri.jsx": [
@@ -15549,16 +15531,12 @@
         "ekran": "ayarlar-gelirtur-0170-bos"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "ayarlar-gelirtur-0170",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "ayarlar-gelirtur-0170"
       },
       {
-        "rapor": "docs/evidence/0172-piksel-raporu.json",
-        "ekran": "ayarlar-gelirtur-0170-bos",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0172 R1–R18"
+        "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
+        "ekran": "ayarlar-gelirtur-0170-bos"
       }
     ],
     "src/components/customers/detail/IadeBolumu.jsx": [

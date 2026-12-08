@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0172-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `974d6817`; plan `specs/done/0172-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-08 plan turu, Karar 35–40; uygulamada Karar 41) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -235,7 +235,7 @@ Bütün ölçümler `f306a31d` üzerinde yapıldı.
 
 ### Plan turunda verilen kararlar (2026-12-08)
 
-Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/0172-uygulama-plani.md`). Ölçümler `f306a31d` üzerinde.
+Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/done/0172-uygulama-plani.md`). Ölçümler `f306a31d` üzerinde.
 
 35. **`Field` isteğe bağlı `style` alır** (R8/2, R9, R10; `ui.jsx`) — prop verilmeyen her form birebir aynıdır; iki ızgarada `display: grid`, `gridTemplateRows: subgrid`, `gridRow: span 3` verilir ve etiket, kutu, hata metni ızgaranın üç satırını paylaşır. *neden:* satır paylaşımı için üç öğenin ızgaranın doğrudan çocuğu olması gerekir, bugün tek kapta; `Field`'i bırakıp elle etiket yazmak 0015'in form birliğini bozar.
 36. **AC-29'un kapsamı altı ekran, iki bilinen fark ayıklanarak** (AC-29 yorumu) — Gelir Türleri, Vergi Ayarları, Analiz ve Anasayfa birebir; Firma Kimliği iki düğme metni ("Düzenle", "Sil") ayıklanarak birebir; Kâr ve Vergi öneri bloğu ayrı karşılaştırılıp gerisi birebir. *neden:* metni kaldırılan düğme ve yeri değişen öneri metnin içeriğini bilerek değiştirir; kriterin amacı kazara değişikliği yakalamaktır.

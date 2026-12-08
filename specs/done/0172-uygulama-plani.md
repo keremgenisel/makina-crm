@@ -1,6 +1,6 @@
 # 0172 Uygulama Planı: Yerleşim ve düğme tutarlılığı
 
-Spec: `specs/0172-yerlesim-ve-dugme-tutarliligi.md` (revizyon 3). Takım Yöneticisi 2026-12-08'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 35–40. Taban: `f306a31d`.
+Spec: `specs/done/0172-yerlesim-ve-dugme-tutarliligi.md` (revizyon 3). Takım Yöneticisi 2026-12-08'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 35–40. Taban: `f306a31d`.
 
 ## 1. Dosyalar
 

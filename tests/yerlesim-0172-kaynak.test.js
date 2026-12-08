@@ -83,7 +83,7 @@ describe("Spec 0172 simge düğmeler (C2)", () => {
 describe("Spec 0172 kanıt eşlemesi", () => {
   it("Triyaj: 0172 kayıtları eklendi, eski taban bağları duruyor, dokunulan dosyalarda tekrar eden kayıt yok", () => {
     const d = JSON.parse(oku("docs/evidence/kanit-eslemesi.json")).dosyalar;
-    const R = "docs/evidence/0172-piksel-raporu.json";
+    const R = "docs/evidence/0172-taban-piksel-raporu.json"; // kapanışta 0172 kayıtları taban raporuna bağlandı ve `ayni`ye çevrildi (AC-11c)
     const BEKLENEN = {
       "src/components/settings/SettingsCompany.jsx": ["0009", "0166-taban"], "src/components/settings/GelirTurManager.jsx": ["0170-taban"],
       "src/components/settings/SettingsVergi.jsx": ["0167-taban"], "src/components/karvergi/VergiBlogu.jsx": ["0167-taban"], "src/components/Analiz.jsx": [],
@@ -94,7 +94,7 @@ describe("Spec 0172 kanıt eşlemesi", () => {
       expect(new Set(ciftler).size, `${f}: tekrar eden kayıt`).toBe(ciftler.length);
       const yeni = L.filter(e => e.rapor === R);
       expect(yeni.length, f).toBeGreaterThan(0);
-      for (const e of yeni) { expect(e.beklenen).toBe("degisti"); expect(e.onay).toMatch(/^Takım Yöneticisi · 2026-12-08 · spec 0172 /); }
+      for (const e of yeni) { expect(e.beklenen).toBeUndefined(); expect(e.onay).toBeUndefined(); }
       for (const onek of eskiler) expect(L.some(e => e.rapor === `docs/evidence/${onek}-piksel-raporu.json`), `${f}: ${onek} bağı`).toBe(true);
       // Eski ekranın kaydı silinip 0172'ye çevrilmedi: 0172 kaydı olan her eski ekranın başka rapora bağlı kaydı da duruyor.
       for (const e of yeni.filter(x => !x.ekran.includes("0172"))) expect(L.some(x => x.ekran === e.ekran && x.rapor !== R), `${f}: ${e.ekran}`).toBe(true);
