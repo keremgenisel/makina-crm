@@ -1,0 +1,128 @@
+{
+ "src/components/settings/SettingsCompany.jsx": {
+  "lib": [
+   "../../lib/constants",
+   "../../lib/firmaKimligi",
+   "../../lib/gecerlilik",
+   "../../lib/map/ilceler"
+  ],
+  "bolum": [
+   "appSettings",
+   "factory"
+  ],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/settings/GelirTurManager.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/digerGelir",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "digerGelirler",
+   "gelirTurleri"
+  ],
+  "ayar": [],
+  "izin": [
+   "gider_tanim"
+  ]
+ },
+ "src/components/settings/SettingsVergi.jsx": {
+  "lib": [
+   "../../lib/gecerlilik",
+   "../../lib/karVergi"
+  ],
+  "bolum": [
+   "appSettings"
+  ],
+  "ayar": [
+   "vergiAyarlari"
+  ],
+  "izin": []
+ },
+ "src/components/karvergi/VergiBlogu.jsx": {
+  "lib": [
+   "../../lib/firmaKimligi",
+   "../../lib/karVergi",
+   "../../lib/utils"
+  ],
+  "bolum": [],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/Analiz.jsx": {
+  "lib": [
+   "../lib/analiz",
+   "../lib/parcaBilgi",
+   "../lib/utils"
+  ],
+  "bolum": [
+   "appSettings",
+   "customers",
+   "dealers",
+   "partSales",
+   "parts",
+   "services",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "analizGizliModeller"
+  ],
+  "izin": []
+ },
+ "src/components/Dashboard.jsx": {
+  "lib": [
+   "../lib/audit",
+   "../lib/dashboardStats",
+   "../lib/doviz",
+   "../lib/evrakUretim",
+   "../lib/formOdemesi",
+   "../lib/gider",
+   "../lib/giderKapsami",
+   "../lib/krediKarti",
+   "../lib/musteriDurumu",
+   "../lib/odemeHatirlatma",
+   "../lib/permissions",
+   "../lib/stokDurumu",
+   "../lib/stopajDonemi",
+   "../lib/temettuHatirlatma",
+   "../lib/utils",
+   "../lib/vergiHatirlatma"
+  ],
+  "bolum": [
+   "cekler",
+   "customers",
+   "dealers",
+   "factory",
+   "giderTurleri",
+   "giderler",
+   "gorusmeler",
+   "hesapHareketleri",
+   "iadeler",
+   "kasaHesaplari",
+   "ortaklar",
+   "partSales",
+   "parts",
+   "payments",
+   "services",
+   "stock",
+   "tedarikciler",
+   "teklifler",
+   "uretimFormlari",
+   "uretimPartileri",
+   "vergiDonemleri",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "giderAyarlari",
+   "kdvRates"
+  ],
+  "izin": [
+   "cust_gorusme_add",
+   "evrak_teklif_convert",
+   "evrak_teklif_edit",
+   "gider_odeme"
+  ]
+ }
+}

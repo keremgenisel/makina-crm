@@ -14,6 +14,8 @@ const formOf = (t) => ({ haricFrom: t.from, from: t.from, sahis: [...t.sahis.map
 const yuzde = (v) => (v == null || v === "" ? "—" : `%${String(v).replace(".", ",")}`);
 const sayiMetni = (v) => (v == null ? "üstü" : new Intl.NumberFormat("tr-TR").format(v));
 
+// Spec 0172 R8/2, R10: eşit sütunlu ızgarada alanın üç öğesi (etiket, kutu, hata) ızgaranın satırlarını paylaşır.
+const SATIR_PAYLASIMI = { display: "grid", gridTemplateRows: "subgrid", gridRow: "span 3" };
 export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
   const tablolar = vergiTablolari(appSettings?.vergiAyarlari);
   const [form, setForm] = useState(null);
@@ -78,9 +80,11 @@ export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
           <HataMetni>{hata?.sahis}</HataMetni>
           <Btn small variant="ghost" onClick={() => setForm(p => ({ ...p, sahis: [...p.sahis, { ustSinir: "", oran: "" }] }))}><Icon name="plus" size={13} /> Dilim Ekle</Btn>
           <div style={{ fontSize: 12, fontWeight: 700, color: "var(--n500, #64748b)", margin: "12px 0 6px" }}>KURUM (Limited ve Anonim şirket)</div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
+          {/* Spec 0172 R8, R8/2: satır paylaşımı (subgrid); etiket, kutu ve hata metni ızgaranın üç satırını paylaşır, uzun etiket ya da
+              tek alandaki hata kutuyu kaydırmaz. Satır aralığı sıfır: etiket ile kutu arası Field'in kendi boşluğu kalır. */}
+          <div data-testid="kurum-oranlari" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", columnGap: 10, rowGap: 0 }}>
             {KURUM_ALANLARI.map(a => (
-              <Field key={a.id} label={`${a.ad} (%)`}>
+              <Field key={a.id} label={`${a.ad} (%)`} style={SATIR_PAYLASIMI}>
                 <Input value={form.kurum[a.id]} onChange={e => setForm(p => ({ ...p, kurum: { ...p.kurum, [a.id]: e.target.value } }))} />
                 <HataMetni>{hata?.[`kurum.${a.id}`]}</HataMetni>
               </Field>

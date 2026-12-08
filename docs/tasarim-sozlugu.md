@@ -141,7 +141,7 @@ Spec 0016 ile:
 - Form içindeki bölümler: kartla çevrelenmez, başlık `BolumBasligi` ile (spec 0015 R4).
 - Tablo satırı ya da liste öğesi.
 
-**Örnek:** `src/components/settings/SettingsCompany.jsx:215` (ayar, katlanabilir)
+**Örnek:** `src/components/settings/SettingsCompany.jsx:221` (ayar, katlanabilir)
 **Örnek:** `src/components/settings/SettingsKKKomisyon.jsx:54` (ayar, geniş)
 **Örnek:** `src/components/Documents.jsx:1134` (kart, etiket başlık)
 **Örnek:** `src/components/gider/DonemRaporu.jsx:44` (kart, başlık + alt satır)
@@ -296,6 +296,51 @@ Form pencereleri düğmelerini `Modal`'ın `footer` yuvasına verir. **Düğmele
 - Tek düğmeli pencerede kabın boşluğu görünmez.
 
 **Örnek:** `src/components/GiderForm.jsx:149` (sarmalayıcısız iki düğme)
+
+## Satır içi işlem düğmesi (spec 0172)
+
+Tablo satırındaki "düzenle" ve "sil" gibi işlem düğmeleri **yalnız simgedir**: `Btn small`, simge boyutu **12**, düzenleme
+`ghost`, silme `danger`. Metin taşımazlar; iki ayrı ad taşırlar: `title` kısa fare ipucusudur ("Düzenle", "Sil"),
+`aria-label` ekran okuyucunun adıdır ve satırı tanıtır ("01.06.2026 kimlik satırını düzenle"). İkisi aynı metne indirilmez.
+
+- Düğmeler arasında **6 piksel** boşluk vardır ve bir sarmalayıcıdan gelir: `{ display: "inline-flex", gap: 6 }`. Boşluk
+  karakteri ya da sol kenar boşluğu kullanılmaz (punto değişince kayar). Düzenleme kipindeki metinli düğme çiftleri de aynı
+  sarmalayıcıyı kullanır.
+- İşlem sütunu metin kalkınca daralmasın diye başlık hücresine sabit genişlik verilir (iki simge düğme için 90 piksel).
+- Müşteri detayının zaman çizelgesindeki `SoftBtn` / `DangerBtn` ailesi oraya özgüdür; tablolarda kullanılmaz.
+
+**Örnek:** `src/components/settings/SettingsCompany.jsx:85` (kimlik satırı, `title=` ve `aria-label`)
+
+## Izgarada alan hizalama (spec 0172)
+
+Alanları eşit sütunlu ızgaraya (`repeat(4, 1fr)`) koyan formda giriş kutularının üst kenarı aynı hizada olmalıdır; etiket
+iki satıra sarsa da, alanlardan birinin altında hata metni çıksa da. Mekanizma **satır paylaşımıdır**: her `Field`
+`style={{ display: "grid", gridTemplateRows: "subgrid", gridRow: "span 3" }}` alır, etiket, kutu ve hata metni ızgaranın
+üç satırını paylaşır; ızgaranın satır aralığı sıfırdır (`columnGap` verilir, `rowGap: 0`), etiketle kutu arasındaki
+boşluk `Field`'in kendisinden gelir.
+
+- Alt kenardan hizalama (`alignItems: "end"`) yetmez: koşullu hata metni kutunun altına bir satır ekler ve o alanın kutusu
+  ötekilerden yukarı kayar. Hücreye fazladan öğe (öneri satırı gibi) konmaz, ızgaranın kendi satırına taşınır.
+- Etiket kısaltılmaz, sabit yükseklik verilmez, satır sonu zorlanmaz.
+- `Field` alt kenarda **14 piksel** boşluk taşır. Etiketsiz bir hücre (ızgaradaki "Ekle" düğmesi gibi) komşu kutularla aynı alt
+  kenarda durması için aynı alt boşluğu taşıyan bir sarmalayıcıya alınır (`marginBottom: 14`).
+
+**Örnek:** `src/components/settings/SettingsVergi.jsx:18` (kurum oranları, `subgrid`)
+
+## Metin kırpma zinciri (spec 0172)
+
+Dar bir yerde uzun metni (firma adı, model adı) üç noktayla kırpmak için kırpan öğe `overflow: hidden`,
+`textOverflow: "ellipsis"` ve `whiteSpace: "nowrap"` taşır **ve küçülebilir olmalıdır**: öğe bir flex ya da ızgara kalemiyse
+daralma iznini **kendisi** taşır (`minWidth: 0`); üstündeki her flex kabı da küçülebilir olur. Blok kutuya verilen daralma
+izni hiçbir şey yapmaz. Kap bir ızgara kalemiyse (`1fr` sütunu gibi) o da `minWidth: 0` alır; `1fr`'in en küçük genişliği
+içeriği kadardır ve kırpılmayan metin sütunu genişletir.
+
+- Kırpılan metnin tamamı ipucunda okunur: `title` kırpılan öğenin kendisine verilir, satırın kendi ipucusu varsa korunur.
+  İpucu her zaman yazılır (kırpıldığında yalnız yazmak çizim sırasında ölçüm gerektirir).
+- Ad ile alt satır aynı öğede durmaz; alt satır kırpılmaz ve sarar.
+- Taşma kırpmayla çözülür, sütun büyütülerek değil. Sabit karakter sınırı kullanılmaz.
+
+**Örnek:** `src/components/Dashboard.jsx:451` (Son Satışlar firma adı, `minWidth: 0`)
 
 ## Pencere boyutu (spec 0050)
 

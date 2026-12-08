@@ -413,8 +413,9 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
       {hatirlatma && <div style={{ marginBottom: 20 }}><OdemeHatirlatmaKarti sonuc={hatirlatma} kapsam={kapsamHatirlatma} vergi={vergiHatirlatma} temettu={temettuHatirlatma} onClick={() => setShowHatirlatma(true)} /></div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
-        {/* Son Satışlar */}
-        <div style={{ background: "var(--surface, #ffffff)", borderRadius: 12, padding: 22, boxShadow: "0 1px 4px rgba(0,0,0,.08)" }}>
+        {/* Son Satışlar. Spec 0172 Karar 41: kart bir ızgara kalemi ve `1fr`'in en küçük genişliği içeriği kadar; daralma izni
+            olmadan kırpılmayan ad kartı (ve sütunu) genişletirdi. Zincirin halkası (C4). */}
+        <div style={{ background: "var(--surface, #ffffff)", borderRadius: 12, padding: 22, boxShadow: "0 1px 4px rgba(0,0,0,.08)", minWidth: 0 }}>
           <div style={{ marginBottom: 14 }}>
             <div style={{ fontWeight: 700, color: "var(--n900, #0f172a)" }}>Son Satışlar</div>
             <div style={{ fontSize: 10.5, color: "var(--n400, #94a3b8)", marginTop: 3 }}>Makina, Extra Kalıp ve Yedek Parça satışlarını gösterir.</div>
@@ -446,7 +447,8 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
                       border: `1px solid ${r.tip === "makina" ? "var(--ambBr, #fde68a)" : r.tip === "yedek" ? "var(--grnBr, #bbf7d0)" : "var(--bluBr, #bfdbfe)"}` }}>
                       {r.tip === "makina" ? "Makina" : r.tip === "yedek" ? "Yedek Parça" : "Extra Kalıp"}
                     </span>
-                    <span style={{ fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.ad}</span>
+                    {/* Spec 0172 R16, R17: kırpan öğenin kendisi küçülebilir (flex kalemi; daralma izni burada), tam ad ipucunda. */}
+                    <span data-testid="son-satis-ad" title={r.ad} style={{ fontSize: 13, fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.ad}</span>
                   </div>
                   <div style={{ fontSize: 12, color: "var(--n500, #64748b)", marginTop: 2 }}>{r.detay}</div>
                 </div>
@@ -461,7 +463,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
         </div>
 
         {/* Son Servisler */}
-        <div style={{ background: "var(--surface, #ffffff)", borderRadius: 12, padding: 22, boxShadow: "0 1px 4px rgba(0,0,0,.08)" }}>
+        <div style={{ background: "var(--surface, #ffffff)", borderRadius: 12, padding: 22, boxShadow: "0 1px 4px rgba(0,0,0,.08)", minWidth: 0 }}>
           <div style={{ marginBottom: 14 }}>
             <div style={{ fontWeight: 700, color: "var(--n900, #0f172a)" }}>Son Servis Talepleri</div>
             <div style={{ fontSize: 10.5, color: "var(--n400, #94a3b8)", marginTop: 3 }}>Rozet servisi kimin yaptığını gösterir; parça ikonu (🔧) o serviste bizden yedek parça satıldığını belirtir.</div>
@@ -494,7 +496,8 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
                         {parcaSatildi && <Icon name="parts" size={10} />} {ypStil.et}
                       </span>
                     )}
-                    <span style={{ fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cust?.name || "—"}</span>
+                    {/* Spec 0172 R16/2: Son Satışlar'la aynı düzeltme (aynı kod, aynı eksik izin). */}
+                    <span data-testid="son-servis-ad" title={cust?.name || "—"} style={{ fontSize: 13, fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cust?.name || "—"}</span>
                   </div>
                   <div style={{ fontSize: 12, color: "var(--n500, #64748b)" }}>{cust?.model ? `${cust.model} · ` : ""}{sv.type}</div>
                 </div>

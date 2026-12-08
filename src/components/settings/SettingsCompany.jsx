@@ -31,6 +31,9 @@ const migrateBankalar = (factory) => {
 };
 
 // ── Spec 0166: tarihli firma kimliği (R6–R10/3). Liste Firma Bilgileri'nin "Kaydet"inden bağımsız, anında yazılır (Karar 38). ──
+// Spec 0172 R4/2, R7: işlem sütunu sabit genişlik (iki simge düğme), düğmeler arası 6 px (gap; boşluk karakteri ya da kenar boşluğu değil).
+const ISLEM_SUTUNU = 90;
+const ISLEM_DUGMELERI = { display: "inline-flex", gap: 6 };
 export const FirmaKimligiBolumu = ({ factory, setFactory, flash }) => {
   const bugun = useBugun();
   const [duzen, setDuzen] = useState(null); // null | { haricFrom, from, unvan, tur }
@@ -68,7 +71,7 @@ export const FirmaKimligiBolumu = ({ factory, setFactory, flash }) => {
         : <div data-testid="kimlik-yok"><Ipucu>{KIMLIK_YOK_IBARESI}</Ipucu></div>}
       {dolu && (
         <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 10 }} data-testid="kimlik-listesi">
-          <thead><tr><th style={th}>Başlangıç</th><th style={th}>Unvan</th><th style={th}>Şirket türü</th><th style={th} /></tr></thead>
+          <thead><tr><th style={th}>Başlangıç</th><th style={th}>Unvan</th><th style={th}>Şirket türü</th><th style={{ ...th, width: ISLEM_SUTUNU }} /></tr></thead>
           <tbody>
             {liste.map(s => (
               <tr key={s.from} data-testid="kimlik-satiri">
@@ -76,10 +79,13 @@ export const FirmaKimligiBolumu = ({ factory, setFactory, flash }) => {
                 <td style={td}>{s.unvan}{yururlugeGirmediMi(s, bugun) && (
                   <span data-testid="yururluge-girmedi" style={{ marginLeft: 8, fontSize: 11.5, color: "var(--n400, #94a3b8)" }}>{YURURLUGE_GIRMEDI}</span>)}</td>
                 <td style={td}>{sirketTuruAdi(s.tur) || KIMLIK_TUR_YOK}</td>
+                {/* Spec 0172 R1–R7: satır içi işlem düğmeleri simge (12), `title` kısa, erişilebilir ad uzun; silme danger; aralık 6 px gap. */}
                 <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
-                  <Btn small variant="ghost" aria-label={`${gunMetni(s.from)} kimlik satırını düzenle`}
-                    onClick={() => ac({ haricFrom: s.from, from: s.from, unvan: s.unvan, tur: s.tur })}><Icon name="edit" size={13} /> Düzenle</Btn>
-                  <Btn small variant="ghost" aria-label={`${gunMetni(s.from)} kimlik satırını sil`} onClick={() => setSilinecek(s)}><Icon name="trash" size={13} /> Sil</Btn>
+                  <span data-testid="kimlik-islemleri" style={ISLEM_DUGMELERI}>
+                    <Btn small variant="ghost" title="Düzenle" aria-label={`${gunMetni(s.from)} kimlik satırını düzenle`}
+                      onClick={() => ac({ haricFrom: s.from, from: s.from, unvan: s.unvan, tur: s.tur })}><Icon name="edit" size={12} /></Btn>
+                    <Btn small variant="danger" title="Sil" aria-label={`${gunMetni(s.from)} kimlik satırını sil`} onClick={() => setSilinecek(s)}><Icon name="trash" size={12} /></Btn>
+                  </span>
                 </td>
               </tr>
             ))}

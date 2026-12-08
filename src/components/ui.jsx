@@ -64,7 +64,8 @@ export const Icon = ({ name, size = 16 }) => {
 // Field'lar (PickOrType, PaymentRowsEditor, özel dropdown'lar) bu eşleşmeye girmez, etiketsiz kalır —
 // önceki davranışla aynı, yeni bir regresyon yok.
 const LABELABLE_TYPES = new Set(["input", "select", "textarea"]);
-export const Field = ({ label, children }) => {
+// Spec 0172 Karar 35: isteğe bağlı `style` dış kaba eklenir (ızgarada satır paylaşımı için); verilmezse kap bugünküyle birebir aynı.
+export const Field = ({ label, children, style }) => {
   const autoId = useId();
   const kids = Children.toArray(children);
   const [first, ...rest] = kids;
@@ -72,7 +73,7 @@ export const Field = ({ label, children }) => {
   const isNativeField = isValidElement(first) && typeof first.type === "string" && LABELABLE_TYPES.has(first.type);
   const canLabel = (isSimpleComponent || isNativeField) && !first.props.id;
   return (
-    <div style={{ marginBottom: 14 }}>
+    <div style={style ? { marginBottom: 14, ...style } : { marginBottom: 14 }}>
       <label htmlFor={canLabel ? autoId : undefined} style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--n600, #475569)", marginBottom: 5 }}>{label}</label>
       {canLabel ? cloneElement(first, { id: autoId }) : first}
       {rest}

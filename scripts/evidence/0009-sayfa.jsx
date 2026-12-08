@@ -49,6 +49,7 @@ import * as V157 from "../../tests/fixtures/0157-veri.js";
 import * as V159 from "../../tests/fixtures/0159-veri.js";
 import * as V150 from "../../tests/fixtures/0150-veri.js";
 import * as V148 from "../../tests/fixtures/0148-veri.js";
+import * as V172 from "../../tests/fixtures/0172-veri.js";
 import * as V156 from "../../tests/fixtures/0156-veri.js";
 import * as V155 from "../../tests/fixtures/0155-ekran.js";
 import * as V154 from "../../tests/fixtures/0154-veri.js";
@@ -1382,7 +1383,7 @@ const EKRANLAR = {
   // Spec 0166: tarihli firma kimliği. Sabit saat 2026-09-23: 01.01.2027 satırı "yürürlüğe girmedi".
   "ayarlar-company-0166-dolu": [ayarlar("company", { factory: F166 }), []],
   "ayarlar-company-0166-form": [ayarlar("company", { factory: { ...F166, kimlikGecmisi: [F166.kimlikGecmisi[1]] } }), ["dugme:Mevcut unvanı ilk kimlik satırı olarak ekle"]],
-  "ayarlar-company-0166-sil": [ayarlar("company", { factory: F166 }), ["dugme:Sil"]],
+  "ayarlar-company-0166-sil": [ayarlar("company", { factory: F166 }), ["baslik:Sil"]], // spec 0172 ile: düğme yalnız simge, title "Sil"
   "bayiler-0166-fabrika": [<SimpleDealers dealers={BAYI_LISTE} setDealers={bos} factory={F166} setFactory={bos} partSales={[]} services={[]} customers={[]} showToast={bos} />, ["satir-son-dugme:1"]],
   // Spec 0016 (DoD + plan G7).
   "musteriler-bos-arama": [<Customers customers={MUSTERI_LISTE} setCustomers={bos} partSales={[]} services={[]} payments={[]} />, ["doldur:Müşteri ara...=zzz"]],
@@ -1988,6 +1989,10 @@ const EKRANLAR = {
   "musteri-detay-0171-iade": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["kaydir:Satıştan İade"]],
   "musteri-detay-0171-iade-sil": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["dugme:İadeyi sil"]],
   "musteri-detay-0171-geri-odeme": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["dugme:Geri ödeme ekle"]],
+  // Spec 0172: uzun firma adlı Anasayfa, uzun model adlı Analiz yoğunluk kutusu ve onun "Tümünü göster" penceresi.
+  "anasayfa-0172-uzun-ad": [<Dashboard customers={V172.ANASAYFA_MUSTERI} services={V172.ANASAYFA_SERVIS} dealers={[]} payments={[]} rates={{ usd: 41.25, eur: 48.1 }} factory={{ name: "Altuntaş Makina" }} />, []],
+  "analiz-0172-yogunluk": [<Analiz customers={V172.ANALIZ_MUSTERI} services={V172.ANALIZ_SERVIS} parts={[]} dealers={[]} appSettings={{}} />, ["kaydir:Model Servis Yoğunluğu"]],
+  "analiz-0172-yogunluk-tumu": [<Analiz customers={V172.ANALIZ_MUSTERI} services={V172.ANALIZ_SERVIS} parts={[]} dealers={[]} appSettings={{}} />, ["dugme:Tümünü göster (8) ↗"]],
   // Spec 0170: Giderler › Diğer Gelirler, form, boş durumlar, Gelir Türleri paneli, Finans kartı, Kâr ve Vergi satırları.
   "giderler-0170-gelir": [<Gelir0170 />, []],
   "giderler-0170-gelir-form": [<Gelir0170 />, ["dugme:Yeni Gelir"]],

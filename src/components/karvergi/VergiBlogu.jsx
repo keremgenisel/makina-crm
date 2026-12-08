@@ -12,13 +12,19 @@ const satir = (ad, deger, testId) => (
     <span style={{ color: "var(--n600, #475569)" }}>{ad}</span><b style={{ fontVariantNumeric: "tabular-nums" }}>{deger}</b>
   </div>
 );
-const Alan = ({ ad, deger, onChange, disabled, testId, placeholder }) => (
-  <Field label={ad}>
+// Spec 0172 triyaj: `ek` verilirse hata metniyle birlikte alanın üçüncü öğesindeki tek sarmalayıcıda durur (satır paylaşımında
+// üçüncü satır); KKEG önerisi böylece kendi kutusunun altında kalır, öteki sütundaki hata onu aşağı itmez.
+const Alan = ({ ad, deger, onChange, disabled, testId, placeholder, style, ek }) => (
+  <Field label={ad} style={style}>
     <Input aria-label={ad} value={deger ?? ""} disabled={disabled} placeholder={placeholder} onChange={e => onChange(e.target.value)} data-testid={testId} />
-    {tutarGecersizMi(deger) && <HataMetni>Tutar sayı olmalı.</HataMetni>}
+    {ek
+      ? <div data-testid="alan-alti">{tutarGecersizMi(deger) && <HataMetni>Tutar sayı olmalı.</HataMetni>}{ek}</div>
+      : tutarGecersizMi(deger) && <HataMetni>Tutar sayı olmalı.</HataMetni>}
   </Field>
 );
 
+// Spec 0172 R8/2, R10: eşit sütunlu ızgarada alanın üç öğesi (etiket, kutu, hata) ızgaranın satırlarını paylaşır.
+const SATIR_PAYLASIMI = { display: "grid", gridTemplateRows: "subgrid", gridRow: "span 3" };
 export const VergiBlogu = ({ donem, hesap: h, duzenlenebilir, isaretlenebilir, girdiYaz, vergiTaksitIsaretle }) => {
   const g = donem?.girdiler || {};
   const kap = h.donmus ? h.kapanis : null;
@@ -37,16 +43,17 @@ export const VergiBlogu = ({ donem, hesap: h, duzenlenebilir, isaretlenebilir, g
     <KartBolum title="Vergi Hesabı ve Ödeme Planı" testId="vergi-blogu">
       {!kap && (
         <>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
+          {/* Spec 0172 R9, R9/2: satır paylaşımı (subgrid); dört alan ızgaranın üç satırını paylaşır (etiket, kutu, kutunun altı). KKEG
+              önerisi KKEG alanının üçüncü öğesinde hata metniyle aynı sarmalayıcıda (triyaj: ızgaranın ayrı satırında öteki sütunun hatası
+              onu kutusundan uzaklaştırıyordu). Uzun etiket ya da hata metni kutuyu kaydırmaz. */}
+          <div data-testid="mali-duzeltmeler" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", columnGap: 10, rowGap: 0 }}>
             {MALI_ALANLAR.map(a => (
-              <div key={a.id}>
-                <Alan ad={a.ad} deger={g.mali?.[a.id]} disabled={!duzenlenebilir || matrahElle} onChange={v => maliYaz(a.id, v)} />
-                {a.id === "kkeg" && (
-                  <div data-testid="kkeg-onerisi" style={{ fontSize: 11.5, color: "var(--n500, #64748b)", marginTop: -8 }}>
+              <Alan key={a.id} ad={a.ad} deger={g.mali?.[a.id]} disabled={!duzenlenebilir || matrahElle} onChange={v => maliYaz(a.id, v)} style={SATIR_PAYLASIMI}
+                ek={a.id === "kkeg" ? (
+                  <div data-testid="kkeg-onerisi" style={{ fontSize: 11.5, color: "var(--n500, #64748b)", marginTop: 6 }}>
                     Öneri: {trKurus(h.tablo.kkegOneriK)}
                     {duzenlenebilir && !matrahElle && <Btn small variant="ghost" onClick={() => maliYaz("kkeg", (h.tablo.kkegOneriK / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2 }))}>Öneriyi kullan</Btn>}
-                  </div>)}
-              </div>))}
+                  </div>) : null} />))}
           </div>
           <div data-testid="kkeg-ipucu"><Ipucu>{KZ_METIN.kkegIpucu}</Ipucu></div>
           {satir("Kârdan türetilen matrah", trKurus(h.matrah.turetilenK), "matrah-turetilen")}

@@ -11,6 +11,8 @@ import { HataMetni, Ipucu, BosDurum } from "../tasarim";
 const secenekler = [{ value: "", label: GELIR_METIN.eslemesizSecenek }, ...GELIR_ESLEMELERI.map(e => ({ value: e, label: GELIR_ESLEME_ADLARI[e] }))];
 const eslemeAdi = (t) => (gelirEslemesiOf(t) ? GELIR_ESLEME_ADLARI[gelirEslemesiOf(t)] : GELIR_METIN.eslemesizSecenek);
 
+// Spec 0172 R6, R7 (Karar 39): satır içi düğme çiftleri arasında 6 px, sarmalayıcının gap değeriyle (iki kipte).
+const ISLEM_DUGMELERI = { display: "inline-flex", gap: 6 };
 export const GelirTurManager = ({ gelirTurleri = [], setGelirTurleri, digerGelirler = [], canDo = () => true, serverPermissions = null, showToast = () => {} }) => {
   const yonetebilir = canDo("gider_tanim") && !!setGelirTurleri;
   const [yeni, setYeni] = useState({ ad: "", karZararSatiri: "" });
@@ -60,7 +62,8 @@ export const GelirTurManager = ({ gelirTurleri = [], setGelirTurleri, digerGelir
           <Field label="Kâr zarar satırı"><Select aria-label="Yeni gelir türünün kâr zarar satırı" value={yeni.karZararSatiri} onChange={e => setYeni(p => ({ ...p, karZararSatiri: e.target.value }))}>
             {secenekler.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </Select></Field>
-          <Btn onClick={ekle}><Icon name="plus" size={14} /> Ekle</Btn>
+          {/* Spec 0172 R5: Field'in 14 px alt boşluğunu taklit eder; ızgara kalemin kenar boşluğu kutusunu hizaladığı için kutularla aynı alt kenar. */}
+          <div data-testid="gelir-tur-ekle" style={{ marginBottom: 14 }}><Btn onClick={ekle}><Icon name="plus" size={14} /> Ekle</Btn></div>
           <div style={{ gridColumn: "1 / -1" }}><HataMetni>{hata}</HataMetni></div>
         </div>
       )}
@@ -83,17 +86,17 @@ export const GelirTurManager = ({ gelirTurleri = [], setGelirTurleri, digerGelir
                       </Select></td>
                       <td style={{ padding: "6px 8px" }}>{gelirTurKullanimi(t.id, digerGelirler)}</td>
                       <td style={{ padding: "6px 8px", whiteSpace: "nowrap", textAlign: "right" }}>
-                        <Btn small variant="ghost" onClick={() => setDuzenle(null)}>Vazgeç</Btn> <Btn small onClick={duzenleKaydet}><Icon name="check" size={12} /> Kaydet</Btn>
+                        <span style={ISLEM_DUGMELERI}><Btn small variant="ghost" onClick={() => setDuzenle(null)}>Vazgeç</Btn><Btn small onClick={duzenleKaydet}><Icon name="check" size={12} /> Kaydet</Btn></span>
                       </td>
                     </>) : (<>
                       <td style={{ padding: "6px 8px", fontWeight: 600 }}>{t.ad}</td>
                       <td style={{ padding: "6px 8px" }} data-testid="gelir-tur-eslemesi">{eslemeAdi(t)}</td>
                       <td style={{ padding: "6px 8px" }}>{gelirTurKullanimi(t.id, digerGelirler)}</td>
                       <td style={{ padding: "6px 8px", whiteSpace: "nowrap", textAlign: "right" }}>
-                        {yonetebilir && <>
+                        {yonetebilir && <span data-testid="gelir-tur-islemleri" style={ISLEM_DUGMELERI}>
                           <Btn small variant="ghost" title="Düzenle" aria-label={`${t.ad}: düzenle`} onClick={() => setDuzenle({ id: t.id, ad: t.ad, karZararSatiri: gelirEslemesiOf(t) || "", hata: "" })}><Icon name="edit" size={12} /></Btn>
                           <Btn small variant="danger" title="Sil" aria-label={`${t.ad}: sil`} onClick={() => silAc(t)}><Icon name="trash" size={12} /></Btn>
-                        </>}
+                        </span>}
                       </td>
                     </>)}
                   </tr>
