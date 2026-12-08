@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0173-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `57868e8f`; plan `specs/done/0173-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-08 plan turu, Karar 33–38; uygulamada Karar 39) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -238,7 +238,7 @@ Bütün ölçümler `f306a31d` üzerinde yapıldı.
 
 ### Plan turunda verilen kararlar (2026-12-08)
 
-Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/0173-uygulama-plani.md`). Ölçümler `d6b1ad5d` üzerinde.
+Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/done/0173-uygulama-plani.md`). Ölçümler `d6b1ad5d` üzerinde.
 
 33. **`gider/` dışındaki üç dosyanın içe alma satırı değişir** (R9/2 yorumu) — `SettingsGider`, `SettingsGiderTanimlari` ve `maliyet/HesapAyarlari` `AyInput`'u `ui`'dan alır; çağrıları ve görünümleri değişmez. `gider/` içindeki çağıran yeniden dışa vermeyle çalışır. *neden:* R9/2'nin "yedi çağıran değişmez" cümlesi aynı maddenin taramasıyla çelişiyor; `TutarInput` 0087'de aynı yolu izledi.
 34. **İstisna olan beş tarih çağrısı `className=""` alır** (R3, R4, C1 yorumu) — `DateInput`'un varsayılan sınıfı parametre varsayılanıdır; belge formlarının üç ve Finans'ın iki tarih kutusu boş sınıf vererek bugünkü görünümünü korur (kanıtta 0 piksel). *neden:* varsayılan sınıf satır içi stilin yazmadığı özellikleri (yükseklik, odak halkası, `width: 100%`) istisnalara da getirirdi; "`style` varsa sınıf yok" kuralı örtük kalırdı.

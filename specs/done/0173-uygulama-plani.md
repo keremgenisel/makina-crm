@@ -1,6 +1,6 @@
 # 0173 Uygulama Planı: Tarih ve ay girişleri tek biçimden
 
-Spec: `specs/0173-tarih-ve-ay-girisleri.md` (revizyon 3). Takım Yöneticisi 2026-12-08'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 33–38. Taban: `d6b1ad5d`.
+Spec: `specs/done/0173-tarih-ve-ay-girisleri.md` (revizyon 3). Takım Yöneticisi 2026-12-08'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 33–38. Taban: `d6b1ad5d`.
 
 ## 1. Dosyalar
 
