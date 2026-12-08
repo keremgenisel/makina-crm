@@ -10,9 +10,11 @@ module.exports = (sonuc, altin, EKRANLAR, check, ESIK) => {
     l.forEach((x, i) => {
       const ad = `${ekran} ${x.ad}`;
       const istisna = rol === "istisna" || ISTISNA_AD.has(x.ad);
-      if (istisna) { // AC-9: bugünkü görünüm aynen
+      if (istisna) { // AC-9: bugünkü görünüm aynen. Hesaplanmış biçim altınla birebir ve sınıfsız; genişlik ve yükseklik karşılaştırılmaz:
+        // istisnaların boyu içerikten ya da yazı tipinden türer ve altın macOS'ta ölçüldü, CI Linux'ta yazı tipi farklı (piksel eşitliği kanıt
+        // raporunda 0 fark olarak durur).
         const e = o[i];
-        check(`AC-9 ${ad}: istisna görünümü spec öncesiyle aynı`, !!e && !ayni(x.stil, e.stil).length && Math.abs(x.genislik - e.genislik) < ESIK && Math.abs(x.yukseklik - e.yukseklik) < ESIK && x.sinif === "", JSON.stringify(e && ayni(x.stil, e.stil)));
+        check(`AC-9 ${ad}: istisna görünümü spec öncesiyle aynı`, !!e && !ayni(x.stil, e.stil).length && x.sinif === "", JSON.stringify(e && ayni(x.stil, e.stil)));
         return;
       }
       // AC-2, AC-4, AC-5, AC-10, AC-20: aynı kaba konan paylaşılan biçimli metin kutusuyla eşit; AC-6: devre dışıda referans da devre dışı.
