@@ -5,8 +5,10 @@ const { app, BrowserWindow } = require("electron");
 
 let fail = 0;
 const check = (name, ok, ek = "") => { console.log((ok ? "PASS" : "FAIL") + "  " + name + (ok || !ek ? "" : "  " + ek)); if (!ok) fail++; };
+// CodeQL js/bad-code-sanitization (#47 emsali): betik metnine gömülen değer JSON'la yazılır ve </>, ayraç karakterleri kaçışlanır.
+const jsGom = (x) => JSON.stringify(x).replace(/[<>/\u2028\u2029]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 const panelOlc = (secici) => `(() => {
-  const ops = [...document.querySelectorAll(${JSON.stringify(secici)})];
+  const ops = [...document.querySelectorAll(${jsGom(secici)})];
   const uzun = ops.find(o => o.firstElementChild && o.firstElementChild.textContent.startsWith("100_AYNA"));
   if (!uzun) return null;
   const panel = uzun.parentElement, ad = uzun.firstElementChild, alt = uzun.querySelector('[data-testid="arama-alt-satir"]');

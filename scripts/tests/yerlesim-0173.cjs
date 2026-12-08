@@ -24,9 +24,11 @@ const EKRANLAR = {
 };
 // Yalnız spec sonrası çizilebilen düzenek (Karar 38; ay bileşeninin devre dışı kipi yeni): altında kaydı yok, ayrıca denetlenir.
 const EK = ["tarih-ay-0173-devre-disi"];
+// CodeQL js/bad-code-sanitization (#56, #57; #47 emsali): betik metnine gömülen değer JSON'la yazılır ve </>, ayraç karakterleri kaçışlanır.
+const jsGom = (x) => JSON.stringify(x).replace(/[<>/\u2028\u2029]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 const PROPS = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderTopColor", "borderTopLeftRadius", "fontSize", "backgroundColor", "opacity"];
 const OLC = `(() => {
-  const P = ${JSON.stringify(PROPS)};
+  const P = ${jsGom(PROPS)};
   const st = (e) => { const c = getComputedStyle(e); return Object.fromEntries(P.map(p => [p, c[p]])); };
   const kutular = [...document.querySelectorAll('input[type="date"], input[type="month"], input[type="datetime-local"], input[aria-label="Başlangıç ayı"], input[aria-label="Bitiş ayı"], input[placeholder="2026-01"], input[placeholder="2026-12"], input[aria-label="Devre dışı metin"]')].filter(e => e.getAttribute("aria-label") !== "Devre dışı metin");
   return kutular.map((e, i) => {

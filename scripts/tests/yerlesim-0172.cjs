@@ -51,9 +51,11 @@ const OLC = {
     return { satis, servis, anaKayma: ana.scrollWidth > ana.clientWidth + 1, belgeKayma: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
   })()`,
 };
+// CodeQL js/bad-code-sanitization (#56, #57; #47 emsali): betik metnine gömülen değer JSON'la yazılır ve </>, ayraç karakterleri kaçışlanır.
+const jsGom = (x) => JSON.stringify(x).replace(/[<>/\u2028\u2029]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 const tikla = (js) => `(() => { const b = ${js}; if (b) b.click(); return !!b; })()`;
-const yaz = (secici, deger) => `(() => { const i = document.querySelector(${JSON.stringify(secici)}); if (!i) return false;
-  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, ${JSON.stringify(deger)}); i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`;
+const yaz = (secici, deger) => `(() => { const i = document.querySelector(${jsGom(secici)}); if (!i) return false;
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, ${jsGom(deger)}); i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`;
 
 app.on("window-all-closed", () => {});
 app.whenReady().then(async () => {
