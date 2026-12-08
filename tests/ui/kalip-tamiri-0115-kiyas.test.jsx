@@ -6,6 +6,7 @@
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from "vitest";
 import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import fs from "node:fs";
+import { tipCubuguAyikla, ayiklanan0165 } from "../fixtures/0165-ayikla";
 import { Customers } from "../../src/components/Customers";
 import { Dashboard } from "../../src/components/Dashboard";
 import { buildPrintHtml } from "../../src/components/stock/uretimFormPrint";
@@ -22,7 +23,8 @@ const kaydet = (anahtar, deger) => {
 };
 beforeAll(() => { Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(() => { cleanup(); delete window.crmStorage; vi.unstubAllGlobals(); localStorage.clear(); vi.useRealTimers(); });
-const metin = (el) => el.textContent.replace(/\s+/g, " ").trim();
+// Spec 0165 ile (Karar 2): müşteri listesinin satış tipi çubuğu ayıklanır (tests/fixtures/0165-ayikla.js).
+const metin = (el) => tipCubuguAyikla(el).textContent.replace(/\s+/g, " ").trim();
 
 // Tür sütununu (ilk sütun) ve colspan 6'yı spec öncesi biçime indirger (plan Ö-1).
 export const turSutunuAyikla = (html) => html
@@ -49,6 +51,7 @@ describe("Spec 0115 AC-72: işaretsiz veride ekranlar ve çıktılar spec önces
     if (yaz) { kaydet("ekranlar", s); return; }
     const o = once().ekranlar;
     expect(s.musteriListesi).toBe(o.musteriListesi);
+    expect(ayiklanan0165()).toBeGreaterThan(0); // spec 0165 ile: satış tipi çubuğu ayıklaması iş yapıyor
     expect(s.bekleyenKalip).toBe(o.bekleyenKalip);
     expect(s.servisFormlari).toEqual(o.servisFormlari);
     expect(turSutunuAyikla(s.uretimFormuCiktisi)).toBe(o.uretimFormuCiktisi);

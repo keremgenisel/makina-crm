@@ -122,10 +122,10 @@ describe("Spec 0101: kaynak taramaları", () => {
     expect(oku("src/lib/satisKaydi.js")).not.toMatch(/kalipCapi/);
     const c = yorumsuz(oku("src/components/Customers.jsx"));
     const satirlar = c.split("\n").filter(l => /kalipCapi/.test(l));
-    // İçe aktarma, stoğa dönen satır (müşterinin çapı) ve tablo hücresi; srcEntry / stockEntry çapı okunmaz.
-    expect(satirlar.length).toBe(3);
+    // Spec 0171 ile (C3): stoğa dönen satır tek planlayıcıya taşındı (lib/makinaDonusu.js); Customers'ta yalnız tablo hücresi kalır.
+    expect(satirlar.length).toBe(1);
     expect(c).not.toMatch(/(srcEntry|stockEntry|s)\.kalipCapi/);
-    expect(c).toMatch(/kalipCapiYaz\(\{ id: newStockId[^\n]*\}, c\.kalipCapi\)/);
+    expect(yorumsuz(oku("src/lib/makinaDonusu.js"))).toMatch(/kalipCapiYaz\(\{ id: yeniId[\s\S]*?\}, c\.kalipCapi\)/);
   });
   it("AC-30: üretim formu çapı yalnız müşteri kaydından okur", () => {
     for (const f of ["src/components/stock/UretimFormu.jsx", "src/components/stock/UretimSatirEkleModal.jsx"]) {

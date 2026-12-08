@@ -58,12 +58,12 @@ ekranların alt sekmeleri (`kip="sekme"`), tarih ön ayarları (özel aralığı
   bileşene yalnız görünür seçenekler gider.
 - `sekme` kipini süzgeç için, `dugme` kipini gezinme için kullanmayın; ekran okuyucu yanlış model kurar.
 
-**Örnek:** `src/components/Giderler.jsx:308`
-**Örnek:** `src/components/Documents.jsx:1138`
-**Örnek:** `src/components/Customers.jsx:532` (düğme kipi, içerik genişliği, sayı rozeti)
+**Örnek:** `src/components/Giderler.jsx:311`
+**Örnek:** `src/components/Documents.jsx:1139`
+**Örnek:** `src/components/Customers.jsx:515` (düğme kipi, içerik genişliği, sayı rozeti; spec 0165 ile yanında ikinci boyut, satış tipi çubuğu: iki bağımsız süzgeç ayrı `Segment` grubudur, ilk seçenekleri aynı erişilebilir adı taşımaz, "Hepsi" / "Tüm tipler")
 **Örnek:** `src/components/Stock.jsx:63` (sekme kipi)
 **Örnek:** `src/components/Notes.jsx:132` (düğme kipi, eşit genişlik)
-**Örnek:** `src/components/PartSaleForm.jsx:334` (form içi, düğme kipi, eşit genişlik)
+**Örnek:** `src/components/PartSaleForm.jsx:338` (form içi, düğme kipi, eşit genişlik)
 
 ### Ne zaman açılır liste? (spec 0042 R10)
 
@@ -141,14 +141,14 @@ Spec 0016 ile:
 - Form içindeki bölümler: kartla çevrelenmez, başlık `BolumBasligi` ile (spec 0015 R4).
 - Tablo satırı ya da liste öğesi.
 
-**Örnek:** `src/components/settings/SettingsCompany.jsx:109` (ayar, katlanabilir)
+**Örnek:** `src/components/settings/SettingsCompany.jsx:221` (ayar, katlanabilir)
 **Örnek:** `src/components/settings/SettingsKKKomisyon.jsx:54` (ayar, geniş)
-**Örnek:** `src/components/Documents.jsx:1133` (kart, etiket başlık)
+**Örnek:** `src/components/Documents.jsx:1134` (kart, etiket başlık)
 **Örnek:** `src/components/gider/DonemRaporu.jsx:44` (kart, başlık + alt satır)
 **Örnek:** `src/components/SimpleDealers.jsx:378` (başlıksız liste kabı)
 **Örnek:** `src/components/SimpleDealers.jsx:564` (detay bölümü, başlık)
 **Örnek:** `src/components/customers/detail/CustomerFilesSection.jsx:102` (denetimli katlanma, eylem yuvası)
-**Örnek:** `src/components/customers/detail/MachineTimeline.jsx:106` (eylem yuvası, alt başlık)
+**Örnek:** `src/components/customers/detail/MachineTimeline.jsx:112` (eylem yuvası, alt başlık)
 
 ## BolumBasligi
 
@@ -167,7 +167,7 @@ Satış / Finans); bir form bölümünün başında, yanında düğmeler olan ba
 - Tablo başlıkları ve alan etiketleri: bölüm başlığı değildir.
 - Kenarlıksız bir `KartBolum` ile taklit edilmez.
 
-**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:178`
+**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:183`
 **Örnek:** `src/components/stock/MakinaStokTab.jsx:296` (düğmeli başlık satırında, alt boşluk 0)
 
 ## BosDurum
@@ -192,9 +192,9 @@ girilmemiş bir dönem seçildiyse; **arama ya da süzgeç sonucu boşsa da** (s
   kullanıcıya gösterilmez; hangi ekranda hangi düğme olacağı ürün kararıdır.
 - Form içindeki boş satır listeleri (Evrak formunun satırları gibi): formun kendi işidir.
 
-**Örnek:** `src/components/Giderler.jsx:375`
-**Örnek:** `src/components/Customers.jsx:567` (iki durum, sabit açıklama, spec 0016 R6)
-**Örnek:** `src/components/Documents.jsx:886` (ayrımlı ekran, yalnız başlık)
+**Örnek:** `src/components/Giderler.jsx:378`
+**Örnek:** `src/components/Customers.jsx:558` (iki durum, sabit açıklama, spec 0016 R6)
+**Örnek:** `src/components/Documents.jsx:887` (ayrımlı ekran, yalnız başlık)
 
 ## UyariSeridi
 
@@ -219,8 +219,8 @@ nedeninin önüne geçiyorsa **bölümüyle birlikte** sayfa sonuna alınabilir.
 sırası korunur ve şeridin metni yerine göre yeniden yazılmaz. Örnek: Kasa › Hesaplar'da deneme dönemi şeridi ve hesapsız
 notu, hesabı belirtilmemiş kayıtlar bloğuyla birlikte Çalışan avanslarının altında durur; kullanıcı Kasa'ya bakiyeler için gelir.
 
-**Örnek:** `src/components/Giderler.jsx:342`
-**Örnek:** `src/components/Kasa.jsx:693` (sayfa sonundaki şerit, spec 0083)
+**Örnek:** `src/components/Giderler.jsx:345`
+**Örnek:** `src/components/Kasa.jsx:737` (sayfa sonundaki şerit, spec 0083)
 **Örnek:** `src/components/stock/PartStokTab.jsx:159` (hata ailesi)
 
 ### Serbest içerik (spec 0011)
@@ -254,7 +254,7 @@ Alanın hemen altında kırmızı hata metni. `role="alert"`, boş içerikte hi�
 - Uyarı için başka bir varyant (simgeli, amber) yazılmaz; eski `Warn` spec 0015'te kaldırıldı.
 
 **Örnek:** `src/components/CalisanManager.jsx:220`
-**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:143` (canlı doğrulama, form açılır açılmaz görünür)
+**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:152` (canlı doğrulama, form açılır açılmaz görünür)
 
 ## Ipucu
 
@@ -267,14 +267,14 @@ Alanın altında küçük gri açıklama. Boş içerikte çizilmez.
 - Uyarı niteliğinde bilgi için: `UyariSeridi`.
 
 **Örnek:** `src/components/CalisanManager.jsx:238`
-**Örnek:** `src/components/PartSaleForm.jsx:381` (seçimin sonucunu anlatan cümle)
+**Örnek:** `src/components/PartSaleForm.jsx:385` (seçimin sonucunu anlatan cümle)
 
 ---
 
 ## Menü grubu (spec 0043)
 
 Kenar çubuğunda bir **grup, aynı soruyu cevaplayan en az üç ekran biriktiğinde açılır.** İki ekranlık grup
-bir satır kazandırır ve zorlama durur. İlk ve bugün tek uygulaması "Mali İşler"dir (Finans, Giderler, Kasa).
+bir satır kazandırır ve zorlama durur. İlk ve bugün tek uygulaması "Mali İşler"dir (Finans, Giderler, Kasa; spec 0088 ile Makina Maliyeti, spec 0167 ile Kâr ve Vergi).
 
 - Grup tanımı `src/lib/menuGruplari.js` `MENU_GRUPLARI`'ndadır; satır düzeni saf `menuSatirlari` üretir.
   Grup yalnız çizim katmanıdır: sekmelerin adı, kimliği ve yetkisi değişmez, grubun kendi izni yoktur.
@@ -296,6 +296,74 @@ Form pencereleri düğmelerini `Modal`'ın `footer` yuvasına verir. **Düğmele
 - Tek düğmeli pencerede kabın boşluğu görünmez.
 
 **Örnek:** `src/components/GiderForm.jsx:149` (sarmalayıcısız iki düğme)
+
+## Satır içi işlem düğmesi (spec 0172)
+
+Tablo satırındaki "düzenle" ve "sil" gibi işlem düğmeleri **yalnız simgedir**: `Btn small`, simge boyutu **12**, düzenleme
+`ghost`, silme `danger`. Metin taşımazlar; iki ayrı ad taşırlar: `title` kısa fare ipucusudur ("Düzenle", "Sil"),
+`aria-label` ekran okuyucunun adıdır ve satırı tanıtır ("01.06.2026 kimlik satırını düzenle"). İkisi aynı metne indirilmez.
+
+- Düğmeler arasında **6 piksel** boşluk vardır ve bir sarmalayıcıdan gelir: `{ display: "inline-flex", gap: 6 }`. Boşluk
+  karakteri ya da sol kenar boşluğu kullanılmaz (punto değişince kayar). Düzenleme kipindeki metinli düğme çiftleri de aynı
+  sarmalayıcıyı kullanır.
+- İşlem sütunu metin kalkınca daralmasın diye başlık hücresine sabit genişlik verilir (iki simge düğme için 90 piksel).
+- Müşteri detayının zaman çizelgesindeki `SoftBtn` / `DangerBtn` ailesi oraya özgüdür; tablolarda kullanılmaz.
+
+**Örnek:** `src/components/settings/SettingsCompany.jsx:85` (kimlik satırı, `title=` ve `aria-label`)
+
+## Izgarada alan hizalama (spec 0172)
+
+Alanları eşit sütunlu ızgaraya (`repeat(4, 1fr)`) koyan formda giriş kutularının üst kenarı aynı hizada olmalıdır; etiket
+iki satıra sarsa da, alanlardan birinin altında hata metni çıksa da. Mekanizma **satır paylaşımıdır**: her `Field`
+`style={{ display: "grid", gridTemplateRows: "subgrid", gridRow: "span 3" }}` alır, etiket, kutu ve hata metni ızgaranın
+üç satırını paylaşır; ızgaranın satır aralığı sıfırdır (`columnGap` verilir, `rowGap: 0`), etiketle kutu arasındaki
+boşluk `Field`'in kendisinden gelir.
+
+- Alt kenardan hizalama (`alignItems: "end"`) yetmez: koşullu hata metni kutunun altına bir satır ekler ve o alanın kutusu
+  ötekilerden yukarı kayar. Hücreye fazladan öğe (öneri satırı gibi) konmaz, ızgaranın kendi satırına taşınır.
+- Etiket kısaltılmaz, sabit yükseklik verilmez, satır sonu zorlanmaz.
+- `Field` alt kenarda **14 piksel** boşluk taşır. Etiketsiz bir hücre (ızgaradaki "Ekle" düğmesi gibi) komşu kutularla aynı alt
+  kenarda durması için aynı alt boşluğu taşıyan bir sarmalayıcıya alınır (`marginBottom: 14`).
+
+**Örnek:** `src/components/settings/SettingsVergi.jsx:18` (kurum oranları, `subgrid`)
+
+## Metin kırpma zinciri (spec 0172)
+
+Dar bir yerde uzun metni (firma adı, model adı) üç noktayla kırpmak için kırpan öğe `overflow: hidden`,
+`textOverflow: "ellipsis"` ve `whiteSpace: "nowrap"` taşır **ve küçülebilir olmalıdır**: öğe bir flex ya da ızgara kalemiyse
+daralma iznini **kendisi** taşır (`minWidth: 0`); üstündeki her flex kabı da küçülebilir olur. Blok kutuya verilen daralma
+izni hiçbir şey yapmaz. Kap bir ızgara kalemiyse (`1fr` sütunu gibi) o da `minWidth: 0` alır; `1fr`'in en küçük genişliği
+içeriği kadardır ve kırpılmayan metin sütunu genişletir.
+
+- Kırpılan metnin tamamı ipucunda okunur: `title` kırpılan öğenin kendisine verilir, satırın kendi ipucusu varsa korunur.
+  İpucu her zaman yazılır (kırpıldığında yalnız yazmak çizim sırasında ölçüm gerektirir).
+- Ad ile alt satır aynı öğede durmaz; alt satır kırpılmaz ve sarar.
+- Taşma kırpmayla çözülür, sütun büyütülerek değil. Sabit karakter sınırı kullanılmaz.
+
+**Örnek:** `src/components/Dashboard.jsx:451` (Son Satışlar firma adı, `minWidth: 0`)
+
+## Tarih girişi (spec 0173)
+
+Tarih ve tarih-saat kutusu `DateInput`'tur ve **biçimini kendisi taşır**: metin kutusunun paylaşılan sınıfı (`.input`); çağıran
+satır içi görünüm (dolgu, zemin, kenarlık) yazmaz. Yükseklik, kenarlık, köşe, yazı büyüklüğü, dolgu ve zemin metin kutusuyla aynıdır
+(tarih düzenleme alanının ve takvim simgesinin iç dolgusu `ui.css`'te paylaşılan sınıfın iç öğesi olarak sıfırlanır, yeni sınıf yok).
+
+- Paylaşılan biçim `width: 100%` taşır: **satır içinde duran tarih kutusunun genişliğini saran kap verir**
+  (`<div style={{ width: 139 }}>`), genişlik kutuya satır içi yazılmaz.
+- Devre dışı kutu `.input:disabled` kuralıyla (saydamlık 0,6) metin kutusu gibi görünür; koşullu satır içi zemin yazılmaz.
+- İstisnalar tam yolla sayılıdır ve `className=""` ile sınıfsız çizilir: belge formlarının ortak `inputStyle`'ı (Evrak'ın iki,
+  yurt dışı faturanın bir tarih alanı) ve Finans'ın tarih aralığı çubuğu. Yeni istisna taramayı kırar.
+
+**Örnek:** `src/components/ui.jsx:95` (`DateInput`, varsayılan `className = "input"`)
+
+## Ay girişi (spec 0173)
+
+Ay tek bileşenden girilir: `AyInput` (`ui.jsx`; `gider/GiderAlanlari` aynı adla yeniden verir). Ham `type="month"` girdisi ekranlarda
+yazılmaz; istisnalar yalnız çubuk içine gömülü iki girdidir (Giderler'in dönem ayı başlığı, Finans'ın rapor ayı). `onChange` olay değil
+**değer** verir ve boşu `null` yapar; form durumu boş dizge tutuyorsa çağıran `v || ""` ile çevirir. `Field` etiketi `AyInput`'u
+girdiye bağlar; `disabled` desteklenir ve tarih kutusuyla aynı görünür.
+
+**Örnek:** `src/components/karvergi/KarVergi.jsx:198` (dönem formunun başlangıç ayı, `AyInput`)
 
 ## Pencere boyutu (spec 0050)
 
@@ -398,6 +466,7 @@ her biri ilgili ekranın dönüşüm işinde karara bağlanır.
 - **Tamir rozeti, spec 0115 (Karar 55):** `src/components/TamirRozeti.jsx` ("KALIP ATÖLYEDE bitmemiş/toplam", amber `amb700`/`ambBg`/`ambBr`) tek bileşendir; Servis ve Kargo Panosu kartı ile Makina Geçmişi'nin servis satırı onu çağırır. Ölçüsü yukarıdaki durum pili kopyalarıyla değil panonun kart pilleriyle aynı ailedendir (servis türü pili: 7 köşe, "3px 8px" dolgu) ve bilinçli olarak sözlüğe taşınmadı (plan turu kararı). Rozet sözlüğe taşınırken bu bileşen de kapsama alınır.
 - **Kayıt işareti rozeti (tevkifat ve ihraç kayıtlı), spec 0114:** durum pilinden ayrı bir aile (10,5 punto, 700 kalınlık, 5 köşe, "2px 7px" dolgu). Tevkifat rozeti iki yerde satır içi yazılı (`src/components/customers/detail/MachineTimeline.jsx` `TevkifatRozeti`, `src/components/stock/YedekParcaSatisTab.jsx`); ihraç kayıtlı rozeti tek bileşendir (`src/components/IhracKayitliOzet.jsx` `IhracKayitliRozeti`, teal) ve iki ekranda o kullanılır (plan Ö-7). İki aile sözlüğe taşınırken birlikte ele alınır; bu işte taşınmadı.
 - **Form içi katalog daraltma, spec 0120:** aynı soru (formdaki parça kataloğunu daraltmak ve tek tıkla bütününe dönmek) iki biçimde çözülü. `src/components/ServiceForm.jsx` "Değişen Parçalar" alanı `Segment` (düğme kipi, "Kalıp işi (n)" / "Tüm parçalar (m)" rozetli) ve ayrı `Ipucu` ibaresi kullanır; `src/components/stock/MakinaStokTab.jsx` ise tek onay kutusuyla (`showAllParts`, `availableParts`) ibareyi, sayıyı ve kaçış kapısını aynı cümlede taşır. İkisi de kümeyi boşaltmaz (daraltılmış küme boşsa tam liste). Bu iş Segment'i seçti çünkü sözlüğün süzgeç biçimi odur ve rozet ister; onay kutusu yakın kopyadır. **Üçüncü kopya yazılmadan önce bu desen sözlüğe ortak bileşen olarak taşınır** ve iki kopya ona geçer.
+- **Denetim kaydı süzgeç satırı, spec 0173 (C8):** `src/components/settings/SettingsSecurityLog.jsx` ve `src/components/settings/SettingsAuditLog.jsx` süzgeç satırlarının iki metin kutusu ve açılır listesi birebir aynı yerel `inp` nesnesini kopyalıyor (yazı 13, köşe 7); aynı satırdaki tarih kutuları spec 0173'ten beri paylaşılan `.input` biçimindedir (yazı 14, köşe 8). Satır kendi içinde tutarsızdır. Birleştirme (metin kutuları `Input`/`className="input"`, liste `Select`) C8 ile kapsam dışı bırakıldı; iki ekranın dönüşüm işinde birlikte yapılır ve yerel nesne kalkar.
 
 ### Ödenen borç (spec 0014)
 

@@ -1,0 +1,432 @@
+{
+ "birinciCubuk": [
+  "Hepsi (16)",
+  "Garantisi Devam Eden (11)",
+  "Garantisi Bitenler (5)",
+  "Borçlu Firmalar (2)",
+  "Seri No Bekleyen (1)",
+  "Teslim Bekleyenler (0)"
+ ],
+ "duz||Hepsi (16)": {
+  "s1": [
+   "16.Teta Gıda——AK100—S8——01/01/2099Faturalı Yurtiçi",
+   "15.Eta Döner——AK100—S7——01/01/2099—",
+   "14.Omikron Gıda——AK100—S16——01/01/2099Faturasız Yurtiçi",
+   "13.Zeta Lokanta——AK100—S6——01/01/2020KDV İstisnalı",
+   "12.Xi Kebap——AK100—S15——01/01/2020KDV İstisnalı",
+   "11.Epsilon Gıda——AK100—S5——01/01/2099İhraç Kayıtlı",
+   "10.Nu Burger——AK100—S14——01/01/2099Faturalı Yurtdışı",
+   "9.Delta Yemek——AK100—S4——01/01/2099Faturalı Yurtdışı",
+   "8.Mu Pide——AK100—seri no bekliyor——01/01/2099Faturalı Yurtiçi",
+   "7.Gama Makine——AK100—S3——01/01/2020Faturasız Yurtiçi"
+  ],
+  "bos": null,
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ],
+  "s2": [
+   "6.Lambda Et——AK100ÖDEME BEKLİYORS12——01/01/2020Faturasız Yurtiçi",
+   "5.Beta Gıda——AK100—S2——01/01/2099Faturasız Yurtiçi",
+   "4.Kappa Köfte——AK100ÖDEME BEKLİYORS11——01/01/2099Faturalı Yurtiçi",
+   "3.Alfa Gıda2 makina——AK100—S1——01/01/2099Faturalı Yurtiçi",
+   "2.Alfa Gıda2 makina——AK100—S10——01/01/2099Faturasız Yurtiçi",
+   "1.Iota Kasap——AK100—S9——01/01/2020KDV İstisnalı"
+  ]
+ },
+ "duz||Garantisi Devam Eden (11)": {
+  "s1": [
+   "16.Teta Gıda——AK100—S8——01/01/2099Faturalı Yurtiçi",
+   "15.Eta Döner——AK100—S7——01/01/2099—",
+   "14.Omikron Gıda——AK100—S16——01/01/2099Faturasız Yurtiçi",
+   "11.Epsilon Gıda——AK100—S5——01/01/2099İhraç Kayıtlı",
+   "10.Nu Burger——AK100—S14——01/01/2099Faturalı Yurtdışı",
+   "9.Delta Yemek——AK100—S4——01/01/2099Faturalı Yurtdışı",
+   "8.Mu Pide——AK100—seri no bekliyor——01/01/2099Faturalı Yurtiçi",
+   "5.Beta Gıda——AK100—S2——01/01/2099Faturasız Yurtiçi",
+   "4.Kappa Köfte——AK100ÖDEME BEKLİYORS11——01/01/2099Faturalı Yurtiçi",
+   "3.Alfa Gıda2 makina——AK100—S1——01/01/2099Faturalı Yurtiçi"
+  ],
+  "bos": null,
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ],
+  "s2": [
+   "2.Alfa Gıda2 makina——AK100—S10——01/01/2099Faturasız Yurtiçi"
+  ]
+ },
+ "duz||Garantisi Bitenler (5)": {
+  "s1": [
+   "13.Zeta Lokanta——AK100—S6——01/01/2020KDV İstisnalı",
+   "12.Xi Kebap——AK100—S15——01/01/2020KDV İstisnalı",
+   "7.Gama Makine——AK100—S3——01/01/2020Faturasız Yurtiçi",
+   "6.Lambda Et——AK100ÖDEME BEKLİYORS12——01/01/2020Faturasız Yurtiçi",
+   "1.Iota Kasap——AK100—S9——01/01/2020KDV İstisnalı"
+  ],
+  "bos": null,
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "duz||Borçlu Firmalar (2)": {
+  "s1": [
+   "6.Lambda Et——AK100ÖDEME BEKLİYORS12——01/01/2020Faturasız Yurtiçi",
+   "4.Kappa Köfte——AK100ÖDEME BEKLİYORS11——01/01/2099Faturalı Yurtiçi"
+  ],
+  "bos": null,
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "duz||Seri No Bekleyen (1)": {
+  "s1": [
+   "8.Mu Pide——AK100—seri no bekliyor——01/01/2099Faturalı Yurtiçi"
+  ],
+  "bos": null,
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "duz||Teslim Bekleyenler (0)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "duz|Gıda|Hepsi (16)": {
+  "s1": [
+   "16.Teta Gıda——AK100—S8——01/01/2099Faturalı Yurtiçi",
+   "14.Omikron Gıda——AK100—S16——01/01/2099Faturasız Yurtiçi",
+   "11.Epsilon Gıda——AK100—S5——01/01/2099İhraç Kayıtlı",
+   "5.Beta Gıda——AK100—S2——01/01/2099Faturasız Yurtiçi",
+   "3.Alfa Gıda2 makina——AK100—S1——01/01/2099Faturalı Yurtiçi",
+   "2.Alfa Gıda2 makina——AK100—S10——01/01/2099Faturasız Yurtiçi"
+  ],
+  "bos": null,
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "duz|Gıda|Garantisi Devam Eden (11)": {
+  "s1": [
+   "16.Teta Gıda——AK100—S8——01/01/2099Faturalı Yurtiçi",
+   "14.Omikron Gıda——AK100—S16——01/01/2099Faturasız Yurtiçi",
+   "11.Epsilon Gıda——AK100—S5——01/01/2099İhraç Kayıtlı",
+   "5.Beta Gıda——AK100—S2——01/01/2099Faturasız Yurtiçi",
+   "3.Alfa Gıda2 makina——AK100—S1——01/01/2099Faturalı Yurtiçi",
+   "2.Alfa Gıda2 makina——AK100—S10——01/01/2099Faturasız Yurtiçi"
+  ],
+  "bos": null,
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "duz|Gıda|Garantisi Bitenler (5)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "duz|Gıda|Borçlu Firmalar (2)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "duz|Gıda|Seri No Bekleyen (1)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "duz|Gıda|Teslim Bekleyenler (0)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": null,
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu||Hepsi (16)": {
+  "s1": [
+   "—Teta Gıda——AK100—S8——01/01/2099Faturalı Yurtiçi",
+   "—Eta Döner——AK100—S7——01/01/2099—",
+   "—Omikron Gıda——AK100—S16——01/01/2099Faturasız Yurtiçi",
+   "—Zeta Lokanta——AK100—S6——01/01/2020KDV İstisnalı",
+   "—Xi Kebap——AK100—S15——01/01/2020KDV İstisnalı",
+   "—Epsilon Gıda——AK100—S5——01/01/2099İhraç Kayıtlı",
+   "—Nu Burger——AK100—S14——01/01/2099Faturalı Yurtdışı",
+   "—Delta Yemek——AK100—S4——01/01/2099Faturalı Yurtdışı",
+   "—Mu Pide——AK100—seri no bekliyor——01/01/2099Faturalı Yurtiçi",
+   "—Gama Makine——AK100—S3——01/01/2020Faturasız Yurtiçi"
+  ],
+  "bos": null,
+  "serit": "Firmaya göre gruplu görünüm: 15 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ],
+  "s2": [
+   "—Lambda Et——AK100ÖDEME BEKLİYORS12——01/01/2020Faturasız Yurtiçi",
+   "—Beta Gıda——AK100—S2——01/01/2099Faturasız Yurtiçi",
+   "—Kappa Köfte——AK100ÖDEME BEKLİYORS11——01/01/2099Faturalı Yurtiçi",
+   "—Alfa Gıda2 makina——AK100—S1——01/01/2099Faturalı Yurtiçi",
+   "—Iota Kasap——AK100—S9——01/01/2020KDV İstisnalı"
+  ]
+ },
+ "gruplu||Garantisi Devam Eden (11)": {
+  "s1": [
+   "—Teta Gıda——AK100—S8——01/01/2099Faturalı Yurtiçi",
+   "—Eta Döner——AK100—S7——01/01/2099—",
+   "—Omikron Gıda——AK100—S16——01/01/2099Faturasız Yurtiçi",
+   "—Epsilon Gıda——AK100—S5——01/01/2099İhraç Kayıtlı",
+   "—Nu Burger——AK100—S14——01/01/2099Faturalı Yurtdışı",
+   "—Delta Yemek——AK100—S4——01/01/2099Faturalı Yurtdışı",
+   "—Mu Pide——AK100—seri no bekliyor——01/01/2099Faturalı Yurtiçi",
+   "—Beta Gıda——AK100—S2——01/01/2099Faturasız Yurtiçi",
+   "—Kappa Köfte——AK100ÖDEME BEKLİYORS11——01/01/2099Faturalı Yurtiçi",
+   "—Alfa Gıda2 makina——AK100—S1——01/01/2099Faturalı Yurtiçi"
+  ],
+  "bos": null,
+  "serit": "Firmaya göre gruplu görünüm: 10 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu||Garantisi Bitenler (5)": {
+  "s1": [
+   "—Zeta Lokanta——AK100—S6——01/01/2020KDV İstisnalı",
+   "—Xi Kebap——AK100—S15——01/01/2020KDV İstisnalı",
+   "—Gama Makine——AK100—S3——01/01/2020Faturasız Yurtiçi",
+   "—Lambda Et——AK100ÖDEME BEKLİYORS12——01/01/2020Faturasız Yurtiçi",
+   "—Iota Kasap——AK100—S9——01/01/2020KDV İstisnalı"
+  ],
+  "bos": null,
+  "serit": "Firmaya göre gruplu görünüm: 5 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu||Borçlu Firmalar (2)": {
+  "s1": [
+   "—Lambda Et——AK100ÖDEME BEKLİYORS12——01/01/2020Faturasız Yurtiçi",
+   "—Kappa Köfte——AK100ÖDEME BEKLİYORS11——01/01/2099Faturalı Yurtiçi"
+  ],
+  "bos": null,
+  "serit": "Firmaya göre gruplu görünüm: 2 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu||Seri No Bekleyen (1)": {
+  "s1": [
+   "—Mu Pide——AK100—seri no bekliyor——01/01/2099Faturalı Yurtiçi"
+  ],
+  "bos": null,
+  "serit": "Firmaya göre gruplu görünüm: 1 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu||Teslim Bekleyenler (0)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": "Firmaya göre gruplu görünüm: 0 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu|Gıda|Hepsi (16)": {
+  "s1": [
+   "—Teta Gıda——AK100—S8——01/01/2099Faturalı Yurtiçi",
+   "—Omikron Gıda——AK100—S16——01/01/2099Faturasız Yurtiçi",
+   "—Epsilon Gıda——AK100—S5——01/01/2099İhraç Kayıtlı",
+   "—Beta Gıda——AK100—S2——01/01/2099Faturasız Yurtiçi",
+   "—Alfa Gıda2 makina——AK100—S1——01/01/2099Faturalı Yurtiçi"
+  ],
+  "bos": null,
+  "serit": "Firmaya göre gruplu görünüm: 5 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu|Gıda|Garantisi Devam Eden (11)": {
+  "s1": [
+   "—Teta Gıda——AK100—S8——01/01/2099Faturalı Yurtiçi",
+   "—Omikron Gıda——AK100—S16——01/01/2099Faturasız Yurtiçi",
+   "—Epsilon Gıda——AK100—S5——01/01/2099İhraç Kayıtlı",
+   "—Beta Gıda——AK100—S2——01/01/2099Faturasız Yurtiçi",
+   "—Alfa Gıda2 makina——AK100—S1——01/01/2099Faturalı Yurtiçi"
+  ],
+  "bos": null,
+  "serit": "Firmaya göre gruplu görünüm: 5 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu|Gıda|Garantisi Bitenler (5)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": "Firmaya göre gruplu görünüm: 0 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu|Gıda|Borçlu Firmalar (2)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": "Firmaya göre gruplu görünüm: 0 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu|Gıda|Seri No Bekleyen (1)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": "Firmaya göre gruplu görünüm: 0 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ },
+ "gruplu|Gıda|Teslim Bekleyenler (0)": {
+  "s1": [],
+  "bos": "Müşteri bulunamadı.Arama ölçütünü değiştirmeyi deneyin.",
+  "serit": "Firmaya göre gruplu görünüm: 0 firma (16 makina kaydı). Birden fazla makinası olan firmaya tıklayınca tüm makinaları listelenir.",
+  "cubuk": [
+   "Hepsi (16)",
+   "Garantisi Devam Eden (11)",
+   "Garantisi Bitenler (5)",
+   "Borçlu Firmalar (2)",
+   "Seri No Bekleyen (1)",
+   "Teslim Bekleyenler (0)"
+  ]
+ }
+}

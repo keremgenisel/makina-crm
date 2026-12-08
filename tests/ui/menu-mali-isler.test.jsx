@@ -37,10 +37,10 @@ describe("Spec 0043: Mali İşler grubu", () => {
   it("AC-1 / AC-2 / AC-14: grup Stok ile Evrak arasında; altında Finans, Giderler, Kasa bu sırayla, adlar değişmedi", async () => {
     await baslat();
     // Spec 0088 ile: grubun dördüncü ekranı Makina Maliyeti (R1, Kasa'dan sonra).
-    expect(menuAdlari()).toEqual(["Anasayfa", "Müşteriler", "Bayiler", "Stok", "Mali İşler", "Finans", "Giderler", "Kasa", "Makina Maliyeti",
+    expect(menuAdlari()).toEqual(["Anasayfa", "Müşteriler", "Bayiler", "Stok", "Mali İşler", "Finans", "Giderler", "Kasa", "Makina Maliyeti", "Kâr ve Vergi", // spec 0167 ile
       "Evrak Yönetimi", "Notlar", "Servis ve Kargo Panosu", "Faaliyet Haritası", "Analiz", "Ayarlar"]);
     const liste = within(nav()).getByRole("group", { name: "Mali İşler" });
-    expect([...liste.querySelectorAll("button")].map(b => b.textContent.trim())).toEqual(["Finans", "Giderler", "Kasa", "Makina Maliyeti"]);
+    expect([...liste.querySelectorAll("button")].map(b => b.textContent.trim())).toEqual(["Finans", "Giderler", "Kasa", "Makina Maliyeti", "Kâr ve Vergi"]); // spec 0167 ile
   });
   it("AC-3 / AC-6 / AC-11: başlık açar kapar, ekran açmaz; açık/kapalı bilgisini taşır", async () => {
     await baslat();
@@ -98,7 +98,7 @@ describe("Spec 0043: Mali İşler grubu", () => {
     await baslat();
     expect(grup()).toBeNull();
     const basliklar = [...nav().querySelectorAll("button")].map(b => b.getAttribute("title"));
-    expect(basliklar.slice(3, 9)).toEqual(["Stok", "Finans", "Giderler", "Kasa", "Makina Maliyeti", "Evrak Yönetimi"]);
+    expect(basliklar.slice(3, 10)).toEqual(["Stok", "Finans", "Giderler", "Kasa", "Makina Maliyeti", "Kâr ve Vergi", "Evrak Yönetimi"]); // spec 0167 ile
   });
   it("AC-12: Notlar'da kaydedilmemiş taslak varken gruptaki ekrana geçmek onay ister", async () => {
     await baslat();

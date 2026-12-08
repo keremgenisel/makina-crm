@@ -126,7 +126,8 @@ describe("Spec 0117 F: kaynak taramaları", () => {
   it("AC-51 (R30): üretim formu etiketi içe almaz, yardımcı ve düğme yok; factory yerinde", () => {
     const k = oku("src/components/stock/UretimFormu.jsx");
     expect(k).not.toMatch(/tamirEtiketYazdir|tamirEtiketi|Kargo Etiketi|tamirKaynagi\b/); // tamirKaynagi yalnız düğmenin kapısıydı
-    expect(k).toMatch(/factory\?\.evrakFirmaAdi \|\| factory\?\.name/);
+    // Spec 0166 ile: e-posta şablonunun unvanı tek okuma yolundan (firmaKimligi); factory yine yerinde.
+    expect(k).toMatch(/firmaKimligi\(factory, f\.baslangicTarihi/);
   });
   it("AC-52 (R31): ALAN_IZINLERI.services yalnız durum; serverAuth beş adı anmaz", () => {
     expect(ALAN_IZINLERI.services.map(x => x.alan)).toEqual(["durum"]);

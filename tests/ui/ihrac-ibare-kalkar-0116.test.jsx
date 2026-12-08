@@ -81,7 +81,9 @@ describe("Spec 0116 B: kalanlar (AC-8 – AC-12)", () => {
   it("AC-8: üç formda seçici beş seçenek taşır ve 'İhraç Kayıtlı' seçilebilir", () => {
     for (const [ad, ciz] of FORMLAR) {
       ciz();
-      expect([...secici().options].map(o => o.value), ad).toEqual([...SALE_TYPES, IHRAC_SECENEK]);
+      // Spec 0164 ile (R1): makina ve Extra Kalıp formunda altıncı seçenek "KDV İstisnalı"; yedek parçada yok.
+      const istisna = ad === "yedek parça" ? [] : ["KDV İstisnalı"];
+      expect([...secici().options].map(o => o.value), ad).toEqual([...SALE_TYPES, IHRAC_SECENEK, ...istisna]);
       cleanup();
     }
   });

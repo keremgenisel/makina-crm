@@ -160,13 +160,16 @@ const BOLUM_ADLARI = {
   partStock: "Parça Stoğu", partStockLog: "Stok Hareketleri", gorusmeler: "Görüşmeler", dosyalar: "Dosyalar",
   kalipDefs: "Kalıp Tanımları", standardModels: "Standart Modeller", customModels: "Özel Modeller", malzemeler: "Malzemeler",
   factory: "Firma Bilgileri", appSettings: "Uygulama Ayarları", teklifler: "Teklifler", faturalar: "Faturalar",
-  uretimFormlari: "Üretim Formları", partTypeDefs: "Parça Tipleri", calisanlar: "Firma Çalışanları",
+  uretimFormlari: "Üretim Formları", partTypeDefs: "Parça Tipleri", calisanlar: "Firma Çalışanları", ortaklar: "Ortaklar",
   yedekParcaSatislar: "Yedek Parça Satışları",
   giderler: "Giderler",
   giderTanimlari: "Tekrarlayan Giderler",
   giderTurleri: "Gider Türleri",
   tedarikciler: "Tedarikçiler",
   uretimPartileri: "Üretim Partileri",
+  vergiDonemleri: "Vergi Dönemleri", // spec 0167
+  digerGelirler: "Diğer Gelirler", gelirTurleri: "Gelir Türleri", // spec 0170
+  iadeler: "Satıştan İadeler", // spec 0171
   kasaHesaplari: "Kasa ve Banka Hesapları", hesapHareketleri: "Hesap Hareketleri",
   cekler: "Çek Portföyü",
   kasaKapsamDisi: "Kasa İş Listesi (kapsam dışı)",

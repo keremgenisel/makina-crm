@@ -155,7 +155,8 @@ describe("Spec 0105: kaynak taramaları", () => {
     expect(kod("src/components/settings/serverPermissionDefs.js")).not.toMatch(/uretimde|0105|model_?secici/i);
     expect(ALAN_IZINLERI.customers).toBeUndefined();
     expect(Object.keys(KILIT_ALANLARI)).toEqual(["customer", "dealer", "note", "teklif", "fatura", "yedek_parca", "part_sale", "partstock", "stock",
-      "stok-seri", "uretim_formu", "gider", "cek", "kasa_hesap", "tedarikci", "uretim_partisi", "calisan", "ayar", "maliyet_ayar"]);
+      "stok-seri", "uretim_formu", "gider", "cek", "kasa_hesap", "tedarikci", "uretim_partisi", "calisan", "ayar", "maliyet_ayar",
+      "vergi_donemi", "ortak_cari", "diger_gelir"]); // spec 0167 ile: Kâr ve Vergi dönemin kilit alanını ekledi; spec 0168 ile ortak cari; spec 0170 ile gelir kaydı
     expect(MERGE_KEYS).toContain("customers");
     expect(oku("src/lib/merge.js")).toMatch(/\.\.\.\(c\.partiId != null \? \{ partiId: remapRef\(maps\.uretimPartileri, c\.partiId\) \} : \{\}\),/);
     const db = oku("electron/db.cjs");

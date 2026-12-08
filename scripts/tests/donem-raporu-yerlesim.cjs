@@ -87,7 +87,8 @@ app.whenReady().then(async () => {
         const c = await win.webContents.executeJavaScript(olcCubuk);
         // Spec 0088 ile: Üretim Partileri Makina Maliyeti ekranına taşındı (R23/2). Spec 0089 ile (R1, AC-25): çubuk iki sekme ve
         // iki genişlikte de tek satır.
-        check(`${ad0}: görünüm çubuğu iki sekme (spec 0083 AC-1, spec 0089 ile)`, c.d.map(x => x.t).join("|") === "Dönem Raporu|Tedarikler ve Ekstre", JSON.stringify(c.d.map(x => x.t)));
+        // Spec 0170 ile (Karar 39): üçüncü görünüm "Diğer Gelirler"; tek satır ve pencere içi kuralları aynen.
+        check(`${ad0}: görünüm çubuğu üç sekme (spec 0083 AC-1, spec 0089 ve spec 0170 ile)`, c.d.map(x => x.t).join("|") === "Dönem Raporu|Tedarikler ve Ekstre|Diğer Gelirler", JSON.stringify(c.d.map(x => x.t)));
         check(`${ad0}: görünüm çubuğu tek satır (spec 0083 AC-7, spec 0089 AC-25)`, new Set(c.d.map(x => x.top)).size === 1, JSON.stringify(c.d));
         check(`${ad0}: görünüm çubuğunun düğmeleri pencerenin içinde, belge taşmıyor (spec 0083 AC-7)`, c.d.every(x => x.left >= -0.5 && x.right <= c.w + 0.5) && !c.belgeTasma, JSON.stringify(c));
         const b = await win.webContents.executeJavaScript(olcBaslik);

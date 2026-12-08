@@ -1,0 +1,138 @@
+[
+  {
+    "ad": "karvergi-0167-aydinlik.png",
+    "boyut": "2880x4378",
+    "seritler": [
+      "Bu satır satış kurlarıyla girilmelidir; kambiyo farkı ayrı satırda hes"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "karvergi-0167-karanlik.png",
+    "boyut": "2880x4378",
+    "seritler": [
+      "Bu satır satış kurlarıyla girilmelidir; kambiyo farkı ayrı satırda hes"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-tahsilat-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-tahsilat-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-tahsilat-kart-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-tahsilat-kart-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-cevrimdisi-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-cevrimdisi-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-sapma-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Yazılan kur günün kurundan (41,1235) yüzde 50'den fazla sapıyor; kuru "
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-sapma-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Yazılan kur günün kurundan (41,1235) yüzde 50'den fazla sapıyor; kuru "
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-duzenle-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-duzenle-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-duzenle-kursuz-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-duzenle-kursuz-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-rozet-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-rozet-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-para-birimi-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu makinanın tahsilatları var; para birimi değişirse satış kuru yenile"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-0169-para-birimi-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu makinanın tahsilatları var; para birimi değişirse satış kuru yenile"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-formu-0169-ilk-odeme-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "musteri-formu-0169-ilk-odeme-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "karvergi-0169-aydinlik.png",
+    "boyut": "2880x3856",
+    "seritler": [
+      "Bu satır satış kurlarıyla girilmelidir; kambiyo farkı ayrı satırda hes",
+      "Kazanç türleri girilmedi; kurumlar vergisi hesaplanmadı."
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "karvergi-0169-karanlik.png",
+    "boyut": "2880x3856",
+    "seritler": [
+      "Bu satır satış kurlarıyla girilmelidir; kambiyo farkı ayrı satırda hes",
+      "Kazanç türleri girilmedi; kurumlar vergisi hesaplanmadı."
+    ],
+    "piksel": 0
+  }
+]

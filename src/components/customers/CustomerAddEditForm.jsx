@@ -2,18 +2,22 @@ import { useState, useMemo } from "react";
 import { CUR_SYM, ODEME_YONTEMLERI, tipRenk } from "../../lib/constants";
 import { fmtCur, calcKDV, parseMoney, sumPayments, calcCiro, isFaturali, isYurtIci, normalizeSaleType, getKdvRateForDate, isPaymentReceived, tahsilEdilecekKdv, tahsilKdvOrani, kalipCapiOnDoldur, trLower } from "../../lib/utils";
 import { Icon, Field, Input, EMAIL_RE, PHONE_RE, Select, MoneyInput, Btn, Modal, CountryCityFields, KalipCapiFields, PickOrType, PaymentRowsEditor, LockConflict, SearchSelect, DateInput } from "../ui";
-import { HataMetni, Ipucu, BolumBasligi, BosDurum } from "../tasarim";
+import { HataMetni, Ipucu, BolumBasligi, BosDurum, UyariSeridi } from "../tasarim";
+import { satisIadesi, iadeBorcPayi, IADE_METIN } from "../../lib/iade"; // spec 0171
 import { serisizDusulecek, serisizSecenekMetni, seriliSecenekMetni, partiSecenekAdi, PANO_SEKME_ADI, modelStokSayaci, modelStokOku, modelStokMetni } from "../../lib/stokDurumu";
 import { uretimdeSuzulmusModeller, URETIM_DEGIL_IBARESI } from "../../lib/uretimdekiModeller";
-import { makinaDurumuOnDoldur, MAKINA_DURUMU_KAYNAK } from "../../lib/satisKaydi";
+import { makinaDurumuOnDoldur, MAKINA_DURUMU_KAYNAK, satisKuruUygula } from "../../lib/satisKaydi";
 import { durumYaz, kalipDurumuTuret, aynaSatirMi, aynaDurumu, aynaUretimFormuMetni, musteriKalipAnahtari, KALIP_DURUM_ADLARI, AYNA_SATIR_IBARESI, MAKINA_DURUMU_ETIKETI } from "../../lib/musteriDurumu";
 import { MakinaDurumuSecici, KalipDurumuSecici } from "./DurumSecici";
 import { useLock } from "../../hooks/useLock";
 import { OdemeSatiriHesap } from "../kasa/TahsilatHesap";
+import { OdemeSatiriKur } from "../kasa/TahsilatKur";
+import { PARA_BIRIMI_UYARISI } from "../../lib/kurFarki";
 import { kartYansitmaAyrim, makinaKartOdemesi, kartTahsilEdildiMi } from "../../lib/krediKarti";
 import { SatisTevkifatAlani, SatisTevkifatOzetSatirlari } from "../SatisTevkifatAlani";
 import { SatisTipiSecici } from "../SatisTipiSecici";
 import { IhracKayitliOzetSatirlari } from "../IhracKayitliOzet";
+import { KdvIstisnasiAlani, KdvIstisnasiOzetSatirlari } from "../KdvIstisnasiAlani";
 import { satisTevkifatOzeti, makinaKartTabaniEskiMi } from "../../lib/satisTevkifat";
 
 // Spec 0109 R1, R1/2, R5–R7, R17: makina durumunun ön doldurması ve temizliği. Ön doldurma koşulsuz ezer ve işareti ONDOLDU yapar.
@@ -26,6 +30,7 @@ const makinaDurumuTemizle = (p) => (p[MAKINA_DURUMU_KAYNAK.ALAN] === MAKINA_DURU
 
 export const CustomerAddEditForm = ({
   modal, form, setForm, save, onClose,
+  iadeler = null, // spec 0171 R14/2, Karar 44: iadesi olan makinanın borcu iadeyle; düzenleme kilitlenmez, uyarı yazılır
   stock, models, kalipDefs = [], dealers, factory,
   kdvRates, payments, geoData, loadingGeo,
   addLabel, entity, parts = [], partTypeDefs = [], krediKartiKomisyonlari = null,
@@ -41,6 +46,8 @@ export const CustomerAddEditForm = ({
   appSettings = {},
   // Spec 0106 R26/2: Customers'ın bir kez kurduğu üretim formu haritası ve Extra Kalıp grubu (kalıp seçicisinin "Otomatik" etiketi).
   durumBaglami = null,
+  // Spec 0169 R2/2, Karar 36: ilk ödeme satırının kur önerisi (kaydın satış kuruyla aynı kaynaktan) için günün kuru.
+  gununKurlari = null, kurAlinamadi = false,
 }) => {
   const [modelPicker, setModelPicker] = useState(false);
   // Spec 0105 R9/2, C4, Karar 23: stok sayacı çizim başına bir kez, yalnız `{ stock }` ile; kart modelini anahtarla okur.
@@ -99,7 +106,8 @@ export const CustomerAddEditForm = ({
   // ciro − alınan ödeme + yansıtılan (bloke) komisyon; tek yuvarlama fmtCur'da (çift yuvarlama 1 TL saptırıyordu).
   const kalanBorcGoster = modal === "add"
     ? Math.max(0, parseMoney(form.fabrikaSatisBedeli) + faturaKdvEfektif + parseMoney(form.komisyon) - ilkBorcDusen) + ilkKomBloke
-    : Math.max(0, calcCiro({ ...form, id: form.id ?? -1 }, kdvRates, payments) - sumPayments(form.id ?? -1, payments)) + mevcutKomBloke;
+    : Math.max(0, calcCiro({ ...form, id: form.id ?? -1 }, kdvRates, payments) - (iadeler ? iadeBorcPayi(iadeler, form.id ?? -1) : 0) - sumPayments(form.id ?? -1, payments)) + mevcutKomBloke;
+  const iadesi = modal !== "add" && iadeler && form.id != null ? satisIadesi(iadeler, form.id) : null;
 
   // Seçilen stok makinanın kit parçalarından, "makinada seç" tipli her tip için bir parça
   // eşleştirir ve tipSecimleri haritasına doldurur. Kit'ten gelen tipler _kitTipler'e yazılır
@@ -135,6 +143,7 @@ export const CustomerAddEditForm = ({
         <Btn onClick={save} disabled={!!serialLock} title={serialLock ? "Seçilen seri no başka kullanıcı tarafından işleniyor" : undefined}><Icon name="check" size={14} /> Kaydet</Btn>
       </div>}>
       {draftBar}
+      {iadesi && <UyariSeridi aile="uyari" testId="iade-duzenleme-uyarisi">{IADE_METIN.satisDuzenlemeUyarisi}</UyariSeridi>}
       <BolumBasligi>Firma Bilgileri</BolumBasligi>
 
       <Field label="Satın Alan">
@@ -507,6 +516,10 @@ export const CustomerAddEditForm = ({
             <option value="USD">$ Dolar (USD)</option>
             <option value="EUR">€ Euro (EUR)</option>
           </Select>
+          {/* Spec 0169 R17, AC-31: tahsilatı olan makinanın para birimi değişebilir; engellemeyen uyarı. */}
+          {modal !== "add" && modal?.edit && (modal.edit.currency || "TRY") !== (form.currency || "TRY") && (payments || []).some(p => p.customerId === form.id) && (
+            <div role="status" data-testid="para-birimi-uyarisi" style={{ fontSize: 11.5, color: "var(--amb800, #92400e)", marginTop: 4 }}>{PARA_BIRIMI_UYARISI}</div>
+          )}
         </Field>
         {giderYetki && (form.currency || "TRY") !== "TRY" && (
           <div data-testid="satis-kuru" style={{ gridColumn: "1 / -1", order: 3, fontSize: 12, color: "var(--n600, #475569)", background: "var(--n100, #f8fafc)", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, padding: "7px 10px" }}>
@@ -519,7 +532,9 @@ export const CustomerAddEditForm = ({
         )}
         <Field label="Satış Tipi">
           {/* Spec 0114 R3, R5, R22/2: beş seçenek ortak seçiciden; faturaBedeli temizliği formun kendi yan etkisi olarak burada. */}
-          <SatisTipiSecici kayit={form} alan="faturali" onSec={a => setForm(p => ({ ...p, ...a, ...(isFaturali(a.faturali) ? {} : { faturaBedeli: "" }) }))} />
+          <SatisTipiSecici kayit={form} alan="faturali" istisnaDahil onSec={a => setForm(p => ({ ...p, ...a, ...(isFaturali(a.faturali) ? {} : { faturaBedeli: "" }) }))} />
+          {/* Spec 0164 R4, R5: dayanak ibaresi ve teşvik belgesi numarası yalnız "KDV İstisnalı" seçiliyken. */}
+          <KdvIstisnasiAlani form={form} setForm={setForm} saleType={form.faturali} />
         </Field>
       </div>
 
@@ -539,13 +554,14 @@ export const CustomerAddEditForm = ({
             </div>
             {isYurtIci(form.faturali) && (
               <div style={{ fontSize: 12, color: "var(--grn800, #065f46)", background: "var(--grnBg3, #d1fae5)", padding: "7px 12px", borderRadius: 8, marginTop: 8, fontWeight: 600 }}>
-                {!tevOzet.tevkifatli && !tevOzet.ihracKayitli && <>
+                {!tevOzet.tevkifatli && !tevOzet.ihracKayitli && !tevOzet.kdvIstisnali && <>
                 KDV (%{getKdvRateForDate(form.installDate, kdvRates)}): <b>{fmtCur(faturaKdvEfektif, form.currency)}</b>
                 {"  ·  "}KDV dahil toplam: <b>{fmtCur(parseMoney(form.faturaBedeli) + faturaKdvEfektif, form.currency)}</b>
                 </>}
                 {(ilkKom + mevcutKom) > 0 && <span style={{ fontWeight: 400, color: "var(--grn700, #15803d)" }}> · komisyon dahil matrah</span>}
                 <SatisTevkifatOzetSatirlari ozet={tevOzet} currency={form.currency || "TRY"} />
                 <IhracKayitliOzetSatirlari ozet={tevOzet} currency={form.currency || "TRY"} />
+                <KdvIstisnasiOzetSatirlari ozet={tevOzet} currency={form.currency || "TRY"} />
               </div>
             )}
             <Ipucu>
@@ -566,8 +582,15 @@ export const CustomerAddEditForm = ({
         <Field label="İlk Ödeme (Kapora/Ödeme)">
           <PaymentRowsEditor cekler={cekler} rows={form._ilkOdemeSatirlari} onChange={rows => setForm(p => ({ ...p, _ilkOdemeSatirlari: rows }))} sym={CUR_SYM[form.currency || "TRY"]}
             krediKartiKomisyonlari={krediKartiKomisyonlari} currency={form.currency || "TRY"} kdvOrani={calcKDV(form.faturali, 100, form.installDate, kdvRates)} tahsilKdvOrani={kkOran} tarih={form.installDate}
-            satirEki={kasaHesaplari ? (r, i) => <OdemeSatiriHesap satir={r} i={i} currency={form.currency || "TRY"} hesaplar={kasaHesaplari} varsayilan={tahsilatHesapVarsayilan}
-              onChange={(idx, v) => setForm(p => ({ ...p, _ilkOdemeSatirlari: (p._ilkOdemeSatirlari || []).map((x, j) => j === idx ? { ...x, hesapId: v } : x) }))} /> : null} />
+            satirEki={(r, i) => <>
+              {kasaHesaplari && <OdemeSatiriHesap satir={r} i={i} currency={form.currency || "TRY"} hesaplar={kasaHesaplari} varsayilan={tahsilatHesapVarsayilan}
+                onChange={(idx, v) => setForm(p => ({ ...p, _ilkOdemeSatirlari: (p._ilkOdemeSatirlari || []).map((x, j) => j === idx ? { ...x, hesapId: v } : x) }))} />}
+              {/* Spec 0169 Karar 36: öneri satış kurunun salt okunur önizlemesi (satisKuruUygula değişmez, C6); kayıtta dokunulmamış
+                  satıra kaydın satış kuru yazılır, aynı gün fark sıfır (AC-36). */}
+              <OdemeSatiriKur satir={r} i={i} currency={form.currency || "TRY"} gununKurlari={gununKurlari} kurAlinamadi={kurAlinamadi} tarih={form.installDate}
+                oneriKur={satisKuruUygula(null, form, gununKurlari, form.installDate || "").satisKuru ?? null}
+                onChange={(idx, yama) => setForm(p => ({ ...p, _ilkOdemeSatirlari: (p._ilkOdemeSatirlari || []).map((x, j) => j === idx ? { ...x, ...yama } : x) }))} />
+            </>} />
           <Ipucu>Satış anında alınan kapora varsa girin. Sonraki ödemeler detay görünümünden ("Ödeme Ekle") eklenir.</Ipucu>
         </Field>
       ) : (
@@ -590,9 +613,9 @@ export const CustomerAddEditForm = ({
       <Field label="Ödeme Planı (isteğe bağlı taksit vadeleri)">
         {(form.odemePlani || []).map((r, i) => (
           <div key={r.id ?? i} style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
-            <DateInput value={r.vadeTarihi || ""} disabled={!!r.odemeId}
-              onChange={e => setForm(p => ({ ...p, odemePlani: p.odemePlani.map((x, xi) => xi === i ? { ...x, vadeTarihi: e.target.value } : x) }))}
-              style={{ padding: "8px 10px", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, fontSize: 13, background: r.odemeId ? "var(--n150, #f1f5f9)" : "var(--n100, #f8fafc)" }} />
+            {/* Spec 0173 R1/2, R5 (Karar 35): genişlik saran kaptan; devre dışı görünüm paylaşılan `.input:disabled` kuralından. */}
+            <div style={{ width: 139 }}><DateInput aria-label={`${i + 1}. taksit vade tarihi`} value={r.vadeTarihi || ""} disabled={!!r.odemeId}
+              onChange={e => setForm(p => ({ ...p, odemePlani: p.odemePlani.map((x, xi) => xi === i ? { ...x, vadeTarihi: e.target.value } : x) }))} /></div>
             <div style={{ width: 160 }}>
               {r.odemeId
                 ? <div style={{ padding: "8px 10px", fontSize: 13, fontWeight: 600, color: "var(--n500, #64748b)" }}>{fmtCur(r.tutar, form.currency)}</div>

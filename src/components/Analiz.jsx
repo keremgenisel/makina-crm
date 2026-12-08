@@ -287,7 +287,11 @@ export const Analiz = ({ customers = [], services = [], partSales = [], yedekPar
     const yuksek = m.oran >= 4;
     return (
       <div key={m.model} style={{ display: "grid", gridTemplateColumns: "90px 1fr", gap: 12, alignItems: "center" }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "var(--n900, #0f172a)" }}>{m.model}<small style={{ display: "block", fontWeight: 400, color: "var(--n400, #94a3b8)", fontSize: 11 }}>{m.makina} makina</small></span>
+        {/* Spec 0172 R12–R13/4: ad kendi öğesinde kırpılır (üç nokta), daralma izni ve ipucu orada; "n makina" alt satırı kardeşi, kırpılmaz. */}
+        <span data-testid="yogunluk-ad-hucresi" style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+          <span data-testid="yogunluk-model" title={m.model} style={{ fontSize: 13, fontWeight: 700, color: "var(--n900, #0f172a)", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.model}</span>
+          <small style={{ display: "block", fontWeight: 400, color: "var(--n400, #94a3b8)", fontSize: 11 }}>{m.makina} makina</small>
+        </span>
         <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           <span style={{ height: 10, background: "var(--n150, #f1f5f9)", borderRadius: 5, overflow: "hidden" }}>
             <span style={{ display: "block", height: "100%", borderRadius: 5, width: `${yogunlukMax > 0 ? Math.max(3, (m.oran / yogunlukMax) * 100) : 0}%`, background: yuksek ? "var(--red600, #dc2626)" : SERVIS }} />

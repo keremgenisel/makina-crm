@@ -104,6 +104,12 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
   dbmod.createUser("kasasiz",     bcrypt.hashSync("kasa1234", 10), "user", KASASIZ);
   dbmod.createUser("kasafinsiz",  bcrypt.hashSync("kasa1234", 10), "user", KASA_FINANSSIZ);
   dbmod.createUser("tasiyici",    bcrypt.hashSync("tasi1234", 10), "user", TASIYICI);
+  // Spec 0168 R25 (AC-30): ortak cari izinli Kasa kullanıcısı (ortak listesi için Ayarlar sekmesi yok).
+  dbmod.createUser("gelirci", bcrypt.hashSync("gelir123", 10), "user", JSON.stringify({ tabs: ["gider"], giderActions: ["gelir_add"], customerActions: [] }));
+  // Spec 0171 Karar 37: müşteri sekmeli, stok grubu kısıtlı iade kullanıcısı (iadenin stok dönüşü cust_iade ile geçer).
+  dbmod.createUser("iadeci", bcrypt.hashSync("iade1234", 10), "user", JSON.stringify({ tabs: ["customers"], customerActions: ["cust_iade"], stockActions: [] }));
+  dbmod.createUser("gelirsiz", bcrypt.hashSync("gelir123", 10), "user", JSON.stringify({ tabs: ["finance"], customerActions: [] }));
+  dbmod.createUser("ortakci", bcrypt.hashSync("ortak123", 10), "user", JSON.stringify({ tabs: ["gider", "finance", "kasa"], giderActions: ["ortak_cari"], customerActions: [] }));
   // Spec 0151 P10 (AC-41): Kasa sekmeli, ödeme/virman/avans izinli ama kasa_hesap'sız kullanıcı.
   dbmod.createUser("duzeltmesiz", bcrypt.hashSync("duz12345", 10), "user", JSON.stringify({ tabs: ["gider", "finance", "kasa"], giderActions: ["gider_odeme", "virman", "avans"], customerActions: [] }));
   dbmod.createUser("tahsilatci",  bcrypt.hashSync("tahsil123", 10), "user", TAHSILATCI);
@@ -459,6 +465,31 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
     check("spec 0151 AC-41: kasa_hesap'sız kullanıcı düzeltmeyi geri alamaz → 403",
       (await postData({ ...g, dataVersion: undefined, hesapHareketleri: g.hesapHareketleri.map(h => { if (h.id !== 9173) return h; const { deletedAt: _d, ...r } = h; return r; }) }, g.dataVersion, duzTok)).status === 403);
   }
+  // Spec 0168 R25, C9 (AC-30, AC-61): ortak cari hareketi ortak_cari + Kasa sekmesiyle; ortak listesi Ayarlar sekmesiyle;
+  // bölümü göndermeyen yazım ortak listesini silmez.
+  {
+    const gA = await gUst(adminTok);
+    check("spec 0168 C9: admin ortak listesini yazar → 200",
+      (await postData({ ...gA, dataVersion: undefined, ortaklar: [{ id: 9180, ad: "Ali Ortak", payOrani: 100 }] }, gA.dataVersion, adminTok)).status === 200);
+    const oc = { id: 9181, tur: "ortakCari", tarih: "2026-09-06", tutar: 500, yon: "cikan", ortakCariId: 9180, hesapId: 9043 };
+    const ocTok = (await login("ortakci", "ortak123")).body.token;
+    let g = await gUst(ocTok);
+    check("spec 0168 AC-30: ortak_cari'li Kasa kullanıcısı ortak cari hareketi yazar → 200; yön ve bağ geri okunur",
+      (await postData({ ...g, dataVersion: undefined, hesapHareketleri: [...g.hesapHareketleri, oc] }, g.dataVersion, ocTok)).status === 200
+      && (await gUst(adminTok)).hesapHareketleri.find(h => h.id === 9181)?.ortakCariId === 9180);
+    g = await gUst(ocTok);
+    check("spec 0168 Karar 40: Ayarlar sekmesi olmayan kullanıcı ortak listesini yazamaz → 403",
+      (await postData({ ...g, dataVersion: undefined, ortaklar: [...(g.ortaklar || []), { id: 9182, ad: "Yeni" }] }, g.dataVersion, ocTok)).status === 403);
+    const duzTok = (await login("duzeltmesiz", "duz12345")).body.token;
+    g = await gUst(duzTok);
+    check("spec 0168 AC-30: ortak_cari izni olmayan kullanıcı ortak cari hareketi yazamaz → 403",
+      (await postData({ ...g, dataVersion: undefined, hesapHareketleri: [...g.hesapHareketleri, { ...oc, id: 9183 }] }, g.dataVersion, duzTok)).status === 403);
+    g = await gUst(adminTok);
+    const { ortaklar: _o, ...bolumsuz } = g;
+    await postData({ ...bolumsuz, dataVersion: undefined }, g.dataVersion, adminTok);
+    check("spec 0168 AC-61: ortaklar bölümünü göndermeyen yazım listeyi silmez",
+      (await gUst(adminTok)).ortaklar?.[0]?.ad === "Ali Ortak");
+  }
   // Spec 0152 C6 (DoD): bozdurma yeni izin istemez; virman izni + Kasa sekmesiyle yazılır ve iki bacak sunucudan geri okunur.
   {
     const duzTok = (await login("duzeltmesiz", "duz12345")).body.token;
@@ -635,6 +666,69 @@ process.on("uncaughtException", (e) => { console.error("FAIL (uncaught):", e && 
       r3.status === 200 && (await gUst(adminTok)).malzemeler?.find(m => m.id === 13201)?.kiloFiyati === 2.95);
     const a32 = await (await api("/api/audit?limit=300", {}, adminTok)).json();
     check("spec 0132 C5/3: malzeme yazımının işlem geçmişi bölüm adını yazar", (a32.rows || []).some(r => r.action === "veri_kaydedildi" && r.username === "ayarci" && /Malzemeler/.test(r.entity_name || "")));
+  }
+
+  // ── Spec 0167 AC-84 (triyaj bulgu 4): vergi dönemleri sunucu düzeyinde. Bölümü göndermeyen (güncellenmemiş) istemcinin yazımı
+  // saklı dönem listesini silmez; işlem geçmişi bölüm adını yazar.
+  {
+    let v = await gUst(adminTok);
+    const donem = { id: 16701, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { mali: { kkeg: "7.500" } } };
+    const r1 = await postData({ ...v, dataVersion: undefined, vergiDonemleri: [donem] }, v.dataVersion, adminTok);
+    check("spec 0167 C7: vergi dönemi yazılır → 200", r1.status === 200 && (await gUst(adminTok)).vergiDonemleri?.some(d => d.id === 16701));
+    v = await gUst(adminTok);
+    const { vergiDonemleri: _yok, ...eskiGovde } = v;
+    const r2 = await postData({ ...eskiGovde, dataVersion: undefined }, v.dataVersion, adminTok);
+    check("spec 0167 AC-84: bölümü göndermeyen eski istemci yazımı → 200 ve saklı dönem yerinde",
+      r2.status === 200 && (await gUst(adminTok)).vergiDonemleri?.find(d => d.id === 16701)?.girdiler?.mali?.kkeg === "7.500");
+    const a67 = await (await api("/api/audit?limit=300", {}, adminTok)).json();
+    check("spec 0167 C7: dönem yazımının işlem geçmişi bölüm adını yazar", (a67.rows || []).some(r => r.action === "veri_kaydedildi" && /Vergi Dönemleri/.test(r.entity_name || "")));
+  }
+
+  // ── Spec 0170 C7, C12 (AC-21, AC-43): gelir kaydı Giderler sekmesi ve gelir_add ile yazılır; sekmesi olmayan ya da eklemeden başka
+  // izni olmayan kullanıcı 403 alır; bölümü göndermeyen eski istemci yazımı saklı kayıtları silmez; işlem geçmişi bölüm adını yazar.
+  {
+    let v = await gUst(adminTok);
+    await postData({ ...v, dataVersion: undefined, gelirTurleri: [{ id: 17001, ad: "SGK teşviki", karZararSatiri: "sgkTesvik" }] }, v.dataVersion, adminTok);
+    const gTok = (await login("gelirci", "gelir123")).body.token;
+    v = await gUst(gTok);
+    const kayit = { id: 17002, tarih: "2026-09-01", turId: 17001, tutar: 26304.62 };
+    check("spec 0170 AC-21: Giderler sekmeli, gelir_add'li kullanıcı gelir kaydı ekler → 200",
+      (await postData({ ...v, dataVersion: undefined, digerGelirler: [...(v.digerGelirler || []), kayit] }, v.dataVersion, gTok)).status === 200
+      && (await gUst(adminTok)).digerGelirler?.some(g => g.id === 17002));
+    v = await gUst(gTok);
+    check("spec 0170 AC-43: gelir_edit olmadan düzenleme → 403",
+      (await postData({ ...v, dataVersion: undefined, digerGelirler: v.digerGelirler.map(g => g.id === 17002 ? { ...g, tutar: 1 } : g) }, v.dataVersion, gTok)).status === 403);
+    const sTok = (await login("gelirsiz", "gelir123")).body.token;
+    v = await gUst(sTok);
+    check("spec 0170 AC-21: Giderler sekmesi olmayan kullanıcı gelir kaydı ekleyemez → 403",
+      (await postData({ ...v, dataVersion: undefined, digerGelirler: [...(v.digerGelirler || []), { ...kayit, id: 17003 }] }, v.dataVersion, sTok)).status === 403);
+    v = await gUst(adminTok);
+    const { digerGelirler: _y1, gelirTurleri: _y2, ...eskiGovde } = v;
+    const r2 = await postData({ ...eskiGovde, dataVersion: undefined }, v.dataVersion, adminTok);
+    const son = await gUst(adminTok);
+    check("spec 0170 sürüm notu: bölümleri göndermeyen eski istemci yazımı → 200 ve saklı kayıtlar yerinde",
+      r2.status === 200 && son.digerGelirler?.some(g => g.id === 17002) && son.gelirTurleri?.some(t => t.id === 17001));
+    const a70 = await (await api("/api/audit?limit=300", {}, adminTok)).json();
+    check("spec 0170 C12: gelir yazımının işlem geçmişi bölüm adını yazar", (a70.rows || []).some(r => r.action === "veri_kaydedildi" && r.username === "gelirci" && /Diğer Gelirler/.test(r.entity_name || "")));
+  }
+
+  // ── Spec 0171 C9, Karar 37 (AC-35): iade cust_iade ile eklenir; stok grubu kısıtlı kullanıcının yalnız iadenin dönüşü olan stok
+  // yazımı geçer, iadesiz stok eklemesi 403; işlem geçmişi bölüm adını yazar.
+  {
+    let v = await gUst(adminTok);
+    await postData({ ...v, dataVersion: undefined, customers: [...(v.customers || []), { id: 17101, name: "İade Müşterisi", model: "AK100", serialNo: "S-17101", kaliplar: [] }] }, v.dataVersion, adminTok);
+    const iTok = (await login("iadeci", "iade1234")).body.token;
+    v = await gUst(iTok);
+    const iade = { id: 17102, satisTur: "makina", satisId: 17101, tarih: "2026-09-15", paraBirimi: "TRY", donmus: { netTutar: 1 } };
+    const satir = { id: 17103, model: "AK100", serialNo: "S-17101", addedDate: "2026-09-15", iadeId: 17102, parcalar: [] };
+    check("spec 0171 Karar 37: stok kısıtlı iade kullanıcısı iadeyi ve dönen satırı yazar → 200",
+      (await postData({ ...v, dataVersion: undefined, iadeler: [...(v.iadeler || []), iade], stock: [satir, ...(v.stock || [])] }, v.dataVersion, iTok)).status === 200
+      && (await gUst(adminTok)).stock?.some(x => x.id === 17103 && x.iadeId === 17102));
+    v = await gUst(iTok);
+    check("spec 0171 Karar 37: iadesiz stok eklemesi → 403",
+      (await postData({ ...v, dataVersion: undefined, stock: [{ id: 17104, model: "AK100", parcalar: [] }, ...(v.stock || [])] }, v.dataVersion, iTok)).status === 403);
+    const a71 = await (await api("/api/audit?limit=300", {}, adminTok)).json();
+    check("spec 0171: iade yazımının işlem geçmişi bölüm adını yazar", (a71.rows || []).some(r => r.action === "veri_kaydedildi" && r.username === "iadeci" && /Satıştan İadeler/.test(r.entity_name || "")));
   }
 
   // ── Spec 0040: çek portföyü (AC-20, AC-33, AC-34) ─────────────────────────────

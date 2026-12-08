@@ -8,6 +8,7 @@ import { KartTaksitAlani, KartYansitmaOzeti } from "./KartTaksitAlani";
 import { SatisTevkifatAlani, SatisTevkifatOzetSatirlari } from "./SatisTevkifatAlani";
 import { SatisTipiSecici } from "./SatisTipiSecici";
 import { IhracKayitliOzetSatirlari } from "./IhracKayitliOzet";
+import { KdvIstisnasiAlani, KdvIstisnasiOzetSatirlari } from "./KdvIstisnasiAlani";
 import { satisTevkifatFormOzeti, kartTabanKaydi, kartTabaniEskiMi } from "../lib/satisTevkifat";
 import { TahsilatHesapAlani, tahsilatOnSecim, FormTahsilatGunu } from "./kasa/TahsilatHesap";
 import { tahsilatHesapDurumu, SATIS_KAYNAK, tahsilatGunuFormHatasi, tahsilatGunuIsareti } from "../lib/satisTahsilat";
@@ -144,7 +145,9 @@ export const PartSaleForm = ({ title, form, setForm, customers, kalipDefs = [], 
             </Select>
           </Field>
           <Field label="Fatura Tipi">
-            <SatisTipiSecici kayit={form} onSec={a => setForm(p => ({ ...p, ...a }))} />
+            <SatisTipiSecici kayit={form} istisnaDahil onSec={a => setForm(p => ({ ...p, ...a }))} />
+            {/* Spec 0164 R4, R5, R19, R19/2: dayanak, belge numarası (form düzeyi, partinin bütün satırlarına) ve kalıp notu. */}
+            <KdvIstisnasiAlani form={form} setForm={setForm} saleType={form.faturaTipi || "Faturalı Yurtiçi"} kalip />
           </Field>
         </div>
       )}
@@ -315,6 +318,7 @@ export const PartSaleForm = ({ title, form, setForm, customers, kalipDefs = [], 
                 )}
                 <SatisTevkifatOzetSatirlari ozet={tevOzet} currency={form.currency || "TRY"} />
                 <IhracKayitliOzetSatirlari ozet={tevOzet} currency={form.currency || "TRY"} />
+                <KdvIstisnasiOzetSatirlari ozet={tevOzet} currency={form.currency || "TRY"} />
                 {form.odendi && form.yontem === "Kredi Kartı" && form.kkYansit && (
                   <KartYansitmaOzeti netTaban={kaliplarToplam} taksit={form.taksitSayisi} ayar={krediKartiKomisyonlari}
                     kdvOrani={calcKDV(form.faturaTipi, 100, form.tarih, kdvRates)} tahsilKdvOrani={tahsilKdvOrani(form.faturaTipi, form.tarih, kdvRates, kartTabanKaydi(form))} currency={form.currency || "TRY"} tarih={form.kartTarihi || form.tarih} />

@@ -44,7 +44,7 @@ describe("Spec 0082: görünüm çubuğu ve ad (R1, R10, R12–R15)", () => {
   // iki sekme (Makina Kârlılığı ve Makina ve Model kalktı); 0082'nin kaldırma kanıtı olan ikinci iddia aynen korunur.
   it("AC-1 (spec 0083 AC-22, spec 0089 ile): çubukta iki sekme; 'Standart Genel Gider' metni ekranda hiç yok", () => {
     render(<GH />);
-    expect(cubuk().map(r => r.textContent)).toEqual(["Dönem Raporu", "Tedarikler ve Ekstre"]);
+    expect(cubuk().map(r => r.textContent)).toEqual(["Dönem Raporu", "Tedarikler ve Ekstre", "Diğer Gelirler"] /* spec 0170 ile (R15): üçüncü görünüm Diğer Gelirler */);
     expect(document.body.textContent).not.toMatch(/Standart Genel Gider/);
   });
   // Spec 0083 ile güncellendi (C4): "Tedarikler ve Ekstre" artık ikinci sekme (spec 0089 ile son sekme).
@@ -79,7 +79,7 @@ describe("Spec 0082: görünüm çubuğu ve ad (R1, R10, R12–R15)", () => {
   // Spec 0088 ile (AC-42/2): dönemsiz görünüm kalmadı, dönem seçicisi her görünümde.
   it("AC-6 (spec 0088 ile): dönem seçicisi bütün görünümlerde çizilir", () => {
     render(<GH />);
-    for (const ad of ["Dönem Raporu", "Tedarikler ve Ekstre"]) { // spec 0089 ile iki görünüm
+    for (const ad of ["Dönem Raporu", "Tedarikler ve Ekstre", "Diğer Gelirler"] /* spec 0170 ile (R15): üçüncü görünüm Diğer Gelirler */) { // spec 0089 ile iki görünüm
       gorunum(ad);
       expect(screen.queryByLabelText("Dönem ayı"), ad).toBeTruthy();
     }
@@ -217,7 +217,7 @@ describe("Spec 0082: yedek (R7, C5)", () => {
     const once = YEDEK_ANAHTARLARI_ONCE.split(",");
     expect(once).toContain("standartGiderler");
     // Spec 0132 ile (R22, AC-87): yedek malzeme listesini de taşır; iddia (standart gider bölümü yok, öteki küme aynı) korunur.
-    expect(Object.keys(yedek).sort()).toEqual([...once.filter(x => x !== "standartGiderler"), "malzemeler"].sort());
+    expect(Object.keys(yedek).sort()).toEqual([...once.filter(x => x !== "standartGiderler"), "malzemeler", "vergiDonemleri", "ortaklar", "digerGelirler", "gelirTurleri", "iadeler"].sort()); // spec 0171 ile: iadeler // spec 0170 ile: iki gelir bölümü // spec 0168 ile: ortaklar // spec 0167 ile: vergi dönemleri
     expect(yedek.schemaVersion).toBe(3);
   });
   it.each([["tam", null], ["kısmi (yalnız Giderler paketi)", "Giderler"]])("AC-20: standart bölümlü eski yedek %s geri yüklenir; diğer bölümler yüklenir, hata yok, bölüm yok sayılır", async (_, paket) => {

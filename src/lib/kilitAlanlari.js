@@ -46,9 +46,21 @@ export const KILIT_ALANLARI = {
   ayar: { etiket: "Ayarlar paneli", pencereler: ["src/components/Settings.jsx", "src/components/maliyet/ModelMaliyetleri.jsx", "src/components/maliyet/HesapAyarlari.jsx",
     "src/components/ModelsManager.jsx", "src/components/PartManager.jsx", "src/components/KalipManager.jsx", "src/components/PartTypeManager.jsx",
     // Spec 0132 C6/2 (AC-86): malzeme paneli ve fiyat güncelleme penceresi `ayar:malzemeler` kilidi altında çizilir.
-    "src/components/MalzemeManager.jsx", "src/components/MalzemeFiyatPenceresi.jsx"] },
+    "src/components/MalzemeManager.jsx", "src/components/MalzemeFiyatPenceresi.jsx",
+    // Spec 0167 C8: Vergi Ayarları paneli `ayar:vergi` kilidi altında.
+    "src/components/settings/SettingsVergi.jsx",
+    // Spec 0168 C10: ortaklar paneli `ayar:ortaklar` kilidi altında.
+    "src/components/settings/OrtakManager.jsx",
+    // Spec 0170 Karar 44: gelir türü paneli `ayar:gelirtur` kilidi altında.
+    "src/components/settings/GelirTurManager.jsx"] },
   // Spec 0088 R32 (plan sapması S2): Hesap Ayarları formu; Ayarlar paneli olmadığı için `ayar` alanına giremez (AYAR_KILITLI kuralı).
   maliyet_ayar: { etiket: "Makina Maliyeti hesap ayarları", pencereler: ["src/components/maliyet/HesapAyarlari.jsx"] },
+  // Spec 0167: dönem formu, girdiler, kapatma ve taksit işareti dönemin kilidini paylaşır.
+  vergi_donemi: { etiket: "Vergi dönemi", pencereler: ["src/components/karvergi/KarVergi.jsx"] },
+  // Spec 0168 C10: ortak cari hareketi, temettü ve stopaj işareti ortağın kilidini paylaşır.
+  ortak_cari: { etiket: "Ortak cari", pencereler: ["src/components/kasa/OrtakCarileri.jsx", "src/components/kasa/TemettuPenceresi.jsx", "src/components/Kasa.jsx"] },
+  // Spec 0170 Karar 44: gelir kaydının formu kaydın kilidini tutar, listeden silme kayıt anında aynı alana bakar.
+  diger_gelir: { etiket: "Gelir kaydı", pencereler: ["src/components/gider/DigerGelirler.jsx", "src/components/gider/DigerGelirForm.jsx"] },
 };
 
 // R9, R27: kilitlenen Ayarlar panelleri (Settings.jsx'teki sabit kimlikler) ve insan okunur adları. "Çalışma saatleri"
@@ -62,6 +74,9 @@ export const AYAR_KILITLI = {
   kdv: "KDV Oranı", kkkomisyon: "Kredi Kartı Komisyonları", evrak: "Teklif/Proforma/Yurt Dışı Fatura", ceviri: "Çeviriler", takip: "Takip Süreleri",
   mailsablon: "E-posta Şablonları", security: "Uygulama Şifresi", backup: "Yedekleme", import: "İçe Aktar", optimize: "Resim Optimize", trash: "Çöp Kutusu", sahipsiz: "Sahipsiz Kayıtlar",
   malzemeaktar: "Malzeme Listesinden Aktar", // spec 0139 B-R1/2 (AC-56)
+  vergi: "Vergi Ayarları", // spec 0167 C8
+  ortaklar: "Ortaklar", // spec 0168 C10
+  gelirtur: "Gelir Türleri", // spec 0170 Karar 44
 };
 // R31: kilitli panelde "Geri Dön" ilk görünen salt okunur panele geçer.
 export const AYAR_SALT_OKUNUR = ["securitystatus", "export", "sentmail", "auditlog", "securitylog"];
@@ -71,6 +86,7 @@ export const AYAR_SALT_OKUNUR = ["securitystatus", "export", "sentmail", "auditl
 // testi düşürür (yeni bir pencere kilitsiz doğmasın).
 export const KILITSIZ_DOSYALAR = {
   "src/components/maliyet/PayOzeti.jsx": "salt okunur özet (spec 0088)",
+  "src/components/kasa/IadeOdemeFormu.jsx": "yalnız form (spec 0171): kaydı onKaydet ile döndürür; yazım çağıranda, müşteri detayında kayıt kilidi altında, Kasa'da iadenin müşterisinin kilidine anlık bakılarak",
   "src/components/stock/SiparisPenceresi.jsx": "salt okunur sipariş penceresi (spec 0140 B-R5, C4; 0134 C8/2 emsali): düzenlemeler geçicidir, hiçbir veri bölümüne yazmaz, kilit almaz",
   "src/components/gider/DonemRaporu.jsx": "salt okunur rapor görünümü",
   "src/components/gider/AcikKalemler.jsx": "salt okunur liste (spec 0061); \"Ödeme kaydet\" Giderler'in gider kilitli ödeme penceresini açar",
@@ -81,6 +97,7 @@ export const KILITSIZ_DOSYALAR = {
   "src/components/gider/KdvKarsilastirmaKarti.jsx": "salt okunur kart",
   "src/components/gider/OdemeHatirlatma.jsx": "liste; Ödendi düğmesi Anasayfa'nın gider kilitli ödeme penceresini açar",
   "src/components/kasa/TahsilatHesap.jsx": "satış kaydının formuna gömülü alan / pencere; kaydın kendi kilidi (müşteri, yedek parça) altında",
+  "src/components/kasa/TahsilatKur.jsx": "tahsilat formuna gömülü kur alanı (spec 0169); veri yazmaz, formun kendi kilidi (müşteri) altında",
   "src/components/cek/CekEklePenceresi.jsx": "yeni kayıt (kimlik yok, R17)",
   "src/components/settings/csvUtils.js": "yardımcı",
   "src/components/settings/serverPermissionDefs.js": "izin tanımları",

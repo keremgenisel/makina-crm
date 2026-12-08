@@ -7,7 +7,7 @@ import {
   ALTUNMAK_MODELS, INIT_CUSTOMERS, INIT_DEALERS, INIT_SERVICES, INIT_STOCK, INIT_KALIPLAR, INIT_PART_TYPES,
 } from "./lib/constants";
 import { URETIM_ALANI } from "./lib/uretimdekiModeller";
-import { today, setIdCounter, getIdCounter, uid, bumpId, clearMintedIds, parseMoney, calcCiro, calcKalanBorc, normalizeKdvRates, disAppSettingsSuz, mergeAppSettings, yerelYedekAyariOku, yerelYedekAyariYaz, safeStandardModels, purgeOldTrash, withoutDeleted, isTailscaleServerUrl, serverKonumEtiketi, surumDahaYeni, guncellemeSeridiGorunur, migrateTipSecimleri, simdiYerel } from "./lib/utils";
+import { today, setIdCounter, getIdCounter, uid, bumpId, clearMintedIds, parseMoney, calcCiro, calcKalanBorc, iadeliMusteriIdleri, normalizeKdvRates, disAppSettingsSuz, mergeAppSettings, yerelYedekAyariOku, yerelYedekAyariYaz, safeStandardModels, purgeOldTrash, withoutDeleted, isTailscaleServerUrl, serverKonumEtiketi, surumDahaYeni, guncellemeSeridiGorunur, migrateTipSecimleri, simdiYerel } from "./lib/utils";
 import { odemeleriUygula, turHaritasi, canliModelSeti, kalemdeGecenTedarikciler } from "./lib/gider";
 import { kullanilanMalzemeler } from "./lib/malzeme";
 import { setteGecenParcalar, setteGecenParcaMi } from "./lib/urunAgaci";
@@ -42,6 +42,7 @@ import { Giderler } from "./components/Giderler";
 import { GiderPerdesi } from "./components/gider/GiderPerdesi";
 import { Kasa } from "./components/Kasa";
 import { MakinaMaliyeti } from "./components/MakinaMaliyeti";
+import { KarVergi } from "./components/karvergi/KarVergi";
 import { giderPerdesiIndi } from "./lib/yayinPerdesi";
 import { Notes } from "./components/Notes";
 import { ServisPanosu } from "./components/ServisPanosu";
@@ -65,6 +66,8 @@ const TABS = [
   { id: "kasa",      label: "Kasa",         icon: "kasa"      },
   // Spec 0088 R1, R2: Makina Maliyeti; kendi izni, varsayılan kapalı, Giderler önkoşul (permissions.gorunurSekmeler).
   { id: "maliyet",   label: "Makina Maliyeti", icon: "maliyet" },
+  // Spec 0167 R31, C9: Kâr ve Vergi; kendi izni, varsayılan kapalı, Giderler önkoşul.
+  { id: "karvergi",  label: "Kâr ve Vergi", icon: "vergi" },
   { id: "evrak",     label: "Evrak Yönetimi", icon: "evrak"   },
   { id: "notes",     label: "Notlar",       icon: "notes"     },
   { id: "servis",    label: "Servis ve Kargo Panosu", icon: "service"  },
@@ -189,7 +192,7 @@ export default function App() {
   // ── Tab izin filtresi: yerel mod / sunucu PC / admin → tüm tablar; user rolü → izin listesi ──
   // Giderler sekmesi tek istisnadır (spec 0001 C6 kural 3): tabs tanımsız user rolü görmez (gorunurSekmeler).
   // Spec 0024 C7: yayın perdesi inikken Kasa sekmesi menüde hiç görünmez.
-  const visibleTabs = useMemo(() => gorunurSekmeler(TABS, serverMode, serverPermissions).filter(t => (t.id !== "kasa" && t.id !== "maliyet") || !giderPerdesiIndi()), [serverMode, serverPermissions]);
+  const visibleTabs = useMemo(() => gorunurSekmeler(TABS, serverMode, serverPermissions).filter(t => (t.id !== "kasa" && t.id !== "maliyet" && t.id !== "karvergi") || !giderPerdesiIndi()), [serverMode, serverPermissions]);
   // Gider verisi ve ondan türeyen her rakam (KDV karşılaştırması, çalışan maliyeti, çöp gider satırları,
   // Ayarlar > Giderler grubu) yalnız gider sekmesi görünen kullanıcıya çizilir (R11, plan K7).
   // GEÇİCİ yayın perdesi (spec 0008, lib/yayinPerdesi.js): izin (giderSekmesi) değişmez; perde inikken sekme
@@ -205,6 +208,8 @@ export default function App() {
   const tahsilatHesapYetki = useMemo(() => tahsilatHesapKapisi(effectivePermissions, giderPerdesiIndi()), [effectivePermissions]);
   // Spec 0088 R2: Makina Maliyeti ekranı ve ona giden yollar (genel aramanın parti sonucu) bu kapıdan.
   const maliyetYetki = useMemo(() => giderYetki && visibleTabs.some(t => t.id === "maliyet"), [giderYetki, visibleTabs]);
+  // Spec 0167 R31, Karar 41: Kâr ve Vergi ekranı ve Anasayfa'nın vergi taksiti sayısı bu kapıdan.
+  const karVergiYetki = useMemo(() => giderYetki && visibleTabs.some(t => t.id === "karvergi"), [giderYetki, visibleTabs]);
   // Spec 0052 R7: hesap tanımlarını sunucuda yalnız Kasa sekmeli kullanıcı yazar. Yedek geri yüklemesi Kasa'sı olmayan
   // kullanıcıda hesap tanımlarına dokunmaz (dokunsaydı bütün kayıt 403 alırdı). Perdeden bağımsızdır (0008 K3 deseni).
   const kasaSekmesi = useMemo(() => gorunurSekmeler(TABS, serverMode, serverPermissions).some(t => t.id === "kasa"), [serverMode, serverPermissions]);
@@ -307,10 +312,15 @@ export default function App() {
     apply(setUretimFormlari, "uretimFormlari");
     apply(setFaturalar, "faturalar");
     apply(setCalisanlar, "calisanlar");
+    apply(setOrtaklar, "ortaklar"); // spec 0168 Karar 44
     apply(setYedekParcaSatislar, "yedekParcaSatislar");
     apply(setGiderTurleri, "giderTurleri");
     apply(setTedarikciler, "tedarikciler");
     apply(setMalzemeler, "malzemeler"); // spec 0132 C5 (AC-59)
+    apply(setVergiDonemleri, "vergiDonemleri"); // spec 0167 C7
+    apply(setGelirTurleri, "gelirTurleri"); // spec 0170 Karar 36
+    apply(setDigerGelirler, "digerGelirler"); // spec 0170 C3
+    apply(setIadeler, "iadeler"); // spec 0171 C6
     apply(setGiderTanimlari, "giderTanimlari");
     apply(setGiderler, "giderler");
     apply(setUretimPartileri, "uretimPartileri");
@@ -337,9 +347,14 @@ export default function App() {
     silmeUygula(setUretimFormlari, "uretimFormlari");
     silmeUygula(setFaturalar, "faturalar");
     silmeUygula(setCalisanlar, "calisanlar");
+    silmeUygula(setOrtaklar, "ortaklar"); // spec 0168 (ortak çöpe girmez; satır zincirin bütünlüğü için)
     silmeUygula(setYedekParcaSatislar, "yedekParcaSatislar");
     silmeUygula(setTedarikciler, "tedarikciler");
     silmeUygula(setMalzemeler, "malzemeler");
+    silmeUygula(setVergiDonemleri, "vergiDonemleri");
+    silmeUygula(setGelirTurleri, "gelirTurleri"); // spec 0170 (tür çöpe girmez; satır zincirin bütünlüğü için)
+    silmeUygula(setDigerGelirler, "digerGelirler");
+    silmeUygula(setIadeler, "iadeler"); // spec 0171
     silmeUygula(setGiderler, "giderler");
     silmeUygula(setUretimPartileri, "uretimPartileri");
     silmeUygula(setDealers, "dealers");
@@ -840,6 +855,11 @@ export default function App() {
   const [giderTurleri,     setGiderTurleri]     = useState([]);
   const [tedarikciler,     setTedarikciler]     = useState([]);
   const [malzemeler,       setMalzemeler]       = useState([]); // spec 0132: malzeme kataloğu
+  const [vergiDonemleri,   setVergiDonemleri]   = useState([]); // spec 0167: Kâr ve Vergi dönemleri
+  // Spec 0170: satışa bağlı olmayan gelirler (kayıt çöpe gider) ve gelir türleri ({id, ad, karZararSatiri?}; kalıcı silinir).
+  const [digerGelirler,    setDigerGelirler]    = useState([]);
+  const [gelirTurleri,     setGelirTurleri]     = useState([]);
+  const [iadeler,          setIadeler]          = useState([]); // spec 0171: satıştan iade
   // Spec 0022: üretim partileri (maliyet dağıtımının tabanı; Giderler > Üretim Partileri).
   const [uretimPartileri, setUretimPartileri] = useState([]);
   // Spec 0024: kasa/banka/kart hesapları ve hesap hareketleri (ödeme, virman). Ödeme durumu hareketten türer.
@@ -855,6 +875,7 @@ export default function App() {
   const hareketBolumuVar = Array.isArray(hesapHareketleri);
   const hareketYazici = hareketBolumuVar ? setHesapHareketleri : null;
   const hareketListesi = hareketBolumuVar ? hesapHareketleri : [];
+  const [ortaklar,     setOrtaklar]     = useState([]); // spec 0168: ortaklar [{id, ad, payOrani?}]; çöpe girmez
   const [calisanlar,   setCalisanlar]   = useState([]); // firma çalışanları [{id, ad, deletedAt?}] — servis panosu teknisyen seçici
   const [teklifler,    setTeklifler]    = useState([]);
   const [faturalar,    setFaturalar]    = useState([]); // yurt dışı faturalar [{id, no, tarih, firma, ...}]
@@ -881,12 +902,20 @@ export default function App() {
   const canliGiderTanimlari = useMemo(() => withoutDeleted(giderTanimlari), [giderTanimlari]);
   const canliKasaHesaplari = useMemo(() => withoutDeleted(kasaHesaplari), [kasaHesaplari]);
   const canliCekler        = useMemo(() => withoutDeleted(ceklerBagli), [ceklerBagli]); // spec 0078 R36: rapor özeti, bakiye
+  // Spec 0171 Karar 40: iade geri ödemesi yalnız Kasa yetkisi ve `iade_odemesi` ile (hareket bölümü yüklenmişse).
+  const iadeKasa = useMemo(() => (kasaYetki && hareketYazici && makeCanDo(effectivePermissions, "giderActions")("iade_odemesi")
+    ? { hesaplar: canliKasaHesaplari, setHareketler: hareketYazici } : null), [kasaYetki, hareketYazici, effectivePermissions, canliKasaHesaplari]);
   const customersGorunen = useMemo(() => {
     const canliOdemeler = withoutDeleted(paymentsCekli);
     const cekli = new Set(canliOdemeler.filter(p => p._cek).map(p => String(p.customerId)));
-    if (!cekli.size) return customers;
-    return customers.map(c => (cekli.has(String(c.id)) ? { ...c, kalanBorc: calcKalanBorc(c, canliOdemeler, appSettings.kdvRates) } : c));
-  }, [customers, paymentsCekli, appSettings.kdvRates]);
+    // Spec 0171 R14, Karar 45: iadesi olan makinada kayıtlı kalanBorc iadeden öncesine aittir; borç okuma anında iadeyle.
+    const canliIade = withoutDeleted(iadeler);
+    const iadeli = iadeliMusteriIdleri(canliIade);
+    if (!cekli.size && !iadeli.size) return customers;
+    return customers.map(c => (cekli.has(String(c.id)) || iadeli.has(String(c.id))
+      ? { ...c, kalanBorc: calcKalanBorc(c, canliOdemeler, appSettings.kdvRates, iadeli.has(String(c.id)) ? canliIade : null) } : c));
+  }, [customers, paymentsCekli, iadeler, appSettings.kdvRates]);
+  const liveIadeler = useMemo(() => withoutDeleted(iadeler), [iadeler]); // spec 0171
   const liveCustomers  = useMemo(() => withoutDeleted(customersGorunen),  [customersGorunen]);
   const liveDealers    = useMemo(() => withoutDeleted(dealers),    [dealers]);
   const liveServices   = useMemo(() => withoutDeleted(services),   [services]);
@@ -908,6 +937,7 @@ export default function App() {
   // diziyi alır. Setter'lar her zaman tam dizi üzerinde işlevsel güncelleyiciyle yazar (canlı listeyi geri yazmak çöptekileri siler).
   const liveTedarikciler   = useMemo(() => withoutDeleted(tedarikciler),   [tedarikciler]);
   const liveMalzemeler     = useMemo(() => withoutDeleted(malzemeler),     [malzemeler]);
+  const liveVergiDonemleri = useMemo(() => withoutDeleted(vergiDonemleri), [vergiDonemleri]);
   const liveUretimPartileri = useMemo(() => withoutDeleted(uretimPartileri), [uretimPartileri]);
   // Spec 0024 R3 (Q2): kalemin ve taksidin ödeme durumu okuma anında hareketlerden türetilir. Ekranlar bu
   // zenginleştirilmiş kopyayı okur; yazma her zaman ham giderler dizisine yapılır.
@@ -1138,6 +1168,9 @@ export default function App() {
       if (Array.isArray(data.tedarikciler)) { const korunan = kalemdeGecenTedarikciler(data.parts, data.malzemeler); const avansli = avansliTedarikciler(data.hesapHareketleri || []); data.tedarikciler = purgeOldTrash(data.tedarikciler, undefined, t => korunan.has(String(t.id)) || avansli.has(String(t.id))); } // spec 0155 AC-67 // spec 0068 R11
       if (Array.isArray(data.uretimPartileri)) data.uretimPartileri = purgeOldTrash(data.uretimPartileri);
       // Spec 0132 C7, AC-20: bir parçanın (çöpteki dahil) malzeme satırında geçen malzeme otuz günlük temizlikte korunur.
+      if (Array.isArray(data.vergiDonemleri)) data.vergiDonemleri = purgeOldTrash(data.vergiDonemleri); // spec 0167 C7
+      if (Array.isArray(data.digerGelirler)) data.digerGelirler = purgeOldTrash(data.digerGelirler); // spec 0170 R6, AC-20
+      if (Array.isArray(data.iadeler)) data.iadeler = purgeOldTrash(data.iadeler); // spec 0171 C6
       if (Array.isArray(data.malzemeler)) { const korunan = kullanilanMalzemeler(data.parts); data.malzemeler = purgeOldTrash(data.malzemeler, undefined, m => korunan.has(String(m.id))); }
       // Spec 0078 R22: altı kasa/gider bölümü; çeke bağlı canlı hareketi olan çek temizlenmez (R21, aynı yardımcı).
       if (Array.isArray(data.hesapHareketleri)) data.hesapHareketleri = purgeOldTrash(data.hesapHareketleri);
@@ -1153,22 +1186,6 @@ export default function App() {
       // Kredi kartı komisyon tablosu yoksa (eski DB) varsayılan tabloyu kullan — spread undefined ile ezmesin.
       const kkK = data.appSettings?.krediKartiKomisyonlari;
       const krediKartiKomisyonlari = (kkK && typeof kkK === "object" && Array.isArray(kkK.satirlar)) ? kkK : DEFAULT_KK_KOMISYONLARI;
-      // Fabrika adı geçmişte değiştiyse (prevNames), tüm referansları güncel adla eşitle
-      if (data.factory?.name && Array.isArray(data.factory.prevNames) && data.factory.prevNames.length > 0) {
-        const fName = data.factory.name;
-        const prevNames = data.factory.prevNames;
-        const norm = (val) => prevNames.includes(val) ? fName : val;
-        if (Array.isArray(data.customers)) {
-          data.customers = data.customers.map(c => ({
-            ...c,
-            satisYapan: norm(c.satisYapan),
-            prevOwners: c.prevOwners?.map(o => ({ ...o, satisYapan: norm(o.satisYapan) })),
-          }));
-        }
-        if (Array.isArray(data.services)) {
-          data.services = data.services.map(s => ({ ...s, islemFirma: norm(s.islemFirma) }));
-        }
-      }
       // Eski konveyorSacId/bantSecimiId → genel tipSecimleri haritası (bir kez, kayıtta yoksa)
       if (Array.isArray(data.customers)) data.customers = data.customers.map(migrateTipSecimleri);
       if (Array.isArray(data.customers)) {
@@ -1207,9 +1224,12 @@ export default function App() {
       if (Array.isArray(data.kalipDefs)) setKalipDefs(data.kalipDefs);
       if (Array.isArray(data.partTypeDefs) && data.partTypeDefs.length) setPartTypeDefs(data.partTypeDefs);
       if (Array.isArray(data.calisanlar)) setCalisanlar(data.calisanlar);
+      if (Array.isArray(data.ortaklar)) setOrtaklar(data.ortaklar); // spec 0168
       setStandardModels(safeStandardModels(data.standardModels));
       if (Array.isArray(data.customModels)) setCustomModels(data.customModels);
-      if (data.factory) setFactory(f => ({ ...f, ...data.factory }));
+      // Spec 0166 Karar 33: kimlik geçmişi açıkça alınır; başka bilgisayarın boşalttığı liste gövdede anahtarsız gelir ve yayılım
+      // bellekteki eski listeyi korurdu (sonraki kayıt onu geri yazardı).
+      if (data.factory) setFactory(f => ({ ...f, ...data.factory, kimlikGecmisi: data.factory.kimlikGecmisi }));
       if (Array.isArray(data.services)) setServices(data.services);
       if (Array.isArray(data.notes)) setNotes(data.notes);
       if (Array.isArray(data.parts)) setParts(data.parts);
@@ -1220,6 +1240,10 @@ export default function App() {
       if (Array.isArray(data.giderTurleri)) setGiderTurleri(data.giderTurleri);
       if (Array.isArray(data.tedarikciler)) setTedarikciler(data.tedarikciler);
       if (Array.isArray(data.malzemeler)) setMalzemeler(data.malzemeler);
+      if (Array.isArray(data.vergiDonemleri)) setVergiDonemleri(data.vergiDonemleri); // spec 0167
+      if (Array.isArray(data.digerGelirler)) setDigerGelirler(data.digerGelirler); // spec 0170
+      if (Array.isArray(data.gelirTurleri)) setGelirTurleri(data.gelirTurleri);
+      if (Array.isArray(data.iadeler)) setIadeler(data.iadeler); // spec 0171
       if (Array.isArray(data.uretimPartileri)) setUretimPartileri(data.uretimPartileri);
       if (Array.isArray(data.kasaHesaplari)) setKasaHesaplari(data.kasaHesaplari);
       if (Array.isArray(data.cekler)) setCekler(data.cekler);
@@ -1259,7 +1283,7 @@ export default function App() {
       // Spec 0091 triyajı (bulgu 1): boş listede okunan gövdede anahtar hiç yoktur (R24/2); spread yokluğu taşımadığı için
       // bellekteki eski liste kalır, sonraki kayıt onu geri yazar (Ayarlar sekmesi olmayan kullanıcıda her kayıt 403 alır).
       // Bu yüzden alan gövdeden AÇIKÇA alınır: yoksa undefined.
-      setAppSettings(s => ({ ...s, ...disAppSettingsSuz(data.appSettings), ...(data.appSettings ? { [URETIM_ALANI]: data.appSettings[URETIM_ALANI], fiyatAyarlari: data.appSettings.fiyatAyarlari, cinsSirasi: data.appSettings.cinsSirasi } : {}), kdvRates, krediKartiKomisyonlari }));
+      setAppSettings(s => ({ ...s, ...disAppSettingsSuz(data.appSettings), ...(data.appSettings ? { [URETIM_ALANI]: data.appSettings[URETIM_ALANI], fiyatAyarlari: data.appSettings.fiyatAyarlari, cinsSirasi: data.appSettings.cinsSirasi, vergiAyarlari: data.appSettings.vergiAyarlari } : {}), kdvRates, krediKartiKomisyonlari }));
       if (typeof data.nextId === "number") setIdCounter(data.nextId);
       if (typeof data.dataVersion === "number") dataVersionRef.current = data.dataVersion;
       return data; // çakışma birleştirmesi (mergeLocalIntoReloaded) sunucu verisini buradan alır
@@ -1354,7 +1378,7 @@ export default function App() {
     // Salt okunur mod: sunucuya ulaşılamıyorken hiçbir şey kaydedilmez/kuyruklanmaz
     // (önbellekten gösterilen veriyi sunucuya geri yazmaya çalışmak veri kaybettirir)
     if (serverMode === "active" && !serverOnlineRef.current) return;
-    const data = { customers, dealers, stock, kalipDefs, partTypeDefs, calisanlar, standardModels, customModels, factory, services, notes, parts, partSales, yedekParcaSatislar, payments: odemeleriAyikla(payments), gorusmeler, dosyalar, teklifler, faturalar, partStock, partStockLog, uretimFormlari, giderler, giderTanimlari, giderTurleri, tedarikciler, malzemeler, uretimPartileri, kasaHesaplari, ...(Array.isArray(hesapHareketleri) ? { hesapHareketleri } : {}), cekler, kasaKapsamDisi, appSettings, nextId: getIdCounter(), __dataVersion: dataVersionRef.current };
+    const data = { customers, dealers, stock, kalipDefs, partTypeDefs, calisanlar, ortaklar, standardModels, customModels, factory, services, notes, parts, partSales, yedekParcaSatislar, payments: odemeleriAyikla(payments), gorusmeler, dosyalar, teklifler, faturalar, partStock, partStockLog, uretimFormlari, giderler, giderTanimlari, giderTurleri, tedarikciler, malzemeler, uretimPartileri, kasaHesaplari, ...(Array.isArray(hesapHareketleri) ? { hesapHareketleri } : {}), cekler, kasaKapsamDisi, vergiDonemleri, digerGelirler, gelirTurleri, iadeler, appSettings, nextId: getIdCounter(), __dataVersion: dataVersionRef.current };
     pendingSave.current = data;
     clearTimeout(saveTimer.current);
     setKayitDurumu(d => (d === "yolda" ? d : "bekliyor")); // spec 0077 R19
@@ -1398,7 +1422,7 @@ export default function App() {
       } finally { yoldaBitir(); }
     }, 500);
     return () => clearTimeout(saveTimer.current);
-  }, [customers, dealers, stock, kalipDefs, partTypeDefs, calisanlar, standardModels, customModels, factory, services, notes, parts, partSales, yedekParcaSatislar, payments, gorusmeler, dosyalar, teklifler, faturalar, partStock, partStockLog, uretimFormlari, giderler, giderTanimlari, giderTurleri, tedarikciler, malzemeler, uretimPartileri, kasaHesaplari, hesapHareketleri, cekler, kasaKapsamDisi, appSettings, loaded, saveTrigger]);
+  }, [customers, dealers, stock, kalipDefs, partTypeDefs, calisanlar, ortaklar, standardModels, customModels, factory, services, notes, parts, partSales, yedekParcaSatislar, payments, gorusmeler, dosyalar, teklifler, faturalar, partStock, partStockLog, uretimFormlari, giderler, giderTanimlari, giderTurleri, tedarikciler, malzemeler, uretimPartileri, kasaHesaplari, hesapHareketleri, cekler, kasaKapsamDisi, vergiDonemleri, digerGelirler, gelirTurleri, iadeler, appSettings, loaded, saveTrigger]);
 
   // Açılışta bir kez: künyesi kalmayan (30 gün sonra çöpten otomatik silinmiş) fiziksel dosyaları temizle.
   // Referans = hâlâ künyede geçen depo adları (soft-delete edilmişler dahil, onlar çöpte duruyor).
@@ -1452,7 +1476,7 @@ export default function App() {
           window.appMail?.getConfigForBackup?.() ?? null,
           window.appMail?.getAllLog?.() ?? [],
         ]).catch(() => [null, []]);
-        const ok = await window.crmStorage.writeBackup(s.backupFolder, { app: BACKUP_APP_TAG, schemaVersion: BACKUP_SCHEMA_VERSION, version: appVersion, exportDate: today(), customers, services, dealers, stock, customModels, standardModels, factory, kalipDefs, partTypeDefs, calisanlar, notes, parts, partSales, yedekParcaSatislar, payments: odemeleriAyikla(payments), teklifler, faturalar, partStock, partStockLog, uretimFormlari, gorusmeler, dosyalar, giderler, giderTanimlari, giderTurleri, tedarikciler, malzemeler, uretimPartileri, kasaHesaplari, hesapHareketleri, cekler, kasaKapsamDisi, appSettings, mailConfig, mailLog }).catch(() => false);
+        const ok = await window.crmStorage.writeBackup(s.backupFolder, { app: BACKUP_APP_TAG, schemaVersion: BACKUP_SCHEMA_VERSION, version: appVersion, exportDate: today(), customers, services, dealers, stock, customModels, standardModels, factory, kalipDefs, partTypeDefs, calisanlar, notes, parts, partSales, yedekParcaSatislar, payments: odemeleriAyikla(payments), teklifler, faturalar, partStock, partStockLog, uretimFormlari, gorusmeler, dosyalar, giderler, giderTanimlari, giderTurleri, tedarikciler, malzemeler, uretimPartileri, kasaHesaplari, hesapHareketleri, cekler, kasaKapsamDisi, vergiDonemleri, digerGelirler, gelirTurleri, iadeler, ortaklar, appSettings, mailConfig, mailLog }).catch(() => false);
         if (ok) setAppSettings(p => ({ ...p, lastBackup: today() }));
       })();
     }
@@ -1754,16 +1778,18 @@ export default function App() {
             </div>
           </div>
         )}
-        {activeTab === "dashboard" && <Dashboard customers={liveCustomers} dealers={liveDealers} services={liveServices} stock={liveStock} uretimPartileri={liveUretimPartileri} partSales={livePartSales} yedekParcaSatislar={liveYedekParcaSatislar} parts={liveParts} payments={livePayments} rates={rates} ratesErr={ratesErr} factory={factory} onGoStock={() => setTab("stock")} onGoCustomers={() => { setCustFilter("all"); setCustDetailId(null); setTab("customers"); }} onGoDealers={() => { setDealerFilter("all"); setTab("dealers"); }} onGoDealerDebtors={() => { setDealerFilter("borclu"); setTab("dealers"); }} onGoExpired={() => { setCustFilter("warranty"); setCustDetailId(null); setTab("customers"); }} onGoDebtors={() => { setCustFilter("debt"); setCustDetailId(null); setTab("customers"); }} onGoCustomerDetail={(id, odak = {}) => { setCustReturnTab("dashboard"); setCustFilter("all"); setOdakServisId(odak.servisId ?? null); setOdakKalipId(odak.kalipId ?? null); setOdakGorusmeId(odak.gorusmeId ?? null); setOdakTaksitId(odak.taksitId ?? null); setOdakOdemeId(odak.odemeId ?? null); setOdakNonce(n => n + 1); setCustDetailId(id); setTab("customers"); }} onGoYedekParca={(id) => { setStockDefaultSubTab("yedeksatis"); setYpOpenId(id); setTab("stock"); }} onGoWarrantyActive={() => { setCustFilter("warranty-active"); setCustDetailId(null); setTab("customers"); }} onGoSerialPending={() => { setCustFilter("serial-pending"); setCustDetailId(null); setTab("customers"); }} teklifler={visibleTabs.some(t => t.id === "evrak") ? liveTeklifler : []} onEvrakKaydet={evrakKaydet} onDismissTeklif={handleDismissTeklif} serverPermissions={effectivePermissions} uretimFormlari={liveUretimFormlari} gorusmeler={gorusmeler} setGorusmeler={setGorusmeler} teklifTakipGun={appSettings.teklifTakipGun ?? 7} kdvRates={appSettings.kdvRates} onOpenTeklif={visibleTabs.some(t => t.id === "evrak") ? (id) => { setDocOpenId(id); setTab("evrak"); } : null} onDismissTakip={(t) => setTeklifler(p => p.map(x => x.id === t.id ? { ...x, takipKapali: true } : x))} onGoUretim={() => { setStockDefaultSubTab("uretim"); setTab("stock"); }}
+        {activeTab === "dashboard" && <Dashboard iadeler={liveIadeler} customers={liveCustomers} dealers={liveDealers} services={liveServices} stock={liveStock} uretimPartileri={liveUretimPartileri} partSales={livePartSales} yedekParcaSatislar={liveYedekParcaSatislar} parts={liveParts} payments={livePayments} rates={rates} ratesErr={ratesErr} factory={factory} onGoStock={() => setTab("stock")} onGoCustomers={() => { setCustFilter("all"); setCustDetailId(null); setTab("customers"); }} onGoDealers={() => { setDealerFilter("all"); setTab("dealers"); }} onGoDealerDebtors={() => { setDealerFilter("borclu"); setTab("dealers"); }} onGoExpired={() => { setCustFilter("warranty"); setCustDetailId(null); setTab("customers"); }} onGoDebtors={() => { setCustFilter("debt"); setCustDetailId(null); setTab("customers"); }} onGoCustomerDetail={(id, odak = {}) => { setCustReturnTab("dashboard"); setCustFilter("all"); setOdakServisId(odak.servisId ?? null); setOdakKalipId(odak.kalipId ?? null); setOdakGorusmeId(odak.gorusmeId ?? null); setOdakTaksitId(odak.taksitId ?? null); setOdakOdemeId(odak.odemeId ?? null); setOdakNonce(n => n + 1); setCustDetailId(id); setTab("customers"); }} onGoYedekParca={(id) => { setStockDefaultSubTab("yedeksatis"); setYpOpenId(id); setTab("stock"); }} onGoWarrantyActive={() => { setCustFilter("warranty-active"); setCustDetailId(null); setTab("customers"); }} onGoSerialPending={() => { setCustFilter("serial-pending"); setCustDetailId(null); setTab("customers"); }} teklifler={visibleTabs.some(t => t.id === "evrak") ? liveTeklifler : []} onEvrakKaydet={evrakKaydet} onDismissTeklif={handleDismissTeklif} serverPermissions={effectivePermissions} uretimFormlari={liveUretimFormlari} gorusmeler={gorusmeler} setGorusmeler={setGorusmeler} teklifTakipGun={appSettings.teklifTakipGun ?? 7} kdvRates={appSettings.kdvRates} onOpenTeklif={visibleTabs.some(t => t.id === "evrak") ? (id) => { setDocOpenId(id); setTab("evrak"); } : null} onDismissTakip={(t) => setTeklifler(p => p.map(x => x.id === t.id ? { ...x, takipKapali: true } : x))} onGoUretim={() => { setStockDefaultSubTab("uretim"); setTab("stock"); }}
           giderYetki={giderYetki} giderler={giderYetki ? giderlerOdemeli : []} giderTurleri={giderYetki ? giderTurleri : []}
           hesapHareketleri={giderYetki ? canliHareketler : []} setHesapHareketleri={giderYetki ? hareketYazici : null} kasaHesaplari={kasaYetki ? canliKasaHesaplari : []} kasaYetki={kasaYetki} cekler={kasaYetki ? ceklerBagli : []} setCekler={kasaYetki ? setCekler : null}
           tedarikciler={giderYetki ? liveTedarikciler : []} giderAyarlari={giderYetki ? appSettings.giderAyarlari : {}}
+          vergiDonemleri={karVergiYetki ? liveVergiDonemleri : null}
+          temettuStopajlari={kasaYetki ? canliHareketler : null} ortaklar={kasaYetki ? ortaklar : []}
           onGoGiderHatirlatma={giderYetki ? () => { setGiderAcilis(null); setGiderOdemeFiltresi("hatirlatma"); setTab("gider"); } : null} />}
-        {activeTab === "customers" && <Customers malzemeler={liveMalzemeler} customers={liveCustomers} setCustomers={setCustomers} services={liveServices} setServices={setServices} dealers={liveDealers} models={allModels} factory={factory} geoData={geoData} loadingGeo={loadingGeo} stock={liveStock} setStock={setStock} partSales={livePartSales} setPartSales={setPartSales} yedekParcaSatislar={liveYedekParcaSatislar} setYedekParcaSatislar={setYedekParcaSatislar} parts={liveParts} payments={livePayments} setPayments={setPayments} gorusmeler={gorusmeler} setGorusmeler={setGorusmeler} dosyalar={dosyalar} setDosyalar={setDosyalar} dosyaCevrimdisi={serverMode === "active" && !serverOnline} partStock={partStock} setPartStock={setPartStock} partStockLog={partStockLog} setPartStockLog={setPartStockLog} initialFilter={custFilter} initialDetailId={custDetailId} kalipDefs={liveKalipDefs} partTypeDefs={livePartTypeDefs} calisanlar={liveCalisanlar} showToast={showToast} kdvRates={appSettings.kdvRates} appSettings={appSettings} focusServiceId={odakServisId} focusKalipId={odakKalipId} focusGorusmeId={odakGorusmeId} focusTaksitId={odakTaksitId} focusOdemeId={odakOdemeId} focusNonce={odakNonce} onDetailClosed={() => { setCustDetailId(null); setOdakServisId(null); setOdakKalipId(null); setOdakGorusmeId(null); setOdakTaksitId(null); setOdakOdemeId(null); if (custReturnTab) { setTab(custReturnTab); setCustReturnTab(null); } }} openNewPrefill={custNewPrefill} onCustomerLinked={handleCustomerLinked} onPrefillConsumed={() => setCustNewPrefill(null)} serverPermissions={effectivePermissions} onGoYedekParca={(id) => { setStockDefaultSubTab("yedeksatis"); setYpOpenId(id); setTab("stock"); }} giderYetki={giderYetki} uretimPartileri={giderYetki ? liveUretimPartileri : []} uretimFormlari={liveUretimFormlari} rates={rates} kasaHesaplari={tahsilatHesapYetki ? canliKasaHesaplari : []} tahsilatHesapYetki={tahsilatHesapYetki} tahsilatHesapVarsayilan={tahsilatHesapYetki ? tahsilatHesapVarsayilan : null} cekler={ceklerBagli} setCekler={setCekler} aktifKullanici={savedUsername} />}
+        {activeTab === "customers" && <Customers malzemeler={liveMalzemeler} customers={liveCustomers} setCustomers={setCustomers} services={liveServices} setServices={setServices} dealers={liveDealers} models={allModels} factory={factory} geoData={geoData} loadingGeo={loadingGeo} stock={liveStock} setStock={setStock} partSales={livePartSales} setPartSales={setPartSales} yedekParcaSatislar={liveYedekParcaSatislar} setYedekParcaSatislar={setYedekParcaSatislar} parts={liveParts} payments={livePayments} setPayments={setPayments} gorusmeler={gorusmeler} setGorusmeler={setGorusmeler} dosyalar={dosyalar} setDosyalar={setDosyalar} dosyaCevrimdisi={serverMode === "active" && !serverOnline} partStock={partStock} setPartStock={setPartStock} partStockLog={partStockLog} setPartStockLog={setPartStockLog} initialFilter={custFilter} initialDetailId={custDetailId} kalipDefs={liveKalipDefs} partTypeDefs={livePartTypeDefs} calisanlar={liveCalisanlar} showToast={showToast} kdvRates={appSettings.kdvRates} appSettings={appSettings} focusServiceId={odakServisId} focusKalipId={odakKalipId} focusGorusmeId={odakGorusmeId} focusTaksitId={odakTaksitId} focusOdemeId={odakOdemeId} focusNonce={odakNonce} onDetailClosed={() => { setCustDetailId(null); setOdakServisId(null); setOdakKalipId(null); setOdakGorusmeId(null); setOdakTaksitId(null); setOdakOdemeId(null); if (custReturnTab) { setTab(custReturnTab); setCustReturnTab(null); } }} openNewPrefill={custNewPrefill} onCustomerLinked={handleCustomerLinked} onPrefillConsumed={() => setCustNewPrefill(null)} serverPermissions={effectivePermissions} onGoYedekParca={(id) => { setStockDefaultSubTab("yedeksatis"); setYpOpenId(id); setTab("stock"); }} giderYetki={giderYetki} uretimPartileri={giderYetki ? liveUretimPartileri : []} uretimFormlari={liveUretimFormlari} rates={rates} ratesErr={ratesErr} kasaHesaplari={tahsilatHesapYetki ? canliKasaHesaplari : []} tahsilatHesapYetki={tahsilatHesapYetki} tahsilatHesapVarsayilan={tahsilatHesapYetki ? tahsilatHesapVarsayilan : null} cekler={ceklerBagli} setCekler={setCekler} aktifKullanici={savedUsername} iadeler={liveIadeler} setIadeler={setIadeler} iadeHareketleri={canliHareketler} iadeKasa={iadeKasa} />}
         {activeTab === "dealers" && <SimpleDealers aktifKullanici={savedUsername} malzemeler={liveMalzemeler} appSettings={appSettings} dealers={liveDealers} setDealers={setDealers} factory={factory} setFactory={setFactory} geoData={geoData} loadingGeo={loadingGeo} services={liveServices} customers={liveCustomers} setServices={setServices} setCustomers={setCustomers} dosyalar={dosyalar} setDosyalar={setDosyalar} dosyaCevrimdisi={serverMode === "active" && !serverOnline} kdvRates={appSettings.kdvRates} initialFilter={dealerFilter} onGoCustomerDetail={(id, odak = {}) => { setCustReturnTab("dealers"); setCustFilter("all"); setOdakServisId(odak.servisId ?? null); setOdakKalipId(odak.kalipId ?? null); setOdakGorusmeId(null); setOdakTaksitId(null); setOdakOdemeId(null); setOdakNonce(n => n + 1); setCustDetailId(id); setTab("customers"); }} showToast={showToast} serverPermissions={effectivePermissions} canEditFactory={serverMode !== "active"} openDetailId={dealerOpenId} onOpenDetailConsumed={() => setDealerOpenId(null)} yedekParcaSatislar={liveYedekParcaSatislar} setYedekParcaSatislar={setYedekParcaSatislar} parts={liveParts} partStock={partStock} setPartStock={setPartStock} setPartStockLog={setPartStockLog} calisanlar={liveCalisanlar} onGoYedekParca={(id) => { setStockDefaultSubTab("yedeksatis"); setYpOpenId(id); setTab("stock"); }} partSales={livePartSales} setPartSales={setPartSales} krediKartiKomisyonlari={appSettings.krediKartiKomisyonlari} kalipDefs={liveKalipDefs} kasaHesaplari={tahsilatHesapYetki ? canliKasaHesaplari : null} tahsilatHesapVarsayilan={tahsilatHesapYetki ? tahsilatHesapVarsayilan : null} />}
-        {activeTab === "stock"     && <Stock malzemeler={liveMalzemeler} factory={factory} stock={liveStock} setStock={setStock} models={allModels} aktifKullanici={savedUsername} showToast={showToast} parts={liveParts} rawParts={parts} partStock={partStock} setPartStock={setPartStock} partStockLog={partStockLog} setPartStockLog={setPartStockLog} appSettings={appSettings} setAppSettings={setAppSettings} customers={liveCustomers} setCustomers={setCustomers} kalipDefs={liveKalipDefs} uretimFormlari={liveUretimFormlari} setUretimFormlari={setUretimFormlari} services={liveServices} partSales={livePartSales} setPartSales={setPartSales} yedekParcaSatislar={liveYedekParcaSatislar} setYedekParcaSatislar={setYedekParcaSatislar} dealers={liveDealers} kdvRates={appSettings.kdvRates} calisanlar={liveCalisanlar} geoData={geoData} loadingGeo={loadingGeo} serverPermissions={effectivePermissions} defaultSubTab={stockDefaultSubTab} yedekOdakId={ypOpenId} onYedekOdakConsumed={() => setYpOpenId(null)} copMusteriler={copMusteriler} uretimPartileri={liveUretimPartileri} giderYetki={giderYetki} tedarikciler={liveTedarikciler} rawTedarikciler={tedarikciler} standardModels={standardModels} customModels={liveCustomModels} kasaHesaplari={tahsilatHesapYetki ? canliKasaHesaplari : null} tahsilatHesapVarsayilan={tahsilatHesapYetki ? tahsilatHesapVarsayilan : null} />}
+        {activeTab === "stock"     && <Stock malzemeler={liveMalzemeler} factory={factory} iadeler={liveIadeler} stock={liveStock} setStock={setStock} models={allModels} aktifKullanici={savedUsername} showToast={showToast} parts={liveParts} rawParts={parts} partStock={partStock} setPartStock={setPartStock} partStockLog={partStockLog} setPartStockLog={setPartStockLog} appSettings={appSettings} setAppSettings={setAppSettings} customers={liveCustomers} setCustomers={setCustomers} kalipDefs={liveKalipDefs} uretimFormlari={liveUretimFormlari} setUretimFormlari={setUretimFormlari} services={liveServices} partSales={livePartSales} setPartSales={setPartSales} yedekParcaSatislar={liveYedekParcaSatislar} setYedekParcaSatislar={setYedekParcaSatislar} dealers={liveDealers} kdvRates={appSettings.kdvRates} calisanlar={liveCalisanlar} geoData={geoData} loadingGeo={loadingGeo} serverPermissions={effectivePermissions} defaultSubTab={stockDefaultSubTab} yedekOdakId={ypOpenId} onYedekOdakConsumed={() => setYpOpenId(null)} copMusteriler={copMusteriler} uretimPartileri={liveUretimPartileri} giderYetki={giderYetki} tedarikciler={liveTedarikciler} rawTedarikciler={tedarikciler} standardModels={standardModels} customModels={liveCustomModels} kasaHesaplari={tahsilatHesapYetki ? canliKasaHesaplari : null} tahsilatHesapVarsayilan={tahsilatHesapYetki ? tahsilatHesapVarsayilan : null} />}
         {activeTab === "finance"   && <Finance   customers={liveCustomers} services={liveServices} dealers={liveDealers} partSales={livePartSales} yedekParcaSatislar={liveYedekParcaSatislar} factory={factory} kdvRates={appSettings.kdvRates} rates={rates} payments={livePayments} teklifler={liveTeklifler} serverPermissions={effectivePermissions} giderYetki={giderYetki} giderler={giderler} giderTurleri={giderTurleri} giderYururlukAy={appSettings.giderAyarlari?.yururlukAy || null}
-          giderKasaRaporVerisi={giderKasaRaporVerisi} kasaYetki={kasaYetki} />}
+          giderKasaRaporVerisi={giderKasaRaporVerisi} kasaYetki={kasaYetki} digerGelirler={digerGelirler} gelirTurleri={gelirTurleri} iadeler={iadeler} />}
         {activeTab === "gider"     && !giderYetki && <GiderPerdesi />}
         {activeTab === "gider"     && giderYetki && <Giderler aktifKullanici={savedUsername} giderler={giderler} setGiderler={setGiderler} giderTanimlari={canliGiderTanimlari} setGiderTanimlari={setGiderTanimlari}
           giderTurleri={giderTurleri} tedarikciler={liveTedarikciler} setTedarikciler={setTedarikciler} parts={parts} malzemeler={malzemeler}
@@ -1773,8 +1799,9 @@ export default function App() {
           baslangicGorunum={giderAcilis?.gorunum || "rapor"} baslangicAy={giderAcilis?.ay || null} baslangicKalemFiltresi={giderAcilis?.kalemFiltresi || null}
           hesapHareketleri={odemeHareketleri} setHesapHareketleri={hareketYazici} hareketBolumuYok={!hareketBolumuVar} kasaHesaplari={kasaYetki ? canliKasaHesaplari : []} kasaYetki={kasaYetki}
           cekler={kasaYetki ? ceklerBagli : []} setCekler={kasaYetki ? setCekler : null} payments={kasaYetki ? livePayments : []}
-          giderKasaRaporVerisi={giderKasaRaporVerisi} />}
-        {activeTab === "kasa"      && kasaYetki && <Kasa aktifKullanici={savedUsername} rates={rates} ratesErr={ratesErr} kasaHesaplari={canliKasaHesaplari} hamKasaHesaplari={kasaHesaplari} setKasaHesaplari={setKasaHesaplari} hesapHareketleri={canliHareketler} setHesapHareketleri={hareketYazici}
+          giderKasaRaporVerisi={giderKasaRaporVerisi}
+          digerGelirler={digerGelirler} setDigerGelirler={setDigerGelirler} gelirTurleri={gelirTurleri} />}
+        {activeTab === "kasa"      && kasaYetki && <Kasa iadeler={liveIadeler} ortaklar={ortaklar} vergiAyarlari={appSettings.vergiAyarlari} aktifKullanici={savedUsername} rates={rates} ratesErr={ratesErr} kasaHesaplari={canliKasaHesaplari} hamKasaHesaplari={kasaHesaplari} setKasaHesaplari={setKasaHesaplari} hesapHareketleri={canliHareketler} setHesapHareketleri={hareketYazici}
           payments={livePayments} customers={liveCustomers} giderler={giderlerOdemeli} giderTurleri={giderTurleri} tedarikciler={liveTedarikciler} tumTedarikciler={tedarikciler} serverPermissions={effectivePermissions} showToast={showToast}
           calisanlar={calisanlar} yururlukAy={appSettings.giderAyarlari?.yururlukAy || null}
           cekler={cekler} setCekler={setCekler} giderAyarlari={appSettings.giderAyarlari || {}}
@@ -1786,14 +1813,19 @@ export default function App() {
           tedarikciler={liveTedarikciler} stock={liveStock} customers={liveCustomers} partStockLog={partStockLog} parts={liveParts} malzemeler={liveMalzemeler}
           standardModels={standardModels} customModels={liveCustomModels} setStandardModels={setStandardModels} setCustomModels={setCustomModels}
           uretimPartileri={liveUretimPartileri} setUretimPartileri={setUretimPartileri} appSettings={appSettings} setAppSettings={setAppSettings} rates={rates}
-          tumMusteriler={customers} serverPermissions={effectivePermissions} showToast={showToast}
+          tumMusteriler={customers} serverPermissions={effectivePermissions} showToast={showToast} iadeler={liveIadeler}
           key={`maliyet-${maliyetAcilis?.no || 0}`} baslangicGorunum={maliyetAcilis?.gorunum || "modeller"} />}
+        {activeTab === "karvergi"  && karVergiYetki && <KarVergi aktifKullanici={savedUsername} vergiDonemleri={liveVergiDonemleri} setVergiDonemleri={setVergiDonemleri}
+          customers={liveCustomers} services={liveServices} partSales={livePartSales} payments={livePayments} teklifler={liveTeklifler} dealers={liveDealers} yedekParcaSatislar={liveYedekParcaSatislar}
+          giderler={liveGiderler} giderTurleri={giderTurleri} tedarikciler={liveTedarikciler} stock={liveStock} hesapHareketleri={canliHareketler || []}
+          digerGelirler={digerGelirler} gelirTurleri={gelirTurleri} iadeler={iadeler}
+          factory={factory} appSettings={appSettings} serverPermissions={effectivePermissions} showToast={showToast} />}
         {activeTab === "analiz"    && <Analiz    customers={liveCustomers} services={liveServices} partSales={livePartSales} yedekParcaSatislar={liveYedekParcaSatislar} parts={liveParts} dealers={liveDealers} appSettings={appSettings} />}
         {activeTab === "notes"     && <Notes ref={notesRef} notes={liveNotes} setNotes={setNotes} showToast={showToast} serverPermissions={effectivePermissions} aktifKullanici={savedUsername} />}
         {activeTab === "evrak"     && <Documents aktifKullanici={savedUsername} malzemeler={liveMalzemeler} dealers={liveDealers} yedekParcaSatislar={liveYedekParcaSatislar} teklifler={teklifler} setTeklifler={setTeklifler} faturalar={faturalar} setFaturalar={setFaturalar} customers={liveCustomers} partSales={livePartSales} allModels={allModels} factory={factory} appSettings={appSettings} showToast={showToast} kalipDefs={liveKalipDefs} parts={liveParts} geoData={geoData} loadingGeo={loadingGeo} onEvrakKaydet={evrakKaydet} serverPermissions={effectivePermissions} openDocId={docOpenId} onDocOpenConsumed={() => setDocOpenId(null)} />}
         {activeTab === "servis"    && <ServisPanosu malzemeler={liveMalzemeler} kasaHesaplari={tahsilatHesapYetki ? canliKasaHesaplari : null} tahsilatHesapVarsayilan={tahsilatHesapYetki ? tahsilatHesapVarsayilan : null} services={liveServices} setServices={setServices} customers={liveCustomers} calisanlar={liveCalisanlar} parts={liveParts} dealers={liveDealers} factory={factory} kdvRates={appSettings.kdvRates} geoData={geoData} loadingGeo={loadingGeo} setPartStock={setPartStock} setPartStockLog={setPartStockLog} partStock={partStock} partStockLog={partStockLog} dosyalar={dosyalar} setDosyalar={setDosyalar} dosyaCevrimdisi={serverMode === "active" && !serverOnline} yedekParcaSatislar={liveYedekParcaSatislar} setYedekParcaSatislar={setYedekParcaSatislar} kargoYetki={kargoYetki} partSales={livePartSales} setPartSales={setPartSales} kalipYetki={kalipYetki} appSettings={appSettings} showToast={showToast} serverPermissions={effectivePermissions} aktifKullanici={savedUsername} onAyriPencere={window.appServisPano ? () => window.appServisPano.ac() : null} uretimFormlari={liveUretimFormlari} setUretimFormlari={setUretimFormlari} uretimYetki={uretimYetki} partTypeDefs={livePartTypeDefs} />}
         {activeTab === "harita"    && <Harita customers={liveCustomers} dealers={liveDealers} factory={factory} onAyriPencere={window.appHarita ? () => window.appHarita.ac() : null} onFirmaSec={haritadanMusteriAc} baslangicUlke={haritaUlke} baslangicIl={haritaIl} onDurumChange={haritaDurumChange} onFabrikaKonum={serverMode !== "active" ? (konum) => { setFactory(prev => ({ ...prev, haritaKonum: konum })); showToast("Fabrika pin konumu kaydedildi."); } : null} />}
-        {activeTab === "settings"  && <Settings  katalogAcilis={katalogAcilis} aktifKullanici={savedUsername} initialTab={settingsTab} onInitialTabConsumed={() => setSettingsTab(null)} customers={liveCustomers} services={liveServices} dealers={liveDealers} stock={liveStock} setStock={setStock} setCustomers={setCustomers} setServices={setServices} setDealers={setDealers} version={appVersion} appSettings={appSettings} setAppSettings={setAppSettings} customModels={liveCustomModels} setCustomModels={setCustomModels} standardModels={standardModels} setStandardModels={setStandardModels} factory={factory} setFactory={setFactory} kalipDefs={liveKalipDefs} setKalipDefs={setKalipDefs} partTypeDefs={livePartTypeDefs} setPartTypeDefs={setPartTypeDefs} rawPartTypeDefs={partTypeDefs} calisanlar={liveCalisanlar} setCalisanlar={setCalisanlar} rawCalisanlar={calisanlar} notes={liveNotes} setNotes={setNotes} parts={liveParts} setParts={setParts} partSales={livePartSales} setPartSales={setPartSales} payments={livePayments} setPayments={setPayments} partStock={partStock} setPartStock={setPartStock} partStockLog={partStockLog} setPartStockLog={setPartStockLog} showToast={showToast} rawCustomers={customers} rawServices={services} rawDealers={dealers} rawStock={stock} rawNotes={notes} rawParts={parts} rawPartSales={partSales} rawPayments={payments} rawKalipDefs={kalipDefs} rawCustomModels={customModels} rawTeklifler={teklifler} setTeklifler={setTeklifler} faturalar={faturalar} setFaturalar={setFaturalar} rawFaturalar={faturalar} rawUretimFormlari={uretimFormlari} setUretimFormlari={setUretimFormlari} rawGorusmeler={gorusmeler} setGorusmeler={setGorusmeler} rawDosyalar={dosyalar} setDosyalar={setDosyalar} yedekParcaSatislar={liveYedekParcaSatislar} setYedekParcaSatislar={setYedekParcaSatislar} rawYedekParcaSatislar={yedekParcaSatislar} serverPermissions={effectivePermissions} giderYetki={giderYetki} giderVeriYetki={giderSekmesi} giderler={liveGiderler} setGiderler={setGiderler} rawGiderler={giderler} giderTanimlari={giderTanimlari} setGiderTanimlari={setGiderTanimlari} giderTurleri={giderTurleri} setGiderTurleri={setGiderTurleri} tedarikciler={tedarikciler} setTedarikciler={setTedarikciler} malzemeler={liveMalzemeler} setMalzemeler={setMalzemeler} rawMalzemeler={malzemeler} rates={rates} ratesErr={ratesErr} uretimPartileri={uretimPartileri} setUretimPartileri={setUretimPartileri} kasaHesaplari={kasaHesaplari} setKasaHesaplari={kasaSekmesi ? setKasaHesaplari : null} kasaKapsamDisi={kasaKapsamDisi} setKasaKapsamDisi={kasaSekmesi ? setKasaKapsamDisi : null} kasaVeriYetki={kasaSekmesi} hesapHareketleri={hesapHareketleri} setHesapHareketleri={setHesapHareketleri} cekler={cekler} setCekler={setCekler} appUpd={appUpd} onCheckUpdate={checkAppUpdate} onStartUpdate={startAppUpdate} />}
+        {activeTab === "settings"  && <Settings  katalogAcilis={katalogAcilis} aktifKullanici={savedUsername} initialTab={settingsTab} onInitialTabConsumed={() => setSettingsTab(null)} customers={liveCustomers} services={liveServices} dealers={liveDealers} stock={liveStock} setStock={setStock} setCustomers={setCustomers} setServices={setServices} setDealers={setDealers} version={appVersion} appSettings={appSettings} setAppSettings={setAppSettings} customModels={liveCustomModels} setCustomModels={setCustomModels} standardModels={standardModels} setStandardModels={setStandardModels} factory={factory} setFactory={setFactory} kalipDefs={liveKalipDefs} setKalipDefs={setKalipDefs} partTypeDefs={livePartTypeDefs} setPartTypeDefs={setPartTypeDefs} rawPartTypeDefs={partTypeDefs} calisanlar={liveCalisanlar} setCalisanlar={setCalisanlar} rawCalisanlar={calisanlar} notes={liveNotes} setNotes={setNotes} parts={liveParts} setParts={setParts} partSales={livePartSales} setPartSales={setPartSales} payments={livePayments} setPayments={setPayments} partStock={partStock} setPartStock={setPartStock} partStockLog={partStockLog} setPartStockLog={setPartStockLog} showToast={showToast} rawCustomers={customers} rawServices={services} rawDealers={dealers} rawStock={stock} rawNotes={notes} rawParts={parts} rawPartSales={partSales} rawPayments={payments} rawKalipDefs={kalipDefs} rawCustomModels={customModels} rawTeklifler={teklifler} setTeklifler={setTeklifler} faturalar={faturalar} setFaturalar={setFaturalar} rawFaturalar={faturalar} rawUretimFormlari={uretimFormlari} setUretimFormlari={setUretimFormlari} rawGorusmeler={gorusmeler} setGorusmeler={setGorusmeler} rawDosyalar={dosyalar} setDosyalar={setDosyalar} yedekParcaSatislar={liveYedekParcaSatislar} setYedekParcaSatislar={setYedekParcaSatislar} rawYedekParcaSatislar={yedekParcaSatislar} serverPermissions={effectivePermissions} giderYetki={giderYetki} giderVeriYetki={giderSekmesi} giderler={liveGiderler} setGiderler={setGiderler} rawGiderler={giderler} giderTanimlari={giderTanimlari} setGiderTanimlari={setGiderTanimlari} giderTurleri={giderTurleri} setGiderTurleri={setGiderTurleri} tedarikciler={tedarikciler} setTedarikciler={setTedarikciler} malzemeler={liveMalzemeler} setMalzemeler={setMalzemeler} rawMalzemeler={malzemeler} vergiDonemleri={vergiDonemleri} setVergiDonemleri={karVergiYetki ? setVergiDonemleri : null} digerGelirler={digerGelirler} setDigerGelirler={setDigerGelirler} gelirTurleri={gelirTurleri} setGelirTurleri={setGelirTurleri} ortaklar={ortaklar} setOrtaklar={setOrtaklar} iadeler={iadeler} setIadeler={setIadeler} rates={rates} ratesErr={ratesErr} uretimPartileri={uretimPartileri} setUretimPartileri={setUretimPartileri} kasaHesaplari={kasaHesaplari} setKasaHesaplari={kasaSekmesi ? setKasaHesaplari : null} kasaKapsamDisi={kasaKapsamDisi} setKasaKapsamDisi={kasaSekmesi ? setKasaKapsamDisi : null} kasaVeriYetki={kasaSekmesi} hesapHareketleri={hesapHareketleri} setHesapHareketleri={setHesapHareketleri} cekler={cekler} setCekler={setCekler} appUpd={appUpd} onCheckUpdate={checkAppUpdate} onStartUpdate={startAppUpdate} />}
       </div>
       </div>
     </div>

@@ -218,12 +218,13 @@ describe("Spec 0138: kaynak taramaları", () => {
     expect(existsSync("tests/fixtures/0137-yeni-bolum.js")).toBe(false);
     expect(kod("tests/fixtures/0133-yeni-ayar.js")).not.toMatch(/0137-yeni-bolum/);
   });
-  it("AC-42 / C7: çöp tablosu 23, otuz günlük temizlik 27, bölüm listesi 33", () => {
+  // Spec 0167 ile (C7): vergi dönemleri çöp tablosu, temizlik çağrısı ve bölüm listesine birer ekledi (24, 28, 34).
+  it("AC-42 / C7: çöp tablosu 23, otuz günlük temizlik 27, bölüm listesi 33 (spec 0167 ile 24, 28, 34; spec 0170 ile 25, 29, 37)", () => {
     const db = kod("electron/db.cjs");
     const liste = db.slice(db.indexOf("const TABLES_WITH_TRASH = ["), db.indexOf("];", db.indexOf("const TABLES_WITH_TRASH = [")));
-    expect((liste.replace(/\/\/[^\n]*/g, "").match(/"[a-z_]+"/g) || []).length).toBe(23);
-    expect((kod("src/App.jsx").match(/purgeOldTrash\(/g) || []).length).toBe(27);
-    expect(require_("../electron/serverAuth.cjs").BLOB_SECTIONS).toHaveLength(33);
+    expect((liste.replace(/\/\/[^\n]*/g, "").match(/"[a-z_]+"/g) || []).length).toBe(26); // spec 0171 ile: iadeler
+    expect((kod("src/App.jsx").match(/purgeOldTrash\(/g) || []).length).toBe(30); // spec 0171 ile: iade kayıtları
+    expect(require_("../electron/serverAuth.cjs").BLOB_SECTIONS).toHaveLength(38); // spec 0168 ile: ortaklar; spec 0170 ile: digerGelirler, gelirTurleri; spec 0171 ile: iadeler
     expect(db).not.toMatch(/data\.disIslemler/); // R24: kimlik sayacının yedek hesabı dış işlem okumaz
   });
   it("AC-45 / R19: iki ağırlık yardımcısı ve neden sabitleri kaynakta yok", () => {

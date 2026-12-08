@@ -41,7 +41,15 @@ export const MERGE_KEYS = ["customers", "teklifler", "partSales", "services", "p
   // bilinçli olarak YOK (X7: soft-delete taşımıyor, tek mutasyonu düzenleme).
   "dealers", "notes", "stock", "parts", "kalipDefs", "partTypeDefs", "customModels",
   // Spec 0132 C5 (AC-59): malzeme kataloğu; bu PC'de eklenen malzeme yeniden yüklemede kaybolmasın.
-  "malzemeler"];
+  "malzemeler",
+  // Spec 0167 C7: vergi dönemleri (Kâr ve Vergi).
+  "vergiDonemleri",
+  // Spec 0168 Karar 44: ortaklar listesi; hareketin ortakCariId'si yeniden atanır.
+  "ortaklar",
+  // Spec 0170 C3, Karar 36: satışa bağlı olmayan gelirler ve gelir türleri (calisanlar deseni); kaydın turId'si yeniden atanır.
+  "digerGelirler", "gelirTurleri",
+  // Spec 0171 C6 (AC-34): satıştan iade; satış bağı, dönen stok satırı ve geri ödeme yeniden atanan kimlikleri izler.
+  "iadeler"];
 
 // Spec 0077 R30 (S3): bölümün kimlik alanı. Özel makina modelinin kimliği adıdır (custom_models.model), `id` yoktur;
 // yeniden kimliklendirilmez (aynı ad aynı modeldir). Diğer bölümler `id`.
@@ -188,6 +196,8 @@ export function buildMergePlan(myData, serverData, { bilinenLogIdleri = null, ta
     ...(h.cekId != null ? { cekId: remapRef(maps.cekler, h.cekId) } : {}),
     // Spec 0155 C11 (AC-42): tedarikçi avansı ve mahsubu tedarikçiye kimlikle bağlı.
     ...(h.tedarikciId != null ? { tedarikciId: remapRef(maps.tedarikciler, h.tedarikciId) } : {}),
+    // Spec 0168 Karar 44: ortak cari hareketi ve temettü stopajı ortağa kimlikle bağlı.
+    ...(h.ortakCariId != null ? { ortakCariId: remapRef(maps.ortaklar, h.ortakCariId) } : {}),
   }));
   // Spec 0040: çek, tahsilata kimlikle bağlı.
   // Spec 0049: bağsız çekte paymentId null kalır; bağsız alınan çekin müşterisi, verilen çekin banka hesabı ve alacaklısı
@@ -219,6 +229,12 @@ export function buildMergePlan(myData, serverData, { bilinenLogIdleri = null, ta
       ? { ...p, maliyetKalemleri: p.maliyetKalemleri.map(k => (k?.tur === "malzeme" && k.malzemeId != null ? { ...k, malzemeId: remapGevsek(maps.malzemeler, k.malzemeId) }
         : k?.tur === "islem" && k.tedarikciId != null ? { ...k, tedarikciId: remapGevsek(maps.tedarikciler, k.tedarikciId) } : k)) }
       : p));
+  // Spec 0171 C6: iadenin satışı yeniden atanan müşteri kimliğini, dönen stok satırı ve geri ödeme yeniden atanan iadeyi izler.
+  adds.iadeler = adds.iadeler.map(i => (i.satisId != null ? { ...i, satisId: remapGevsek(maps.customers, i.satisId) } : i));
+  adds.stock = adds.stock.map(x => (x.iadeId != null ? { ...x, iadeId: remapGevsek(maps.iadeler, x.iadeId) } : x));
+  adds.hesapHareketleri = adds.hesapHareketleri.map(m => (m.iadeId != null ? { ...m, iadeId: remapGevsek(maps.iadeler, m.iadeId) } : m));
+  // Spec 0170 C10, Karar 36: gelir kaydının türü yeniden atanan gelir türü kimliğini izler.
+  adds.digerGelirler = adds.digerGelirler.map(g => (g.turId != null ? { ...g, turId: remapGevsek(maps.gelirTurleri, g.turId) } : g));
   // Spec 0132 C9: malzemenin ana tedarikçisi yeniden atanan tedarikçi kimliğini izler.
   adds.malzemeler = adds.malzemeler.map(m => (m.tedarikciId != null ? { ...m, tedarikciId: remapGevsek(maps.tedarikciler, m.tedarikciId) } : m));
   // Spec 0058 R14 (Q3): kapsam dışı girişi kaynağına göre kaydını izler (servis, Extra Kalıp, yedek parça ya da hareket).

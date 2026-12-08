@@ -10,9 +10,12 @@ import { yansitilanKomisyon } from "../../../lib/krediKarti";
 import { satisTevkifatRozeti } from "../../../lib/satisTevkifat";
 import { ihracRozetGosterilirMi, satisTipiPilStili } from "../../../lib/ihracKayitli";
 import { IhracKayitliRozeti } from "../../IhracKayitliOzet";
+import { KdvIstisnasiRozeti } from "../../KdvIstisnasiAlani";
+import { kdvIstisnaRozetGosterilirMi } from "../../../lib/kdvIstisnasi";
 import { Icon, Btn, AtesRozeti } from "../../ui";
 import { KartBolum, BosDurum } from "../../tasarim";
 import { kalipDurumuTuret, extraKalipAnahtari, KALIP_DURUMU_ETIKETI } from "../../../lib/musteriDurumu";
+import { kurGirilmediMi, KUR_GIRILMEDI_ROZETI, KUR_GIRILMEDI_IPUCU } from "../../../lib/kurFarki";
 import { KalipDurumuSecici } from "../DurumSecici";
 import { kalipAtolyedeMi, tamirOzeti, tamirEtiketIcerigi, SERVIS_KALIPLARI_ETIKETI as KAYIT_ETIKETI } from "../../../lib/kalipTamiri";
 import { TamirRozeti } from "../../TamirRozeti";
@@ -47,6 +50,8 @@ const TahsilatGunuMetni = ({ kayitlar }) => {
 
 const TevkifatRozeti = ({ kayit, tip, bedel, tarih, kdvRates, currency, blok = false, servis = false }) => {
   const b = satisKdvBolumu(tip, bedel, tarih, kdvRates, kayit);
+  // Spec 0164 R9, AC-26–AC-29: istisna dalı önce (kapının sırası); ücretsiz kayıtta rozet yok.
+  if (b.kdvIstisnali) return servis || !kdvIstisnaRozetGosterilirMi(kayit, tip) ? null : <KdvIstisnasiRozeti blok={blok} belgeNo={kayit?.tesvikBelgeNo} />;
   if (b.ihracKayitli) return servis || !ihracRozetGosterilirMi(kayit, tip) ? null : <IhracKayitliRozeti blok={blok} ertelenenMetni={fmtCur(b.ertelenenKdv, currency)} />;
   if (!b.tevkifatli) return null;
   const rozet = (
@@ -63,6 +68,7 @@ export const MachineTimeline = ({
   odakTaksitId = null, // anasayfa Beklenen Tahsilat: bu taksit (ödeme planı) olayını vurgula + kaydır
   odakOdemeId = null,  // anasayfa Borçlu Firmalar: bu ödeme (kapora/çek/kredi kartı) olayını vurgula + kaydır
   odakNonce = 0,       // her navigasyonda artar → aynı kayda tekrar tıklamada da kaydırma/flaş yeniden tetiklenir
+  onIade = null, iadeOlayi = null, // spec 0171 R30: satış olayındaki "İade Et" ve iade olayının içeriği (müşteri detayı çizer)
   detailTimelineEvents,
   factoryName,
   kdvRates,
@@ -226,6 +232,10 @@ export const MachineTimeline = ({
                     <span onClick={canDo("cust_payment_edit") ? () => onEditPayment(payment) : undefined} title={canDo("cust_payment_edit") ? "Düzenlemek için tıklayın" : undefined}
                       style={{ fontWeight: 700, fontSize: 14, color: ev.color, cursor: canDo("cust_payment_edit") ? "pointer" : "default", textDecoration: canDo("cust_payment_edit") ? "underline" : "none", textDecorationColor: "var(--n200, #e2e8f0)" }}>{ev.title}</span>
                     {payment.yontem && <span style={PIL}>{payment.yontem}</span>}
+                    {/* Spec 0169 R6, Karar 38: kur farkına girebilecek ama kuru girilmemiş döviz tahsilat (sayaçla aynı küme). */}
+                    {kurGirilmediMi(payment, detailView) && (
+                      <span data-testid="kur-girilmedi-rozeti" title={KUR_GIRILMEDI_IPUCU} style={{ ...PIL, color: "var(--amb800, #92400e)", background: "var(--ambBg, #fffbeb)", borderColor: "var(--ambBr, #fde68a)" }}>{KUR_GIRILMEDI_ROZETI}</span>
+                    )}
                     {dosyaAdet && <AtesRozeti n={dosyaAdet("odeme", payment.id)} onClick={() => onDosyaBadge("odeme", payment.id)} />}
                     {payment.yontem === "Çek" && payment._cek && (
                       // Spec 0040 C10, AC-25: çeke bağlı tahsilatta durum çek kaydından okunur; buradan değiştirilmez.
@@ -295,6 +305,12 @@ export const MachineTimeline = ({
               )}
               {ev.desc && <div style={{ fontSize: 12, color: "var(--n500, #64748b)", marginTop: 3, lineHeight: 1.5 }}>{ev.desc}</div>}
               {ev.kind === "sale" && <TevkifatRozeti blok kayit={detailView} tip={detailView?.faturali} bedel={detailView?.faturaBedeli} tarih={detailView?.installDate} kdvRates={kdvRates} currency={detailView?.currency} />}
+              {/* Spec 0171 R30 (AC-54): makina iadesi satışın kendi yerinden, zaman çizelgesinden girilir. */}
+              {ev.kind === "sale" && onIade && (
+                <button type="button" data-testid="iade-et" onClick={onIade} title="Makina iade edildi: satışı kendi ayında bırakır, iadeyi kendi ayında düşer"
+                  style={{ ...SIL_BTN, marginTop: 5 }}>İade Et</button>
+              )}
+              {ev.kind === "iade" && iadeOlayi?.(ev)}
               {ev.yp && (() => {
                 // Toplu satış → grubun toplam bedeli + KDV (tek satır); tek satışta grup = [yp].
                 const grup = ev.ypGrup && ev.ypGrup.length ? ev.ypGrup : [ev.yp];

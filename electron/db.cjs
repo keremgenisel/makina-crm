@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS customers (
   tipSecimleri TEXT,
   satisKuru REAL, uretimTarihi TEXT, partiId INTEGER,
   tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER, ihracKayitli INTEGER,
+  kdvIstisnali INTEGER, tesvikBelgeNo TEXT,
   makinaDurumu TEXT
 );
 
@@ -198,6 +199,7 @@ CREATE TABLE IF NOT EXISTS part_sales (
   yontem TEXT, vadeTarihi TEXT, tahsilEdildi INTEGER, taksitSayisi INTEGER, kartKomisyonu TEXT,
   tahsilatTarihi TEXT, teklifKalemId TEXT, hesapId INTEGER,
   tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER, ihracKayitli INTEGER,
+  kdvIstisnali INTEGER, tesvikBelgeNo TEXT,
   kalipDurumu TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_partsales_customer ON part_sales(customer_id);
@@ -294,7 +296,7 @@ CREATE TABLE IF NOT EXISTS hesap_hareketleri (
   id INTEGER PRIMARY KEY,
   tur TEXT, tarih TEXT, tutar REAL, yontem TEXT, hesapId INTEGER, karsiHesapId INTEGER, giderId INTEGER, taksitId INTEGER,
   tamKapatir INTEGER, kaynak TEXT, gocKaynak TEXT, aciklama TEXT, calisanId INTEGER, deletedAt TEXT, yon TEXT,
-  dovizTutar REAL, kur REAL, paraBirimi TEXT, karsiTutar REAL, karsiParaBirimi TEXT, tedarikciId INTEGER
+  dovizTutar REAL, kur REAL, paraBirimi TEXT, karsiTutar REAL, karsiParaBirimi TEXT, tedarikciId INTEGER, ortakCariId INTEGER, vade TEXT, odendi INTEGER
 );
 -- Spec 0058 R11, C2: kasa iş listesinden kapsam dışı bırakılan kayıtlar; tek liste, kayda kimlikle bağlı.
 CREATE TABLE IF NOT EXISTS kasa_kapsam_disi (
@@ -306,6 +308,23 @@ CREATE TABLE IF NOT EXISTS tedarikciler (
   ad TEXT, yetkili TEXT, telefon TEXT, eposta TEXT, vergiDairesi TEXT, vergiNo TEXT, adres TEXT, notField TEXT, deletedAt TEXT, hammadde INTEGER
 );
 -- Spec 0132 C5, C5/2: malzeme kataloğu. bantlar ve fiyatGecmisi JSON; boş alan okumada gövdeye yazılmaz (AC-61).
+-- Spec 0167: vergi dönemleri (Kâr ve Vergi). Kullanıcı girdileri tek JSON (girdiler), taksit ödeme işaretleri ayrı JSON
+-- (taksitOdemeleri, kapanıştan etkilenmez), kapanış görüntüsü JSON (kapanis, kapanisGunu markörü). Çöp kutusuna gider.
+-- Spec 0170 C3, C9: satışa bağlı olmayan gelirler (SGK teşviki, hibe, prim). Yalnız TL, KDV alanı yok (R1, R4); çöp kutusuna gider.
+CREATE TABLE IF NOT EXISTS diger_gelirler (
+  id INTEGER PRIMARY KEY,
+  tarih TEXT, turId INTEGER, tutar REAL, aciklama TEXT, deletedAt TEXT
+);
+-- Spec 0171 C6, C12: satıştan iade (yalnız makina). Satış bağı satisTur + satisId; satıştan dondurulan kural ve tutarlar tek
+-- JSON (donmus, R6/2). Çöp kutusuna gider.
+CREATE TABLE IF NOT EXISTS iadeler (
+  id INTEGER PRIMARY KEY,
+  satisTur TEXT, satisId INTEGER, tarih TEXT, paraBirimi TEXT, kur REAL, neden TEXT, aciklama TEXT, donmus TEXT, deletedAt TEXT
+);
+CREATE TABLE IF NOT EXISTS vergi_donemleri (
+  id INTEGER PRIMARY KEY,
+  ad TEXT, tur TEXT, baslangicAy TEXT, bitisAy TEXT, girdiler TEXT, taksitOdemeleri TEXT, kapanis TEXT, deletedAt TEXT
+);
 CREATE TABLE IF NOT EXISTS malzemeler (
   id INTEGER PRIMARY KEY,
   ad TEXT, alasim TEXT, ozgulAgirlik REAL, kiloFiyati REAL, paraBirimi TEXT, kur REAL, bantlar TEXT, boyFiyati REAL, geldigiBoy REAL,
@@ -327,7 +346,7 @@ CREATE TABLE IF NOT EXISTS payments (
   id INTEGER PRIMARY KEY,
   customer_id INTEGER REFERENCES customers(id),
   tarih TEXT, tutar REAL, currency TEXT, note TEXT,
-  yontem TEXT, vadeTarihi TEXT, tahsilEdildi INTEGER, taksitSayisi INTEGER, kartKomisyonu TEXT, deletedAt TEXT, hesapId INTEGER
+  yontem TEXT, vadeTarihi TEXT, tahsilEdildi INTEGER, taksitSayisi INTEGER, kartKomisyonu TEXT, deletedAt TEXT, hesapId INTEGER, kur REAL
 );
 CREATE INDEX IF NOT EXISTS idx_payments_customer ON payments(customer_id);
 
@@ -352,8 +371,8 @@ CREATE TABLE IF NOT EXISTS teklifler (
   aliciTipi TEXT, dealer_id INTEGER, nihaiMusteriId INTEGER, uretilenKalemler TEXT
 );
 
-CREATE TABLE IF NOT EXISTS factory (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT, contact TEXT, phone TEXT, email TEXT, adres TEXT, country TEXT, city TEXT, ilce TEXT, note TEXT, bankaAdi TEXT, hesapAdi TEXT, swift TEXT, ibanTL TEXT, ibanEUR TEXT, ibanUSD TEXT, gtipNo TEXT, bankalar TEXT, evrakFirmaAdi TEXT, web TEXT, faturaFirmaAdi TEXT, haritaKonum TEXT);
-CREATE TABLE IF NOT EXISTS app_settings (id INTEGER PRIMARY KEY CHECK (id = 1), autoBackup INTEGER, backupFolder TEXT, frequency TEXT, lastBackup TEXT, kdvRate REAL, kdvRates TEXT, kaseResmi TEXT, pinnedPartIds TEXT, evrakFormConfig TEXT, calismaSaatleri TEXT, servisAlarm TEXT, krediKartiKomisyonlari TEXT, musteriSutunlari TEXT, analizGizliModeller TEXT, giderAyarlari TEXT, maliyetAyarlari TEXT, uretimdeOlmayanModeller TEXT, fiyatAyarlari TEXT, cinsSirasi TEXT);
+CREATE TABLE IF NOT EXISTS factory (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT, contact TEXT, phone TEXT, email TEXT, adres TEXT, country TEXT, city TEXT, ilce TEXT, note TEXT, bankaAdi TEXT, hesapAdi TEXT, swift TEXT, ibanTL TEXT, ibanEUR TEXT, ibanUSD TEXT, gtipNo TEXT, bankalar TEXT, evrakFirmaAdi TEXT, web TEXT, faturaFirmaAdi TEXT, haritaKonum TEXT, kimlikGecmisi TEXT);
+CREATE TABLE IF NOT EXISTS app_settings (id INTEGER PRIMARY KEY CHECK (id = 1), autoBackup INTEGER, backupFolder TEXT, frequency TEXT, lastBackup TEXT, kdvRate REAL, kdvRates TEXT, kaseResmi TEXT, pinnedPartIds TEXT, evrakFormConfig TEXT, calismaSaatleri TEXT, servisAlarm TEXT, krediKartiKomisyonlari TEXT, musteriSutunlari TEXT, analizGizliModeller TEXT, giderAyarlari TEXT, maliyetAyarlari TEXT, uretimdeOlmayanModeller TEXT, fiyatAyarlari TEXT, cinsSirasi TEXT, vergiAyarlari TEXT);
 
 CREATE TABLE IF NOT EXISTS faturalar (
   id INTEGER PRIMARY KEY,
@@ -437,6 +456,9 @@ const PAYMENTS_NEW_COLUMNS = [["yontem", "TEXT"], ["vadeTarihi", "TEXT"], ["tahs
 const KART_KOMISYON_COLUMNS = [["taksitSayisi", "INTEGER"], ["kartKomisyonu", "TEXT"]];
 // Spec 0024 R6: tahsilatın girdiği kasa/banka hesabı.
 const PAYMENTS_HESAP_COLUMN = [["hesapId", "INTEGER"]];
+// Spec 0169 C4, AC-47: tahsilatın kuru. Anlamı "1 birim = X TL" (birim tahsilatın `currency`'si); TL tahsilatta yazılmaz, boşken
+// okumada gövdeye konmaz. Ad hareket ve gider kalemiyle aynı (`kur`), ama yön farklı: tahsilatta `tutar` kaydın para birimindedir.
+const PAYMENTS_KUR_COLUMN = [["kur", "REAL"]];
 // Spec 0044 R1: servis, Extra Kalıp ve yedek parça tahsilatının girdiği hesap (dört nokta kuralı).
 const SATIS_HESAP_COLUMN = [["hesapId", "INTEGER"]];
 // Spec 0024 B: avans ve mahsup çalışana bağlıdır.
@@ -448,6 +470,8 @@ const HAREKET_YON_COLUMN = [["yon", "TEXT"]];
 // Spec 0152 R2/2, R10/2, P4 (C5): döviz ödeme ve bozdurmanın beş alanı; yalnız döviz harekette dolu, okumada boşken gövdeye yazılmaz.
 // Spec 0155 C6: tedarikçi avansı ve mahsubunun tedarikçisi (çalışan yerine); boşken okumada gövdeye yazılmaz.
 const HAREKET_TEDARIKCI_COLUMN = [["tedarikciId", "INTEGER"]];
+// Spec 0168 C1, Karar 32: ortak cari hareketinin ortağı; temettü stopajının vadesi ve ödendi işareti. Boşken gövdede yok.
+const HAREKET_ORTAK_CARI_COLUMNS = [["ortakCariId", "INTEGER"], ["vade", "TEXT"], ["odendi", "INTEGER"]];
 const HAREKET_DOVIZ_COLUMNS = [["dovizTutar", "REAL"], ["kur", "REAL"], ["paraBirimi", "TEXT"], ["karsiTutar", "REAL"], ["karsiParaBirimi", "TEXT"]];
 // Spec 0049: bağsız alınan çekin kendi alanları (tutar, para birimi, vade, alınma tarihi, kimden/müşteri) ve verilen çekin
 // alacaklısı, banka hesabı, açıklaması. Bağlı çekte bu alanlar boştur (bilgi tahsilattan okunur, Q2).
@@ -563,6 +587,10 @@ const CUSTOMERS_MALIYET_COLUMNS = [["satisKuru", "REAL"], ["uretimTarihi", "TEXT
 const STOCK_URETIM_COLUMN = [["uretimTarihi", "TEXT"], ["partiId", "INTEGER"]];
 // Spec 0100 R1, C2: stoktaki makinanın üretim durumu ("montaj" | "hazir"); boşsa NULL ve okumada gövdeye yazılmaz.
 const STOCK_URETIM_DURUMU_COLUMN = [["uretimDurumu", "TEXT"]];
+// Spec 0171 R16/2: iadeyle stoğa dönen satırın kalıcı bağı (dönüş nota değil buna bakar); boşken gövdeye yazılmaz.
+const STOCK_IADE_COLUMN = [["iadeId", "INTEGER"]];
+// Spec 0171 R23/2: iade geri ödemesinin bağı; boşken gövdeye yazılmaz.
+const HAREKET_IADE_COLUMN = [["iadeId", "INTEGER"]];
 // Spec 0101 R1, C1: stoktaki makinanın kalıp çapı (JSON {en, yukseklik, boy}, customers.kalipCapi emsali); boşsa NULL.
 const STOCK_KALIP_CAPI_COLUMN = [["kalipCapi", "TEXT"]];
 // Spec 0106 C2: müşteri kaydının makina durumu ("montaj" | "hazir" | "teslim") ve kalıbın durumu (müşteri kalıbında ve Extra Kalıp
@@ -607,6 +635,8 @@ const APP_SETTINGS_FIYAT_COLUMN = [["fiyatAyarlari", "TEXT"]];
 // Spec 0161 R3, C5 (AC-30, AC-45, AC-54): sipariş listesinin cins öncelik listesi `app_settings.cinsSirasi` (JSON düz dizi). Boş liste
 // NULL yazılır ve okumada gövdeye girmez (0091 `uretimdeOlmayanModeller` emsali).
 const APP_SETTINGS_CINS_SIRA_COLUMN = [["cinsSirasi", "TEXT"]];
+// Spec 0167 C8: vergi oran tabloları `app_settings.vergiAyarlari` (JSON); boşken NULL ve okumada gövdede anahtar yok.
+const APP_SETTINGS_VERGI_COLUMN = [["vergiAyarlari", "TEXT"]];
 const nesneYaz = (v) => (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length ? JSON.stringify(v) : null);
 const APP_SETTINGS_KASE_COLUMN = [["kaseResmi", "TEXT"]];
 const APP_SETTINGS_PINNED_COLUMN = [["pinnedPartIds", "TEXT"]];
@@ -653,6 +683,13 @@ const YEDEK_PARCA_UCRETSIZ_COLUMN = [["ucretsizMi", "INTEGER"]];
 const IHRAC_KAYITLI_COLUMN = [["ihracKayitli", "INTEGER"]];
 const ihracYaz = (g) => (g?.ihracKayitli === true ? 1 : null);
 const ihracOku = (v) => (toBool(v) ? { ihracKayitli: true } : {});
+// Spec 0164 C5, C6: KDV istisnası işareti ve teşvik belgesi numarası (customers, part_sales). Kapalı değer null yazılır,
+// okumada gövdeye hiç yazılmaz (sunucu karşılaştırması yokluk ile null'ı ayırır). Göç yok.
+const KDV_ISTISNA_COLUMNS = [["kdvIstisnali", "INTEGER"], ["tesvikBelgeNo", "TEXT"]];
+const istisnaYaz = (g) => (g?.kdvIstisnali === true
+  ? { kdvIstisnali: 1, tesvikBelgeNo: (g.tesvikBelgeNo != null && String(g.tesvikBelgeNo).trim()) || null }
+  : { kdvIstisnali: null, tesvikBelgeNo: null });
+const istisnaOku = (v, no) => (toBool(v) ? { kdvIstisnali: true, ...(no ? { tesvikBelgeNo: no } : {}) } : {});
 const ucretsizOku = (ucretsizMi) => (toBool(ucretsizMi) ? { ucretsizMi: true } : {});
 // Spec 0076 R33: kısmen indirilebilen gider (binek araç). İki tablo, dört nokta tablo başına; kapalı kalemde iki sütun null
 // yazılır ve okumada blob'a hiç yazılmaz. Tanımda oran boş olabilir ("ayardaki oran", R8/3): bayrak açık, oran yok.
@@ -671,6 +708,8 @@ const USERS_TOKEN_VERSION_COLUMN = [["token_version", "INTEGER NOT NULL DEFAULT 
 const USERS_TOTP_COLUMNS = [["totp_secret", "TEXT"], ["totp_enabled", "INTEGER NOT NULL DEFAULT 0"], ["totp_recovery", "TEXT"], ["totp_last_code", "TEXT"]];
 const URETIM_FORMLARI_DONEM_COLUMNS = [["baslangicTarihi", "TEXT"], ["bitisTarihi", "TEXT"]];
 const URETIM_FORMLARI_KAPALI_COLUMN = [["kapali", "INTEGER"]];
+// Spec 0166 C2: tarihli firma kimliği ([{ from, unvan, tur }], JSON); boş liste NULL, okumada gövdeye yalnız dolu listede yazılır.
+const FACTORY_KIMLIK_COLUMN = [["kimlikGecmisi", "TEXT"]];
 const FACTORY_NEW_COLUMNS = [["bankaAdi", "TEXT"], ["hesapAdi", "TEXT"], ["swift", "TEXT"], ["ibanTL", "TEXT"], ["ibanEUR", "TEXT"], ["ibanUSD", "TEXT"], ["gtipNo", "TEXT"], ["bankalar", "TEXT"], ["evrakFirmaAdi", "TEXT"], ["web", "TEXT"], ["faturaFirmaAdi", "TEXT"], ["haritaKonum", "TEXT"]];
 // Çöp Kutusu (soft-delete): sonradan eklenen deletedAt sütunu — mevcut veritabanlarında bu
 // sütun olmadığı için, daha önce kaydedilen deletedAt değerleri SQLite'a hiç yazılmıyor ve
@@ -681,7 +720,11 @@ const TABLES_WITH_TRASH = ["customers", "dealers", "services", "stock", "notes",
   // Spec 0078 R1, R5: kasa ve gider kayıtları çöp kutusuna (giderTurleri meta JSON, alan kayıtla taşınır).
   "hesap_hareketleri", "cekler", "gider_tanimlari", "kasa_hesaplari",
   // Spec 0132 C7: malzeme kartı çöp kutusuna gider (tablo SCHEMA_SQL'de deletedAt ile doğar; liste eski kurulumlar için).
-  "malzemeler"];
+  "malzemeler", "vergi_donemleri",
+  // Spec 0170 R6: gelir kaydı çöp kutusuna gider (tür listesi meta JSON, kalıcı silinir).
+  "diger_gelirler",
+  // Spec 0171 R8: iade kaydı çöp kutusuna gider.
+  "iadeler"];
 
 const toInt = (b) => (b ? 1 : 0);
 const toBool = (v) => !!v;
@@ -715,12 +758,12 @@ function populateAll(conn, data, skip = new Set()) {
       contact, aciklama, model, serialNo, kalipCapi, seriNoBekliyor, satisYapan, installDate, warrantyEnd, faturali,
       faturaBedeli, fabrikaSatisBedeli, komisyon, currency, kalanBorc, isResale, prevOwners, kalip, kalipSayisi, extraKalipFiyati, deletedAt, bantlar,
       konveyorSacId, bantSecimiId, sourceStockId, fromTeklifId, odemePlani, brutKg, tipSecimleri, satisKuru, uretimTarihi, partiId,
-      tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli)
+      tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo)
     VALUES (@id, @name, @phone, @email, @adres, @city, @ilce, @country, @yetkili1Ad, @yetkili1Tel, @yetkili2Ad, @yetkili2Tel,
       @contact, @aciklama, @model, @serialNo, @kalipCapi, @seriNoBekliyor, @satisYapan, @installDate, @warrantyEnd, @faturali,
       @faturaBedeli, @fabrikaSatisBedeli, @komisyon, @currency, @kalanBorc, @isResale, @prevOwners, @kalip, @kalipSayisi, @extraKalipFiyati, @deletedAt, @bantlar,
       @konveyorSacId, @bantSecimiId, @sourceStockId, @fromTeklifId, @odemePlani, @brutKg, @tipSecimleri, @satisKuru, @uretimTarihi, @partiId,
-      @tevkifatli, @tevkifatPay, @tevkifatPayda, @makinaDurumu, @ihracKayitli)
+      @tevkifatli, @tevkifatPay, @tevkifatPayda, @makinaDurumu, @ihracKayitli, @kdvIstisnali, @tesvikBelgeNo)
   `);
   const insertKalip = conn.prepare(`
     INSERT INTO customer_kaliplar (customer_id, ad, olcu, fiyat, part_sale_id, sort_order, uretimFormGonder, uretimFormId, kalipDurumu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -760,6 +803,7 @@ function populateAll(conn, data, skip = new Set()) {
         ...tevkifatYaz(c),
         makinaDurumu: c.makinaDurumu || null,
         ihracKayitli: ihracYaz(c),
+        ...istisnaYaz(c), // spec 0164
       });
       (c.kaliplar || []).forEach((k, idx) => {
         insertKalip.run(c.id, k.ad ?? null, k.olcu ?? null, k.fiyat ?? null, k.partSaleId ?? null, idx, toInt(k.uretimFormGonder), k.uretimFormId ?? null, k.kalipDurumu || null);
@@ -813,13 +857,13 @@ function populateAll(conn, data, skip = new Set()) {
         kargoDurum, kargoFirma, kargoTakipNo, kargoTarih, kargoSorumlusu, panoDusmeZamani, panoGizli, olusturmaZamani, fabrikaTeslim, teslimSekli,
         teslimatFarkli, teslimatAd, teslimatTel, teslimatAdres, teslimatUlke, teslimatSehir, teslimatIlce,
         yontem, vadeTarihi, tahsilEdildi, taksitSayisi, kartKomisyonu, tahsilatTarihi, teklifKalemId, hesapId,
-        tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli)
+        tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo)
       VALUES (@id, @customer_id, @tur, @ad, @olcu, @tarih, @ucret, @currency, @odendi, @faturaTipi, @ucretsizMi, @batchId, @deletedAt, @teklifId, @uretimFormGonder, @uretimFormId,
         @satisFirma, @satisFirmaAd, @satisFirmaYetkili, @satisFirmaTel, @satisFirmaUlke, @satisFirmaSehir,
         @kargoDurum, @kargoFirma, @kargoTakipNo, @kargoTarih, @kargoSorumlusu, @panoDusmeZamani, @panoGizli, @olusturmaZamani, @fabrikaTeslim, @teslimSekli,
         @teslimatFarkli, @teslimatAd, @teslimatTel, @teslimatAdres, @teslimatUlke, @teslimatSehir, @teslimatIlce,
         @yontem, @vadeTarihi, @tahsilEdildi, @taksitSayisi, @kartKomisyonu, @tahsilatTarihi, @teklifKalemId, @hesapId,
-        @tevkifatli, @tevkifatPay, @tevkifatPayda, @kalipDurumu, @ihracKayitli)
+        @tevkifatli, @tevkifatPay, @tevkifatPayda, @kalipDurumu, @ihracKayitli, @kdvIstisnali, @tesvikBelgeNo)
     `);
     for (const p of data.partSales) {
       stmt.run({
@@ -841,6 +885,7 @@ function populateAll(conn, data, skip = new Set()) {
         ...tevkifatYaz(p),
         kalipDurumu: p.kalipDurumu || null,
         ihracKayitli: ihracYaz(p),
+        ...istisnaYaz(p), // spec 0164
       });
     }
   }
@@ -894,9 +939,9 @@ function populateAll(conn, data, skip = new Set()) {
 
   if (Array.isArray(data.payments) && !skip.has("payments")) {
     conn.prepare(`DELETE FROM payments`).run();
-    const stmt = conn.prepare(`INSERT INTO payments (id, customer_id, tarih, tutar, currency, note, yontem, vadeTarihi, tahsilEdildi, taksitSayisi, kartKomisyonu, deletedAt, hesapId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const stmt = conn.prepare(`INSERT INTO payments (id, customer_id, tarih, tutar, currency, note, yontem, vadeTarihi, tahsilEdildi, taksitSayisi, kartKomisyonu, deletedAt, hesapId, kur) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     for (const p of data.payments) {
-      stmt.run(p.id, p.customerId ?? null, p.tarih ?? null, p.tutar ?? null, p.currency ?? null, p.not ?? null, p.yontem ?? null, p.vadeTarihi ?? null, p.yontem === "Çek" ? toInt(p.tahsilEdildi) : null, p.taksitSayisi ?? null, p.kartKomisyonu ? json(p.kartKomisyonu) : null, p.deletedAt ?? null, p.hesapId ?? null);
+      stmt.run(p.id, p.customerId ?? null, p.tarih ?? null, p.tutar ?? null, p.currency ?? null, p.not ?? null, p.yontem ?? null, p.vadeTarihi ?? null, p.yontem === "Çek" ? toInt(p.tahsilEdildi) : null, p.taksitSayisi ?? null, p.kartKomisyonu ? json(p.kartKomisyonu) : null, p.deletedAt ?? null, p.hesapId ?? null, Number(p.kur) > 0 ? Number(p.kur) : null);
     }
   }
 
@@ -938,9 +983,9 @@ function populateAll(conn, data, skip = new Set()) {
 
   if (Array.isArray(data.stock) && !skip.has("stock")) {
     conn.prepare(`DELETE FROM stock`).run();
-    const stmt = conn.prepare(`INSERT INTO stock (id, model, serialNo, addedDate, note, parcalar, deletedAt, uretimTarihi, partiId, uretimDurumu, kalipCapi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const stmt = conn.prepare(`INSERT INTO stock (id, model, serialNo, addedDate, note, parcalar, deletedAt, uretimTarihi, partiId, uretimDurumu, kalipCapi, iadeId) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     // Spec 0101 C3: boş çap renderer'da (utils.kalipCapiYaz) gövdeden düşer; burada yalnız alan yokluğu NULL olur.
-    for (const s of data.stock) stmt.run(s.id, s.model ?? null, s.serialNo ?? null, s.addedDate ?? null, s.note ?? null, json(s.parcalar ?? []), s.deletedAt ?? null, s.uretimTarihi ?? null, s.partiId ?? null, s.uretimDurumu || null, s.kalipCapi == null ? null : json(s.kalipCapi));
+    for (const s of data.stock) stmt.run(s.id, s.model ?? null, s.serialNo ?? null, s.addedDate ?? null, s.note ?? null, json(s.parcalar ?? []), s.deletedAt ?? null, s.uretimTarihi ?? null, s.partiId ?? null, s.uretimDurumu || null, s.kalipCapi == null ? null : json(s.kalipCapi), s.iadeId ?? null);
   }
 
   if (Array.isArray(data.notes) && !skip.has("notes")) {
@@ -993,6 +1038,16 @@ function populateAll(conn, data, skip = new Set()) {
 
   // Firma çalışanları (servis panosu teknisyen seçici + servis formu). Küçük {id, ad} listesi;
   // partTypeDefs gibi meta'da tek JSON satırı (ayrı tablo/kolon migration gerekmez).
+  // Spec 0168 R1, R3, Karar 37: ortaklar listesi (calisanlar emsali, meta JSON; çöpe girmez). Boş liste satırı siler.
+  if (Array.isArray(data.ortaklar) && !skip.has("ortaklar")) {
+    if (data.ortaklar.length) conn.prepare(`INSERT INTO meta (key, value) VALUES ('ortaklar', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(JSON.stringify(data.ortaklar));
+    else conn.prepare(`DELETE FROM meta WHERE key = 'ortaklar'`).run();
+  }
+  // Spec 0170 R2/3: gelir türleri meta JSON (calisanlar deseni; kalıcı silinir). Boş liste satırı siler (0168 emsali).
+  if (Array.isArray(data.gelirTurleri) && !skip.has("gelirTurleri")) {
+    if (data.gelirTurleri.length) conn.prepare(`INSERT INTO meta (key, value) VALUES ('gelirTurleri', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(JSON.stringify(data.gelirTurleri));
+    else conn.prepare(`DELETE FROM meta WHERE key = 'gelirTurleri'`).run();
+  }
   if (Array.isArray(data.calisanlar) && !skip.has("calisanlar")) {
     conn.prepare(`INSERT INTO meta (key, value) VALUES ('calisanlar', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(JSON.stringify(data.calisanlar));
   }
@@ -1050,11 +1105,12 @@ function populateAll(conn, data, skip = new Set()) {
   }
   if (Array.isArray(data.hesapHareketleri) && !skip.has("hesapHareketleri")) {
     conn.prepare(`DELETE FROM hesap_hareketleri`).run();
-    const stmt = conn.prepare(`INSERT INTO hesap_hareketleri (id, tur, tarih, tutar, yontem, hesapId, karsiHesapId, giderId, taksitId, tamKapatir, kaynak, gocKaynak, aciklama, calisanId, cekId, deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const stmt = conn.prepare(`INSERT INTO hesap_hareketleri (id, tur, tarih, tutar, yontem, hesapId, karsiHesapId, giderId, taksitId, tamKapatir, kaynak, gocKaynak, aciklama, calisanId, cekId, deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId, ortakCariId, vade, odendi, iadeId)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
     for (const m of data.hesapHareketleri) stmt.run(m.id, m.tur ?? null, m.tarih ?? null, m.tutar ?? null, m.yontem ?? null, m.hesapId ?? null, m.karsiHesapId ?? null,
       m.giderId ?? null, m.taksitId ?? null, toInt(m.tamKapatir), m.kaynak ?? null, m.gocKaynak ?? null, m.aciklama ?? null, m.calisanId ?? null, m.cekId ?? null, m.deletedAt ?? null, m.yon || null,
-      m.dovizTutar ?? null, m.kur ?? null, m.paraBirimi || null, m.karsiTutar ?? null, m.karsiParaBirimi || null, m.tedarikciId ?? null);
+      m.dovizTutar ?? null, m.kur ?? null, m.paraBirimi || null, m.karsiTutar ?? null, m.karsiParaBirimi || null, m.tedarikciId ?? null,
+      m.ortakCariId ?? null, m.vade || null, m.odendi == null ? null : toInt(m.odendi), m.iadeId ?? null);
   }
   if (Array.isArray(data.kasaKapsamDisi) && !skip.has("kasaKapsamDisi")) {
     conn.prepare(`DELETE FROM kasa_kapsam_disi`).run();
@@ -1080,6 +1136,25 @@ function populateAll(conn, data, skip = new Set()) {
     for (const t of data.tedarikciler) stmt.run(t.id, t.ad ?? null, t.yetkili ?? null, t.telefon ?? null, t.eposta ?? null, t.vergiDairesi ?? null, t.vergiNo ?? null, t.adres ?? null, t.not ?? null, t.deletedAt ?? null, t.hammadde === true ? 1 : null);
   }
   // Spec 0132 C5: malzeme kataloğu.
+  // Spec 0170 C3, AC-28, AC-32: gelir kaydı yalnız beş alan; para birimi ve KDV yazılmaz (sütunu yok).
+  // Spec 0171 C6: satıştan iade.
+  if (Array.isArray(data.iadeler) && !skip.has("iadeler")) {
+    conn.prepare(`DELETE FROM iadeler`).run();
+    const stmt = conn.prepare(`INSERT INTO iadeler (id, satisTur, satisId, tarih, paraBirimi, kur, neden, aciklama, donmus, deletedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    for (const i of data.iadeler) stmt.run(i.id, i.satisTur ?? null, i.satisId ?? null, i.tarih ?? null, i.paraBirimi || null, i.kur ?? null, i.neden || null, i.aciklama || null,
+      i.donmus == null ? null : json(i.donmus), i.deletedAt ?? null);
+  }
+  if (Array.isArray(data.digerGelirler) && !skip.has("digerGelirler")) {
+    conn.prepare(`DELETE FROM diger_gelirler`).run();
+    const stmt = conn.prepare(`INSERT INTO diger_gelirler (id, tarih, turId, tutar, aciklama, deletedAt) VALUES (?, ?, ?, ?, ?, ?)`);
+    for (const g of data.digerGelirler) stmt.run(g.id, g.tarih ?? null, g.turId ?? null, g.tutar ?? null, g.aciklama || null, g.deletedAt ?? null);
+  }
+  if (Array.isArray(data.vergiDonemleri) && !skip.has("vergiDonemleri")) { // spec 0167
+    conn.prepare(`DELETE FROM vergi_donemleri`).run();
+    const stmt = conn.prepare(`INSERT INTO vergi_donemleri (id, ad, tur, baslangicAy, bitisAy, girdiler, taksitOdemeleri, kapanis, deletedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    const doluNesne = (o) => (o && typeof o === "object" && Object.keys(o).length ? json(o) : null);
+    for (const d of data.vergiDonemleri) stmt.run(d.id, d.ad ?? null, d.tur ?? null, d.baslangicAy ?? null, d.bitisAy ?? null, doluNesne(d.girdiler), doluNesne(d.taksitOdemeleri), doluNesne(d.kapanis), d.deletedAt ?? null);
+  }
   if (Array.isArray(data.malzemeler) && !skip.has("malzemeler")) {
     conn.prepare(`DELETE FROM malzemeler`).run();
     // Spec 0141 D-R1: emniyetPayi ölü sütun. Spec 0143 D-R2, D-R2/2: boyFiyati ve geldigiBoy de ölü sütun (şemada kalır, yazılmaz;
@@ -1101,18 +1176,20 @@ function populateAll(conn, data, skip = new Set()) {
   if (data.factory && !skip.has("factory")) {
     conn.prepare(`DELETE FROM factory`).run();
     const f = data.factory;
-    conn.prepare(`INSERT INTO factory (id, name, contact, phone, email, adres, country, city, ilce, note, bankaAdi, hesapAdi, swift, ibanTL, ibanEUR, ibanUSD, gtipNo, bankalar, evrakFirmaAdi, web, faturaFirmaAdi, haritaKonum) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    conn.prepare(`INSERT INTO factory (id, name, contact, phone, email, adres, country, city, ilce, note, bankaAdi, hesapAdi, swift, ibanTL, ibanEUR, ibanUSD, gtipNo, bankalar, evrakFirmaAdi, web, faturaFirmaAdi, haritaKonum, kimlikGecmisi) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(f.name ?? null, f.contact ?? null, f.phone ?? null, f.email ?? null, f.adres ?? null, f.country ?? null, f.city ?? null, f.ilce ?? null, f.note ?? null,
            f.bankaAdi ?? null, f.hesapAdi ?? null, f.swift ?? null, f.ibanTL ?? null, f.ibanEUR ?? null, f.ibanUSD ?? null, f.gtipNo ?? null,
            Array.isArray(f.bankalar) ? json(f.bankalar) : null, f.evrakFirmaAdi ?? null, f.web ?? null, f.faturaFirmaAdi ?? null,
-           f.haritaKonum ? json(f.haritaKonum) : null);
+           f.haritaKonum ? json(f.haritaKonum) : null,
+           Array.isArray(f.kimlikGecmisi) && f.kimlikGecmisi.length ? json(f.kimlikGecmisi) : null);
   }
 
   if (data.appSettings && !skip.has("appSettings")) {
     conn.prepare(`DELETE FROM app_settings`).run();
     const s = data.appSettings;
-    conn.prepare(`INSERT INTO app_settings (id, autoBackup, backupFolder, frequency, lastBackup, kdvRate, kdvRates, kaseResmi, pinnedPartIds, evrakFormConfig, autoLockMinutes, teklifTakipGun, tahsilatTakipGun, translations, mailTemplates, calismaSaatleri, servisAlarm, krediKartiKomisyonlari, musteriSutunlari, analizGizliModeller, giderAyarlari, maliyetAyarlari, uretimdeOlmayanModeller, fiyatAyarlari, cinsSirasi) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(toInt(s.autoBackup), s.backupFolder ?? null, s.frequency ?? null, s.lastBackup ?? null, s.kdvRate ?? null, json(s.kdvRates), s.kaseResmi ?? null, json(s.pinnedPartIds ?? []), json(s.evrakFormConfig ?? null), s.autoLockMinutes ?? null, s.teklifTakipGun ?? null, s.tahsilatTakipGun ?? null, json(s.translations ?? null), json(s.mailTemplates ?? null), json(s.calismaSaatleri ?? null), json(s.servisAlarm ?? null), json(s.krediKartiKomisyonlari ?? null), json(s.musteriSutunlari ?? null), json(s.analizGizliModeller ?? []), json(s.giderAyarlari ?? null), s.maliyetAyarlari ? json(s.maliyetAyarlari) : null, s.uretimdeOlmayanModeller?.length ? json(s.uretimdeOlmayanModeller) : null, s.fiyatAyarlari && Object.keys(s.fiyatAyarlari).length ? json(s.fiyatAyarlari) : null, Array.isArray(s.cinsSirasi) && s.cinsSirasi.length ? json(s.cinsSirasi) : null);
+    conn.prepare(`INSERT INTO app_settings (id, autoBackup, backupFolder, frequency, lastBackup, kdvRate, kdvRates, kaseResmi, pinnedPartIds, evrakFormConfig, autoLockMinutes, teklifTakipGun, tahsilatTakipGun, translations, mailTemplates, calismaSaatleri, servisAlarm, krediKartiKomisyonlari, musteriSutunlari, analizGizliModeller, giderAyarlari, maliyetAyarlari, uretimdeOlmayanModeller, fiyatAyarlari, cinsSirasi, vergiAyarlari) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(toInt(s.autoBackup), s.backupFolder ?? null, s.frequency ?? null, s.lastBackup ?? null, s.kdvRate ?? null, json(s.kdvRates), s.kaseResmi ?? null, json(s.pinnedPartIds ?? []), json(s.evrakFormConfig ?? null), s.autoLockMinutes ?? null, s.teklifTakipGun ?? null, s.tahsilatTakipGun ?? null, json(s.translations ?? null), json(s.mailTemplates ?? null), json(s.calismaSaatleri ?? null), json(s.servisAlarm ?? null), json(s.krediKartiKomisyonlari ?? null), json(s.musteriSutunlari ?? null), json(s.analizGizliModeller ?? []), json(s.giderAyarlari ?? null), s.maliyetAyarlari ? json(s.maliyetAyarlari) : null, s.uretimdeOlmayanModeller?.length ? json(s.uretimdeOlmayanModeller) : null, s.fiyatAyarlari && Object.keys(s.fiyatAyarlari).length ? json(s.fiyatAyarlari) : null, Array.isArray(s.cinsSirasi) && s.cinsSirasi.length ? json(s.cinsSirasi) : null,
+           Array.isArray(s.vergiAyarlari?.tablolar) && s.vergiAyarlari.tablolar.length ? json(s.vergiAyarlari) : null);
   }
 
   if (Array.isArray(data.faturalar) && !skip.has("faturalar")) {
@@ -1135,7 +1212,7 @@ function populateAll(conn, data, skip = new Set()) {
 
   const nextId = typeof data.nextId === "number"
     ? data.nextId
-    : maxIdAcross([data.customers, data.dealers, data.services, data.stock, data.partSales, data.payments, data.kalipDefs, data.partStock, data.partStockLog, data.uretimFormlari, data.yedekParcaSatislar, data.giderler, data.giderTanimlari, data.tedarikciler, data.uretimPartileri, data.kasaHesaplari, data.hesapHareketleri, data.cekler, data.kasaKapsamDisi, data.malzemeler]) + 1;
+    : maxIdAcross([data.customers, data.dealers, data.services, data.stock, data.partSales, data.payments, data.kalipDefs, data.partStock, data.partStockLog, data.uretimFormlari, data.yedekParcaSatislar, data.giderler, data.giderTanimlari, data.tedarikciler, data.uretimPartileri, data.kasaHesaplari, data.hesapHareketleri, data.cekler, data.kasaKapsamDisi, data.malzemeler, data.vergiDonemleri, data.ortaklar, data.digerGelirler, data.gelirTurleri, data.iadeler]) + 1;
   conn.prepare(`INSERT INTO meta (key, value) VALUES ('nextId', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(String(nextId));
 }
 
@@ -1189,6 +1266,7 @@ function applyColumnMigrations(conn) {
   ensureColumns(conn, "part_sales", TAHSILAT_TARIHI_COLUMN);
   ensureColumns(conn, "payments", KART_KOMISYON_COLUMNS);
   ensureColumns(conn, "payments", PAYMENTS_HESAP_COLUMN);
+  ensureColumns(conn, "payments", PAYMENTS_KUR_COLUMN);
   ensureColumns(conn, "services", SATIS_HESAP_COLUMN);
   ensureColumns(conn, "services", SERVICES_ATOLYE_KALIP_COLUMN); // spec 0115
   ensureColumns(conn, "services", SERVICES_KALIP_SEVK_COLUMNS); // spec 0117
@@ -1199,6 +1277,8 @@ function applyColumnMigrations(conn) {
   ensureColumns(conn, "hesap_hareketleri", HAREKET_YON_COLUMN);
   ensureColumns(conn, "hesap_hareketleri", HAREKET_DOVIZ_COLUMNS);
   ensureColumns(conn, "hesap_hareketleri", HAREKET_TEDARIKCI_COLUMN);
+  ensureColumns(conn, "hesap_hareketleri", HAREKET_ORTAK_CARI_COLUMNS); // spec 0168
+  ensureColumns(conn, "hesap_hareketleri", HAREKET_IADE_COLUMN); // spec 0171
   ensureColumns(conn, "cekler", CEKLER_0049_COLUMNS);
   ensureColumns(conn, "customer_kaliplar", KALIPLAR_URETIM_COLUMNS);
   ensureColumns(conn, "yedek_parca_satis", YEDEK_PARCA_COLUMNS);
@@ -1230,6 +1310,7 @@ function applyColumnMigrations(conn) {
   ensureColumns(conn, "parts", PARTS_MALIYET_DOVIZ_COLUMNS); // spec 0157
   ensureColumns(conn, "app_settings", APP_SETTINGS_FIYAT_COLUMN); // spec 0133
   ensureColumns(conn, "app_settings", APP_SETTINGS_CINS_SIRA_COLUMN); // spec 0161
+  ensureColumns(conn, "app_settings", APP_SETTINGS_VERGI_COLUMN); // spec 0167
   ensureColumns(conn, "tedarikciler", TEDARIKCI_HAMMADDE_COLUMN); // spec 0096
   ensureColumns(conn, "standard_models", MODELS_EK_MALIYET_COLUMN);
   ensureColumns(conn, "custom_models", MODELS_EK_MALIYET_COLUMN);
@@ -1262,13 +1343,16 @@ function applyColumnMigrations(conn) {
   // Spec 0079 R33: tevkifatlı satış faturası (gelir tarafı), dört tablo.
   for (const t of ["customers", "services", "part_sales", "yedek_parca_satis"]) ensureColumns(conn, t, TEVKIFAT_COLUMNS);
   for (const t of ["customers", "part_sales", "yedek_parca_satis"]) ensureColumns(conn, t, IHRAC_KAYITLI_COLUMN); // spec 0114
+  for (const t of ["customers", "part_sales"]) ensureColumns(conn, t, KDV_ISTISNA_COLUMNS); // spec 0164 (X1: yedek parçaya eklenmez)
   ensureColumns(conn, "giderler", GIDER_KISIT_COLUMNS); // spec 0076 R33
   ensureColumns(conn, "giderler", GIDER_DOVIZ_COLUMNS); // spec 0153 C8
   ensureColumns(conn, "gider_tanimlari", GIDER_KISIT_COLUMNS);
   ensureColumns(conn, "factory", FACTORY_NEW_COLUMNS);
+  ensureColumns(conn, "factory", FACTORY_KIMLIK_COLUMN); // spec 0166
   ensureColumns(conn, "stock", STOCK_NEW_COLUMNS);
   ensureColumns(conn, "stock", STOCK_URETIM_COLUMN);
   ensureColumns(conn, "stock", STOCK_URETIM_DURUMU_COLUMN);
+  ensureColumns(conn, "stock", STOCK_IADE_COLUMN); // spec 0171
   ensureColumns(conn, "stock", STOCK_KALIP_CAPI_COLUMN);
   ensureColumns(conn, "customers", CUSTOMERS_MAKINA_DURUMU_COLUMN);
   ensureColumns(conn, "customer_kaliplar", KALIP_DURUMU_COLUMN);
@@ -1597,9 +1681,10 @@ function readBlobFromDb() {
   // Spec 0079 R33/1: üç tevkifat sütunu ayrılır ve yalnız açıkken geri yazılır; ham yayılsaydı her müşteri
   // `tevkifatli: null, …` taşır, alanı tanımayan istemcinin blob'u sürekli "değişmiş" görünürdü.
   // Spec 0106 C2/2: makina durumu ayrılır ve yalnız doluyken geri yazılır (stok okumasının 0100 deseni).
-  const customers = db.prepare(`SELECT * FROM customers`).all().map(({ tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, ...c }) => ({
+  const customers = db.prepare(`SELECT * FROM customers`).all().map(({ tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, ...c }) => ({
     ...c,
     ...ihracOku(ihracKayitli), // spec 0114 C5
+    ...istisnaOku(kdvIstisnali, tesvikBelgeNo), // spec 0164 C5
     ...(makinaDurumu ? { makinaDurumu } : {}),
     ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda),
     kalipCapi: parseJsonCol(c.kalipCapi, undefined),
@@ -1644,13 +1729,14 @@ function readBlobFromDb() {
   // boş olmayan her değer korunur, tanınmayan değeri ekran satışa hazır sayar (plan P6).
   // Spec 0101 C2, C3, Karar 31: kalıp çapı da ayıklanır; yalnız sütun boşluğu denetlenir (parçalara bakılmaz), ayrıştırılan
   // değer nesne değilse (NULL, 'null', bozuk JSON) gövdeye anahtar yazılmaz.
-  const stock = db.prepare(`SELECT * FROM stock`).all().map(({ uretimDurumu, kalipCapi, ...s }) => {
+  const stock = db.prepare(`SELECT * FROM stock`).all().map(({ uretimDurumu, kalipCapi, iadeId, ...s }) => {
     const kc = parseJsonCol(kalipCapi, null);
     return {
       ...s,
       parcalar: parseJsonCol(s.parcalar, []),
       ...(uretimDurumu ? { uretimDurumu } : {}),
       ...(kc && typeof kc === "object" ? { kalipCapi: kc } : {}),
+      ...(iadeId != null ? { iadeId } : {}), // spec 0171 R16/2
     };
   });
   const notes = db.prepare(`SELECT * FROM notes`).all();
@@ -1689,8 +1775,8 @@ function readBlobFromDb() {
 
   const partSales = db.prepare(`SELECT * FROM part_sales`).all().map((row) => {
     // Spec 0106 C2/2: kalıp durumu ayrılır, yalnız doluyken geri yazılır.
-    const { customer_id, odendi, ucretsizMi, uretimFormGonder, panoGizli, fabrikaTeslim, teslimatFarkli, tahsilEdildi, kartKomisyonu, tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, ...rest } = row;
-    return { ...rest, ...(kalipDurumu ? { kalipDurumu } : {}), ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...ihracOku(ihracKayitli), customerId: customer_id, odendi: toBool(odendi), ucretsizMi: toBool(ucretsizMi), uretimFormGonder: toBool(uretimFormGonder), panoGizli: toBool(panoGizli), fabrikaTeslim: toBool(fabrikaTeslim), teslimatFarkli: toBool(teslimatFarkli), tahsilEdildi: toBool(tahsilEdildi), kartKomisyonu: parseJsonCol(kartKomisyonu, null) };
+    const { customer_id, odendi, ucretsizMi, uretimFormGonder, panoGizli, fabrikaTeslim, teslimatFarkli, tahsilEdildi, kartKomisyonu, tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, ...rest } = row;
+    return { ...rest, ...(kalipDurumu ? { kalipDurumu } : {}), ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...ihracOku(ihracKayitli), ...istisnaOku(kdvIstisnali, tesvikBelgeNo), customerId: customer_id, odendi: toBool(odendi), ucretsizMi: toBool(ucretsizMi), uretimFormGonder: toBool(uretimFormGonder), panoGizli: toBool(panoGizli), fabrikaTeslim: toBool(fabrikaTeslim), teslimatFarkli: toBool(teslimatFarkli), tahsilEdildi: toBool(tahsilEdildi), kartKomisyonu: parseJsonCol(kartKomisyonu, null) };
   });
 
   // Bayiye yedek parça (kargo) satışı + makina tahsisleri (child tablo, satis_id'ye göre gruplanır).
@@ -1705,10 +1791,11 @@ function readBlobFromDb() {
   });
 
   const payments = db.prepare(`SELECT * FROM payments`).all().map((row) => {
-    const { customer_id, note, tahsilEdildi, kartKomisyonu, ...rest } = row;
+    const { customer_id, note, tahsilEdildi, kartKomisyonu, kur, ...rest } = row;
     // tahsilEdildi sadece Çek ödemelerinde anlamlı; SQLite'tan 0/1/null gelir, isPaymentReceived/
     // isCekVadesiGecmis === true ile kıyasladığı için gerçek boolean'a çevrilmesi gerekiyor.
-    return { ...rest, customerId: customer_id, not: note, kartKomisyonu: parseJsonCol(kartKomisyonu, null), ...(rest.yontem === "Çek" ? { tahsilEdildi: toBool(tahsilEdildi) } : {}) };
+    return { ...rest, customerId: customer_id, not: note, kartKomisyonu: parseJsonCol(kartKomisyonu, null), ...(rest.yontem === "Çek" ? { tahsilEdildi: toBool(tahsilEdildi) } : {}),
+      ...(kur != null && Number(kur) > 0 ? { kur: Number(kur) } : {}) }; // spec 0169 C4: boş kur gövdeye yazılmaz
   });
 
   const gorusmeler = db.prepare(`SELECT * FROM gorusmeler`).all().map((row) => {
@@ -1767,9 +1854,12 @@ function readBlobFromDb() {
   const factoryRow = db.prepare(`SELECT * FROM factory WHERE id = 1`).get();
   let factory = null;
   if (factoryRow) {
-    const { id, ...rest } = factoryRow;
+    // Spec 0166 C2, AC-43: kimlik geçmişi `rest`'ten ayıklanır, yalnız dolu listede yazılır (null da değil).
+    const { id, kimlikGecmisi, ...rest } = factoryRow;
+    const kimlik = parseJsonCol(kimlikGecmisi, null);
     factory = {
       ...rest,
+      ...(Array.isArray(kimlik) && kimlik.length ? { kimlikGecmisi: kimlik } : {}),
       bankaAdi: rest.bankaAdi ?? "", hesapAdi: rest.hesapAdi ?? "", swift: rest.swift ?? "",
       ibanTL: rest.ibanTL ?? "", ibanEUR: rest.ibanEUR ?? "", ibanUSD: rest.ibanUSD ?? "",
       gtipNo: rest.gtipNo ?? "",
@@ -1783,8 +1873,8 @@ function readBlobFromDb() {
   const settingsRow = db.prepare(`SELECT * FROM app_settings WHERE id = 1`).get();
   let appSettings = null;
   if (settingsRow) {
-    const { id, autoBackup, kdvRates, pinnedPartIds, evrakFormConfig, translations, mailTemplates, calismaSaatleri, servisAlarm, krediKartiKomisyonlari, musteriSutunlari, analizGizliModeller, giderAyarlari, maliyetAyarlari, uretimdeOlmayanModeller, fiyatAyarlari, cinsSirasi, ...rest } = settingsRow;
-    appSettings = { ...rest, autoBackup: toBool(autoBackup), kdvRates: parseJsonCol(kdvRates, undefined), pinnedPartIds: parseJsonCol(pinnedPartIds, []), evrakFormConfig: parseJsonCol(evrakFormConfig, null), translations: parseJsonCol(translations, null), mailTemplates: parseJsonCol(mailTemplates, null), calismaSaatleri: parseJsonCol(calismaSaatleri, null), servisAlarm: parseJsonCol(servisAlarm, null), krediKartiKomisyonlari: parseJsonCol(krediKartiKomisyonlari, undefined), musteriSutunlari: parseJsonCol(musteriSutunlari, null), analizGizliModeller: parseJsonCol(analizGizliModeller, []), giderAyarlari: parseJsonCol(giderAyarlari, null), ...(maliyetAyarlari ? { maliyetAyarlari: parseJsonCol(maliyetAyarlari, null) } : {}), ...(fiyatAyarlari ? { fiyatAyarlari: parseJsonCol(fiyatAyarlari, null) } : {}), ...(cinsSirasi ? { cinsSirasi: parseJsonCol(cinsSirasi, null) } : {}),
+    const { id, autoBackup, kdvRates, pinnedPartIds, evrakFormConfig, translations, mailTemplates, calismaSaatleri, servisAlarm, krediKartiKomisyonlari, musteriSutunlari, analizGizliModeller, giderAyarlari, maliyetAyarlari, uretimdeOlmayanModeller, fiyatAyarlari, cinsSirasi, vergiAyarlari, ...rest } = settingsRow;
+    appSettings = { ...rest, autoBackup: toBool(autoBackup), kdvRates: parseJsonCol(kdvRates, undefined), pinnedPartIds: parseJsonCol(pinnedPartIds, []), evrakFormConfig: parseJsonCol(evrakFormConfig, null), translations: parseJsonCol(translations, null), mailTemplates: parseJsonCol(mailTemplates, null), calismaSaatleri: parseJsonCol(calismaSaatleri, null), servisAlarm: parseJsonCol(servisAlarm, null), krediKartiKomisyonlari: parseJsonCol(krediKartiKomisyonlari, undefined), musteriSutunlari: parseJsonCol(musteriSutunlari, null), analizGizliModeller: parseJsonCol(analizGizliModeller, []), giderAyarlari: parseJsonCol(giderAyarlari, null), ...(maliyetAyarlari ? { maliyetAyarlari: parseJsonCol(maliyetAyarlari, null) } : {}), ...(fiyatAyarlari ? { fiyatAyarlari: parseJsonCol(fiyatAyarlari, null) } : {}), ...(cinsSirasi ? { cinsSirasi: parseJsonCol(cinsSirasi, null) } : {}), ...(vergiAyarlari ? { vergiAyarlari: parseJsonCol(vergiAyarlari, null) } : {}),
       ...(uretimdeOlmayanModeller ? { uretimdeOlmayanModeller: parseJsonCol(uretimdeOlmayanModeller, []) } : {}) };
   }
 
@@ -1796,6 +1886,10 @@ function readBlobFromDb() {
 
   const calisanlarRow = db.prepare(`SELECT value FROM meta WHERE key = 'calisanlar'`).get();
   const calisanlar = calisanlarRow ? parseJsonCol(calisanlarRow.value, []) : [];
+  const gelirTurleriRow = db.prepare(`SELECT value FROM meta WHERE key = 'gelirTurleri'`).get(); // spec 0170
+  const gelirTurleri = gelirTurleriRow ? parseJsonCol(gelirTurleriRow.value, []) : [];
+  const ortaklarRow = db.prepare(`SELECT value FROM meta WHERE key = 'ortaklar'`).get(); // spec 0168
+  const ortaklar = ortaklarRow ? parseJsonCol(ortaklarRow.value, []) : [];
 
   // ── Gider kaydı (spec 0001) ──
   const giderTurleriRow = db.prepare(`SELECT value FROM meta WHERE key = 'giderTurleri'`).get();
@@ -1832,6 +1926,18 @@ function readBlobFromDb() {
   // Spec 0132 C5, AC-61: boş alanlar gövdeye yazılmaz; JSON alanları yalnız doluyken.
   // Spec 0141 D-R1, AC-58: ölü `emniyetPayi` sütunu ayıklanır (genel null süzgeci dolu değeri gövdeye taşırdı).
   // Spec 0143 D-R2/2 (AC-54): iki ölü sütun açık ayıklamayla gövdeye girmez (0141 emniyetPayi emsali).
+  // Spec 0167 C7: boş alan gövdeye yazılmaz (null ile yokluk sunucu karşılaştırmasında ayrı).
+  // Spec 0170 C3: boş alan gövdeye yazılmaz (null ile yokluk sunucu karşılaştırmasında ayrı).
+  // Spec 0171 C6: boş alan gövdeye yazılmaz; donmus JSON.
+  const iadeler = db.prepare(`SELECT * FROM iadeler`).all().map(({ donmus, ...rest }) => ({
+    ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null)), ...(donmus ? { donmus: parseJsonCol(donmus, {}) } : {}) }));
+  const digerGelirler = db.prepare(`SELECT * FROM diger_gelirler`).all().map(r => Object.fromEntries(Object.entries(r).filter(([, v]) => v != null)));
+  const vergiDonemleri = db.prepare(`SELECT * FROM vergi_donemleri`).all().map(({ girdiler, taksitOdemeleri, kapanis, ...rest }) => ({
+    ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null)),
+    ...(girdiler ? { girdiler: parseJsonCol(girdiler, {}) } : {}),
+    ...(taksitOdemeleri ? { taksitOdemeleri: parseJsonCol(taksitOdemeleri, {}) } : {}),
+    ...(kapanis ? { kapanis: parseJsonCol(kapanis, null) } : {}),
+  }));
   const malzemeler = db.prepare(`SELECT * FROM malzemeler`).all().map(({ bantlar, fiyatGecmisi, fireBantlari, emniyetPayi: _oluSutun, boyFiyati: _oluBoyFiyati, geldigiBoy: _oluGeldigiBoy, ...rest }) => ({
     ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null)),
     ...(() => { const b = parseJsonCol(bantlar, []); return Array.isArray(b) && b.length ? { bantlar: b } : {}; })(),
@@ -1841,7 +1947,7 @@ function readBlobFromDb() {
   // Spec 0078 C4: boş deletedAt blob'a yazılmaz (sunucu karşılaştırması null ile yokluğu ayırır).
   const kasaHesaplari = db.prepare(`SELECT * FROM kasa_hesaplari`).all().map(({ kapali, deletedAt, ...rest }) => ({ ...rest, kapali: toBool(kapali), ...bosOlmayan({ deletedAt }) }));
   // Spec 0151 C4/2: `yon` yalnız doluyken gövdeye (düzeltmesiz hareketin gövdesi spec öncesiyle birebir, AC-24).
-  const hesapHareketleri = db.prepare(`SELECT * FROM hesap_hareketleri`).all().map(({ tamKapatir, deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId, ...rest }) => ({ ...rest, tamKapatir: toBool(tamKapatir), ...bosOlmayan({ deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId }) }));
+  const hesapHareketleri = db.prepare(`SELECT * FROM hesap_hareketleri`).all().map(({ tamKapatir, deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId, ortakCariId, vade, odendi, iadeId, ...rest }) => ({ ...rest, tamKapatir: toBool(tamKapatir), ...bosOlmayan({ deletedAt, yon, dovizTutar, kur, paraBirimi, karsiTutar, karsiParaBirimi, tedarikciId, ortakCariId, vade, iadeId }), ...(odendi == null ? {} : { odendi: toBool(odendi) }) }));
   const kasaKapsamDisi = db.prepare(`SELECT * FROM kasa_kapsam_disi`).all();
   // Spec 0049: boş kalan yeni alanlar blob'a hiç yazılmaz; eski (bağlı) çek kaydı okununca 0040'taki şekliyle aynı kalır
   // (sunucunun kayıt karşılaştırması null ile yokluğu ayırır).
@@ -1868,11 +1974,11 @@ function readBlobFromDb() {
   }));
 
   return {
-    customers, dealers, stock, kalipDefs, partTypeDefs, calisanlar, standardModels, customModels, factory,
+    customers, dealers, stock, kalipDefs, partTypeDefs, calisanlar, ortaklar, standardModels, customModels, factory,
     services, notes, parts, partSales, payments, gorusmeler, dosyalar, teklifler, appSettings, nextId,
     partStock, partStockLog, faturalar, uretimFormlari, yedekParcaSatislar,
     giderler, giderTanimlari, giderTurleri, tedarikciler, uretimPartileri, kasaHesaplari, hesapHareketleri, cekler, kasaKapsamDisi,
-    malzemeler,
+    malzemeler, vergiDonemleri, digerGelirler, gelirTurleri, iadeler,
   };
 }
 

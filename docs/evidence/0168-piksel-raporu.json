@@ -1,0 +1,3160 @@
+[
+  {
+    "ad": "ayarlar-server-istemci-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-server-istemci-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-model-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-model-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-model-uretimde-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-model-uretimde-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-parca-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0096-kirilim-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0096-kirilim-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0096-tutarsiz-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0096-tutarsiz-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0096-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0096-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0097-gecmis-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0097-gecmis-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0097-hata-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0097-hata-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0096-hata-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0096-hata-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 384
+  },
+  {
+    "ad": "ayarlar-yedekparca-0096-suzgec-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "ayarlar-yedekparca-0096-suzgec-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "ayarlar-yedekparca-0096-yetkisiz-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-yedekparca-0096-yetkisiz-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-parca-yeni-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-yeni-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0121-set-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0121-set-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0121-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0121-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0123-sil-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0123-sil-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "ayarlar-trash-0123-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-trash-0123-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-parca-0122-panel-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0122-panel-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-malzeme-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-yeni-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-malzeme-yeni-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-malzeme-hata-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-malzeme-hata-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 230
+  },
+  {
+    "ad": "katalog-malzeme-duzenle-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-malzeme-duzenle-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-malzeme-fiyat-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "0 parçanın maliyeti değişecek (1 bağlı parça)."
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-malzeme-fiyat-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "0 parçanın maliyeti değişecek (1 bağlı parça)."
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-malzeme-fiyat-cevrimdisi-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "0 parçanın maliyeti değişecek (1 bağlı parça)."
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-malzeme-fiyat-cevrimdisi-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "0 parçanın maliyeti değişecek (1 bağlı parça)."
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-parca-0132-malzeme-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 345
+  },
+  {
+    "ad": "katalog-parca-0132-malzeme-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 345
+  },
+  {
+    "ad": "katalog-parca-0132-liste-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-parca-0132-liste-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-parca-0133-liste-aydinlik.png",
+    "boyut": "2880x1820",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-parca-0133-liste-karanlik.png",
+    "boyut": "2880x1820",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-parca-0133-suzgec-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-parca-0133-suzgec-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 115
+  },
+  {
+    "ad": "katalog-parca-0133-kart-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 345
+  },
+  {
+    "ad": "katalog-parca-0133-kart-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 345
+  },
+  {
+    "ad": "katalog-parca-0133-neden-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 230
+  },
+  {
+    "ad": "katalog-parca-0133-neden-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 230
+  },
+  {
+    "ad": "katalog-parca-0133-fark-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 230
+  },
+  {
+    "ad": "katalog-parca-0133-fark-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 230
+  },
+  {
+    "ad": "katalog-parca-0133-zarar-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Kâr katı 1'den küçük: türetilen fiyat maliyetin altında kalır (zararın"
+    ],
+    "piksel": 345
+  },
+  {
+    "ad": "katalog-parca-0133-zarar-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Kâr katı 1'den küçük: türetilen fiyat maliyetin altında kalır (zararın"
+    ],
+    "piksel": 345
+  },
+  {
+    "ad": "katalog-parca-0133-set-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 230
+  },
+  {
+    "ad": "katalog-parca-0133-set-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 230
+  },
+  {
+    "ad": "ayarlar-fiyat-0133-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-fiyat-0133-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-fiyat-0133-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-fiyat-0133-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-fiyat-0133-hata-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-fiyat-0133-hata-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-fiyat-0133-zarar-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Kâr katı 1'den küçük: türetilen fiyat maliyetin altında kalır (zararın"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-fiyat-0133-zarar-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Kâr katı 1'den küçük: türetilen fiyat maliyetin altında kalır (zararın"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-0139-yeni-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 230
+  },
+  {
+    "ad": "katalog-malzeme-0139-yeni-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 230
+  },
+  {
+    "ad": "katalog-malzeme-0139-duzenle-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-malzeme-0139-duzenle-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-malzeme-0139-hata-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-malzeme-0139-hata-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-malzeme-0139-etki-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın maliyeti değişecek (1 bağlı parça)."
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-malzeme-0139-etki-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın maliyeti değişecek (1 bağlı parça)."
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0139-fire-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0139-fire-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0139-boy-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0139-boy-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 384
+  },
+  {
+    "ad": "veri-0139-aktar-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "veri-0139-aktar-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-0148-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-0148-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-0148-hepsi-fiyatsiz-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-0148-hepsi-fiyatsiz-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-malzeme-0133-fiyat-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın maliyeti değişecek (1 bağlı parça)."
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-malzeme-0133-fiyat-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın maliyeti değişecek (1 bağlı parça)."
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "ayarlar-trash-0132-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-trash-0132-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-yedekparca-maliyetsiz-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "ayarlar-yedekparca-maliyetsiz-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0099-yetkisiz-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0099-yetkisiz-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0099-ekle-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0099-ekle-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0099-elle-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0099-elle-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0135-elle-aydinlik.png",
+    "boyut": "2880x1854",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0135-elle-karanlik.png",
+    "boyut": "2880x1854",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0135-hesapla-bos-aydinlik.png",
+    "boyut": "2880x1854",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0135-hesapla-bos-karanlik.png",
+    "boyut": "2880x1854",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0135-dolu-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0135-dolu-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0135-hata-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 352
+  },
+  {
+    "ad": "katalog-parca-0135-hata-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 352
+  },
+  {
+    "ad": "katalog-parca-0135-set-pasif-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0135-set-pasif-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0135-yetkisiz-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0135-yetkisiz-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0135-onay-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0135-onay-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0135-yalniz-islem-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0135-yalniz-islem-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0138-islem-aydinlik.png",
+    "boyut": "2880x1854",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0138-islem-karanlik.png",
+    "boyut": "2880x1854",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0138-eski-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 480
+  },
+  {
+    "ad": "katalog-parca-0138-eski-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 480
+  },
+  {
+    "ad": "katalog-parca-0138-liste-aydinlik.png",
+    "boyut": "2880x2010",
+    "seritler": [
+      "4 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0138-liste-karanlik.png",
+    "boyut": "2880x2010",
+    "seritler": [
+      "4 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0135-liste-aydinlik.png",
+    "boyut": "2880x1854",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0135-liste-karanlik.png",
+    "boyut": "2880x1854",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-model-ekmaliyet-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-model-ekmaliyet-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-model-0134-parti-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-model-0134-parti-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-calisan-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 31850
+  },
+  {
+    "ad": "katalog-calisan-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 31849
+  },
+  {
+    "ad": "ayarlar-company-acik-aydinlik.png",
+    "boyut": "2880x2508",
+    "piksel": 31946
+  },
+  {
+    "ad": "ayarlar-company-acik-karanlik.png",
+    "boyut": "2880x2508",
+    "piksel": 31945
+  },
+  {
+    "ad": "ayarlar-company-0166-dolu-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 31850
+  },
+  {
+    "ad": "ayarlar-company-0166-dolu-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 31849
+  },
+  {
+    "ad": "ayarlar-company-0166-form-aydinlik.png",
+    "boyut": "2880x1854",
+    "piksel": 31946
+  },
+  {
+    "ad": "ayarlar-company-0166-form-karanlik.png",
+    "boyut": "2880x1854",
+    "piksel": 31945
+  },
+  {
+    "ad": "ayarlar-company-0166-sil-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 31666
+  },
+  {
+    "ad": "ayarlar-company-0166-sil-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 31847
+  },
+  {
+    "ad": "kilit-set-parcala-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçada stok azaldı (5 veya altı)"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-set-parcala-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçada stok azaldı (5 veya altı)"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "gider-formu-personel-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 1068167
+  },
+  {
+    "ad": "gider-formu-personel-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 1068131
+  },
+  {
+    "ad": "giderler-rapor-personel-acik-aydinlik.png",
+    "boyut": "2880x3076",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 12449
+  },
+  {
+    "ad": "giderler-rapor-personel-acik-karanlik.png",
+    "boyut": "2880x3076",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 12450
+  },
+  {
+    "ad": "katalog-parca-0143-boydan-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0143-boydan-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0143-uyari-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0143-uyari-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0143-kilo-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0143-kilo-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-0150-kat-yok-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-0150-kat-yok-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0158-kart-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0158-kart-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 192
+  },
+  {
+    "ad": "ayarlar-yedekparca-0158-liste-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "ayarlar-yedekparca-0158-liste-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0157-kart-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0157-kart-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0157-gecmis-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0157-gecmis-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0157-yeni-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0157-yeni-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0157-sapma-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0157-sapma-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0157-cevrimdisi-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0157-cevrimdisi-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0157-kalem-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "katalog-parca-0157-kalem-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 384
+  },
+  {
+    "ad": "ayarlar-yedekparca-0157-liste-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "ayarlar-yedekparca-0157-liste-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "katalog-parca-0159-elle-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0159-elle-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 192
+  },
+  {
+    "ad": "katalog-parca-0159-donusum-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0159-donusum-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0140-ana-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "katalog-parca-0140-ana-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 288
+  },
+  {
+    "ad": "ayarlar-yedekparca-0140-suzgec-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "ayarlar-yedekparca-0140-suzgec-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "2 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 96
+  },
+  {
+    "ad": "ayarlar-trash-0140-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-trash-0140-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-personel-ayrinti-kapali-aydinlik.png",
+    "boyut": "2880x3016",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 12449
+  },
+  {
+    "ad": "giderler-personel-ayrinti-kapali-karanlik.png",
+    "boyut": "2880x3016",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 12450
+  },
+  {
+    "ad": "giderler-personel-iki-hedef-aydinlik.png",
+    "boyut": "2880x1968",
+    "piksel": 12449
+  },
+  {
+    "ad": "giderler-personel-iki-hedef-karanlik.png",
+    "boyut": "2880x1968",
+    "piksel": 12425
+  },
+  {
+    "ad": "giderler-personel-odeme-plani-aydinlik.png",
+    "boyut": "2880x1968",
+    "piksel": 79
+  },
+  {
+    "ad": "giderler-personel-odeme-plani-karanlik.png",
+    "boyut": "2880x1968",
+    "piksel": 79
+  },
+  {
+    "ad": "giderler-personel-coklu-odeme-aydinlik.png",
+    "boyut": "2880x1968",
+    "adimUyarilari": [
+      "liste yok: Taksit",
+      "liste yok: Taksit 2"
+    ],
+    "piksel": 395
+  },
+  {
+    "ad": "giderler-personel-coklu-odeme-karanlik.png",
+    "boyut": "2880x1968",
+    "adimUyarilari": [
+      "liste yok: Taksit",
+      "liste yok: Taksit 2"
+    ],
+    "piksel": 395
+  },
+  {
+    "ad": "giderler-personel-ayrinti-acik-aydinlik.png",
+    "boyut": "2880x3246",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 12424
+  },
+  {
+    "ad": "giderler-personel-ayrinti-acik-karanlik.png",
+    "boyut": "2880x3246",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 12425
+  },
+  {
+    "ad": "kasa-hesaplar-aydinlik.png",
+    "boyut": "2880x2770 ≠ 2880x3188",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesaplar-karanlik.png",
+    "boyut": "2880x2770 ≠ 2880x3188",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesap-hareketleri-kart-aydinlik.png",
+    "boyut": "2880x2348 ≠ 2880x2766",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesap-hareketleri-kart-karanlik.png",
+    "boyut": "2880x2348 ≠ 2880x2766",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesap-formu-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesap-formu-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-virman-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-virman-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-bos-aydinlik.png",
+    "boyut": "2880x1800 ≠ 2880x2128",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-bos-karanlik.png",
+    "boyut": "2880x1800 ≠ 2880x2128",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-calisan-avanslari-aydinlik.png",
+    "boyut": "2880x2366 ≠ 2880x2784",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-calisan-avanslari-karanlik.png",
+    "boyut": "2880x2366 ≠ 2880x2784",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-avans-formu-aydinlik.png",
+    "boyut": "2880x2366 ≠ 2880x2784",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-avans-formu-karanlik.png",
+    "boyut": "2880x2366 ≠ 2880x2784",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-calisan-ekstresi-aydinlik.png",
+    "boyut": "2880x2280 ≠ 2880x2698",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-calisan-ekstresi-karanlik.png",
+    "boyut": "2880x2280 ≠ 2880x2698",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "gider-formu-0053-personel-elden-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 4271
+  },
+  {
+    "ad": "gider-formu-0053-personel-elden-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 4250
+  },
+  {
+    "ad": "kasa-cek-portfoyu-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 79
+  },
+  {
+    "ad": "kasa-cek-portfoyu-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 79
+  },
+  {
+    "ad": "kasa-cek-tumu-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-tumu-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-ciro-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k",
+      "Çekin arkasına tam ciro yazın: ciro edilenin unvanı, vergi kimlik numa"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-ciro-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k",
+      "Çekin arkasına tam ciro yazın: ciro edilenin unvanı, vergi kimlik numa"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-durum-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-durum-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-gecmis-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-gecmis-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-bagsiz-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-bagsiz-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-ekle-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k",
+      "Elle eklenen çek gelir değildir: tahsilat kaydı yoktur, Finans'a ve ay"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-ekle-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k",
+      "Elle eklenen çek gelir değildir: tahsilat kaydı yoktur, Finans'a ve ay"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-bagsiz-durum-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-bagsiz-durum-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-verilen-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-verilen-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-yaz-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Çek yazılınca seçilen kalemlerin borcu kapanır; hesap bakiyesi banka ç"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-cek-yaz-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Çek yazılınca seçilen kalemlerin borcu kapanır; hesap bakiyesi banka ç"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-verilen-cek-bakiye-aydinlik.png",
+    "boyut": "2880x2366 ≠ 2880x2784",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-verilen-cek-bakiye-karanlik.png",
+    "boyut": "2880x2366 ≠ 2880x2784",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-tahsilat-hareketleri-aydinlik.png",
+    "boyut": "2880x2980 ≠ 2880x3398",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-tahsilat-hareketleri-karanlik.png",
+    "boyut": "2880x2980 ≠ 2880x3398",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesapsiz-tahsilatlar-aydinlik.png",
+    "boyut": "2880x2998 ≠ 2880x3418",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesapsiz-tahsilatlar-karanlik.png",
+    "boyut": "2880x2998 ≠ 2880x3418",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0056-sil-tasi-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir",
+      "Silinen hesabın açılış bakiyesi taşınmaz; gerekirse hedef hesabın açıl"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0056-sil-tasi-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir",
+      "Silinen hesabın açılış bakiyesi taşınmaz; gerekirse hedef hesabın açıl"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0056-sil-engel-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir",
+      "Silinen hesabın açılış bakiyesi taşınmaz; gerekirse hedef hesabın açıl"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0056-sil-engel-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir",
+      "Silinen hesabın açılış bakiyesi taşınmaz; gerekirse hedef hesabın açıl"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0058-listeler-aydinlik.png",
+    "boyut": "2880x3476 ≠ 2880x3896",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0058-listeler-karanlik.png",
+    "boyut": "2880x3476 ≠ 2880x3896",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0058-kapsam-disi-aydinlik.png",
+    "boyut": "2880x2816 ≠ 2880x3236",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0058-kapsam-disi-karanlik.png",
+    "boyut": "2880x2816 ≠ 2880x3236",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0058-toplu-onay-aydinlik.png",
+    "boyut": "2880x2824 ≠ 2880x3244",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0058-toplu-onay-karanlik.png",
+    "boyut": "2880x2824 ≠ 2880x3244",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-odeme-duzenle-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "adimUyarilari": [
+      "etiketli öğe yok: etiket:Hareketi düzenle: Eylül elektrik"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-odeme-duzenle-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "adimUyarilari": [
+      "etiketli öğe yok: etiket:Hareketi düzenle: Eylül elektrik"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-virman-duzenle-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "adimUyarilari": [
+      "etiketli öğe yok: etiket:Hareketi düzenle: Ziraat Bankası → Merkez Kasa"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-virman-duzenle-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "adimUyarilari": [
+      "etiketli öğe yok: etiket:Hareketi düzenle: Ziraat Bankası → Merkez Kasa"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-avans-duzenle-aydinlik.png",
+    "boyut": "2880x2500 ≠ 2880x2920",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-avans-duzenle-karanlik.png",
+    "boyut": "2880x2500 ≠ 2880x2920",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-hesapsiz-liste-aydinlik.png",
+    "boyut": "2880x2752 ≠ 2880x3172",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-hesapsiz-liste-karanlik.png",
+    "boyut": "2880x2752 ≠ 2880x3172",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-goc-duzenle-aydinlik.png",
+    "boyut": "2880x2682 ≠ 2880x3100",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir",
+      "Bu hareket eski ödeme işaretinden üretildi ve tutarsızdır; tutar girin"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0073-goc-duzenle-karanlik.png",
+    "boyut": "2880x2682 ≠ 2880x3100",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir",
+      "Bu hareket eski ödeme işaretinden üretildi ve tutarsızdır; tutar girin"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "ayarlar-gidertanim-0092-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0092-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0092-form-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0092-form-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-giderayar-0092-aydinlik.png",
+    "boyut": "2880x2978",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-giderayar-0092-karanlik.png",
+    "boyut": "2880x2978",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-hesapsiz-esik-aydinlik.png",
+    "boyut": "2880x2868 ≠ 2880x3288",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesapsiz-esik-karanlik.png",
+    "boyut": "2880x2868 ≠ 2880x3288",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesapsiz-hepsi-aydinlik.png",
+    "boyut": "2880x3078 ≠ 2880x3498",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesapsiz-hepsi-karanlik.png",
+    "boyut": "2880x3078 ≠ 2880x3498",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hareket-hedef-aydinlik.png",
+    "boyut": "2880x2486 ≠ 2880x2906",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hareket-hedef-karanlik.png",
+    "boyut": "2880x2486 ≠ 2880x2906",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-ekstre-hedef-aydinlik.png",
+    "boyut": "2880x2258 ≠ 2880x2676",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-ekstre-hedef-karanlik.png",
+    "boyut": "2880x2258 ≠ 2880x2676",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0131-gun-eksik-aydinlik.png",
+    "boyut": "2880x3120 ≠ 2880x3540",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0131-gun-eksik-karanlik.png",
+    "boyut": "2880x3120 ≠ 2880x3540",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "ayarlar-gidertanim-formu-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-formu-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertur-duzenle-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertur-duzenle-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-hesap-formu-tutar-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-hesap-formu-tutar-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "gider-formu-odeme-personel-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 23389
+  },
+  {
+    "ad": "gider-formu-odeme-personel-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 23362
+  },
+  {
+    "ad": "giderler-0060-personel-acik-aydinlik.png",
+    "boyut": "2880x3034",
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-0060-personel-acik-karanlik.png",
+    "boyut": "2880x3034",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0062-hareketler-aydinlik.png",
+    "boyut": "2880x2918 ≠ 2880x3336",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hareketler-karanlik.png",
+    "boyut": "2880x2918 ≠ 2880x3336",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hareketler-sayfa2-aydinlik.png",
+    "boyut": "2880x2354 ≠ 2880x2772",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hareketler-sayfa2-karanlik.png",
+    "boyut": "2880x2354 ≠ 2880x2772",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hesapsiz-odemeler-aydinlik.png",
+    "boyut": "2880x3606 ≠ 2880x4026",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hesapsiz-odemeler-karanlik.png",
+    "boyut": "2880x3606 ≠ 2880x4026",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hesapsiz-odemeler-sayfa2-aydinlik.png",
+    "boyut": "2880x2918 ≠ 2880x3338",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hesapsiz-odemeler-sayfa2-karanlik.png",
+    "boyut": "2880x2918 ≠ 2880x3338",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hesapsiz-tahsilatlar-aydinlik.png",
+    "boyut": "2880x4626 ≠ 2880x5046",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hesapsiz-tahsilatlar-karanlik.png",
+    "boyut": "2880x4626 ≠ 2880x5046",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hesapsiz-tahsilatlar-sayfa2-aydinlik.png",
+    "boyut": "2880x3122 ≠ 2880x3542",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-hesapsiz-tahsilatlar-sayfa2-karanlik.png",
+    "boyut": "2880x3122 ≠ 2880x3542",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-kapsam-disi-aydinlik.png",
+    "boyut": "2880x3576 ≠ 2880x3996",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-kapsam-disi-karanlik.png",
+    "boyut": "2880x3576 ≠ 2880x3996",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-kapsam-disi-sayfa2-aydinlik.png",
+    "boyut": "2880x2888 ≠ 2880x3308",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-kapsam-disi-sayfa2-karanlik.png",
+    "boyut": "2880x2888 ≠ 2880x3308",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0062-cek-alinan-aydinlik.png",
+    "boyut": "2880x2366",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0062-cek-alinan-karanlik.png",
+    "boyut": "2880x2366",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0062-cek-alinan-sayfa2-aydinlik.png",
+    "boyut": "2880x1912",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0062-cek-alinan-sayfa2-karanlik.png",
+    "boyut": "2880x1912",
+    "seritler": [
+      "Bu ekran müşteri tahsilat çeklerini ve portföye elle eklenen çekleri k"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0062-cek-verilen-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0062-cek-verilen-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0062-cek-verilen-sayfa2-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0062-cek-verilen-sayfa2-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0155-tedarikci-avans-aydinlik.png",
+    "boyut": "2880x2304 ≠ 2880x2724",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0155-tedarikci-avans-karanlik.png",
+    "boyut": "2880x2304 ≠ 2880x2724",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0168-ortak-aydinlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-ortak-karanlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-ortak-bos-aydinlik.png",
+    "boyut": "2880x2492",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-ortak-bos-karanlik.png",
+    "boyut": "2880x2492",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-ortak-form-aydinlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-ortak-form-karanlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-temettu-aydinlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-temettu-karanlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-stopaj-ode-aydinlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-stopaj-ode-karanlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-ekstre-aydinlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-ekstre-karanlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-hareket-listesi-aydinlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0168-hareket-listesi-karanlik.png",
+    "boyut": "2880x2912",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "ayarlar-ortaklar-0168-aydinlik.png",
+    "boyut": "2880x1800",
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "ayarlar-ortaklar-0168-karanlik.png",
+    "boyut": "2880x1800",
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "ayarlar-ortaklar-0168-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "ayarlar-ortaklar-0168-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "ayarlar-ortaklar-0168-uyari-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Pay oranlarının toplamı %90; 100 değil (kayıt engellenmez)."
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "ayarlar-ortaklar-0168-uyari-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Pay oranlarının toplamı %90; 100 değil (kayıt engellenmez)."
+    ],
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "ayarlar-vergi-0168-aydinlik.png",
+    "boyut": "2880x1800",
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "ayarlar-vergi-0168-karanlik.png",
+    "boyut": "2880x1800",
+    "fark": "önce görüntüsü yok"
+  },
+  {
+    "ad": "kasa-0155-avans-formu-aydinlik.png",
+    "boyut": "2880x2304 ≠ 2880x2724",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0155-avans-formu-karanlik.png",
+    "boyut": "2880x2304 ≠ 2880x2724",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0155-geri-odeme-aydinlik.png",
+    "boyut": "2880x2304 ≠ 2880x2724",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0155-geri-odeme-karanlik.png",
+    "boyut": "2880x2304 ≠ 2880x2724",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0155-ekstre-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0155-ekstre-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-0068-trash-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-0068-trash-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-0068-auditlog-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-0068-auditlog-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-server-sunucu-aydinlik.png",
+    "boyut": "2880x2856",
+    "seritler": [
+      "2 bilgisayar güncellenmeli: sürümü bu bilgisayardan eski ya da bilinmi"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-server-sunucu-karanlik.png",
+    "boyut": "2880x2856",
+    "seritler": [
+      "2 bilgisayar güncellenmeli: sürümü bu bilgisayardan eski ya da bilinmi"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-server-0112-suzulmus-aydinlik.png",
+    "boyut": "2880x2674",
+    "seritler": [
+      "1 bilgisayar güncellenmeli: sürümü bu bilgisayardan eski ya da bilinmi"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-server-0112-suzulmus-karanlik.png",
+    "boyut": "2880x2674",
+    "seritler": [
+      "1 bilgisayar güncellenmeli: sürümü bu bilgisayardan eski ya da bilinmi"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-server-0112-bos-aydinlik.png",
+    "boyut": "2880x2420",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-server-0112-bos-karanlik.png",
+    "boyut": "2880x2420",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-server-0112-okunamadi-aydinlik.png",
+    "boyut": "2880x2462",
+    "seritler": [
+      "2 bilgisayar güncellenmeli: sürümü bu bilgisayardan eski ya da bilinmi"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-server-0112-okunamadi-karanlik.png",
+    "boyut": "2880x2462",
+    "seritler": [
+      "2 bilgisayar güncellenmeli: sürümü bu bilgisayardan eski ya da bilinmi"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-guvenlik-gecmisi-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-guvenlik-gecmisi-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-0068-export-cek-aydinlik.png",
+    "boyut": "2880x2002",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-0068-export-cek-karanlik.png",
+    "boyut": "2880x2002",
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-rapor-dugmesi-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-rapor-dugmesi-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kilit-gider-formu-aydinlik.png",
+    "boyut": "2880x2740",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-gider-formu-karanlik.png",
+    "boyut": "2880x2740",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kasa-0151-pencere-aydinlik.png",
+    "boyut": "2880x2770 ≠ 2880x3188",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-pencere-karanlik.png",
+    "boyut": "2880x2770 ≠ 2880x3188",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-kart-aydinlik.png",
+    "boyut": "2880x2348 ≠ 2880x2766",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-kart-karanlik.png",
+    "boyut": "2880x2348 ≠ 2880x2766",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-usd-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-usd-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-satir-aydinlik.png",
+    "boyut": "2880x2934 ≠ 2880x3352",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-satir-karanlik.png",
+    "boyut": "2880x2934 ≠ 2880x3352",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-kapali-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-kapali-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-sil-onay-aydinlik.png",
+    "boyut": "2880x2430 ≠ 2880x2848",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir",
+      "Silinen hesabın açılış bakiyesi taşınmaz; gerekirse hedef hesabın açıl"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0151-sil-onay-karanlik.png",
+    "boyut": "2880x2430 ≠ 2880x2848",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir",
+      "Silinen hesabın açılış bakiyesi taşınmaz; gerekirse hedef hesabın açıl"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0152-bozdurma-aydinlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0152-bozdurma-karanlik.png",
+    "boyut": "2880x2376 ≠ 2880x2796",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0152-iki-doviz-aydinlik.png",
+    "boyut": "2880x2470 ≠ 2880x2890",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0152-iki-doviz-karanlik.png",
+    "boyut": "2880x2470 ≠ 2880x2890",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0152-dolar-hareketler-aydinlik.png",
+    "boyut": "2880x2430 ≠ 2880x2848",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0152-dolar-hareketler-karanlik.png",
+    "boyut": "2880x2430 ≠ 2880x2848",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0152-ziraat-hareketler-aydinlik.png",
+    "boyut": "2880x2852 ≠ 2880x3270",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kasa-0152-ziraat-hareketler-karanlik.png",
+    "boyut": "2880x2852 ≠ 2880x3270",
+    "seritler": [
+      "Deneme dönemi 01.01.2027'de biter. O tarihten sonra hareketi olan hesa",
+      "Bakiye, hesabı belirtilmiş hareket ve tahsilatları sayar. Hesabı belir"
+    ],
+    "piksel": -1
+  },
+  {
+    "ad": "kilit-odeme-penceresi-aydinlik.png",
+    "boyut": "2880x2740",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-odeme-penceresi-karanlik.png",
+    "boyut": "2880x2740",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-katalog-paneli-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-katalog-paneli-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-cop-kutusu-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-cop-kutusu-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-geri-yukleme-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 853
+  },
+  {
+    "ad": "kilit-geri-yukleme-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 853
+  },
+  {
+    "ad": "ayarlar-backup-paketler-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 853
+  },
+  {
+    "ad": "ayarlar-backup-paketler-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 853
+  },
+  {
+    "ad": "ayarlar-backup-paketler-kasasiz-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 853
+  },
+  {
+    "ad": "ayarlar-backup-paketler-kasasiz-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 853
+  },
+  {
+    "ad": "ayarlar-backup-paketler-gidersiz-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 853
+  },
+  {
+    "ad": "ayarlar-backup-paketler-gidersiz-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 853
+  },
+  {
+    "ad": "katalog-parca-0125-suzgec-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-parca-0125-suzgec-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "parca-arama-0160-katalog-aydinlik.png",
+    "boyut": "2880x1886",
+    "seritler": [
+      "6 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "parca-arama-0160-katalog-karanlik.png",
+    "boyut": "2880x1886",
+    "seritler": [
+      "6 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "parca-arama-0160-katalog-ara-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "6 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "parca-arama-0160-katalog-ara-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "6 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "parca-arama-0160-bilesen-aydinlik.png",
+    "boyut": "2880x1886",
+    "seritler": [
+      "6 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "parca-arama-0160-bilesen-karanlik.png",
+    "boyut": "2880x1886",
+    "seritler": [
+      "6 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "parca-arama-0160-model-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "parca-arama-0160-model-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-cinssira-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-cinssira-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 114364
+  },
+  {
+    "ad": "ayarlar-vergi-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 114364
+  },
+  {
+    "ad": "ayarlar-vergi-dolu-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 190742
+  },
+  {
+    "ad": "ayarlar-vergi-dolu-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 182645
+  },
+  {
+    "ad": "ayarlar-vergi-form-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 394199
+  },
+  {
+    "ad": "ayarlar-vergi-form-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 385764
+  },
+  {
+    "ad": "ayarlar-gidertur-0167-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertur-0167-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-cinssira-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-cinssira-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-cins-sira-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-cins-sira-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-kaliplar-0125-suzgec-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-kaliplar-0125-suzgec-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0071-form-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0071-form-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-calisanlar-0070-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-calisanlar-0070-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "gider-formu-0070-personel-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 64744
+  },
+  {
+    "ad": "gider-formu-0070-personel-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 64628
+  },
+  {
+    "ad": "giderler-0070-personel-ayrinti-aydinlik.png",
+    "boyut": "2880x3432",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-0070-personel-ayrinti-karanlik.png",
+    "boyut": "2880x3432",
+    "seritler": [
+      "Aynı tanımdan bu dönemde birden fazla kalem var.Eylül kira (2026-09): "
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertur-0074-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertur-0074-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0074-sgk-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0074-sgk-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0075-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0075-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0075-form-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0075-form-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0076-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0076-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0076-form-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gidertanim-0076-form-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "kilit-toplu-yedek-parca-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 5123
+  },
+  {
+    "ad": "kilit-toplu-yedek-parca-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 5096
+  },
+  {
+    "ad": "ayarlar-parcatipi-0115-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-parcatipi-0115-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-parca-0115-ipucu-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-parca-0115-ipucu-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "1 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-0149-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-0149-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-0149-tek-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-0149-tek-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-0149-iki-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "katalog-0149-iki-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "3 parçanın alış maliyeti girilmedi; makina maliyeti hesabı bu parçalar"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-cop-0108-uretim-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-cop-0108-uretim-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  }
+]

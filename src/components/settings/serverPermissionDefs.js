@@ -14,6 +14,7 @@ export const ALL_TABS = [
   { id: "gider",     label: "Giderler" },
   { id: "kasa",      label: "Kasa" },
   { id: "maliyet",   label: "Makina Maliyeti" }, // spec 0088 R1, R2: kendi izni, varsayılan kapalı, Giderler önkoşul
+  { id: "karvergi",  label: "Kâr ve Vergi" }, // spec 0167 R31, C9: kendi izni, varsayılan kapalı, Giderler önkoşul
   { id: "evrak",     label: "Evrak Yönetimi" },
   { id: "notes",     label: "Notlar" },
   { id: "servis",    label: "Servis ve Kargo Panosu" },
@@ -24,7 +25,7 @@ export const ALL_TABS = [
 // "gider" ve "kasa" (spec 0052 R5) bilinçli olarak YOK: gider sekmesi varsayılan kapalıdır ve yalnız açıkça verilir (spec 0001 C6).
 export const DEFAULT_USER_TABS = ["dashboard", "customers", "dealers", "stock", "evrak", "notes"];
 // İzin ekranında "(varsayılan kapalı)" ibaresi alan sekmeler (spec 0001 C6, spec 0052 R5).
-export const VARSAYILAN_KAPALI_SEKMELER = new Set(["gider", "kasa", "maliyet"]);
+export const VARSAYILAN_KAPALI_SEKMELER = new Set(["gider", "kasa", "maliyet", "karvergi"]);
 // Spec 0098 R2/2, R12/2, R12/3 (plan P1): tahsilat hesabı seçiminin kendi yetkisi. Kimliğin TEK yazıldığı yer burasıdır (C11);
 // kapının formülü de burada ve App onu tek yerde çağırır (C1). Kasa ekranının görünürlüğüne bakmaz (R1): gider sekmesi şart değil,
 // Finans ve Kasa sekmeleri okunmaz. Perde inikken kapalı (R11, C7); salt okunur modda `effectivePermissions.giderActions = []`
@@ -35,8 +36,8 @@ export const tahsilatHesapKapisi = (izinler, perdeIndi) => !perdeIndi && makeCan
 // Spec 0052 R11: Kasa ekranının eylemleri. Spec 0098 R13/2 (C5): iki ayrı küme. `KASA_EYLEM_IDLERI` Kasa akordeonuna YERLEŞİMİ
 // belirler (0066 AC-12'nin eşitliği korunur); `KASA_ETKISIZ_IDLERI` "Kasa sekmesi olmayanda etkisiz" ipucusunun kapsamıdır ve
 // tahsilat hesabı ona girmez (Kasa'sız kullanıcıda işe yarayan kutudur).
-export const KASA_EYLEM_IDLERI = new Set(["kasa_hesap", "virman", "avans", TAHSILAT_HESAP_ID]);
-export const KASA_ETKISIZ_IDLERI = new Set(["kasa_hesap", "virman", "avans"]);
+export const KASA_EYLEM_IDLERI = new Set(["kasa_hesap", "virman", "avans", "ortak_cari", "iade_odemesi", TAHSILAT_HESAP_ID]); // spec 0168 R25; spec 0171 R23/2
+export const KASA_ETKISIZ_IDLERI = new Set(["kasa_hesap", "virman", "avans", "ortak_cari", "iade_odemesi"]);
 export const KASA_ETKISIZ_IPUCU = "Kasa sekmesi olmayan kullanıcıda bu eylemler kullanılmaz.";
 
 export function parseTabPerms(permissions) {
@@ -119,6 +120,10 @@ export const CUSTOMER_ACTION_GROUPS = [
     { id: "cust_kalip_edit",    label: "Kalıp satışını düzenle" },
     { id: "cust_kalip_payment", label: "Kalıp ödeme durumu" },
     { id: "cust_kalip_delete",  label: "Kalıp satışını sil" },
+  ]},
+  // Spec 0171 C9, AC-53: makina iadesi satışın kendi grubunda; ekleme ve silme tek izin.
+  { grup: "Satıştan İade", items: [
+    { id: "cust_iade", label: "Makina iadesi gir ve sil" },
   ]},
   { grup: "Yedek Parça Satışı", items: [
     // Müşteri detay modalındaki "Yedek Parça Satışı" düğmesi + makina geçmişindeki kargo satırı işlemleri.
@@ -257,6 +262,13 @@ export const GIDER_ACTION_GROUPS = [
     { id: "tedarikci_edit",   label: "Tedarikçi düzenle" },
     { id: "tedarikci_delete", label: "Tedarikçi sil" },
   ]},
+  // Spec 0170 C7: satışa bağlı olmayan gelir kayıtları; izin ekranında kendi "Diğer gelir işlemleri" akordeonunda (0066 deseni).
+  // Gelir türlerinin yönetimi `gider_tanim` ile (ayrı kimlik yok).
+  { grup: "Diğer gelirler", items: [
+    { id: "gelir_add",    label: "Gelir kaydı ekle" },
+    { id: "gelir_edit",   label: "Gelir kaydı düzenle" },
+    { id: "gelir_delete", label: "Gelir kaydı sil (çöp kutusuna)" },
+  ]},
   // Spec 0098 R2, R2/2, R13: kendi grubu, Kasa akordeonunda "Hesaplar ve hareketler"in önünde; `notu` grubun kendi ipucusudur
   // (etkisizlik ipucusu `ipucu` alanında ve ayrı testId ile kalır, R13/2).
   { grup: "Tahsilat hesabı", notu: TAHSILAT_HESAP_IPUCU, items: [
@@ -267,7 +279,9 @@ export const GIDER_ACTION_GROUPS = [
   { grup: "Hesaplar ve hareketler", items: [
     { id: "kasa_hesap", label: "Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme" }, // spec 0058 R9
     { id: "virman",     label: "Hesaplar arası virman" },
-    { id: "avans",      label: "Çalışana avans ver ve sil" },
+    { id: "avans",      label: "Avans ver ve sil (çalışan ve tedarikçi)" }, // spec 0168 R25/2
+    { id: "ortak_cari", label: "Ortak cari hareketi ve temettü gir, düzenle ve sil" }, // spec 0168 R25
+    { id: "iade_odemesi", label: "Satıştan iadenin geri ödemesini gir, düzenle ve sil" }, // spec 0171 R23/2
   ]},
 ];
 
@@ -277,11 +291,16 @@ export const GIDER_ACTION_GROUPS = [
 export const kasaGrubuMu = (g) => g.items.some(i => KASA_EYLEM_IDLERI.has(i.id));
 // Spec 0098 R13/2: etkisizlik ipucusu yalnız bu yüklemi sağlayan gruplara basılır.
 export const kasaEtkisizGrupMu = (g) => g.items.some(i => KASA_ETKISIZ_IDLERI.has(i.id));
-export const GIDER_AKORDEON_GRUPLARI = GIDER_ACTION_GROUPS.filter(g => !kasaGrubuMu(g));
+// Spec 0170 C7: gelir kimlikli grup kendi akordeonunda; o da aynı `giderActions` dizisini yazar.
+export const GELIR_EYLEM_IDLERI = new Set(["gelir_add", "gelir_edit", "gelir_delete"]);
+export const gelirGrubuMu = (g) => g.items.some(i => GELIR_EYLEM_IDLERI.has(i.id));
+export const GIDER_AKORDEON_GRUPLARI = GIDER_ACTION_GROUPS.filter(g => !kasaGrubuMu(g) && !gelirGrubuMu(g));
+export const GELIR_AKORDEON_GRUPLARI = GIDER_ACTION_GROUPS.filter(gelirGrubuMu);
 export const KASA_AKORDEON_GRUPLARI = GIDER_ACTION_GROUPS.filter(kasaGrubuMu);
 // Spec 0066 R5, R9, R17: ortak "özelleştir" anahtarı ve tek dizi gerçeği ekranda yazılı.
-export const GIDER_KASA_ORTAK_NOT = "Bu ayar Gider ve Kasa işlemlerini birlikte yönetir; birini özelleştirmek ikisini de özelleştirir.";
+export const GIDER_KASA_ORTAK_NOT = "Bu ayar Gider, Diğer gelir ve Kasa işlemlerini birlikte yönetir; birini özelleştirmek hepsini özelleştirir.";
 export const GIDER_VARSAYILAN_METNI = "Varsayılan (Giderler sekmesi açıksa tüm gider ve kasa işlemleri açık)";
+export const GELIR_VARSAYILAN_METNI = "Varsayılan (Giderler sekmesi açıksa tüm gelir işlemleri açık)"; // spec 0170
 export const KASA_VARSAYILAN_METNI = "Varsayılan (Kasa sekmesi açıksa tüm kasa ve gider işlemleri açık)";
 
 export const DANGER_SECTION = { id: "danger", label: "Uygulamayı Kaldır", grup: "Tehlikeli Bölge" };

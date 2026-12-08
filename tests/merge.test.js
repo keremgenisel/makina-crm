@@ -616,3 +616,65 @@ describe("buildMergePlan: setin içeriği (spec 0121)", () => {
     expect(String(giris.partId)).toBe(String(yeniB.id));
   });
 });
+
+// ── Spec 0167 triyaj (bulgu 3): bu PC'de eklenen vergi dönemi çakışmada korunur; her birleştirme anahtarının App'te apply satırı var ──
+describe("Spec 0167: vergi dönemleri birleştirmede", () => {
+  it("bu PC'de eklenen dönem yeniden yüklenen kopyaya eklenir", () => {
+    const sunucu = { vergiDonemleri: [{ id: 1, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12" }] };
+    const yerel = { vergiDonemleri: [...sunucu.vergiDonemleri, { id: 2, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03" }] };
+    const plan = buildMergePlan(yerel, sunucu);
+    expect(plan.adds.vergiDonemleri.map(d => d.baslangicAy)).toEqual(["2026-01"]);
+    expect(plan.adds.vergiDonemleri[0].tur).toBe("gecici");
+  });
+  it("MERGE_KEYS'in her anahtarının App.mergeLocalIntoReloaded'da apply satırı var (eksik satır sessiz veri kaybıdır)", () => {
+    const a = kaynak("src/App.jsx");
+    for (const k of MERGE_KEYS.filter(x => x !== "partStockLog")) expect(a, k).toMatch(new RegExp(`apply\\(set\\w+, "${k}"\\)`));
+  });
+});
+
+// ── Spec 0170 C3, C10, Karar 36 (AC-19): gelir kaydı ve gelir türü çakışma birleştirmesinde korunur; yeniden atanan tür kimliğini
+// kayıt izler (iki bilgisayar aynı kimlikle farklı tür eklediğinde).
+describe("Spec 0170: diğer gelirler birleştirmede", () => {
+  it("AC-19: bu PC'de eklenen tür ve kayıt yeniden yüklenen kopyaya eklenir; kaydın turId'si yeni tür kimliğini izler", () => {
+    const t = uid(), g1 = uid(), g2 = uid();
+    const sunucu = { gelirTurleri: [{ id: t, ad: "Başka bilgisayarın türü" }], digerGelirler: [{ id: g1, tarih: "2026-09-01", turId: t, tutar: 5 }] };
+    const yerel = { gelirTurleri: [{ id: t, ad: "SGK teşviki", karZararSatiri: "sgkTesvik" }],
+      digerGelirler: [{ id: g1, tarih: "2026-09-02", turId: t, tutar: 7 }, { id: g2, tarih: "2026-09-03", turId: t, tutar: 9 }] };
+    const plan = buildMergePlan(yerel, sunucu);
+    const tur = plan.adds.gelirTurleri.find(t => t.ad === "SGK teşviki");
+    expect(tur).toBeTruthy();
+    expect(tur.id).not.toBe(t);
+    expect(plan.adds.digerGelirler.map(g => g.tutar).sort()).toEqual([7, 9]);
+    for (const g of plan.adds.digerGelirler) expect(String(g.turId)).toBe(String(tur.id));
+  });
+  it("C3: iki bölüm MERGE_KEYS'te ve App'te apply ve silmeUygula satırları var", () => {
+    expect(MERGE_KEYS).toEqual(expect.arrayContaining(["digerGelirler", "gelirTurleri"]));
+    const a = kaynak("src/App.jsx");
+    expect(a).toMatch(/silmeUygula\(setDigerGelirler, "digerGelirler"\)/);
+    expect(a).toMatch(/silmeUygula\(setGelirTurleri, "gelirTurleri"\)/);
+  });
+});
+
+// ── Spec 0171 C6 (AC-34): iade kaydı çakışma birleştirmesinde korunur; satış bağı, dönen stok satırının ve geri ödemenin iade bağı
+// yeniden atanan kimlikleri izler.
+describe("Spec 0171: satıştan iade birleştirmede", () => {
+  it("AC-34: bu PC'de eklenen iade, stok satırı ve geri ödeme yeniden yüklenen kopyaya eklenir; bağlar yeni kimlikleri izler", () => {
+    const c = uid(), i = uid(), s = uid(), h = uid();
+    const sunucu = { customers: [{ id: c, name: "Başka" }], iadeler: [{ id: i, satisId: c, satisTur: "makina", tarih: "2026-09-01" }], stock: [], hesapHareketleri: [] };
+    const yerel = { customers: [{ id: c, name: "Bizim müşteri" }], iadeler: [{ id: i, satisId: c, satisTur: "makina", tarih: "2026-09-02" }],
+      stock: [{ id: s, model: "AK100", iadeId: i }], hesapHareketleri: [{ id: h, tur: "iadeOdemesi", iadeId: i, hesapId: 51, tutar: 5, tarih: "2026-09-02" }] };
+    const plan = buildMergePlan(yerel, sunucu);
+    const musteri = plan.adds.customers.find(x => x.name === "Bizim müşteri");
+    const iade = plan.adds.iadeler.find(x => x.tarih === "2026-09-02");
+    expect(iade.id).not.toBe(i);
+    expect(String(iade.satisId)).toBe(String(musteri.id));
+    expect(String(plan.adds.stock[0].iadeId)).toBe(String(iade.id));
+    expect(String(plan.adds.hesapHareketleri[0].iadeId)).toBe(String(iade.id));
+  });
+  it("C6: MERGE_KEYS'te ve App'te apply ve silmeUygula satırları var", () => {
+    expect(MERGE_KEYS).toContain("iadeler");
+    const a = kaynak("src/App.jsx");
+    expect(a).toMatch(/apply\(setIadeler, "iadeler"\)/);
+    expect(a).toMatch(/silmeUygula\(setIadeler, "iadeler"\)/);
+  });
+});

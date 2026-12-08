@@ -7,13 +7,16 @@ import {
   altuntasParcaBedeli, isPaymentReceived, isCekVadesiGecmis, taksitGecikmisMi,
   kalipBorcTarafi, resolveSatisYapan, isAltuntasServisi, satisTahsilEdildi, faturaBedeliOf, gercekSatisBedeli,
   normalizeSaleType, cekBekliyorMu, odemeGelirTarihi, tahsilEdilecekKdv, tahsilKdvOrani, satisKdvBolumu, yedekParcaBedeli, satisUcretsizMi,
+  iadeliMusteriIdleri, calcKalanBorc,
 } from "./utils";
 import { SALE_TYPES, CURRENCIES } from "./constants";
-import { IHRAC_SECENEK, satisTipiSecimi } from "./ihracKayitli";
+import { IHRAC_SECENEK, ISTISNA_SECENEK, satisTipiSecimi } from "./satisTipi"; // spec 0164 R1/2: paylaşılan yaprak modül
 import { yansitilanKomisyon, kartTahsilEdildiMi } from "./krediKarti";
 import { sahipsizHaric } from "./sahipsiz";
 import { satisTahsilatKalemleri } from "./satisTahsilat";
 import { yasKovaAdi, YAS_SIRA } from "./yaslandirma";
+import { digerGelirOzeti } from "./digerGelir"; // spec 0170 C4: satışa bağlı olmayan gelir ayrı kova, ciroNet'e karışmaz
+import { iadeOzeti } from "./iade"; // spec 0171 R9: satıştan iade ayrı kova, kendi ayında düşülür
 
 
 const paraEkle = (obj, cur, v) => { const k = cur || "TRY"; obj[k] = (obj[k] || 0) + (parseMoney(v) || 0); };
@@ -26,7 +29,9 @@ const TEKLIF_DURUM_ETIKET = { taslak: "Taslak", gonderildi: "Gönderildi", onayl
 // Tarihe göre eskiden yeniye sıralama (ISO "YYYY-MM-DD" string karşılaştırması; tarihsiz en sona).
 const tariheGore = (a, b) => (a.tarih || "9999").localeCompare(b.tarih || "9999");
 // Spec 0114 Karar 45: kutu detayının satırları (firma, tür, ilk tarih, para birimi başına tutarlar), eskiden yeniye.
-const detaySirali = (harita) => [...harita.values()].map(d => ({ firma: d.firma, tur: d.tur, tarih: d.tarih, ...d.tutarlar })).sort(tariheGore);
+// Spec 0164 R12/5: metin alanları (teşvik belgesi numarası) para sözlüğünden AYRI tutulur ve yalnız varken yayılır; tevkifat ve
+// ihraç detaylarının satırları bu yüzden birebir aynı kalır (AC-63).
+const detaySirali = (harita) => [...harita.values()].map(d => ({ firma: d.firma, tur: d.tur, tarih: d.tarih, ...d.tutarlar, ...(d.metinler || {}) })).sort(tariheGore);
 // Fatura tipi kırılımı biriktirici: kaydı 4 SALE_TYPES'tan birine (net/KDV/adet) ekler.
 // Spec 0114 Karar 44 (R33'ü ters çevirir): ihraç kayıtlı kayıt kendi satırına ("İhraç Kayıtlı") düşer; satış tipi kayıtta yine
 // "Faturalı Yurtiçi"dir, ayrım yalnız rapordadır. Satır yalnız işaretli kayıt varken basılır.
@@ -37,7 +42,8 @@ const ftEkle = (map, faturaTipiRaw, cur, net, kdv, adetInc, kayit = null) => {
   if (kdv) paraEkle(map[t].kdv, cur, kdv);
   map[t].adet += adetInc || 0;
 };
-const FT_SIRA = [SALE_TYPES[0], IHRAC_SECENEK, ...SALE_TYPES.slice(1)];
+// Spec 0164 R12/2: istisnalı kayıt da kendi satırına ("KDV İstisnalı"); listede olmayan tip ftSirali'nın süzmesinde düşerdi.
+const FT_SIRA = [SALE_TYPES[0], IHRAC_SECENEK, ISTISNA_SECENEK, ...SALE_TYPES.slice(1)];
 const ftSirali = (map) => FT_SIRA.filter(t => map[t]).map(t => ({ faturaTipi: t, ...map[t] }));
 // Teslim şekli / genel anahtarlı kırılım biriktirici (kargo/fabrikaTeslim… → net/KDV/adet).
 const kovaEkle = (map, key, cur, net, kdv) => {
@@ -48,7 +54,7 @@ const kovaEkle = (map, key, cur, net, kdv) => {
 };
 
 // ay: "YYYY-MM". Dönem etiketi için ayın ilk/son günü gg.aa.yyyy biçiminde üretilir.
-export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [], payments = [], teklifler = [], dealers = [], yedekParcaSatislar = [] }, ay, { factoryName = "Altuntaş Makina", kdvRates, factory = null, rates = null } = {}) => {
+export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [], payments = [], teklifler = [], dealers = [], yedekParcaSatislar = [], digerGelirler = [], gelirTurleri = [], iadeler = null }, ay, { factoryName = "Altuntaş Makina", kdvRates, factory = null, rates = null } = {}) => {
   const [yil, ayNo] = String(ay).split("-").map(Number);
   const ayIci = (t) => !!t && String(t).slice(0, 7) === ay;
   const gunSayisi = new Date(yil, ayNo, 0).getDate();
@@ -91,14 +97,28 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   // Spec 0114 Karar 45: iki kutunun firma firma detayı (kime, ne kadar). Satır kutunun sayım anahtarıyla birikir: bir parti ya da
   // bir servis tek satırdır (aynı servisin işçilik ve anlaşmalı parça payı birleşir). Tutarlar kutunun kendi kuralıyla.
   const tevDetay = new Map(), ihrDetay = new Map();
-  const detayEkle = (harita, anahtar, etiket, tarih, cur, alanlar) => {
+  // Spec 0164 R12–R14: istisnalı teslimler aynı turdan; sayım anahtarı 0114 ile aynı (bir fatura bir teslim). Matrah makinada
+  // faturaBedeli, Extra Kalıp'ta ucret (kdvBol'un `bedel`'i). Numaralı anahtarlar kümesi numarasız sayısını ikinci geçişsiz verir.
+  const istisnaKayitlari = new Set(), istisnaNumarali = new Set(), istMatrah = {}, istDetay = new Map();
+  const detayEkle = (harita, anahtar, etiket, tarih, cur, alanlar, metinler = null) => {
     if (!harita.has(anahtar)) harita.set(anahtar, { firma: etiket?.firma || "—", tur: etiket?.tur || "", tarih: tarih || "", tutarlar: {} });
     const d = harita.get(anahtar);
     if (tarih && (!d.tarih || tarih < d.tarih)) d.tarih = tarih;
     for (const [ad, v] of Object.entries(alanlar)) { d.tutarlar[ad] = d.tutarlar[ad] || {}; paraEkle(d.tutarlar[ad], cur, v); }
+    // Spec 0164 R12/5: metin alanı; anahtar başına ilk dolu değer kazanır.
+    if (metinler) { d.metinler = d.metinler || {}; for (const [ad, v] of Object.entries(metinler)) if (!d.metinler[ad]) d.metinler[ad] = v || ""; }
   };
   const kdvBol = (tip, bedel, tarih, kayit, cur, anahtar, etiket = null) => {
     const b = satisKdvBolumu(tip, bedel, tarih, kdvRates, kayit);
+    if (b.kdvIstisnali) {
+      // AC-42: tanınmayan para birimi Finans'ın kuralıyla TL kovasına düşer (ihraç kutusu emsali).
+      const k = CURRENCIES.includes(cur) ? cur : "TRY";
+      const no = String(kayit?.tesvikBelgeNo ?? "").trim();
+      istisnaKayitlari.add(anahtar);
+      if (no) istisnaNumarali.add(anahtar);
+      detayEkle(istDetay, anahtar, etiket, tarih, k, { matrah: parseMoney(bedel) }, { belgeNo: no });
+      paraEkle(istMatrah, k, parseMoney(bedel));
+    }
     if (b.ihracKayitli) {
       ihracKayitlari.add(anahtar);
       detayEkle(ihrDetay, anahtar, etiket, tarih, CURRENCIES.includes(cur) ? cur : "TRY", { matrah: parseMoney(bedel), ertelenenKdv: b.ertelenenKdv });
@@ -441,7 +461,10 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
     paraEkle(yasMap[ad].tutar, cur, v);
     yasMap[ad].firmalar.add(String(firmKey));
   };
-  canliMusteriler.forEach(c => { if (parseMoney(c.kalanBorc) > 0) { paraEkle(alacak, c.currency, c.kalanBorc); ekleAlacak(c.id, c.currency, c.kalanBorc, "Makina bakiyesi"); yasEkle(c.id, c.installDate, c.currency, parseMoney(c.kalanBorc)); } });
+  // Spec 0171 Karar 45: iadesi olan makinada kayıtlı kalanBorc iadeden öncesine aittir; borç iadeyle canlı hesaplanır.
+  const iadeliIdler = iadeler ? iadeliMusteriIdleri(iadeler) : null;
+  const kalanOf = (c) => (iadeliIdler?.has(String(c.id)) ? calcKalanBorc(c, canliOdemeler, kdvRates, iadeler) : c.kalanBorc);
+  canliMusteriler.forEach(c => { const kb = kalanOf(c); if (parseMoney(kb) > 0) { paraEkle(alacak, c.currency, kb); ekleAlacak(c.id, c.currency, kb, "Makina bakiyesi"); yasEkle(c.id, c.installDate, c.currency, parseMoney(kb)); } });
   // Çek tahsil edilmemiş / kredi kartı bloke (tek çekim, hesaba geçmemiş) servisler de alacak (satisTahsilEdildi false).
   canliServisler.filter(s => (isServisUcretliMi(s, factoryName) || isParcaUcretliMi(s)) && !satisTahsilEdildi(s)).forEach(s => {
     const toplam = (isServisUcretliMi(s, factoryName) ? parseMoney(s.servisUcreti) : 0) + (isParcaUcretliMi(s) ? altuntasParcaBedeli(s) : 0);
@@ -522,9 +545,13 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   // Toplam gelir (KDV hariç net) — RAPORDA GÖSTERİLMEZ (kullanıcı kararı: "ciro" kaldırıldı, her başlık
   // kendi toplamıyla durur), yalnız iç hesap/karşılaştırma için tutulur: makina + işçilik + Altuntaş
   // servis parçası + extra kalıp + anlaşmalı parça + yedek parça (kargo).
-  const ciroNet = topla(satisTutar, iscilikTutar, servisParcaTutar, extraKalipTutar, anlasmaliParcaTutar, yedekKargoTutar);
+  // Spec 0171 R9, R10, R11/2: satıştan iade ayrı kova; kendi ayında ciroNet ve toplam KDV'den düşülür, kırılımlar ve adetler
+  // değişmez. Kayıt yokken alan hiç yok ve düşüm boş nesnedir (çıktı birebir eski, AC-31, AC-51).
+  const satistanIade = iadeler ? iadeOzeti(iadeler, { baslangic: `${ay}-01`, bitis: `${ay}-${String(gunSayisi).padStart(2, "0")}` }, { customers }) : null;
+  const eksi = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, -v]));
+  const ciroNet = topla(satisTutar, iscilikTutar, servisParcaTutar, extraKalipTutar, anlasmaliParcaTutar, yedekKargoTutar, eksi(satistanIade?.net));
   // Bu ay doğan toplam KDV (beyanname özeti): satış + servis/parça + extra kalıp + anlaşmalı parça + yedek parça (kargo)
-  const toplamKdv = topla(satisKdv, servisKdv, extraKalipKdv, anlasmaliParcaKdv, yedekKargoKdv);
+  const toplamKdv = topla(satisKdv, servisKdv, extraKalipKdv, anlasmaliParcaKdv, yedekKargoKdv, eksi(satistanIade?.kdv));
   // Bölüm başlık toplamları (net + KDV) — her gelir başlığında gösterilir.
   const servisNet = topla(iscilikTutar, servisParcaTutar, anlasmaliParcaTutar);
   const servisBolumKdv = topla(servisKdv, anlasmaliParcaKdv);
@@ -547,6 +574,7 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   ayYedekKargo.forEach(s => { if (s.yontem === "Kredi Kartı") kartSatisEkle(kargoBedeli(s), s.currency, s.faturaTipi, s.tarih, s); });
   ayServisler.forEach(s => { if (s.yontem === "Kredi Kartı") kartSatisEkle(parseMoney(s.servisUcreti) + (s.parcaUcretsizMi ? 0 : parseMoney(s.parcaUcreti)), s.currency, s.faturaTipi, s.date, s); });
   ayOdemeler.forEach(p => { if (p.yontem === "Kredi Kartı") paraEkle(krediKartiSatisTutar, p.currency, parseMoney(p.tutar)); }); // ödeme zaten KDV dahil kart tutarı
+  const digerGelir = digerGelirOzeti(digerGelirler, gelirTurleri, { baslangic: `${ay}-01`, bitis: `${ay}-${String(gunSayisi).padStart(2, "0")}` });
   const ozet = {
     ciroNet, tahsilat: tahsilatTutar, alacak,
     ciroNetTL: rates ? toTL(ciroNet) : null,
@@ -600,6 +628,14 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
     // R29/2: tahsil edilecek fatura toplamı matraha eşittir (KDV tahsil edilmez); kutu tahakkuk esaslıdır.
     ...(ihracKayitlari.size ? { ihracKayitliTeslim: { adet: ihracKayitlari.size, matrah: ihrMatrah, toplamKdv: ihrToplamKdv, ertelenenKdv: ihrErtelenen, faturaToplami: { ...ihrMatrah },
       detay: detaySirali(ihrDetay) } } : {}),
+    // Spec 0164 R12–R14: istisnalı teslim yoksa anahtar hiç yok (kıyas testleri buna dayanır).
+    // Spec 0170 R7/2, C4: satışa bağlı olmayan gelirler kendi alanında, yalnız ayda kayıt varken (yoksa anahtar hiç yok, AC-17).
+    // ciroNet, toplamKdv, alacak ve tahsilat bu alanı okumaz; açıklama taşınmaz (R16).
+    ...(digerGelir ? { digerGelir } : {}),
+    // Spec 0171 R11/2 (AC-51): satıştan iade yalnız ayda kayıt varken.
+    ...(satistanIade ? { satistanIade } : {}),
+    ...(istisnaKayitlari.size ? { kdvIstisnaliTeslim: { adet: istisnaKayitlari.size, matrah: istMatrah,
+      numarasiz: istisnaKayitlari.size - istisnaNumarali.size, detay: detaySirali(istDetay) } } : {}),
   };
 };
 

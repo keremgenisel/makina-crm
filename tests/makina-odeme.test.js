@@ -126,3 +126,25 @@ describe("Spec 0063: ilk ödeme satırının hesabı (ilkSatisOdemeleri)", async
     expect(bakiye(kayitlar, "2026-12-31", 72)).toBeCloseTo(k.tutar, 2); // blokaj bitti (bakiye kuruşa yuvarlar)
   });
 });
+
+// ── Spec 0169 R2/2, AC-36, AC-55 (Karar 36): ilk ödemenin kuru. Dokunulmamış öneri satırına kaydın satış kuru yazılır (aynı gün
+// fark sıfır), elle yazılan kur olduğu gibi kalır, çekte satış kuru yazılmaz, TL'de alan yoktur.
+describe("Spec 0169: ilk ödeme kuru", () => {
+  let n = 0;
+  const yeniId = () => ++n;
+  it("AC-36 / AC-55: dokunulmamış öneri satış kuru olur, elle kur kendi değeri, boş kur alansız", () => {
+    const { kayitlar } = ilkSatisOdemeleri([
+      { yontem: "Nakit", tutar: "1000", kur: "41,1235", _kurKaynak: "oneri" },
+      { yontem: "Havale", tutar: "500", kur: "42,5", _kurKaynak: "elle" },
+      { yontem: "Nakit", tutar: "200", kur: "", _kurKaynak: "elle" },
+      { yontem: "Çek", tutar: "300", vadeTarihi: "2027-03-01" },
+    ], { customerId: 7, currency: "USD", tarih: "2027-01-05", yeniId, satisKuru: 41.1235 });
+    expect(kayitlar.map(k => k.kur)).toEqual([41.1235, 42.5, undefined, undefined]);
+    expect("kur" in kayitlar[2]).toBe(false);
+    expect(kayitlar.some(k => "_kurKaynak" in k)).toBe(false);
+  });
+  it("R5: TL satışta kur yazılmaz; satış kuru yokken dokunulmamış öneri satırın metninden çözülür", () => {
+    expect("kur" in ilkSatisOdemeleri([{ yontem: "Nakit", tutar: "1", kur: "40", _kurKaynak: "elle" }], { customerId: 7, currency: "TRY", yeniId }).kayitlar[0]).toBe(false);
+    expect(ilkSatisOdemeleri([{ yontem: "Nakit", tutar: "1", kur: "40", _kurKaynak: "oneri" }], { customerId: 7, currency: "EUR", yeniId, satisKuru: null }).kayitlar[0].kur).toBe(40);
+  });
+});

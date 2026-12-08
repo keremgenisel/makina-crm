@@ -31,7 +31,7 @@ const kaydet = async (istekler) => {
   await waitFor(() => expect(istekler.filter(r => r.method === "PATCH")).toHaveLength(once + 1));
   return JSON.parse(istekler.filter(r => r.method === "PATCH").pop().body.permissions);
 };
-const KASA_ETIKETLERI = ["Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme", "Hesaplar arası virman", "Çalışana avans ver ve sil"];
+const KASA_ETIKETLERI = ["Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme", "Hesaplar arası virman", "Avans ver ve sil (çalışan ve tedarikçi)"];
 const TUM_GIDER = GIDER_ACTION_GROUPS.flatMap(g => g.items.map(i => i.id));
 
 describe("Spec 0066: Kasa işlemleri akordeonu (R1, R2, R7)", () => {
@@ -85,7 +85,7 @@ describe("Spec 0066: ortak durum (R5, R9, R17, C5)", () => {
     fireEvent.click(ozellestir("Kasa işlemleri"));
     const isaretli = (b) => within(akordeon(b)).getAllByRole("checkbox").filter(c => c.checked && !c.closest("label").textContent.includes("özelleştir")).length;
     expect(isaretli("Gider işlemleri")).toBe(9);
-    expect(isaretli("Kasa işlemleri")).toBe(4); // spec 0098 ile (plan P9, yalnız sayı): "Tahsilat hesabı" grubunun kutusu
+    expect(isaretli("Kasa işlemleri")).toBe(6); // spec 0171 ile: iade geri ödemesi kutusu // spec 0168 ile: ortak cari kutusu // spec 0098 ile (plan P9, yalnız sayı): "Tahsilat hesabı" grubunun kutusu
     expect(ozellestir("Gider işlemleri").checked).toBe(true);
     expect(within(akordeon("Gider işlemleri")).getByText("Özel")).toBeTruthy();
     expect((await kaydet(istekler)).giderActions).toEqual(TUM_GIDER);

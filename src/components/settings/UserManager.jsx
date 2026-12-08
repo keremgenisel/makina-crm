@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Modal, PasswordInput, Btn, ConfirmDialog } from "../ui";
 import {
   ALL_TABS, DEFAULT_USER_TABS, DANGER_SECTION, VARSAYILAN_KAPALI_SEKMELER, KASA_ETKISIZ_IPUCU,
-  GIDER_AKORDEON_GRUPLARI, KASA_AKORDEON_GRUPLARI, kasaEtkisizGrupMu, GIDER_KASA_ORTAK_NOT, GIDER_VARSAYILAN_METNI, KASA_VARSAYILAN_METNI,
+  GIDER_AKORDEON_GRUPLARI, GELIR_AKORDEON_GRUPLARI, GELIR_VARSAYILAN_METNI, KASA_AKORDEON_GRUPLARI, kasaEtkisizGrupMu, GIDER_KASA_ORTAK_NOT, GIDER_VARSAYILAN_METNI, KASA_VARSAYILAN_METNI,
   CUSTOMER_ACTION_GROUPS, DEALER_ACTION_GROUPS, STOCK_ACTION_GROUPS,
   EVRAK_ACTION_GROUPS, NOT_ACTION_GROUPS, FINANCE_ACTION_GROUPS, GIDER_ACTION_GROUPS,
   parseTabPerms, parseSettingsPerms, parseCustomerActionsPerms, parseDealerActionsPerms,
@@ -200,6 +200,9 @@ export function UserManager({ flash, settingsGroups = [], onKullaniciDegisti = n
     // ve aynı üç durumu paylaşır (ayrı durum yazılmaz, kısmi dizi kaydedilirdi). Ortak anahtar ekranda yazılı (ortakNot).
     { key: "gider", title: "Gider işlemleri", on: editGiderActionsOn, selected: editGiderActions, setSelected: setEditGiderActions,
       setOn: giderOn, groups: GIDER_AKORDEON_GRUPLARI, ...yesil, emptyText: GIDER_VARSAYILAN_METNI, ortakNot: GIDER_KASA_ORTAK_NOT },
+    // Spec 0170 C7: Diğer gelir işlemleri kendi akordeonunda, aynı giderActions dizisi ve durumuyla.
+    { key: "gelir", title: "Diğer gelir işlemleri", on: editGiderActionsOn, selected: editGiderActions, setSelected: setEditGiderActions,
+      setOn: giderOn, groups: GELIR_AKORDEON_GRUPLARI, ...yesil, emptyText: GELIR_VARSAYILAN_METNI, ortakNot: GIDER_KASA_ORTAK_NOT },
     { key: "kasa", title: "Kasa işlemleri", on: editGiderActionsOn, selected: editGiderActions, setSelected: setEditGiderActions,
       setOn: giderOn, groups: kasaGruplari, ...yesil, emptyText: KASA_VARSAYILAN_METNI, ortakNot: GIDER_KASA_ORTAK_NOT },
     { key: "evrak", title: "Evrak işlemleri", on: editEvrakActionsOn, selected: editEvrakActions, setSelected: setEditEvrakActions,

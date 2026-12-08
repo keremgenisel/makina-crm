@@ -12,6 +12,8 @@ import { aliciAd } from "./yedekParcaSatis";
 import { hareketPaylari, hareketHedefPaylari } from "./odemeYontemi";
 import { tutarCoz, kurus, tl, satirliMi, odemeHedefKalaniK, davranisOf, odemeHedefleri, turHaritasi, maasKurus, ekOdemeKurus, sgkDavranisiMi, DAVRANIS, HEDEF, odemeleriUygula, hedefDovizKipi, dovizKalemMi, DOVIZ_LIRA_SIFIR_HATASI, kalemVergiKirilimi, kalemParaBirimi } from "./gider";
 import { kurCoz, KUR_KAYNAK } from "./kur";
+import { IADE_ODEME_TUR, IADE_ODEME_TUR_ADI } from "./iade"; // spec 0171 R23/2: sekizinci hareket türü
+import { ORTAK_CARI_TUR, TEMETTU_STOPAJ_TUR, ORTAK_CARI_YON, ORTAK_IKI_TARAF, TEMETTU_KAYNAK_ONEK, ortakHareketPb, ortakHareketK } from "./ortakCari";
 // Spec 0070 R28, 0074 R22: SGK kalemine avans mahsubu yapılamaz (tek metin; avans çalışanın borcu, SGK kurumun alacağı).
 export const SGK_MAHSUP_HATASI = "SGK kalemine avans mahsubu yapılamaz; SGK kuruma ödenir.";
 
@@ -120,6 +122,13 @@ export const hesapBakiyeleri = (hesaplar = [], hareketler = [], veri = {}, { ara
       ekle(m.karsiHesapId, { tarih: m.tarih, tur: "virman", hareket: m, girenK: girenBacakK(m), cikanK: 0 });
     }
     // Spec 0151 R2, R3, R6/2: düzeltme dördüncü koldur; yönü `yon` alanından (tutar pozitif). Tanınmayan yön bakiyeye girmez.
+    // Spec 0168 C4, R6/3, Karar 32: ortak cari hareketi yönü açıkça yazılı (tanınmayan yön bakiyeye girmez); temettü stopajı
+    // yalnız ödendi işaretliyken hesaptan çıkar.
+    else if (m.tur === ORTAK_CARI_TUR && (m.yon === ORTAK_CARI_YON.GIREN || m.yon === ORTAK_CARI_YON.CIKAN))
+      ekle(m.hesapId, { tarih: m.tarih, tur: ORTAK_CARI_TUR, hareket: m, girenK: m.yon === ORTAK_CARI_YON.GIREN ? hesaptanCikanK(m) : 0, cikanK: m.yon === ORTAK_CARI_YON.CIKAN ? hesaptanCikanK(m) : 0 });
+    else if (m.tur === TEMETTU_STOPAJ_TUR && m.odendi) ekle(m.hesapId, { tarih: m.tarih, tur: TEMETTU_STOPAJ_TUR, hareket: m, girenK: 0, cikanK: t });
+    // Spec 0171 R23/2 (AC-24): satıştan iadenin geri ödemesi hesaptan çıkar (dövizde hesabın para birimiyle).
+    else if (m.tur === IADE_ODEME_TUR) ekle(m.hesapId, { tarih: m.tarih, tur: IADE_ODEME_TUR, turAdi: IADE_ODEME_TUR_ADI, hareket: m, girenK: 0, cikanK: hesaptanCikanK(m) });
     else if (m.tur === DUZELTME_TUR && (m.yon === DUZELTME_YON.GIREN || m.yon === DUZELTME_YON.CIKAN))
       ekle(m.hesapId, { tarih: m.tarih, tur: DUZELTME_TUR, turAdi: DUZELTME_TUR_ADI, hareket: m, girenK: m.yon === DUZELTME_YON.GIREN ? t : 0, cikanK: m.yon === DUZELTME_YON.GIREN ? 0 : t });
   }
@@ -240,7 +249,15 @@ export const hareketOzeti = (hareketler = [], aralik, bakiyeler = null, { liste 
       mahsupCalisan: topla(mahsup.liste.filter(m => m.tedarikciId == null)),
       mahsupTedarikci: topla(mahsup.liste.filter(m => m.tedarikciId != null)),
     } } : {};
-  return { odeme: strip(odeme), virman: strip(virman), avans: strip(avans), mahsup: strip(mahsup), tahsilat,
+  // Spec 0168 R24/2, Karar 36 (AC-44): ortak cari ve ödenmiş temettü stopajı, yalnız varsa (ortaksız çıktı birebir eski); adsız.
+  const oc = tur(ORTAK_CARI_TUR), st = hareketler.filter(m => m && m.tur === TEMETTU_STOPAJ_TUR && m.odendi && aralikta(m.tarih, aralik));
+  const ortak = oc.adet || st.length ? { ortakCari: { adet: oc.adet, girenK: oc.liste.filter(m => m.yon === ORTAK_CARI_YON.GIREN).reduce((a, m) => a + kurus(m.tutar), 0),
+    cikanK: oc.liste.filter(m => m.yon === ORTAK_CARI_YON.CIKAN).reduce((a, m) => a + kurus(m.tutar), 0) },
+    temettuStopaji: { adet: st.length, tutarK: st.reduce((a, m) => a + kurus(m.tutar), 0) } } : {};
+  // Spec 0171 R23/2: iade geri ödemesi yalnız varken (iadesiz çıktı birebir eski).
+  const io = tur(IADE_ODEME_TUR);
+  const iade = io.adet ? { iadeOdemesi: { adet: io.adet, tutarK: io.liste.reduce((a, m) => a + kurus(m.tutar), 0) } } : {};
+  return { odeme: strip(odeme), virman: strip(virman), avans: strip(avans), mahsup: strip(mahsup), tahsilat, ...ortak, ...iade,
     yontemKirilimi: [...yontem.entries()].map(([ad, tutarK]) => ({ ad, tutarK })).sort((a, b) => b.tutarK - a.tutarK), ...dz, ...kirilim };
 };
 
@@ -272,8 +289,11 @@ export const hesapsizOdemeler = (hareketler = [], aralik = null, kapsamDisi = nu
   // Spec 0151 R4/3, P3 (AC-46): hesabı bulunamayan düzeltme listelenir ve ayrıca sayılır; kapsam dışı bırakılamaz (yalnız silinir).
   // Düzeltmesiz veride anahtar hiç yok (parametresiz çıktı birebir eski).
   const dz = hareketler.filter(m => m && m.tur === DUZELTME_TUR && hesapsiz(m) && aralikta(m.tarih, aralik));
-  const r = { adet: l.length, gocAdet: l.filter(m => m.kaynak === "goc").length, avansAdet: av.length, ...(dz.length ? { duzeltmeAdet: dz.length } : {}) };
-  return aralik ? { ...r, liste: [...l, ...av, ...dz].sort((a, b) => (a.tarih || "").localeCompare(b.tarih || "")) } : r;
+  // Spec 0168 R8/2, Karar 32 (AC-11, AC-40): hesapsız ortak cari hareketi ve ödenmiş ama hesapsız temettü stopajı listelenir,
+  // kapsam dışı bırakılabilir; ödenmemiş stopaj borçtur, eksik veri değil. Ortaksız veride anahtar yok.
+  const oc = hareketler.filter(m => m && (m.tur === ORTAK_CARI_TUR || (m.tur === TEMETTU_STOPAJ_TUR && m.odendi)) && hesapsiz(m) && aralikta(m.tarih, aralik) && kapsamda(m));
+  const r = { adet: l.length, gocAdet: l.filter(m => m.kaynak === "goc").length, avansAdet: av.length, ...(dz.length ? { duzeltmeAdet: dz.length } : {}), ...(oc.length ? { ortakCariAdet: oc.length } : {}) };
+  return aralik ? { ...r, liste: [...l, ...av, ...dz, ...oc].sort((a, b) => (a.tarih || "").localeCompare(b.tarih || "")) } : r;
 };
 
 // R16, AC-24 + 0044 R11, AC-26: hareketi (ödeme, virman, tahsilat; servis, Extra Kalıp ve yedek parça tahsilatı dahil)
@@ -311,6 +331,8 @@ export const hesapKullanimDetayi = (hesapId, hareketler = [], veri = {}) => {
     if (!m || !(es(m.hesapId) || es(m.karsiHesapId))) continue;
     if (m.tur === "virman") d.virman++; else if (m.tur === "odeme") d.odeme++; else if (m.tur === "avans") d.avans++;
     else if (m.tur === DUZELTME_TUR) d.duzeltme = (d.duzeltme || 0) + 1; // spec 0151 R4/2: kendi kovası (yalnız varsa)
+    else if (m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR) d.ortakCari = (d.ortakCari || 0) + 1; // spec 0168 R8/3 (yalnız varsa)
+    else if (m.tur === IADE_ODEME_TUR) d.iadeOdemesi = (d.iadeOdemesi || 0) + 1; // spec 0171 (yalnız varsa)
     else d.diger++;
   }
   d.payments = v.payments.filter(bagli).length; d.servis = v.services.filter(bagli).length;
@@ -345,6 +367,8 @@ export const hesapTasimaPlani = (hesap, hareketler = [], veri = {}, hesaplar = [
       tasi.push(...verilenCekler.map(c => `Verilen çek ${c.no || ""}: yalnız açık bir TL banka hesabına taşınabilir.`.replace("  ", " ")));
     else tasi.push(...virmanlar.map(m => `${virmanAdi(m)}: hedef virmanın karşı hesabı olamaz; önce bu virmanı silin.`));
   }
+  // Spec 0168 R8/3 (AC-45): ortak cari hareketi ve temettü stopajı taşınır (genel hesap alanı) ya da hesapsız bırakılır (TL
+  // olanlar; döviz ortak hareketi aşağıdaki döviz kuralına girer). Hesapsız kalan, hesapsız iş listesinde görünür.
   // Spec 0151 R4/2 (AC-45): düzeltme hesapsız bırakılamaz; taşıma yolu onu hedef hesaba taşır (guncelle genel hesap alanı).
   const duzeltmeler = (hareketler || []).filter(m => m && !m.deletedAt && m.tur === DUZELTME_TUR && es(m.hesapId));
   // Spec 0152 R7/2 (Karar 11, AC-40): döviz ödeme hesapsız kalırsa bakiyeye girmez ve TL'ymiş gibi görünürdü. Spec 0155
@@ -352,8 +376,11 @@ export const hesapTasimaPlani = (hesap, hareketler = [], veri = {}, hesaplar = [
   const dovizOdemeler = (hareketler || []).filter(m => m && !m.deletedAt && dovizHareketMi(m) && es(m.hesapId));
   const hesapsiz = [...virmanlar.map(m => `${virmanAdi(m)}: virman hesapsız bırakılamaz; önce bu virmanı silin.`),
     ...duzeltmeler.map(m => `${tarihYaz(m.tarih)} ${DUZELTME_TUR_ADI.toLocaleLowerCase("tr-TR")} (${fmtCur(Number(m.tutar) || 0, pb)}): hesapsız bırakılamaz; başka hesaba taşıyın ya da silin.`),
-    ...dovizOdemeler.map(m => `${tarihYaz(m.tarih)} döviz ${m.tur === "avans" ? "avans" : "ödeme"} (${fmtCur(Number(m.dovizTutar) || 0, m.paraBirimi || pb)}): hesapsız bırakılamaz; aynı para birimindeki hesaba taşıyın ya da silin.`),
-    ...verilenCekler.map(c => `Verilen çek ${c.no || ""}: hesapsız bırakılamaz; bir TL banka hesabına taşıyın.`.replace("  ", " "))];
+    ...dovizOdemeler.map(m => `${tarihYaz(m.tarih)} döviz ${m.tur === "avans" ? "avans" : m.tur === ORTAK_CARI_TUR ? "ortak cari hareketi" : "ödeme"} (${fmtCur(Number(m.dovizTutar) || 0, m.paraBirimi || pb)}): hesapsız bırakılamaz; aynı para birimindeki hesaba taşıyın ya da silin.`),
+    ...verilenCekler.map(c => `Verilen çek ${c.no || ""}: hesapsız bırakılamaz; bir TL banka hesabına taşıyın.`.replace("  ", " ")),
+    // Spec 0171 R23/2: iade geri ödemesi kasadan çıkan paradır; hesapsız kalırsa hiçbir listede görünmeden bakiyeden çıkardı.
+    ...(hareketler || []).filter(m => m && !m.deletedAt && m.tur === IADE_ODEME_TUR && es(m.hesapId))
+      .map(m => `${tarihYaz(m.tarih)} ${IADE_ODEME_TUR_ADI.toLocaleLowerCase("tr-TR")} (${fmtCur(Number(m.dovizTutar ?? m.tutar) || 0, m.paraBirimi || pb)}): hesapsız bırakılamaz; başka hesaba taşıyın ya da silin.`)];
   const guncelle = (hedefId) => {
     const yeni = hedefId == null ? null : hedefId;
     const hesapAlani = (r) => (r && es(r.hesapId) ? { ...r, hesapId: yeni } : r);
@@ -420,7 +447,8 @@ export const hesapsizOzeti = (hareketler = [], veri = {}, hesaplar = null, esik 
   const gizli = { odeme: hepsiO.adet - odeme.adet, avans: hepsiO.avansAdet - odeme.avansAdet,
     tahsilat: { hesapsiz: tH.hesapsiz - tS.hesapsiz, hesapYok: tH.hesapYok - tS.hesapYok, paraBirimi: tH.paraBirimi - tS.paraBirimi } };
   if (hepsiO.duzeltmeAdet) gizli.duzeltme = hepsiO.duzeltmeAdet - (odeme.duzeltmeAdet || 0); // spec 0151 R4/3
-  gizli.toplam = gizli.odeme + gizli.avans + (gizli.duzeltme || 0) + gizli.tahsilat.hesapsiz + gizli.tahsilat.hesapYok + gizli.tahsilat.paraBirimi;
+  if (hepsiO.ortakCariAdet) gizli.ortakCari = hepsiO.ortakCariAdet - (odeme.ortakCariAdet || 0); // spec 0168 (yalnız varsa)
+  gizli.toplam = gizli.odeme + gizli.avans + (gizli.duzeltme || 0) + (gizli.ortakCari || 0) + gizli.tahsilat.hesapsiz + gizli.tahsilat.hesapYok + gizli.tahsilat.paraBirimi;
   const tarihsiz = odeme.liste.filter(m => !m.tarih).length + tahsilat.liste.filter(k => !k.tarih).length;
   if (!Array.isArray(kapsamDisi)) return { esik: esik || null, odeme, tahsilat, gizli, tarihsiz };
   const kd = kapsamKumesi(kapsamDisi);
@@ -428,7 +456,10 @@ export const hesapsizOzeti = (hareketler = [], veri = {}, hesaplar = null, esik 
   const tumT = hesapsizTahsilatlar(veri, hesaplar, HEPSI).liste.filter(k => kd.has(kapsamAnahtari(k)));
   const kapsamDisiOzet = { odeme: tumO.filter(m => m.tur === "odeme").length, avans: tumO.filter(m => m.tur === "avans").length, tahsilat: tumT.length,
     odemeListe: tumO, tahsilatListe: tumT };
-  kapsamDisiOzet.toplam = kapsamDisiOzet.odeme + kapsamDisiOzet.avans + kapsamDisiOzet.tahsilat;
+  // Spec 0168 R8/2 (AC-40): kapsam dışı ortak cari hareketi (yalnız varsa; ortaksız çıktı birebir eski).
+  const ocKd = tumO.filter(m => m.tur === ORTAK_CARI_TUR || m.tur === TEMETTU_STOPAJ_TUR).length;
+  if (ocKd) kapsamDisiOzet.ortakCari = ocKd;
+  kapsamDisiOzet.toplam = kapsamDisiOzet.odeme + kapsamDisiOzet.avans + kapsamDisiOzet.tahsilat + ocKd;
   return { esik: esik || null, odeme, tahsilat, gizli, tarihsiz, kapsamDisi: kapsamDisiOzet };
 };
 
@@ -824,6 +855,66 @@ const kovaYurut = (hareketler = [], giderler = []) => {
   }
   return { r, farklar };
 };
+// ── Spec 0168: ortak cari bakiyesi ve ekstresi (C3, R9/2, R10, R10/2, R11) ──
+// TEK okuyucu. Bakiye işaretsiz ve iki yönlü: koyduğu − çektiği (artı ortağın şirketten alacağı, eksi şirkete borcu); para
+// birimi başına, kur farkı yok. Temettü stopajı ortak bakiyesine girmez (Karar 38). Dönüş: Map(ortakCariId → [kova]).
+const PB_SIRA_OC = ["TRY", "USD", "EUR"];
+export const ortakCariBakiyeleri = (hareketler = []) => {
+  const r = new Map();
+  for (const m of hareketler || []) {
+    if (!m || m.deletedAt || m.tur !== ORTAK_CARI_TUR || m.ortakCariId == null) continue;
+    if (m.yon !== ORTAK_CARI_YON.GIREN && m.yon !== ORTAK_CARI_YON.CIKAN) continue;
+    const id = String(m.ortakCariId), pb = ortakHareketPb(m), k = ortakHareketK(m);
+    if (!r.has(id)) r.set(id, new Map());
+    const kv = r.get(id).get(pb) || { paraBirimi: pb, girenK: 0, cikanK: 0, bakiyeK: 0 };
+    if (m.yon === ORTAK_CARI_YON.GIREN) kv.girenK += k; else kv.cikanK += k;
+    kv.bakiyeK = kv.girenK - kv.cikanK;
+    r.get(id).set(pb, kv);
+  }
+  const sonuc = new Map();
+  for (const [id, m] of r) sonuc.set(id, [...m.values()].sort((a, b) => PB_SIRA_OC.indexOf(a.paraBirimi) - PB_SIRA_OC.indexOf(b.paraBirimi)));
+  return sonuc;
+};
+// R11, R11/2: satırlar tarih sırasıyla, her satır kendi para biriminde, yürüyen bakiye para birimi başına; aralıkta devreden
+// bakiye para birimi başına bir kez. Temettü net çıkanı kendi türüyle ("temettu"), ayrıntısında brüt ve stopaj (Karar 38).
+export const ortakCariEkstresi = (ortakCariId, { hareketler = [], aralik = null } = {}) => {
+  const l = (hareketler || []).map((m, i) => [m, i]).filter(([m]) => m && !m.deletedAt && m.tur === ORTAK_CARI_TUR && String(m.ortakCariId) === String(ortakCariId)
+    && (m.yon === ORTAK_CARI_YON.GIREN || m.yon === ORTAK_CARI_YON.CIKAN))
+    .sort(([a, i], [b, j]) => String(a.tarih || "").localeCompare(String(b.tarih || "")) || i - j).map(([m]) => m);
+  const stopajlar = new Map();
+  for (const m of hareketler || []) if (m && !m.deletedAt && m.tur === TEMETTU_STOPAJ_TUR && String(m.ortakCariId) === String(ortakCariId) && m.kaynak)
+    stopajlar.set(m.kaynak, (stopajlar.get(m.kaynak) || 0) + kurus(m.tutar));
+  const bas = aralik?.bas || "", bit = aralik?.bit || "";
+  const bak = new Map(), devir = new Map(), satirlar = [];
+  for (const m of l) {
+    const pb = ortakHareketPb(m), k = ortakHareketK(m), etkiK = m.yon === ORTAK_CARI_YON.GIREN ? k : -k;
+    const t = m.tarih || "";
+    if (bit && t > bit) continue; // aralığın sonrası bakiyeye girmez (son bakiye yürüyen haritadan okunur)
+    bak.set(pb, (bak.get(pb) || 0) + etkiK);
+    if (bas && t < bas) { devir.set(pb, bak.get(pb)); continue; }
+    const temettu = String(m.kaynak || "").startsWith(TEMETTU_KAYNAK_ONEK);
+    const stopajK = temettu ? stopajlar.get(m.kaynak) || 0 : 0;
+    satirlar.push({ anahtar: `ortak::${m.id ?? satirlar.length}`, tarih: m.tarih, tur: temettu ? "temettu" : m.yon === ORTAK_CARI_YON.GIREN ? "ortakGiren" : "ortakCikan",
+      hareket: m, paraBirimi: pb, etkiK, tutarK: k, bakiyeK: bak.get(pb), ...(temettu ? { temettu: { netK: k, stopajK, brutK: k + stopajK } } : {}) });
+  }
+  const sirala = (mp) => [...mp.entries()].map(([paraBirimi, bakiyeK]) => ({ paraBirimi, bakiyeK })).sort((a, b) => PB_SIRA_OC.indexOf(a.paraBirimi) - PB_SIRA_OC.indexOf(b.paraBirimi));
+  return { satirlar, bakiyeler: sirala(bak), devirler: bas ? sirala(devir) : null };
+};
+
+// Spec 0167 R37, C4: tedarikçi avansı kur farkının dönem toplamının TEK okuyucusu. Kova yürütmesi yeniden yazılmaz, var olan
+// `kovaYurut`'un hareket başına kur farkı okunur ve hareketin günü pencereye düşüyorsa toplanır. Pozitif kalıntı (avansa verilen
+// lira geri alınandan fazla) zarar, negatif kâr (plan turu Karar 38). Dönüş { karK, zararK } (ikisi de sıfır ya da pozitif).
+export const kurFarkiToplami = (hareketler = [], giderler = [], { baslangic = "", bitis = "" } = {}) => {
+  const { farklar } = kovaYurut(hareketler, giderler);
+  const gun = new Map((hareketler || []).filter(Boolean).map(m => [String(m.id), String(m.tarih || "")]));
+  let karK = 0, zararK = 0;
+  for (const [id, fark] of farklar) {
+    const t = gun.get(id) || "";
+    if ((baslangic && t < baslangic) || (bitis && t > bitis)) continue;
+    if (fark > 0) zararK += fark; else karK += -fark;
+  }
+  return { karK, zararK };
+};
 export const tedarikciAvanslari = (hareketler = [], giderler = []) => {
   const { r } = kovaYurut(hareketler, giderler);
   const sonuc = new Map();
@@ -876,19 +967,27 @@ export const KAPALI_HESAP_NEDENI = "Hesap kapalı; düzeltmek için hesabı geç
 // servis ve Extra Kalıp müşteri detayında, yedek parça Stok'ta.
 export const tahsilatSatiriIbaresi = (satir) => (satir?.kaynak === SATIS_KAYNAK.YEDEK ? "Stok › Yedek Parça Satışı'ndan değiştirilir" : "Müşteri detayından değiştirilir");
 export const VERILEN_CEK_IBARESI = "Kasa › Çek Portföyü'nden değiştirilir";
-export const hareketDuzenlemeDurumu = (m, { giderVar = () => true } = {}) => {
+// Spec 0171 R25: bağı düşmüş (iadesi silinmiş ya da çöpteki) geri ödeme düzenlenmez; sınırı iadeden okunur.
+export const IADE_BAGSIZ_NEDENI = "İadesi silinmiş geri ödeme düzenlenemez, yalnız silinebilir (sınır hesaplanamaz).";
+export const STOPAJ_DUZENLENMEZ_NEDENI = "Temettü stopajı Ortak carileri'nden ödendi işaretiyle değişir.";
+export const hareketDuzenlemeDurumu = (m, { giderVar = () => true, iadeVar = () => true } = {}) => {
   if (!m) return { duzenlenebilir: false, silinebilir: false, neden: null };
   if (m.cekId != null) return { duzenlenebilir: false, silinebilir: false, neden: CEK_HAREKETI_NEDENI };
   if (m.tur === DUZELTME_TUR) return { duzenlenebilir: false, silinebilir: true, neden: DUZELTME_DUZENLENMEZ_NEDENI }; // spec 0151 R7/2
+  // Spec 0168 triyaj (bulgu 2): stopaj formla düzenlenmez; ödendi işareti Ortak carileri'nden değişir.
+  if (m.tur === TEMETTU_STOPAJ_TUR) return { duzenlenebilir: false, silinebilir: true, neden: STOPAJ_DUZENLENMEZ_NEDENI };
+  if (m.tur === IADE_ODEME_TUR && (m.iadeId == null || !iadeVar(m.iadeId))) return { duzenlenebilir: false, silinebilir: true, neden: IADE_BAGSIZ_NEDENI };
   if ((m.tur === "odeme" || m.tur === "mahsup") && !giderVar(m.giderId)) return { duzenlenebilir: false, silinebilir: true, neden: SILINMIS_KALEM_NEDENI };
   return { duzenlenebilir: true, silinebilir: true, neden: null, goc: !!m.tamKapatir };
 };
 
 // R9, B4: avans bir çalışana verilir; hesap isteğe bağlı (verilirse açık ve TL). Gider üretmez (R11, C3).
-export const IKI_TARAF_HATASI = "Avans ya bir çalışana ya bir tedarikçiye verilir; ikisi birden seçilemez.";
+// Spec 0168 C2: üç taraf (çalışan, tedarikçi, ortak cari) tekildir; metin tek sabit (ortakCari.ORTAK_IKI_TARAF).
+export const IKI_TARAF_HATASI = ORTAK_IKI_TARAF;
 export const avansDogrula = (form, { calisanlar = [], hesaplar = [], tedarikciler = [], hareketler = [], giderler = [] } = {}) => {
   // Spec 0155 R4 (AC-7): iki taraf birlikte taşınmaz; tedarikçi dalı kendi doğrulayıcısında (çalışan dalı aynen, C8).
-  if (form?.tedarikciId != null && form.tedarikciId !== "" && form?.calisanId != null && form.calisanId !== "") return { hatalar: { taraf: IKI_TARAF_HATASI }, kayit: null };
+  const doluMu = (v) => v != null && v !== "";
+  if ([form?.tedarikciId, form?.calisanId, form?.ortakCariId].filter(doluMu).length > 1) return { hatalar: { taraf: IKI_TARAF_HATASI }, kayit: null };
   if (form?.taraf === "tedarikci" || (form?.tedarikciId != null && form.tedarikciId !== "")) return tedarikciAvansDogrula(form, { tedarikciler, hesaplar, hareketler, giderler });
   const hatalar = {};
   const c = calisanlar.find(x => idEsit(x.id, form?.calisanId));

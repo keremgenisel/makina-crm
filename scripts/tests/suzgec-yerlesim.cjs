@@ -14,9 +14,15 @@ const olc = `(() => {
     const r = b.getBoundingClientRect();
     return { ad: b.getAttribute("aria-label") || b.textContent.trim(), left: r.left, right: r.right, top: Math.round(r.top), width: r.width, kesik: b.scrollWidth > b.clientWidth + 1 };
   });
+  // Spec 0165 AC-30: ikinci çubuk (satış tipi) ayrı ölçülür.
+  const tip = document.querySelector('[role="group"][aria-label="Satış tipi süzgeci"]');
+  const tipDugmeler = tip ? [...tip.querySelectorAll("button")].map(b => {
+    const r = b.getBoundingClientRect();
+    return { ad: b.getAttribute("aria-label") || b.textContent.trim(), left: r.left, right: r.right, top: Math.round(r.top), kesik: b.scrollWidth > b.clientWidth + 1 };
+  }) : null;
   const grupla = [...document.querySelectorAll("button")].find(b => /Firmaya Göre Grupla/.test(b.textContent));
   const gr = grupla.getBoundingClientRect();
-  return { pencere: innerWidth, grup: { left: g.left, right: g.right, width: g.width }, dugmeler,
+  return { pencere: innerWidth, grup: { left: g.left, right: g.right, width: g.width }, dugmeler, tipDugmeler,
     grupla: { left: gr.left, right: gr.right, icerde: grup.contains(grupla) }, belgeTasma: document.documentElement.scrollWidth > innerWidth + 1 };
 })()`;
 
@@ -35,7 +41,7 @@ app.on("window-all-closed", () => {});
 app.whenReady().then(async () => {
   const html = process.argv[process.argv.length - 1];
   try {
-    for (const genislik of [1280, 900, 700, 480]) {
+    for (const genislik of [1280, 1024, 900, 700, 480]) { // spec 0165 AC-30: 1024 eklendi
       const s = await senaryo(html, genislik);
       const ad = `pencere ${genislik}px`;
       if (!s) { check(`${ad}: çubuk çizildi`, false); continue; }
@@ -46,6 +52,13 @@ app.whenReady().then(async () => {
       check(`${ad}: sayfa yatay taşmıyor`, !s.belgeTasma);
       check(`${ad}: düğmeler tam genişliğe yayılmıyor`, s.dugmeler.every(d => d.width < s.grup.width * 0.9 || s.dugmeler.length === 1), JSON.stringify(s.dugmeler.map(d => d.width)));
       check(`${ad}: 'Firmaya Göre Grupla' çubuğun dışında ve pencerede`, !s.grupla.icerde && s.grupla.left >= -0.5 && s.grupla.right <= s.pencere + 0.5, JSON.stringify(s.grupla));
+      // Spec 0165 AC-30, R14: satış tipi çubuğu yedi seçenekle çizilir, kesilmez ve pencereden taşmaz; dar pencerede satır sarar.
+      check(`${ad}: satış tipi çubuğu yedi seçenekle var`, !!s.tipDugmeler && s.tipDugmeler.length === 7, JSON.stringify(s.tipDugmeler && s.tipDugmeler.map(d => d.ad)));
+      if (s.tipDugmeler) {
+        check(`${ad}: satış tipi düğmeleri pencereden taşmıyor`, s.tipDugmeler.every(d => d.left >= -0.5 && d.right <= s.pencere + 0.5), JSON.stringify(s.tipDugmeler));
+        check(`${ad}: satış tipi etiketleri kesilmiyor`, s.tipDugmeler.every(d => !d.kesik));
+        if (genislik <= 700) check(`${ad}: satış tipi çubuğu satır sarıyor`, new Set(s.tipDugmeler.map(d => d.top)).size > 1);
+      }
       const satir = new Set(s.dugmeler.map(d => d.top)).size;
       if (genislik >= 1280) check(`${ad}: çubuk tek satır`, satir === 1, `satır: ${satir}`);
       // İçerik genişliği: geniş pencerede çubuk satırı doldurmaz (eşit genişlikte kap satırın tamamını kaplardı).

@@ -1,0 +1,35 @@
+// @vitest-environment jsdom
+// Spec 0172 AC-29 (Karar 36): dokunulan altı ekranın metin içeriği spec öncesiyle birebir aynı. Altın `tests/fixtures/0172-metin-once.json`
+// spec öncesi koddan `YAZ_0172=1` ile üretildi. Firma Kimliği'nde iki düğme metni, Kâr ve Vergi'de KKEG öneri bloğu ayıklanır (öneri ayrı).
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import { render, cleanup, fireEvent, screen } from "@testing-library/react";
+import fs from "node:fs";
+import { FirmaKap, GelirKap, VergiAyarKap, KarVergiKap, AnalizKap, AnasayfaKap, metinAyikla } from "./yerlesim-0172-ekranlar";
+
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-10T10:00:00") }); });
+const ALTIN = "tests/fixtures/0172-metin-once.json";
+const EKRANLAR = {
+  firma: () => render(<FirmaKap />),
+  gelirtur: () => render(<GelirKap />),
+  vergiayar: () => render(<VergiAyarKap />),
+  vergiayarForm: () => { render(<VergiAyarKap />); fireEvent.click(screen.getByRole("button", { name: /tablosunu düzenle/ })); },
+  karvergi: () => render(<KarVergiKap />),
+  analiz: () => render(<AnalizKap />),
+  analizTumu: () => { render(<AnalizKap />); fireEvent.click(screen.getAllByText(/Tümünü göster/).find(b => b.closest("section")?.textContent.includes("Model Servis Yoğunluğu"))); },
+  anasayfa: () => render(<AnasayfaKap />),
+};
+const olc = () => Object.fromEntries(Object.entries(EKRANLAR).map(([ad, ciz]) => { const u = ciz(); const r = metinAyikla(ad, u?.container?.ownerDocument?.body || document.body); cleanup(); return [ad, r]; }));
+
+describe("Spec 0172 kıyas", () => {
+  it("AC-29: altı ekranın metin içeriği spec öncesiyle birebir aynı (Karar 36 ayıklamalarıyla)", () => {
+    const simdi = olc();
+    if (process.env.YAZ_0172) fs.writeFileSync(ALTIN, JSON.stringify(simdi, null, 1));
+    const altin = JSON.parse(fs.readFileSync(ALTIN, "utf-8"));
+    expect(Object.keys(simdi)).toEqual(Object.keys(altin));
+    for (const ad of Object.keys(altin)) expect(simdi[ad], ad).toEqual(altin[ad]);
+    expect(altin.karvergi.oneri).toMatch(/^Öneri:/);
+    expect(altin.anasayfa.metin).toContain("ÇOK UZUN ADLI GIDA");
+    expect(altin.analiz.metin).toContain("AKF3703_DS180_UZUNMODEL");
+  });
+});

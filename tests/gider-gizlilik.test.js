@@ -371,3 +371,52 @@ describe("Spec 0088: Makina Maliyeti personel ayrıntısı taşımaz", () => {
     for (const f of dosyalar) expect(oku(f), f).not.toMatch(/appPrint|printHtml|downloadCSV|XLSX|writeFile/);
   });
 });
+
+// Spec 0167 C5, C6, R35 (AC-45, AC-55, AC-60): Kâr ve Vergi çıktı temelli korunur. Ekran ve rapor kurucusu personel alanlarını
+// okumaz (işçi ücretleri satırı dönem okuyucusundan tek toplam); ayırt edici çalışan adı ve tutarıyla üretilen gerçek çıktı taranır.
+describe("Spec 0167: Kâr ve Vergi çalışan ayrıntısı taşımaz", () => {
+  const PERSONEL = /resmiTutar|eldenTutar|calisanAd|calisanlar|ekOdemeler|fazlaCalisma|personelHedef|turKirilimi/;
+  const dosyalar = ["src/lib/karVergiRaporu.js", "src/components/rapor/KarVergiRaporuDugmesi.jsx",
+    ...readdirSync(path.join(root, "src/components/karvergi")).map(f => `src/components/karvergi/${f}`)];
+  it("AC-55 / C5: ekran ve rapor kurucusu personel alanlarını ve tür kırılımını okumaz", () => {
+    const kod = (f) => oku(f).split("\n").filter(l => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join("\n");
+    for (const f of dosyalar) expect(kod(f), f).not.toMatch(PERSONEL);
+  });
+  it("AC-45 / AC-60: ayırt edici ad ve tutarla üretilen çıktı hiçbirini taşımaz", async () => {
+    const { donemKaynaklari, donemHesabi } = await import("../src/lib/karVergi");
+    const { karVergiRaporuHtml } = await import("../src/lib/karVergiRaporu");
+    const V = await import("./fixtures/0167-veri");
+    const d = { id: 1, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12" };
+    const k = donemKaynaklari(d, { satisVeri: V.satisVeri, satisSecenek: V.satisSecenek, giderler: V.GIDERLER, turler: V.turler, tedarikciler: V.tedarikciler, yururlukAy: "2026-01", hareketler: V.HAREKETLER });
+    const f = { name: "A", kimlikGecmisi: [{ from: "2020-01-01", unvan: "A", tur: "sahis" }] };
+    const html = karVergiRaporuHtml(d, donemHesabi(d, { kaynak: k, turler: V.turler, factory: f, vergiAyarlari: { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: null, oran: 20 }], kurum: {} }] }, donemler: [d], bugun: "2027-01-10" }), { factory: f });
+    for (const y of [V.AD, "Ayşe Gizlitepe", "31.111", "17.777", "28.888", "4.444", "2.345", "Eylül primi"]) expect(html, y).not.toContain(y);
+  });
+});
+
+// Spec 0168 C7 (AC-28, AC-57): ortağın adı ve ortak başına kırılım hiçbir yazdırma ve dışa aktarma çıktısına girmez. Çıktı
+// kurucuları ortak listesini ve ortak bağını okumaz (rapor iki adsız toplu satırı hareketOzeti'nden alır); gerçek rapor çıktısı
+// ayırt edici adla tests/gider-kasa-raporu-0168.test.js'te taranır.
+describe("Spec 0168: ortak cari çıktılara adsız girer", () => {
+  const CIKTI = ["src/lib/printTemplates.js", "src/lib/aylikRapor.js", "src/components/settings/SettingsExport.jsx", "src/lib/giderRaporu.js",
+    "src/lib/raporSunumu.js", "src/lib/karVergiRaporu.js", "src/lib/siparisRaporu.js", "src/lib/fiyatListesiRaporu.js"];
+  it("AC-28 / AC-57: çıktı kurucuları ortaklar listesini ve ortakCariId bağını okumaz", () => {
+    const kod = (f) => oku(f).split("\n").filter(l => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join("\n");
+    for (const f of CIKTI) expect(kod(f), f).not.toMatch(/\bortaklar\b|ortakCariId|ortakCariBakiyeleri|ortakCariEkstresi/);
+  });
+});
+
+// Spec 0170 R16 (AC-38): satışa bağlı olmayan gelirin açıklaması (çalışan adı taşıyabilir) hiçbir yazdırma ve dışa aktarma çıktısına
+// girmez. Çıktı kurucuları ham gelir kayıtlarını okumaz; aylık rapor motoru yalnız dönem özetini (`digerGelirOzeti`, açıklamasız)
+// alana yazar. Gerçek çıktı ayırt edici adla tests/diger-gelir-0170.test.js'te taranır.
+describe("Spec 0170: gelir açıklaması çıktıya girmez", () => {
+  const kod = (f) => oku(f).split("\n").filter(l => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(l)).join("\n");
+  it("AC-38: çıktı kurucuları ham gelir kayıtlarını okumaz; aylık rapor yalnız özet fonksiyonunu çağırır", () => {
+    for (const f of ["src/lib/printTemplates.js", "src/components/settings/SettingsExport.jsx", "src/lib/giderRaporu.js", "src/lib/raporSunumu.js",
+      "src/lib/karVergiRaporu.js", "src/lib/siparisRaporu.js", "src/lib/fiyatListesiRaporu.js"]) expect(kod(f), f).not.toMatch(/digerGelirler|gelirTurleri/);
+    const a = kod("src/lib/aylikRapor.js");
+    expect(a.match(/digerGelirler/g)).toHaveLength(2); // parametre ve özet çağrısı
+    expect(a).toMatch(/digerGelirOzeti\(digerGelirler, gelirTurleri,/);
+    expect(kod("src/lib/printTemplates.js").slice(kod("src/lib/printTemplates.js").indexOf("rapor.digerGelir"), kod("src/lib/printTemplates.js").indexOf("const digerGelirKutusu") + 900)).not.toMatch(/aciklama/);
+  });
+});

@@ -14,6 +14,7 @@ import { UretimSatirEkleModal } from "./UretimSatirEkleModal";
 import { musteriKalibiBekliyorMu, extraKalipBekliyorMu, uretimFormHaritasi, formSilinceDonenSayisi, formSilmeDonusMetni } from "../../lib/musteriDurumu";
 import { tamirSatirHaritasi, bekleyenTamirler, tamirSatiriKur, tamirAnahtari, tamirSatiriMi, tamirKaynakMetni, turAdi,
   bekleyenTamirDugmesi, TAMIR_YOK, TAMIR_EKLENDI, TAMIR_KAYNAK_TIPI } from "../../lib/kalipTamiri";
+import { firmaKimligi } from "../../lib/firmaKimligi";
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 // Spec 0118 Karar 37 (plan Ö3): kapalı dönemde ekleme yapan üç yolun (iki toplama düğmesi ve manuel pencere) tek metni.
@@ -176,7 +177,7 @@ export function UretimFormu({
   const { mailDraft, setMailDraft, mailSendState, setMailSendState, sendMail } = useMailSender(serverPermissions);
   const openMailForm = (f) => {
     const sablon = renderMailTemplate(appSettings?.mailTemplates, "uretimFormu", {
-      tarih: f.baslangicTarihi || "", firmaAdi: factory?.evrakFirmaAdi || factory?.name || "Altuntaş Makina",
+      tarih: f.baslangicTarihi || "", firmaAdi: firmaKimligi(factory, f.baslangicTarihi, "Altuntaş Makina").evrakUnvani, // spec 0166 R17
     });
     setMailDraft({
       to: "", subject: sablon.konu, text: sablon.metin,
@@ -387,15 +388,14 @@ export function UretimFormu({
         <div style={{ display: "flex", gap: 14, marginBottom: 18, alignItems: "flex-end", flexWrap: "wrap" }}>
           <div>
             <div style={{ fontSize: 11, fontWeight: 700, color: "var(--n400, #94a3b8)", marginBottom: 4 }}>BAŞLANGIÇ TARİHİ</div>
-            <DateInput value={form.baslangicTarihi || ""}
-              onChange={e => setForm(f => ({ ...f, baslangicTarihi: e.target.value }))}
-              style={{ border: "1.5px solid var(--n200, #e2e8f0)", borderRadius: 7, padding: "6px 10px", fontSize: 13, fontFamily: "inherit" }} />
+            {/* Spec 0173 R1, R1/2 (Karar 35): paylaşılan kenarlık (1 px) ve köşe (8 px) bileşenden, genişlik saran kaptan. */}
+            <div style={{ width: 139 }}><DateInput aria-label="Başlangıç tarihi" value={form.baslangicTarihi || ""}
+              onChange={e => setForm(f => ({ ...f, baslangicTarihi: e.target.value }))} /></div>
           </div>
           <div>
             <div style={{ fontSize: 11, fontWeight: 700, color: "var(--n400, #94a3b8)", marginBottom: 4 }}>BİTİŞ TARİHİ</div>
-            <DateInput value={form.bitisTarihi || ""}
-              onChange={e => setForm(f => ({ ...f, bitisTarihi: e.target.value }))}
-              style={{ border: "1.5px solid var(--n200, #e2e8f0)", borderRadius: 7, padding: "6px 10px", fontSize: 13, fontFamily: "inherit" }} />
+            <div style={{ width: 139 }}><DateInput aria-label="Bitiş tarihi" value={form.bitisTarihi || ""}
+              onChange={e => setForm(f => ({ ...f, bitisTarihi: e.target.value }))} /></div>
           </div>
           <div style={{ flex: 1, minWidth: 180 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: "var(--n400, #94a3b8)", marginBottom: 4 }}>NOT (opsiyonel)</div>

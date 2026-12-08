@@ -12,7 +12,7 @@ import { BLOB_SECTIONS, EYLEM_IDLERI, AYAR_ALAN_SEKMELERI } from "../electron/se
 import { MERGE_KEYS } from "../src/lib/merge";
 import { KILIT_ALANLARI } from "../src/lib/kilitAlanlari";
 // Spec 0132 ile (C5): malzeme bölümü bilinçli yeni bölümdür; bekçi onu ayıklayıp aynı iddiayı sürdürür.
-import { yeniAlanlariAyikla } from "./fixtures/0161-yeni-ayar"; // spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
+import { yeniAlanlariAyikla } from "./fixtures/0171-yeni-bolum"; // spec 0170 ile: digerGelirler ve gelirTurleri bölümleri de ayıklanır; spec 0168 ile: ortaklar bölümü de ayıklanır; spec 0167 ile: vergiDonemleri bölümü ve vergiAyarlari alanı da ayıklanır; spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
 
 const kod = (f) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").split("\n").map(l => l.replace(/(^|[^:"'`])\/\/.*$/, "$1")).join("\n");
 const tara = (d) => readdirSync(d).flatMap(e => { const p = `${d}/${e}`; return statSync(p).isDirectory() ? (p === "src/lib/map" ? [] : tara(p)) : /\.(jsx?|cjs|mjs)$/.test(e) ? [p] : []; });
@@ -74,7 +74,7 @@ describe("Spec 0098: izin tanımları (R2/2, R13/2)", () => {
   });
   it("AC-30 / AC-54: yerleşim kümesi Kasa akordeonunun kimlikleriyle birebir; etkisizlik kümesi bugünkü üç kimlik", () => {
     expect(new Set(KASA_AKORDEON_GRUPLARI.flatMap(g => g.items.map(i => i.id)))).toEqual(KASA_EYLEM_IDLERI);
-    expect([...KASA_ETKISIZ_IDLERI]).toEqual(["kasa_hesap", "virman", "avans"]);
+    expect([...KASA_ETKISIZ_IDLERI]).toEqual(["kasa_hesap", "virman", "avans", "ortak_cari", "iade_odemesi"]); // spec 0168 ile: ortak cari kutusu da Kasa sekmesi ister; spec 0171 ile: iade geri ödemesi
     expect(KASA_AKORDEON_GRUPLARI.map(kasaEtkisizGrupMu)).toEqual([false, true]);
   });
   it("R14 / C3: yeni izin boyutu yok; kimlik giderActions listesinin üyesi", () => {

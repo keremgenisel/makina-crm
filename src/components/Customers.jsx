@@ -3,18 +3,20 @@ import { ALTUNMAK_MODELS, DEFAULT_KDV_RATES } from "../lib/constants";
 import { logAction, snapshotOnceki } from "../lib/audit";
 import { yedekParcaGeriAl } from "../lib/yedekParcaStok";
 import { servisParcaGeriAl } from "../lib/servisStok";
-import { netDusumleri, IADE_TIPI } from "../lib/stokHareketi";
-import { musteriBagliSayilar, bagliKayitOzeti, yedekParcaKaskad, yedekParcaAlicisiMi, yedekParcaTahsisliMi, silinenMakinaEtiketi, GERI_DONEN_STOK_NOTU } from "../lib/musteriKaskad";
-import { grupKimlikleri, today, fmtTR, trLower, kelimelerEslesir, uid, bumpId, fmt, fmtKalipCapi, kalipCapiYaz, kalipCount, tahsilKdvOrani, fmtCur, parseMoney, customerHasAnyDebt, benzerKayitBul, calcKalanBorc, withDeleted, resolveSatisYapan, taksitGecikmisMi, stokSecimDiff, girisNoHaritasi, isFaturali, faturaBedeliOf } from "../lib/utils";
+import { musteriBagliSayilar, bagliKayitOzeti, iadeKaskadMi, yedekParcaKaskad, yedekParcaAlicisiMi, yedekParcaTahsisliMi, silinenMakinaEtiketi } from "../lib/musteriKaskad";
+import { grupKimlikleri, today, fmtTR, trLower, kelimelerEslesir, uid, bumpId, fmt, fmtKalipCapi, kalipCount, iadeEdildiMi, iadeliMusteriIdleri, tahsilKdvOrani, fmtCur, parseMoney, customerHasAnyDebt, benzerKayitBul, calcKalanBorc, withDeleted, resolveSatisYapan, taksitGecikmisMi, stokSecimDiff, girisNoHaritasi, isFaturali, faturaBedeliOf } from "../lib/utils";
 import { fiyatBaglamiKur } from "../lib/parcaFiyati";
 import { ilkSatisOdemeleri } from "../lib/makinaOdeme";
+import { satirKurHatasi } from "../lib/kurFarki";
 import { satisTevkifatUygula, satisTevkifatDogrula } from "../lib/satisTevkifat";
-import { ihracKayitliUygula, ihracKayitliDogrula, satisTipiSecimi, satisTipiPilStili } from "../lib/ihracKayitli";
+import { ihracKayitliUygula, ihracKayitliDogrula } from "../lib/ihracKayitli";
+import { satisTipiSecimi, satisTipiPilStili, SATIS_TIPI_SUZGEC_DEGERLERI, SATIS_TIPI_SUZGEC_HEPSI, SATIS_TIPI_SUZGEC_HEPSI_ETIKETI, satisTipiSayilari } from "../lib/satisTipi";
+import { kdvIstisnasiUygula, kdvIstisnasiDogrula } from "../lib/kdvIstisnasi";
 import { cekDogrula, yeniCek, musterininCiroluTahsilatlari } from "../lib/cek";
 import { satisKuruUygula, uretimTarihiDamgala, partiDamgala, makinaDurumuDamgala, MAKINA_DURUMU_KAYNAK } from "../lib/satisKaydi";
 import { uretimFormHaritasi, extraKalipGrupla, satirDurumu, TESLIM_SUZGECI, DURUM_SUTUNU } from "../lib/musteriDurumu";
 import { serisizDusulecek } from "../lib/stokDurumu";
-import { donenStokUretimTarihi } from "../lib/makinaMaliyeti";
+import { makinaDonusPlani } from "../lib/makinaDonusu";
 import { parsePermissions } from "../lib/permissions";
 import { useFilteredList } from "../hooks/useFilteredList";
 import { useFormDraft } from "../hooks/useFormDraft";
@@ -31,9 +33,11 @@ export const Customers = ({
   factory = null, geoData = null, loadingGeo = false, stock = null, setStock = null,
   partSales = [], setPartSales = null, parts = [], malzemeler = [], payments = [], setPayments = null,
   yedekParcaSatislar = [], setYedekParcaSatislar = null,
+  // Spec 0171: satıştan iade kayıtları (ham dizi, çöptekiler dahil) ve yazıcısı; verilmezse iade yolu çizilmez.
+  iadeler = [], setIadeler = null, iadeHareketleri = [], iadeKasa = null,
   // Gider kaydı (spec 0001 R7): giderYetki formdaki maliyet alanlarını açar; spec 0090 R39 ile silme onayında bağlı gider sayısı yok.
   // rates satış kuru içindir (spec 0002 R12). Spec 0067 R8: makina maliyeti müşteri ekranına artık gelmez.
-  giderYetki = false, rates = null,
+  giderYetki = false, rates = null, ratesErr = false, // spec 0169: ratesErr tahsilat kurunun önerisi için
   // Spec 0100 R7/2, R7/2a, C13: satış formunun üretim partisi seçicisi; App yalnız gider yetkisiyle dolu verir.
   uretimPartileri = [],
   // Spec 0106 R31–R33: kalıp durumunun türetildiği üretim formları; App kapısız verir, varsayılan "form yok".
@@ -62,6 +66,8 @@ export const Customers = ({
   const draftKey = modal === "add" ? "customer:new" : modal?.edit ? `customer:${modal.edit.id}` : null;
   const { draft, restoreDraft, discardDraft, clearDraft } = useFormDraft(draftKey, modal ? form : null, setForm);
   const [listFilter, setListFilter] = useState(initialFilter || "all");
+  // Spec 0165 R1, R10: satış tipi süzgeci ekranın geçici durumu (kaydedilmez; sekmeden dönünce sıfırlanır).
+  const [tipSuzgeci, setTipSuzgeci] = useState(SATIS_TIPI_SUZGEC_HEPSI);
   useEffect(() => { setListFilter(initialFilter || "all"); }, [initialFilter]);
   const [groupByFirm, setGroupByFirm] = useState(false);
   const [detailViewId, setDetailViewId] = useState(null);
@@ -119,19 +125,20 @@ export const Customers = ({
     const ids = new Set();
     // Kalan borç CANLI hesaplanır (payments+kdvRates) → blokajlı kredi kartı / tahsil edilmemiş çek borçta
     // görünsün, blokaj dolunca düşsün; Anasayfa "Borçlu Firmalar" kutusuyla tutarlı.
-    customers.forEach(c => { if (customerHasAnyDebt(c, services, partSales, factoryName, yedekParcaSatislar, { payments, kdvRates })) ids.add(c.id); });
+    customers.forEach(c => { if (customerHasAnyDebt(c, services, partSales, factoryName, yedekParcaSatislar, { payments, kdvRates, iadeler })) ids.add(c.id); });
     return ids;
-  }, [customers, services, partSales, factoryName, yedekParcaSatislar, payments, kdvRates]);
+  }, [customers, services, partSales, factoryName, yedekParcaSatislar, payments, kdvRates, iadeler]);
   // Spec 0106 R26/2, Karar 36, C7: üretim formu haritası ve Extra Kalıp grubu bir kez kurulur; aynı bağlam forma ve detaya iletilir.
   // Satır başına durum tek haritada: hücre, süzgeç ölçütü ve süzgeç sayısı onu okur. Bayilerde hesaplanmaz (R13).
   const durumBaglami = useMemo(() => ({ harita: uretimFormHaritasi(uretimFormlari), grup: extraKalipGrupla(partSales) }), [uretimFormlari, partSales]);
   // Spec 0115 R34: Makina Geçmişi'nin tamir rozeti pano ile aynı haritadan; kalıp durumu bağlamına girmez (C1).
   const tamirHarita = useMemo(() => tamirSatirHaritasi(uretimFormlari), [uretimFormlari]);
+  const iadeliIdler = useMemo(() => iadeliMusteriIdleri(iadeler), [iadeler]); // spec 0171 R30
   const satirDurumlari = useMemo(() => (isCustomer
-    ? new Map(customers.map(c => [c.id, satirDurumu(c, { ...durumBaglami, borclu: debtorIds.has(c.id) })]))
-    : new Map()), [isCustomer, customers, durumBaglami, debtorIds]);
+    ? new Map(customers.map(c => [c.id, satirDurumu(c, { ...durumBaglami, borclu: debtorIds.has(c.id), iadeEdildi: iadeliIdler.has(String(c.id)) })]))
+    : new Map()), [isCustomer, customers, durumBaglami, debtorIds, iadeliIdler]);
 
-  const { search, setSearch, page, setPage, filtered: searched, perPage: PER_PAGE } = useFilteredList(customers, {
+  const { search, setSearch, page, setPage, filtered: searched, perPage: PER_PAGE, oncesi } = useFilteredList(customers, {
     // Menüdeki genel arama gibi, makinanın eski sahiplerinin adıyla da eşleşsin.
     // Spec 0149 R8/3: kelimeler bu alanların herhangi birinde geçer (R2); alan kümesi aynı (C3).
     searchFn: (c, sorgu) => {
@@ -146,7 +153,15 @@ export const Customers = ({
       if (listFilter === TESLIM_SUZGECI.deger) return !!satirDurumlari.get(c.id)?.teslimBekliyor;
       return true;
     },
+    // Spec 0165 C1, C3, R2, R13: ikinci boyut kancanın yuvasıyla; tip tek okuma yolundan. "Tüm tipler"de yuva verilmez (birebir eski).
+    // Triyaj (bulgu 2): `isCustomer` kapısı savunmadır; çubuk yalnız müşteride çizilir, Bayiler'de seçim hep "Tüm tipler" kalır.
+    ikinciFiltre: isCustomer && tipSuzgeci !== SATIS_TIPI_SUZGEC_HEPSI ? (c => satisTipiSecimi(c) === tipSuzgeci) : undefined,
   });
+  // Spec 0165 C2, R4, Karar 4: rozet sayıları kancanın `oncesi` kümesinden (arama + birinci süzgeç), tek geçişte. Triyaj (bulgu 1):
+  // memo yok; elle yazılmış bağımlılık listesi `oncesi`'nin bütün girdilerini (arama, birinci süzgeç, borç, teslim durumu ve
+  // garanti süzgeçlerinin okuduğu bugünün tarihi) taşımak zorunda kalıyordu ve kararlı prop'larla bayat sayı veriyordu. Sayım
+  // tek geçiştir, kancanın her çizimdeki süzme turuyla aynı ölçekte.
+  const tipSayilari = isCustomer ? satisTipiSayilari(oncesi) : null;
   const filtered = groupByFirm
     ? (() => {
         const seen = new Set();
@@ -319,13 +334,16 @@ export const Customers = ({
       const d = cekDogrula(r.cek || {}, { cekler, tutar: r.tutar });
       if (!d.kayit) { showToast(`İlk ödeme çeki: ${Object.values(d.hatalar)[0]}`); return; }
     }
+    // Spec 0169 AC-11, AC-35: ilk ödeme satırının geçersiz kuru kaydı durdurur (boş kur geçerlidir, R3).
+    const ilkKurHata = (form._ilkOdemeSatirlari || []).filter(x => parseMoney(x.tutar) > 0).map(x => satirKurHatasi(x.kur, form.currency)).find(Boolean);
+    if (ilkKurHata) { showToast(`İlk ödeme kuru: ${ilkKurHata}`, "err"); return; }
     // Spec 0079 R6: oran seçilmemiş ya da geçersiz tevkifat kaydedilmez (formda HataMetni de yazar).
-    const tevkifatHata = satisTevkifatDogrula(form, form.faturali) || ihracKayitliDogrula(form, form.faturali); // spec 0114 R12
+    const tevkifatHata = kdvIstisnasiDogrula(form, form.faturali) || satisTevkifatDogrula(form, form.faturali) || ihracKayitliDogrula(form, form.faturali); // spec 0164 R6/2: en dar kural önce; // spec 0114 R12
     if (tevkifatHata) { showToast(tevkifatHata, "err"); return; }
     {
       // fromTeklifId kayıtta kalır: teklifin kullanıldığının kalıcı kanıtı (satisTamam kaybolsa bile)
       const { _manualSerial, _stokSerisiz, _ilkOdemeSatirlari, _kitTipler, _makinaDurumuKaynak, ...temiz } = form; // spec 0109 R12, R18
-      const clean = ihracKayitliUygula(satisTevkifatUygula(temiz, form, temiz.faturali), form, temiz.faturali); // spec 0079 R5, spec 0114 R6/2: ekleme kolu
+      const clean = kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula(temiz, form, temiz.faturali), form, temiz.faturali), form, temiz.faturali); // spec 0164 C3; // spec 0079 R5, spec 0114 R6/2: ekleme kolu
       // Faturasız satışta fatura bedeli kavramı yok → hayalet değer kalmasın (kaynak temizliği).
       if (!isFaturali(clean.faturali)) clean.faturaBedeli = "";
       bumpId(customers, services, partSales, payments);
@@ -340,6 +358,7 @@ export const Customers = ({
       // süz — blokajlı kredi kartı (tek çekim/taksit) henüz hesaba geçmediğinden borçta kalmalı. Bkz. ilkSatisOdemeleri.
       const { kayitlar: yeniOdemeler, alinanTutar: ilkOdemeAlinanTutar } = ilkSatisOdemeleri(tahsilatHesapYetki ? _ilkOdemeSatirlari : (_ilkOdemeSatirlari || []).map(({ hesapId, ...r }) => r), { // spec 0063 R2: yetkisiz kayıtta hesap yazılmaz
         customerId: newId, currency: clean.currency, tarih: odemeTarih, ayar: appSettings?.krediKartiKomisyonlari, kdvOran: odemeKdvOran, yeniId: uid, kartTaban: clean,
+        satisKuru: clean.satisKuru, // spec 0169 Karar 36: dokunulmamış öneri satırının kuru satış kuru
       });
       clean.kalanBorc = Math.max(0, calcKalanBorc({ ...clean, id: newId }, payments, kdvRates) - ilkOdemeAlinanTutar);
       if (setStock) deductMachineStock(clean, { _stokSerisiz, _manualSerial, _makinaDurumuKaynak }); // spec 0104 Karar 36: damgalar kayıt yazılmadan ÖNCE (React güncelleyiciyi hemen çalıştırıp kopyayı damgasız alıyordu)
@@ -375,17 +394,17 @@ export const Customers = ({
       doAdd();
       return;
     } else {
-      const tevkifatHata = satisTevkifatDogrula(form, form.faturali) || ihracKayitliDogrula(form, form.faturali); // spec 0079 R6, spec 0114 R12
+      const tevkifatHata = kdvIstisnasiDogrula(form, form.faturali) || satisTevkifatDogrula(form, form.faturali) || ihracKayitliDogrula(form, form.faturali); // spec 0164 R6/2: en dar kural önce; // spec 0079 R6, spec 0114 R12
       if (tevkifatHata) { showToast(tevkifatHata, "err"); return; }
       const { _manualSerial, _stokSerisiz, _ilkOdemeSatirlari, _kitTipler, _makinaDurumuKaynak, ...temiz } = form; // spec 0109 R12, R18
-      const clean = ihracKayitliUygula(satisTevkifatUygula(temiz, form, temiz.faturali), form, temiz.faturali); // spec 0079 R5, spec 0114 R6/2: düzenleme kolu
+      const clean = kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula(temiz, form, temiz.faturali), form, temiz.faturali), form, temiz.faturali); // spec 0164 C3; // spec 0079 R5, spec 0114 R6/2: düzenleme kolu
       // Faturalı → Faturasız çevrilince eski fatura bedeli kayıtta kalmasın (kaynak temizliği).
       if (!isFaturali(clean.faturali)) clean.faturaBedeli = "";
       const wasSerialPending = modal?.edit?.seriNoBekliyor && !modal.edit.serialNo;
       if (clean.serialNo && clean.seriNoBekliyor) clean.seriNoBekliyor = false;
       // Kur para birimine bağlı (spec 0002 R12, plan M2): para birimi değişince yenilenir, TL'de boşalır.
       Object.assign(clean, satisKuruUygula(modal.edit, clean, rates, today()));
-      clean.kalanBorc = calcKalanBorc(clean, payments, kdvRates);
+      clean.kalanBorc = calcKalanBorc(clean, payments, kdvRates, iadeler); // spec 0171 R14/2
       setCustomers(p => p.map(c => c.id === clean.id ? clean : c));
       if (wasSerialPending && setStock) deductMachineStock(clean, { _stokSerisiz, _manualSerial, _makinaDurumuKaynak });
       // Tip seçimleri değişmişse eski stoğu geri al, yeni seçimi düş (yalnız "stoktan düş" tipler, kit'ten gelenleri atlat)
@@ -430,6 +449,9 @@ export const Customers = ({
     if (setServices) setServices(p => withDeleted(p, s => s.customerId === confirmId, ts));
     if (setPartSales) setPartSales(p => withDeleted(p, x => x.customerId === confirmId, ts));
     if (setPayments) setPayments(p => withDeleted(p, x => x.customerId === confirmId, ts));
+    // Spec 0171 C13, AC-49: satışın iadesi müşteriyle aynı damgayla çöpe gider; yoksa raporlardan düşen satışın iadesi
+    // kendi ayında ciro ve KDV'den düşmeye devam ederdi. Stoğa dönen makina stokta kalır (Karar 39).
+    if (setIadeler) setIadeler(p => withDeleted(p, i => iadeKaskadMi(i, confirmId) && !i.deletedAt, ts));
     // Yedek parça satışları (alıcı bu müşteri): aynı damgayla çöpe + parçaları stoğa iade (Stok
     // sekmesindeki tekil silmeyle aynı; çöpten geri alınca yeniden düşer). Bayinin alıp bu makinaya
     // tahsis ettiği satış kalır, tahsis serbest metne çevrilir — bkz. lib/musteriKaskad.js.
@@ -448,57 +470,18 @@ export const Customers = ({
       services.filter(s => s.customerId === c.id && !s.deletedAt).forEach(s => servisParcaGeriAl(s.id, setPartStock, setPartStockLog));
     }
 
-    // Kit log'unu önceden belirle — stok girişinin parcalar alanı ve log güncellemesi için gerekli. Spec 0065 R14, R16:
-    // makinanın parça tüketimi NET düşümdür (karşı hareketi yazılmış tüketim kitte sayılmaz).
-    let kitLog = [];
-    let restoredRefId = null;
-    const netKit = (refId) => [...netDusumleri(partStockLog, refId, "makina_uretimi")].map(([partId, adet]) => ({ partId, adet }));
-    if (c && setPartStockLog) {
-      if (c.sourceStockId) {
-        const srcId = String(c.sourceStockId);
-        kitLog = netKit(srcId);
-        restoredRefId = srcId;
-      } else if (c.model) {
-        const liveIds = new Set((stock || []).map(s => String(s.id)));
-        const orphan = partStockLog.filter(l =>
-          l.tip === "makina_uretimi" &&
-          l.notlar === c.model &&
-          !liveIds.has(String(l.referansId))
-        );
-        if (orphan.length > 0) {
-          const groups = new Map();
-          orphan.forEach(l => {
-            const k = String(l.referansId);
-            if (!groups.has(k)) groups.set(k, []);
-            groups.get(k).push(l);
-          });
-          const bestKey = [...groups.keys()].filter(k => netKit(k).length > 0).sort((a, b) => Number(b) - Number(a))[0];
-          if (bestKey != null) { kitLog = netKit(bestKey); restoredRefId = bestKey; }
-        }
-      }
-    }
-
-    // Makinayı stoka geri al — kit varsa parcalar korunur, parçalar stoka iade edilmez
+    // Makinayı stoğa geri al: spec 0171 C3 ile tek planlayıcı (`lib/makinaDonusu.js`); kit varsa parcalar korunur, parçalar
+    // stoğa iade edilmez ve makina üretimi kütüğü yeni stok kimliğine bağlanır. Spec 0171 Karar 39: iadesi olan makina zaten
+    // iadeyle stoğa dönmüştür, silme ikinci kez döndürmez.
     const kitRestoredIds = new Set();
-    if (c && setStock && c.model && (c.serialNo || c.seriNoBekliyor)) {
-      const alreadyInStock = c.serialNo
-        ? stock.some(s => s.model === c.model && s.serialNo === c.serialNo)
-        : stock.some(s => s.model === c.model && !s.serialNo);
-
-      if (!alreadyInStock) {
-        const kitParcalar = kitLog.map(l => ({ partId: String(l.partId), miktar: l.adet }));
-        bumpId(stock);
-        const newStockId = uid();
-        setStock(p => [kalipCapiYaz({ id: newStockId, model: c.model, serialNo: c.serialNo || "", addedDate: today(), uretimTarihi: donenStokUretimTarihi(c, partStockLog), ...(c.partiId != null ? { partiId: c.partiId } : {}), note: GERI_DONEN_STOK_NOTU, parcalar: kitParcalar }, c.kalipCapi), ...p]); // Spec 0101 R19, R20: müşterinin çapı taşınır, boşsa anahtar yok
-
-        if (kitLog.length > 0 && setPartStockLog) {
-          kitLog.forEach(l => kitRestoredIds.add(String(l.partId)));
-          // Parçalar makinada kalmaya devam ediyor — log'u (karşı hareketleriyle birlikte) yeni stok ID'sine bağla
-          setPartStockLog(log => log.map(l =>
-            (l.tip === "makina_uretimi" || l.tip === IADE_TIPI.makina_uretimi) && String(l.referansId) === restoredRefId
-              ? { ...l, referansId: newStockId }
-              : l
-          ));
+    if (c && setStock && !iadeEdildiMi(c, iadeler)) {
+      bumpId(stock);
+      const plan = makinaDonusPlani(c, { stock, partStockLog, kitTasi: !!setPartStockLog, yeniId: uid(), bugun: today() });
+      if (plan) {
+        setStock(p => [plan.satir, ...p]); // Spec 0101 R19, R20: müşterinin çapı taşınır, boşsa anahtar yok
+        if (plan.logBagla && setPartStockLog) {
+          plan.kitParcaIdleri.forEach(id => kitRestoredIds.add(id));
+          setPartStockLog(plan.logBagla);
         }
       }
     }
@@ -538,6 +521,14 @@ export const Customers = ({
             ...(isCustomer ? [{ value: "serial-pending", label: "Seri No Bekleyen", sayi: customers.filter(c => c.seriNoBekliyor && !c.serialNo).length }] : []),
             ...(isCustomer ? [{ value: TESLIM_SUZGECI.deger, label: TESLIM_SUZGECI.etiket, sayi: customers.filter(c => satirDurumlari.get(c.id)?.teslimBekliyor).length }] : []),
           ]} />
+        {/* Spec 0165 R1, R3, R7, R8, R9, C5: ikinci boyut; yalnız müşterilerde, sıfırlı seçenek de çizilir, değişince sayfa 1. */}
+        {isCustomer && (
+          <Segment kip="dugme" genislik="icerik" ariaLabel="Satış tipi süzgeci" value={tipSuzgeci} onChange={v => { setTipSuzgeci(v); setPage(1); }}
+            options={[
+              { value: SATIS_TIPI_SUZGEC_HEPSI, label: SATIS_TIPI_SUZGEC_HEPSI_ETIKETI, sayi: oncesi.length },
+              ...SATIS_TIPI_SUZGEC_DEGERLERI.map(t => ({ value: t, label: t, sayi: tipSayilari.get(t) || 0 })),
+            ]} />
+        )}
         {isCustomer && (
           <button onClick={() => { setGroupByFirm(g => !g); setPage(1); }}
             style={{
@@ -707,7 +698,7 @@ export const Customers = ({
           onSwitchMachine={setDetailViewId}
           onOpenEdit={openEdit}
           canDo={canDo}
-          kasaHesaplari={kasaHesaplari} tahsilatHesapYetki={tahsilatHesapYetki} tahsilatHesapVarsayilan={tahsilatHesapVarsayilan} cekler={cekler} setCekler={setCekler} aktifKullanici={aktifKullanici}
+          kasaHesaplari={kasaHesaplari} tahsilatHesapYetki={tahsilatHesapYetki} tahsilatHesapVarsayilan={tahsilatHesapVarsayilan} cekler={cekler} setCekler={setCekler} aktifKullanici={aktifKullanici} gununKurlari={rates} kurAlinamadi={ratesErr}
           onOpenAddForFirm={openAddForFirm}
           isCustomer={isCustomer}
           customers={customers} setCustomers={setCustomers}
@@ -715,7 +706,8 @@ export const Customers = ({
           partSales={partSales} setPartSales={setPartSales}
           yedekParcaSatislar={yedekParcaSatislar} setYedekParcaSatislar={setYedekParcaSatislar}
           payments={payments} setPayments={setPayments}
-          setStock={setStock}
+          setStock={setStock} stock={stock || []}
+          iadeler={iadeler} setIadeler={setIadeler} iadeHareketleri={iadeHareketleri} iadeKasa={iadeKasa}
           setPartStock={setPartStock} setPartStockLog={setPartStockLog} partStock={partStock} partStockLog={partStockLog}
           parts={parts} models={models} dealers={dealers} factory={factory}
           geoData={geoData} loadingGeo={loadingGeo}
@@ -728,7 +720,7 @@ export const Customers = ({
 
       {confirmId && (() => {
         const silinecek = customers.find(c => c.id === confirmId);
-        const sayilar = musteriBagliSayilar(confirmId, { services, partSales, payments, yedekParcaSatislar, gorusmeler, dosyalar });
+        const sayilar = musteriBagliSayilar(confirmId, { services, partSales, payments, yedekParcaSatislar, gorusmeler, dosyalar, iadeler });
         const ozet = bagliKayitOzeti(sayilar);
         const makinaVar = !!(silinecek?.model && (silinecek.serialNo || silinecek.seriNoBekliyor));
         return (
@@ -759,7 +751,7 @@ export const Customers = ({
 
       {modal && (
         <CustomerAddEditForm
-          modal={modal} form={form} setForm={setForm} save={save} cekler={cekler}
+          modal={modal} form={form} setForm={setForm} save={save} cekler={cekler} iadeler={iadeler}
           onClose={() => { clearDraft(); setModal(null); if (returnDetailId != null) { setDetailViewId(returnDetailId); setReturnDetailId(null); } }}
           draftBar={<DraftRestoreBar draft={draft} onRestore={restoreDraft} onDiscard={discardDraft} />}
           stock={stock} models={models} kalipDefs={kalipDefs} parts={parts} partTypeDefs={partTypeDefs}
@@ -769,6 +761,7 @@ export const Customers = ({
           addLabel={addLabel} entity={entity}
           giderYetki={giderYetki} uretimPartileri={uretimPartileri} durumBaglami={durumBaglami}
           kasaHesaplari={tahsilatHesapYetki ? kasaHesaplari : null} tahsilatHesapVarsayilan={tahsilatHesapYetki ? tahsilatHesapVarsayilan : null}
+          gununKurlari={rates} kurAlinamadi={ratesErr}
         />
       )}
     </div>

@@ -19,6 +19,7 @@ import { KalemSecPenceresi } from "./documents/KalemSecPenceresi";
 import { SetIcerikSatiri, setEtiketEki, PARCA_YER_TUTUCU } from "./stock/SetRozeti";
 import { parcaAramaDegerleri, parcaAramaSatiri } from "../lib/parcaBilgi";
 import { fiyatBaglamiKur, parcaSatisFiyati } from "../lib/parcaFiyati";
+import { firmaKimligi } from "../lib/firmaKimligi";
 
 const PER_PAGE = 15;
 const CUR_LABEL = { TRY: "TL", EUR: "EURO", USD: "USD" };
@@ -769,7 +770,7 @@ export const Documents = ({
     const typeLabel = doc.type === "proforma" ? (enMi ? "Proforma Invoice" : "Proforma") : (enMi ? "Quotation" : "Teklif");
     const sablon = renderMailTemplate(appSettings?.mailTemplates, enMi ? "teklifProformaEN" : "teklifProforma", {
       tur: typeLabel, firma: doc.firma || "", no: doc.no || doc.tarih || "", tarih: fmtTR(doc.tarih) || "",
-      firmaAdi: factory?.evrakFirmaAdi || factory?.name || "Altuntaş Makina",
+      firmaAdi: firmaKimligi(factory, doc.tarih, "Altuntaş Makina").evrakUnvani, // spec 0166 R17: belgenin tarihi
     });
     setMailDraft({
       to: doc.email || "",
@@ -790,7 +791,7 @@ export const Documents = ({
     // Yurt dışı faturanın alıcısı yabancı: konu ve metin İngilizce hazırlanır, modalda düzenlenebilir
     const sablon = renderMailTemplate(appSettings?.mailTemplates, "fatura", {
       firma: fat.firma || "Sir/Madam", no: fat.no || fat.tarih || "", tarih: fat.tarih || "",
-      firmaAdi: factory?.evrakFirmaAdi || factory?.name || "Altuntas Makina",
+      firmaAdi: firmaKimligi(factory, fat.tarih, "Altuntas Makina").evrakUnvani, // spec 0166 R17, Karar 39
     });
     setMailDraft({
       to: fat.email || "",
@@ -1271,7 +1272,7 @@ export const Documents = ({
                   const wide = BELGE_WIDE.has(key);
                   const ws = wide ? { gridColumn: "1 / -1" } : {};
                   if (key === "no") return <div key={key}><Field label={form.type === "proforma" ? "Proforma No" : "Teklif No"}><input {...f("no")} style={inputStyle} /></Field></div>;
-                  if (key === "tarih") return <div key={key}><Field label="Tarih"><DateInput {...f("tarih")} style={inputStyle} /></Field></div>;
+                  if (key === "tarih") return <div key={key}><Field label="Tarih"><DateInput {...f("tarih")} className="" style={inputStyle} /></Field></div>;
                   if (key === "dil") return (
                     <div key={key}><Field label="Dil">
                       <select value={form.dil} onChange={e => {
@@ -1553,7 +1554,7 @@ export const Documents = ({
               if (key === "teslimSekli") return <div key={key} style={ws}><Field label={getFieldLabel("teklif", "kosullar", "teslimSekli", "Teslim Şekli")}><input {...f("teslimSekli")} style={inputStyle} /></Field></div>;
               if (key === "teslimYeri") return <div key={key} style={ws}><Field label={getFieldLabel("teklif", "kosullar", "teslimYeri", "Teslim Yeri / Gümrük Notu")}><textarea {...f("teslimYeri")} style={taStyle} /></Field></div>;
               if (key === "teslimSuresi") return <div key={key} style={ws}><Field label={getFieldLabel("teklif", "kosullar", "teslimSuresi", "Teslim Süresi")}><input {...f("teslimSuresi")} style={inputStyle} /></Field></div>;
-              if (key === "teslimTarihi") return <div key={key} style={ws}><Field label={getFieldLabel("teklif", "kosullar", "teslimTarihi", "Teslim Tarihi")}><DateInput {...f("teslimTarihi")} style={inputStyle} /></Field></div>;
+              if (key === "teslimTarihi") return <div key={key} style={ws}><Field label={getFieldLabel("teklif", "kosullar", "teslimTarihi", "Teslim Tarihi")}><DateInput {...f("teslimTarihi")} className="" style={inputStyle} /></Field></div>;
               if (key === "teklifGecerlilik") return <div key={key} style={ws}><Field label={getFieldLabel("teklif", "kosullar", "teklifGecerlilik", "Teklif Geçerlilik Süresi")}><input {...f("teklifGecerlilik")} style={inputStyle} /></Field></div>;
               if (key === "kur") return <div key={key} style={ws}><Field label={getFieldLabel("teklif", "kosullar", "kur", "Kur (Bugün)")}><input value={form.kur ?? ""} onChange={e => applyManualKur(e.target.value)} style={inputStyle} placeholder="1 EUR = 52,00 TL" /></Field></div>;
               if (key === "not") return <div key={key} style={ws}><Field label={getFieldLabel("teklif", "kosullar", "not", "Not")}><textarea {...f("not")} style={taStyle} /></Field></div>;

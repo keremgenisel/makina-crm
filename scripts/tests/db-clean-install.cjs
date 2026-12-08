@@ -30,7 +30,7 @@ check("temiz kurulumda sqlite aktif", dbmod.isActive());
 let hata = null;
 try {
   dbmod.writeBlobToDb({
-    customers: [{ id: 1, name: "İlk", model: "AK100", brutKg: 500, tevkifatli: true, tevkifatPay: 5, tevkifatPayda: 10, ihracKayitli: true, // spec 0079 AC-34, spec 0114 AC-51
+    customers: [{ id: 1, name: "İlk", model: "AK100", brutKg: 500, tevkifatli: true, tevkifatPay: 5, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, tesvikBelgeNo: "TB-1", // spec 0079 AC-34, spec 0114 AC-51, spec 0164 AC-53
       satisKuru: 38.5, uretimTarihi: "2026-08-01",
       odemePlani: [{ id: 1, vadeTarihi: "2026-09-01", tutar: 1000, odemeId: null }] }],
     teklifler: [{ id: 9, type: "teklif", no: "T-9", firma: "B", aliciTipi: "bayi", dealerId: 2, nihaiMusteriId: 1, uretilenKalemler: ["a"], satirlar: [] }],
@@ -39,7 +39,7 @@ try {
     // Yeni ensureColumns sütunları: anlaşmasız dış firma alanları + servis panosu durumu temiz kurulumda oluşmalı
     services: [{ id: 5, customerId: 1, type: "Periyodik Bakım", atolyeKaliplari: [{ id: 51, ad: "K", olcu: "1" }], kalipFabrikaTeslim: true, kalipKargoSorumlusu: "Ali", tevkifatli: true, tevkifatPay: 7, tevkifatPayda: 10, islemFirma: "Diğer", islemFirmaAd: "Dış Servis", islemFirmaTel: "0500", durum: "Bekliyor", tech: "Ali Veli", panoGizli: true, fabrikaGirisZamani: "2026-07-20T08:00:00",
       odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kartKomisyonu: { taksit: 1, oran: 3.1, toplamKesinti: 200, blokajGun: 40, hesabaGecis: "2026-08-31", yansitildi: false } }],
-    partSales: [{ id: 6, customerId: 1, tur: "Kalıp", ad: "K1", tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, hesapId: 5, satisFirma: "Diğer", satisFirmaAd: "Aracı",
+    partSales: [{ id: 6, customerId: 1, tur: "Kalıp", ad: "K1", tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, tesvikBelgeNo: "TB-2", hesapId: 5, satisFirma: "Diğer", satisFirmaAd: "Aracı",
       teslimSekli: "kargo",
       teslimatFarkli: true, teslimatAd: "Depo", teslimatAdres: "Cad 1", teslimatSehir: "Bursa", teslimatIlce: "Nilüfer", teslimatUlke: "Türkiye",
       odendi: true, yontem: "Çek", vadeTarihi: "2026-11-01", tahsilEdildi: true }],
@@ -150,6 +150,11 @@ check("spec 0079 AC-34: temiz kurulumda satış tarafının tevkifat sütunları
 })());
 check("spec 0115 AC-68: temiz kurulumda atolyeKaliplari sütunu var ve yazıldı", (blob.services || []).find(x => x.id === 5)?.atolyeKaliplari?.[0]?.ad === "K");
 check("spec 0117 C2: temiz kurulumda sevk sütunları var ve yazıldı", (() => { const x = (blob.services || []).find(y => y.id === 5); return x?.kalipFabrikaTeslim === true && x?.kalipKargoSorumlusu === "Ali"; })());
+check("spec 0164 AC-53: temiz kurulumda kdvIstisnali ve tesvikBelgeNo sütunları iki tabloda var ve yazıldı", (() => {
+  const b = (k, id) => (blob[k] || []).find(x => x.id === id);
+  return b("customers", 1)?.kdvIstisnali === true && b("customers", 1)?.tesvikBelgeNo === "TB-1"
+    && b("partSales", 6)?.kdvIstisnali === true && b("partSales", 6)?.tesvikBelgeNo === "TB-2";
+})());
 check("spec 0114 AC-51: temiz kurulumda ihracKayitli sütunu üç tabloda var ve yazıldı", (() => {
   const b = (k, id) => (blob[k] || []).find(x => x.id === id);
   return b("customers", 1)?.ihracKayitli === true && b("partSales", 6)?.ihracKayitli === true && b("yedekParcaSatislar", 8)?.ihracKayitli === true
@@ -309,6 +314,47 @@ check("temiz kurulumda appSettings krediKartiKomisyonlari kolonu oluştu", (() =
   check("spec 0161 AC-45: temiz kurulumda cinsSirasi sütunu var ve yazıldı", h === null && JSON.stringify(b.appSettings?.cinsSirasi) === '["Rulman","Keçe"]');
 }
 
+// Spec 0167 C7, C8: temiz kurulumda vergi_donemleri tablosu ve vergiAyarlari sütunu var, yazılır ve okunur.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ parts: [], vergiDonemleri: [{ id: 71, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { mali: { kkeg: "1" } } }], appSettings: { vergiAyarlari: { tablolar: [{ from: "2026-01-01", sahis: [], kurum: { genel: 25 } }] } } }); } catch (e) { h = e; }
+  const b = dbmod.readBlobFromDb();
+  check("spec 0167: temiz kurulumda vergi dönemi ve vergi ayarı yazıldı", h === null && b.vergiDonemleri?.[0]?.girdiler?.mali?.kkeg === "1" && b.appSettings?.vergiAyarlari?.tablolar?.[0]?.kurum?.genel === 25);
+}
+
+// Spec 0168 C9: temiz kurulumda ortaklar ve ortak cari sütunları var, yazılır ve okunur.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ parts: [], ortaklar: [{ id: 71, ad: "Ali" }], hesapHareketleri: [{ id: 72, tur: "temettuStopaji", tarih: "2026-11-20", tutar: 10, ortakCariId: 71, hesapId: null, odendi: false, vade: "2026-12-26" }] }); } catch (e) { h = e; }
+  const b = dbmod.readBlobFromDb();
+  check("spec 0168: temiz kurulumda ortaklar ve stopaj hareketi yazıldı", h === null && b.ortaklar?.[0]?.ad === "Ali" && b.hesapHareketleri?.[0]?.vade === "2026-12-26" && b.hesapHareketleri?.[0]?.odendi === false);
+}
+
+// Spec 0171 C6: temiz kurulumda iadeler tablosu ve stock/hesap_hareketleri.iadeId sütunları var.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ parts: [], iadeler: [{ id: 91, satisTur: "makina", satisId: 1, tarih: "2026-09-01", paraBirimi: "TRY", donmus: { netTutar: 5 } }],
+    stock: [{ id: 92, model: "AK100", iadeId: 91, parcalar: [] }], hesapHareketleri: [{ id: 93, tur: "iadeOdemesi", tarih: "2026-09-02", tutar: 1, hesapId: 1, iadeId: 91 }] }); } catch (e) { h = e; }
+  const b = dbmod.readBlobFromDb();
+  check("spec 0171: temiz kurulumda iade, dönen stok satırı ve geri ödeme yazıldı", h === null && b.iadeler?.[0]?.donmus?.netTutar === 5 && b.stock?.[0]?.iadeId === 91 && b.hesapHareketleri?.[0]?.iadeId === 91);
+}
+
+// Spec 0170 C3: temiz kurulumda diger_gelirler tablosu var; gelir kaydı ve türü yazılır ve okunur.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ parts: [], gelirTurleri: [{ id: 81, ad: "SGK teşviki", karZararSatiri: "sgkTesvik" }], digerGelirler: [{ id: 82, tarih: "2026-09-01", turId: 81, tutar: 100 }] }); } catch (e) { h = e; }
+  const b = dbmod.readBlobFromDb();
+  check("spec 0170: temiz kurulumda gelir kaydı ve türü yazıldı", h === null && b.digerGelirler?.[0]?.tutar === 100 && b.gelirTurleri?.[0]?.karZararSatiri === "sgkTesvik");
+}
+
+// Spec 0169 C4: temiz kurulumda payments.kur sütunu var; kur yazılır, boş kur gövdeye girmez.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ parts: [], customers: [{ id: 81, name: "Dolar", currency: "USD" }], payments: [{ id: 82, customerId: 81, tarih: "2027-02-01", tutar: 100, currency: "USD", yontem: "Nakit", kur: 40.5 }, { id: 83, customerId: 81, tarih: "2027-02-01", tutar: 1, currency: "USD", yontem: "Nakit" }] }); } catch (e) { h = e; }
+  const b = dbmod.readBlobFromDb();
+  check("spec 0169: temiz kurulumda tahsilat kuru yazıldı", h === null && b.payments?.find(p => p.id === 82)?.kur === 40.5 && !("kur" in (b.payments?.find(p => p.id === 83) || { kur: 1 })));
+}
+
 // Spec 0100 AC-38 (C2): temiz kurulumda stok satırının üretim durumu ilk oturumda yazılır; durumsuz satırda alan yok.
 {
   let h = null;
@@ -361,6 +407,14 @@ check("temiz kurulumda appSettings krediKartiKomisyonlari kolonu oluştu", (() =
     && b.standardModels.find(m => m.model === "AK100")?.karKatsayisi === 2.5 && b.standardModels.find(m => m.model === "AK100")?.kalipListeFiyati === 4500
     && b.customModels.find(m => m.model === "OZEL")?.karKatsayisi === 1.9 && b.uretimPartileri.find(p => p.id === 81)?.planlananAdetler?.AK100 === 3
     && b.appSettings?.maliyetAyarlari?.varsayilanAdet === 120);
+}
+
+// Spec 0166 (DoD): temiz kurulumda factory.kimlikGecmisi sütunu oluşur, ilk oturumda yazılır ve okunur.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ customers: [], factory: { name: "F", kimlikGecmisi: [{ from: "2027-01-01", unvan: "F Ltd. Şti.", tur: "ltd" }] } }); } catch (e) { h = e; }
+  const f = dbmod.readBlobFromDb().factory;
+  check("spec 0166: temiz kurulumda kimlik geçmişi yazılır ve okunur", h === null && f?.kimlikGecmisi?.[0]?.tur === "ltd" && f.kimlikGecmisi[0].unvan === "F Ltd. Şti.");
 }
 
 // users.permissions (ensureColumns ile gelir) — kullanıcı yazma/okuma çökmemeli

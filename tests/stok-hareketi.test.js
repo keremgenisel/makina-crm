@@ -279,7 +279,7 @@ describe("Spec 0065 kaynak taramaları", () => {
     expect(db).toMatch(/CREATE TABLE IF NOT EXISTS part_stock_log \(\n\s+id INTEGER PRIMARY KEY,\n\s+part_id INTEGER,\n\s+miktar INTEGER,\n\s+tip TEXT,\n\s+referans_id INTEGER,\n\s+tarih TEXT,\n\s+notlar TEXT\n\);/);
     const sa = oku("electron/serverAuth.cjs");
     expect(sa).toMatch(/partStockLog: "stockActions"/);
-    expect(sa).not.toMatch(/_iade/);
+    expect(sa).not.toMatch(/(servis|satis|uretimi)_iade/); // spec 0171 ile: izin kimliği cust_iade karşı hareket tipi değildir
   });
   it("AC-20: stok yeterlilik denetimi ve ekranlar adedi doğrudan okur; log toplayan yalnız rapor ve birleştirme", () => {
     const kullanan = SRC.filter(f => /stokEtkisi\(|stokTutarliligi\(/.test(kod(f))).sort();

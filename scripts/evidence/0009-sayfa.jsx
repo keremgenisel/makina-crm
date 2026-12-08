@@ -21,6 +21,8 @@ import { MailComposeModal } from "../../src/components/MailCompose";
 import { CalisanManager } from "../../src/components/CalisanManager";
 import { GiderForm } from "../../src/components/GiderForm";
 import { Dashboard } from "../../src/components/Dashboard";
+import { GiderKasaRaporuDugmesi } from "../../src/components/rapor/GiderKasaRaporuDugmesi";
+import { Field, Input, DateInput, AyInput } from "../../src/components/ui";
 import { ServisPanosu } from "../../src/components/ServisPanosu";
 import { kalipKargoKapisi, kargoKapisi } from "../../src/lib/permissions";
 import { ServisPencere } from "../../src/components/ServisPencere";
@@ -39,6 +41,7 @@ import { GiderTurManager } from "../../src/components/settings/GiderTurManager";
 import * as M88 from "../../tests/fixtures/0088-veri.js";
 import * as V97 from "../../tests/fixtures/0097-veri.js";
 import * as V136 from "../../tests/fixtures/0136-veri.js";
+import * as V165 from "../../tests/fixtures/0165-veri.js";
 import { partiGenelPaylari as pgp136, partiKapanisGoruntusu as pkg136, modelMaliyetleri as mm136 } from "../../src/lib/makinaStandartMaliyet";
 import * as F34 from "../../tests/fixtures/0134-veri.js";
 import * as V142 from "../../tests/fixtures/0142-veri.js";
@@ -48,6 +51,7 @@ import * as V157 from "../../tests/fixtures/0157-veri.js";
 import * as V159 from "../../tests/fixtures/0159-veri.js";
 import * as V150 from "../../tests/fixtures/0150-veri.js";
 import * as V148 from "../../tests/fixtures/0148-veri.js";
+import * as V172 from "../../tests/fixtures/0172-veri.js";
 import * as V156 from "../../tests/fixtures/0156-veri.js";
 import * as V155 from "../../tests/fixtures/0155-ekran.js";
 import * as V154 from "../../tests/fixtures/0154-veri.js";
@@ -55,6 +59,10 @@ import * as V160 from "../../tests/fixtures/0160-veri.js";
 import * as V161 from "../../tests/fixtures/0161-veri.js";
 import * as V162 from "../../tests/fixtures/0162-veri.js";
 import * as V163 from "../../tests/fixtures/0163-veri.js";
+import * as V167 from "../../tests/fixtures/0167-veri.js";
+import * as V169 from "../../tests/fixtures/0169-veri.js";
+import { KarVergi } from "../../src/components/karvergi/KarVergi";
+import { donemKaynaklari as dk167, donemHesabi as dh167, kapanisGoruntusu as kg167 } from "../../src/lib/karVergi";
 import { MakinaStokTab } from "../../src/components/stock/MakinaStokTab";
 import { EkstrePenceresi as EkstrePenceresi156 } from "../../src/components/gider/EkstrePenceresi";
 import { tedarikciEkstresi as tedarikciEkstresi156, calisanEkstresi as calisanEkstresi156, hesapAdiCoz as hesapAdiCoz156 } from "../../src/lib/kasa";
@@ -78,6 +86,8 @@ import { KayitPerdesi } from "../../src/components/KayitPerdesi";
 import { SettingsTrash } from "../../src/components/settings/SettingsTrash";
 import { SettingsMalzemeAktar } from "../../src/components/settings/SettingsMalzemeAktar";
 import * as K139 from "../../tests/fixtures/0139-kaynak.js";
+import * as V170 from "../../tests/fixtures/0170-veri.js";
+import { iadeGoruntusu } from "../../src/lib/iade.js"; // spec 0171
 import LOGO from "../../src/assets/logo.avif?inline";
 import { UserManager } from "../../src/components/settings/UserManager";
 import { GlobalSearch } from "../../src/components/GlobalSearch";
@@ -379,6 +389,7 @@ const SATIS = { customers: MUSTERILER, services: [], partSales: [], payments: []
 // Eski kod alanları yok sayar (önce çekimi aynı sayfayla).
 const T79 = (pay) => ({ tevkifatli: true, tevkifatPay: pay, tevkifatPayda: 10 });
 const KK_0079 = { bsmv: 5, satirlar: [{ taksit: 1, oran: 3.15, katkiPayi: 0.1, blokajGun: 0 }] };
+const MUSTERI_0173 = MUSTERILER.map(c => (c.id === 500 ? { ...c, odemePlani: [{ id: 1, vadeTarihi: "2026-10-01", tutar: 5000, odemeId: 99 }, { id: 2, vadeTarihi: "2026-11-01", tutar: 5000 }] } : c));
 const MUSTERI_0079 = MUSTERILER.map(c => (c.id === 500 ? { ...c, ...T79(5) } : c));
 const SERVIS_0079 = [{ id: 7901, customerId: 500, date: "2026-09-12", type: "Garanti Dışı", repairPlace: "Yerinde Onarım", servisUcreti: 10000, currency: "TRY",
   islemFirma: "Altuntaş Makina", faturaTipi: "Faturalı Yurtiçi", odendi: false, durum: "Bekliyor", degisenParcalar: [], ...T79(7) }];
@@ -414,6 +425,12 @@ const MUSTERI_0114 = MUSTERILER.map(c => (c.id === 500 ? { ...c, ...IK14 } : c))
 const KALIP_0114 = KALIP_0079.map(p => ({ ...tevsiz(p), ...IK14 }));
 const YP_0114 = YP_0079.map(s => ({ ...tevsiz(s), ...IK14 }));
 const SATIS_0114 = { ...SATIS, customers: MUSTERI_0114, services: [], partSales: KALIP_0114, yedekParcaSatislar: YP_0114 };
+// Spec 0164: KDV istisnası (yatırım teşvik belgesi). Kutu Gıda'nın makina ve Extra Kalıp satışı istisnalı (0079 kümesinin
+// tevkifatsız hâli), numaralı; eski kod alanları yok sayar (önce çekimi aynı sayfayla).
+const KI64 = { kdvIstisnali: true, tesvikBelgeNo: "TB-2026/123" };
+const MUSTERI_0164 = MUSTERILER.map(c => (c.id === 500 ? { ...tevsiz(c), ...KI64 } : c));
+const KALIP_0164 = KALIP_0079.map(p => ({ ...tevsiz(p), ...KI64 }));
+const SATIS_0164 = { ...SATIS, customers: MUSTERI_0164, services: [], partSales: KALIP_0164, yedekParcaSatislar: [] };
 // Spec 0060 R1, R2: taksitli stopajlı kira, taksitsiz stopajlı kira, tek hedefli taksitli kalem, dört hedefli personel.
 let n0060 = 9600;
 const k0060 = (f) => giderKalemDogrula(f, { turMap: turHaritasi(TURLER), tedarikciler: TED, uid: () => ++n0060 }).kayit;
@@ -464,6 +481,45 @@ function EvrakEkrani({ teklif, katalog }) {
     geoData={{}} loadingGeo={false} serverPermissions={null} dealers={DEALERS} yedekParcaSatislar={[]} onEvrakKaydet={bos} />;
 }
 
+// Spec 0166: iki kimlik satırlı firma (2020 şahıs, 2027 Ltd).
+const F166 = { name: "Altuntaş Makina", evrakFirmaAdi: "Altuntaş Makina Sanayi", city: "Konya",
+  kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Makina Sanayi Ltd. Şti.", tur: "ltd" }] };
+
+// Spec 0167: Kâr ve Vergi. Veri tests/fixtures/0167-veri.js; türler eşlenmiş (muhtelif eşlenmemiş), şahıs 2026, Ltd 2027.
+const T167 = V167.turler.map(t => ({ ...t, ...({ 1: { karZararSatiri: "alis" }, 2: { karZararSatiri: "genelYonetim" }, 4: { karZararSatiri: "genelYonetim" }, 5: { karZararSatiri: "kkeg" }, 6: { karZararSatiri: "finansman" } }[t.id] || {}) }));
+const F167 = { name: "Altuntaş Makina", city: "Konya", kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Makina Sanayi Ltd. Şti.", tur: "ltd" }] };
+const VA167 = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 158000, oran: 15 }, { ustSinir: 330000, oran: 20 }, { ustSinir: 800000, oran: 27 }, { ustSinir: null, oran: 40 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 } }] };
+const D167 = { id: 16701, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { elleSatirlar: { amortisman: "18.000" }, mali: { kkeg: "7.500" }, taksit: { sayi: "2", vadeler: ["2027-03-31", "2027-07-31"] } } };
+const VERI167 = { satisVeri: V167.satisVeri, satisSecenek: V167.satisSecenek, giderler: V167.GIDERLER, turler: T167, tedarikciler: V167.tedarikciler, yururlukAy: "2026-01", hareketler: V167.HAREKETLER };
+const donmus167 = () => { const h = dh167(D167, { kaynak: dk167(D167, VERI167), turler: T167, factory: F167, vergiAyarlari: VA167, donemler: [D167], bugun: "2027-01-10" }); return { ...D167, kapanis: kg167(D167, h, "2027-01-10"), taksitOdemeleri: { t1: "2027-03-30" } }; };
+function KarVergi0167({ donemler = [D167], factory = F167, vergiAyarlari = VA167 }) {
+  const [l, setL] = useState(donemler);
+  return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V167.CUSTOMERS} services={V167.SERVICES} partSales={V167.PART_SALES} payments={[]} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
+    giderler={V167.GIDERLER} giderTurleri={T167} tedarikciler={V167.tedarikciler} stock={[]} hesapHareketleri={V167.HAREKETLER} factory={factory}
+    appSettings={{ kdvRates: V167.KDV, vergiAyarlari, giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos} />;
+}
+function KarVergi0170() {
+  const [l, setL] = useState([D167]);
+  return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V167.CUSTOMERS} services={V167.SERVICES} partSales={V167.PART_SALES} payments={[]} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
+    digerGelirler={V170.GELIRLER} gelirTurleri={V170.GELIR_TURLERI}
+    giderler={V167.GIDERLER} giderTurleri={T167} tedarikciler={V167.tedarikciler} stock={[]} hesapHareketleri={V167.HAREKETLER} factory={F167}
+    appSettings={{ kdvRates: V167.KDV, vergiAyarlari: VA167, giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos} />;
+}
+// Spec 0169: tahsilat kuru. USD satış (satış kuru 40), günün kuru 41,1235; kurlu ve kursuz tahsilat; Kâr ve Vergi kambiyo.
+const USD169 = { id: 169, name: "Dolar Ltd", model: "AK100", serialNo: "U-1", installDate: "2026-03-05", currency: "USD", faturali: "Faturalı Yurtdışı", fabrikaSatisBedeli: 50000, satisKuru: 40, kalanBorc: 34000 };
+const P169 = [
+  { id: 16901, customerId: 169, tarih: "2026-06-01", tutar: 10000, currency: "USD", yontem: "Havale", kur: 42 },
+  { id: 16902, customerId: 169, tarih: "2026-07-01", tutar: 6000, currency: "USD", yontem: "Nakit" },
+];
+const detay169 = (o = {}) => <Customers customers={[USD169]} setCustomers={bos} services={[]} setServices={bos} partSales={[]} setPartSales={bos} payments={P169} setPayments={bos}
+  dealers={DEALERS} parts={[]} factory={{ name: "Altuntaş Makina" }} yedekParcaSatislar={[]} setYedekParcaSatislar={bos} calisanlar={CAL} initialDetailId={169}
+  rates={{ usd: 41.123456, eur: 47.5 }} ratesErr={false} cekler={[]} setCekler={bos} {...o} />;
+function KarVergi0169() {
+  const [l, setL] = useState([{ id: 16900, tur: "yillik", baslangicAy: "2027-01", bitisAy: "2027-03" }]);
+  return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V169.CUSTOMERS} services={[]} partSales={[]} payments={V169.KURLU_PAYMENTS} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
+    giderler={[]} giderTurleri={[]} tedarikciler={[]} stock={[]} hesapHareketleri={[]} factory={F167}
+    appSettings={{ kdvRates: V169.KDV, vergiAyarlari: VA167, giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos} />;
+}
 const ayarlar = (tab, o = {}) => (
   <Settings initialTab={tab} onInitialTabConsumed={bos} customers={MUSTERILER} services={[]} dealers={DEALERS} stock={[]} setStock={bos} setCustomers={bos}
     setServices={bos} setDealers={bos} version="3.39.0" appSettings={AYAR} setAppSettings={bos} customModels={[]} setCustomModels={bos}
@@ -604,6 +660,12 @@ const DETAY_DOSYA = [{ id: 641, customerId: 601, refType: "makina", refId: 601, 
 const MALIYET_0067 = hesaplaMakinaMaliyetleri({ customers: [{ ...DETAY_MAKINA, uretimTarihi: "2025-01-05", komisyon: 10000 }], stock: [], partStockLog: [],
   giderler: [{ id: 50501, tarih: "2025-01-12", turId: 5, tutar: 40000, kdvOrani: 0 }], giderTurleri: TURLER, standardModels: MODELLER, customModels: [],
   giderAyarlari: { yururlukAy: "2024-12" }, uretimPartileri: [] }, { bugun: "2026-09-23" });
+// Spec 0171: satıştan iade (müşteri detayı). Satış DETAY_MAKINA'dan dondurulur; geri ödeme için bir tahsilat ve hesap.
+const IADE_HESAP = { id: 51, ad: "Ziraat TL", tur: "banka", paraBirimi: "TRY" };
+const IADE_TAHSILAT = [{ id: 9111, customerId: 601, tarih: "2026-08-05", tutar: 40000, currency: "TRY", yontem: "Havale", hesapId: 51 }];
+const iade0171 = () => [{ id: 9101, satisTur: "makina", satisId: 601, tarih: "2026-09-15", paraBirimi: "TRY", neden: "Arızalı teslim", donmus: iadeGoruntusu(DETAY_MAKINA, { payments: IADE_TAHSILAT }) }];
+const IADE_GERI = [{ id: 9121, tur: "iadeOdemesi", iadeId: 9101, hesapId: 51, tutar: 15000, tarih: "2026-09-16" }];
+const iadeDetay = (o = {}) => detay(601, { payments: IADE_TAHSILAT, setIadeler: bos, iadeKasa: { hesaplar: [IADE_HESAP], setHareketler: bos }, iadeHareketleri: [], iadeler: [], ...o });
 const detay = (id, o = {}) => <Customers customers={[DETAY_MAKINA, DETAY_IKINCI, DETAY_BOS]} setCustomers={bos} services={DETAY_SERVIS} setServices={bos}
   partSales={DETAY_KALIP} setPartSales={bos} payments={[]} dealers={DEALERS} parts={[{ id: 7, ad: "Rulman" }]} factory={{ name: "Altuntaş Makina" }}
   gorusmeler={DETAY_GORUSME} setGorusmeler={bos} dosyalar={DETAY_DOSYA} setDosyalar={bos} yedekParcaSatislar={[]} setYedekParcaSatislar={bos}
@@ -1129,6 +1191,30 @@ function Gider155() {
     kasaHesaplari={V155.HESAP} kasaYetki hesapHareketleri={h} setHesapHareketleri={setH} rates={{ usd: 41, eur: 45 }} ratesErr={false} cekler={[]} setCekler={bos} payments={[]}
     satisVerisi={{ customers: [], services: [], partSales: [], payments: [], teklifler: [], dealers: [], yedekParcaSatislar: [] }} factory={{ name: "Altuntaş Makina" }} />;
 }
+// Spec 0170: satışa bağlı olmayan gelirler. Veri tests/fixtures/0170-veri.js (motor ve ekran testleriyle aynı); Eylül 2026 dönemi.
+function Gelir0170({ gelirler = V170.GELIRLER, turler = V170.GELIR_TURLERI }) {
+  const [l, setL] = useState(gelirler);
+  return <Giderler giderler={[]} setGiderler={bos} giderTanimlari={[]} setGiderTanimlari={bos} giderTurleri={TURLER} tedarikciler={[]} setTedarikciler={bos}
+    calisanlar={[]} standardModels={[]} customModels={[]} appSettings={{ giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos}
+    satisVerisi={SATIS} factory={{ name: "Altuntaş Makina" }} rates={{}} ratesErr={false} baslangicGorunum="gelir" baslangicAy="2026-09"
+    digerGelirler={l} setDigerGelirler={setL} gelirTurleri={turler} />;
+}
+// Spec 0168: ortaklar cari hesabı. Üç ortak (biri hareketsiz), TL ve USD hareket, hesapsız hareket, temettü ve ödenmemiş stopajı.
+const ORTAK168 = [{ id: 71, ad: "Ali Ortak", payOrani: 60 }, { id: 72, ad: "Veli Ortak", payOrani: 40 }, { id: 73, ad: "Hareketsiz Ortak" }];
+const HESAP168 = [{ id: 1, ad: "Ziraat", tur: "banka", paraBirimi: "TRY", acilisBakiyesi: 250000, acilisTarihi: "2026-01-01", kapali: false },
+  { id: 2, ad: "Dolar", tur: "banka", paraBirimi: "USD", acilisBakiyesi: 5000, acilisTarihi: "2026-01-01", kapali: false }];
+const HAREKET168 = [
+  { id: 1681, tur: "ortakCari", tarih: "2026-10-02", tutar: 50000, yon: "giren", ortakCariId: 71, hesapId: 1, aciklama: "Sermaye avansı" },
+  { id: 1682, tur: "ortakCari", tarih: "2026-10-15", tutar: 12000, yon: "cikan", ortakCariId: 71, hesapId: 1, aciklama: "Şahsi çekiş" },
+  { id: 1683, tur: "ortakCari", tarih: "2026-10-20", tutar: 4100, dovizTutar: 100, kur: 41, paraBirimi: "USD", yon: "giren", ortakCariId: 71, hesapId: 2 },
+  { id: 1684, tur: "ortakCari", tarih: "2026-11-05", tutar: 3000, yon: "cikan", ortakCariId: 72, hesapId: null },
+  { id: 1685, tur: "ortakCari", tarih: "2026-11-20", tutar: 34000, yon: "cikan", ortakCariId: 72, hesapId: 1, kaynak: "temettu:1680", aciklama: "Temettü · 2025" },
+  { id: 1686, tur: "temettuStopaji", tarih: "2026-11-20", tutar: 6000, ortakCariId: 72, hesapId: null, odendi: false, vade: "2026-12-26", kaynak: "temettu:1680", aciklama: "Temettü · 2025" },
+];
+const VERGI168 = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: null, oran: 20 }], kurum: { genel: 25 }, temettuStopaji: 15 }] };
+const kasa168 = (o = {}) => <Kasa kasaHesaplari={HESAP168} setKasaHesaplari={bos} hesapHareketleri={HAREKET168} setHesapHareketleri={bos} payments={[]} customers={[]}
+  giderler={[]} giderTurleri={[]} tedarikciler={[]} calisanlar={[]} yururlukAy="2026-01" baslangicHesapId={1} serverPermissions={null} showToast={bos}
+  rates={{ usd: 41, eur: 45 }} ratesErr={false} ortaklar={ORTAK168} vergiAyarlari={VERGI168} {...o} />;
 // Spec 0163: kitte yetim kalan parça satırı. Veri tests/fixtures/0163-veri.js (motor ve ekran testleriyle aynı).
 function Maliyet0163() {
   return <MakinaMaliyeti aktifKullanici="kerem" giderler={[]} giderTurleri={[]} setGiderTurleri={bos} tedarikciler={[]} stock={[]} customers={[]}
@@ -1297,6 +1383,11 @@ const EKRANLAR = {
     ))}
   </div>, []],
   "ayarlar-company-acik": [ayarlar("company"), ["Firma Bilgileri"]],
+  // Spec 0166: tarihli firma kimliği. Sabit saat 2026-09-23: 01.01.2027 satırı "yürürlüğe girmedi".
+  "ayarlar-company-0166-dolu": [ayarlar("company", { factory: F166 }), []],
+  "ayarlar-company-0166-form": [ayarlar("company", { factory: { ...F166, kimlikGecmisi: [F166.kimlikGecmisi[1]] } }), ["dugme:Mevcut unvanı ilk kimlik satırı olarak ekle"]],
+  "ayarlar-company-0166-sil": [ayarlar("company", { factory: F166 }), ["baslik:Sil"]], // spec 0172 ile: düğme yalnız simge, title "Sil"
+  "bayiler-0166-fabrika": [<SimpleDealers dealers={BAYI_LISTE} setDealers={bos} factory={F166} setFactory={bos} partSales={[]} services={[]} customers={[]} showToast={bos} />, ["satir-son-dugme:1"]],
   // Spec 0016 (DoD + plan G7).
   "musteriler-bos-arama": [<Customers customers={MUSTERI_LISTE} setCustomers={bos} partSales={[]} services={[]} payments={[]} />, ["doldur:Müşteri ara...=zzz"]],
   "musteriler-bos-kayit": [<Customers customers={[]} setCustomers={bos} partSales={[]} services={[]} payments={[]} />, []],
@@ -1716,6 +1807,18 @@ const EKRANLAR = {
   // Spec 0156 C10: sayfalama kalktığı için "giderler-0062-ekstre-sayfa2" silindi.
   "ekstre-0156-kapali": [ekstre156(), []],
   "kasa-0155-tedarikci-avans": [kasa155(), ["kaydir:Tedarikçi avansları"]],
+  // Spec 0168: Kasa › Ortak carileri, hareket formu, temettü penceresi, stopaj işareti, ekstre, boş durum.
+  "kasa-0168-ortak": [kasa168(), ["kaydir:Ortak carileri"]],
+  "kasa-0168-ortak-bos": [kasa168({ ortaklar: [], hesapHareketleri: [] }), ["kaydir:Ortak carileri"]],
+  "kasa-0168-ortak-form": [kasa168(), ["etiket:Ali Ortak hareket gir"]],
+  "kasa-0168-temettu": [kasa168(), ["Temettü Dağıt", "doldur:Dağıtılacak toplam brüt=100.000", "dugme:Pay oranına göre öner"]],
+  "kasa-0168-stopaj-ode": [kasa168(), ["etiket:Veli Ortak stopajı ödendi"]],
+  "kasa-0168-ekstre": [kasa168(), ["etiket:Ali Ortak ekstre"]],
+  "kasa-0168-hareket-listesi": [kasa168(), []],
+  "ayarlar-ortaklar-0168": [ayarlar("ortaklar", { ortaklar: ORTAK168, hesapHareketleri: HAREKET168 }), []],
+  "ayarlar-ortaklar-0168-bos": [ayarlar("ortaklar"), []],
+  "ayarlar-ortaklar-0168-uyari": [ayarlar("ortaklar", { ortaklar: [{ id: 71, ad: "Ali Ortak", payOrani: 60 }, { id: 72, ad: "Veli Ortak", payOrani: 30 }] }), []],
+  "ayarlar-vergi-0168": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VERGI168 } }), []],
   "kasa-0155-avans-formu": [kasa155(), ["dugme:Tedarikçi Avansı Ver", "sec:Tedarikçi=11", "sec:Avans hesabı=2", "doldur:Avans tutarı=500"]],
   "kasa-0155-geri-odeme": [kasa155(), ["dugme:Geri ödeme gir"]],
   "kasa-0155-ekstre": [<Gider155 />, ["Tedarikler ve Ekstre", "satirbaslik:Demir Bant>Ekstre", "etiket:18/09/2026 Avans", "etiket:25/09/2026 Avanstan mahsup"]],
@@ -1882,6 +1985,61 @@ const EKRANLAR = {
   "siparis-0161-cinssiz": [siparis0161({}, V161.cinssiz()), []],
   "siparis-0161-belge": [<SiparisBelgesi0161 />, []],
   "ayarlar-cinssira": [ayarlar("cinssira", { appSettings: { ...AYAR, cinsSirasi: ["Rulman", "Keçe", "Cıvata"] } }), []],
+  // Spec 0167: Kâr ve Vergi ekranı ve Vergi Ayarları.
+  "karvergi-0167": [<KarVergi0167 />, []],
+  // Spec 0171: satıştan iade formu, zaman çizelgesindeki iade olayı, silme penceresi ve geri ödeme formu.
+  "musteri-detay-0171-iade-form": [iadeDetay(), ["dugme:İade Et"]],
+  "musteri-detay-0171-iade": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["kaydir:Satıştan İade"]],
+  "musteri-detay-0171-iade-sil": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["dugme:İadeyi sil"]],
+  "musteri-detay-0171-geri-odeme": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["dugme:Geri ödeme ekle"]],
+  // Spec 0173: tarih ve ay kutuları; görüşme formu, ödeme planı (ödenmiş satır devre dışı), KDV paneli, rapor ayı, Finans'ın özel aralığı (istisna).
+  "musteri-detay-0173-gorusme": [detay(601), ["*Görüşmeler (", "~Yeni Görüşme"]],
+  "musteri-formu-0173-odeme-plani": [<Customers customers={MUSTERI_0173} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["~Düzenle", "kaydir:Ödeme Planı"]],
+  "ayarlar-kdv-0173": [ayarlar("kdv"), []],
+  "rapor-dugmesi-0173": [<div style={{ width: 600 }}><GiderKasaRaporuDugmesi veri={RAPOR_VERI} kasaYetki /></div>, []],
+  "finans-0173-ozel": [<FINANS />, ["Özel Tarih"]],
+  "tarih-ay-0173-devre-disi": [<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, width: 640 }}>
+    <Field label="Devre dışı ay"><AyInput ariaLabel="Devre dışı ay" value="2026-05" onChange={bos} disabled /></Field>
+    <Field label="Devre dışı tarih"><DateInput aria-label="Devre dışı tarih" value="2026-05-14" onChange={bos} disabled /></Field>
+    <Field label="Devre dışı metin"><Input aria-label="Devre dışı metin" value="Metin" onChange={bos} disabled /></Field>
+  </div>, []],
+  // Spec 0172: uzun firma adlı Anasayfa, uzun model adlı Analiz yoğunluk kutusu ve onun "Tümünü göster" penceresi.
+  "anasayfa-0172-uzun-ad": [<Dashboard customers={V172.ANASAYFA_MUSTERI} services={V172.ANASAYFA_SERVIS} dealers={[]} payments={[]} rates={{ usd: 41.25, eur: 48.1 }} factory={{ name: "Altuntaş Makina" }} />, []],
+  "analiz-0172-yogunluk": [<Analiz customers={V172.ANALIZ_MUSTERI} services={V172.ANALIZ_SERVIS} parts={[]} dealers={[]} appSettings={{}} />, ["kaydir:Model Servis Yoğunluğu"]],
+  "analiz-0172-yogunluk-tumu": [<Analiz customers={V172.ANALIZ_MUSTERI} services={V172.ANALIZ_SERVIS} parts={[]} dealers={[]} appSettings={{}} />, ["dugme:Tümünü göster (8) ↗"]],
+  // Spec 0170: Giderler › Diğer Gelirler, form, boş durumlar, Gelir Türleri paneli, Finans kartı, Kâr ve Vergi satırları.
+  "giderler-0170-gelir": [<Gelir0170 />, []],
+  "giderler-0170-gelir-form": [<Gelir0170 />, ["dugme:Yeni Gelir"]],
+  "giderler-0170-gelir-bos": [<Gelir0170 gelirler={[]} />, []],
+  "giderler-0170-gelir-tursuz": [<Gelir0170 gelirler={[]} turler={[]} />, []],
+  "ayarlar-gelirtur-0170": [ayarlar("gelirtur", { gelirTurleri: V170.GELIR_TURLERI, digerGelirler: V170.GELIRLER, setGelirTurleri: bos }), []],
+  "ayarlar-gelirtur-0170-bos": [ayarlar("gelirtur", { setGelirTurleri: bos }), []],
+  "finans-0170-diger-gelir": [<Finance customers={[]} services={[]} dealers={[]} partSales={[]} yedekParcaSatislar={[]} factory={{ name: "Altuntaş Makina" }} rates={{}}
+    payments={[]} teklifler={[]} serverPermissions={null} digerGelirler={V170.GELIRLER} gelirTurleri={V170.GELIR_TURLERI} />, ["Göster"]],
+  "karvergi-0170-gelir": [<KarVergi0170 />, []],
+  "karvergi-0167-bos": [<KarVergi0167 donemler={[]} />, []],
+  "karvergi-0167-donmus": [<KarVergi0167 donemler={[donmus167()]} />, []],
+  "karvergi-0167-oransiz": [<KarVergi0167 vergiAyarlari={undefined} />, []],
+  "karvergi-0167-tursuz": [<KarVergi0167 factory={{ name: "Altuntaş Makina" }} />, []],
+  "karvergi-0167-kurum": [<KarVergi0167 donemler={[{ id: 16702, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { matrahElle: "400.000", kazanc: { genel: "300.000", uretim: "100.000" }, asgariMatrah: "1.500.000" } }]}
+    factory={{ ...F167, kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş A.Ş.", tur: "as" }] }} />, []],
+  "karvergi-0167-yeni": [<KarVergi0167 />, ["Yeni Dönem"]],
+  // Spec 0169: tahsilat kuru alanı (öneri, çek, kart, çevrimdışı, sapma), düzenleme, rozet, para birimi uyarısı, ilk ödeme, Kâr ve Vergi.
+  "musteri-0169-tahsilat": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=10000", "dugme:+ Ödeme Ekle", "sec:Ödeme yöntemi 2=Çek", "doldur:Tahsilat tutarı 2=5000"]],
+  "musteri-0169-tahsilat-kart": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "sec:Ödeme yöntemi 1=Kredi Kartı", "doldur:Tahsilat tutarı 1=10000"]],
+  "musteri-0169-cevrimdisi": [detay169({ rates: null, ratesErr: true }), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=10000"]],
+  "musteri-0169-sapma": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=10000", "doldur:Tahsilat kuru 1=90"]],
+  "musteri-0169-duzenle": [detay169({ payments: [P169[0]] }), ["tikla:Kapora/Ödeme"]],
+  "musteri-0169-duzenle-kursuz": [detay169({ payments: [P169[1]] }), ["tikla:Kapora/Ödeme"]],
+  "musteri-0169-rozet": [detay169(), ["kaydir:Makina Geçmişi"]],
+  "musteri-0169-para-birimi": [detay169(), ["~Düzenle", "secenek:€ Euro", "kaydir:Para Birimi"]],
+  "musteri-formu-0169-ilk-odeme": [<Customers customers={[]} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} rates={{ usd: 41.123456, eur: 47.5 }} />,
+    ["~Yeni Müşteri", "doldur:Satın alan firma / kişi=Döviz Kafe", "secenek:$ Dolar", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=30000", "kaydir:İlk Ödeme (Kapora/Ödeme)"]],
+  "karvergi-0169": [<KarVergi0169 />, []],
+  "ayarlar-vergi": [ayarlar("vergi"), []],
+  "ayarlar-vergi-dolu": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), []],
+  "ayarlar-vergi-form": [ayarlar("vergi"), ["Oran Tablosu Ekle"]],
+  "ayarlar-gidertur-0167": [ayarlar("gidertur", { giderTurleri: [...TURLER.map(t => (t.davranis === "normal" ? { ...t, karZararSatiri: "genelYonetim" } : t)), { id: 77, ad: "Hammadde alımı", davranis: "normal", maliyetRolu: "urunAgaci" }] }), []],
   "ayarlar-cinssira-bos": [ayarlar("cinssira"), []],
   "kilit-cins-sira": [ayarlar("cinssira"), []],
   "maliyet-0163-yetim": [<Maliyet0163 />, ["dugme:SWP140_DSC", "dugme:AK_TEK"]],
@@ -2003,6 +2161,32 @@ const EKRANLAR = {
   "stok-yedek-0114": [<Stock factory={{ name: "Altuntaş Makina" }} stock={[]} setStock={bos} customers={MUSTERI_0114} setCustomers={bos} parts={[{ id: 7, ad: "Rulman" }]}
     dealers={DEALERS} yedekParcaSatislar={YP_0114} defaultSubTab="yedeksatis" showToast={bos} />, ["~Kutu Gıda"]],
   "finans-0114-kdv": [<FINANS musteriler={MUSTERI_0114} />, ["Göster", "kaydir:KDV Karşılaştırması"]],
+  // Spec 0164: istisna seçili Extra Kalıp formu (dayanak, numara, kalıp notu, KDV kutusu), boş numara uyarısı, uzun numara hatası,
+  // eski tabanlı kart uyarısı (nötr metin), yansıtmalı kart özetinin nötr KDV etiketi (R17/3; ihraç kayıtlıda da), makina formu,
+  // müşteri detayı (rozet, KDV hücresi, Kalan Borç satırı), müşteri listesi pili, Finans ve Giderler'in KDV kartı.
+  "kalip-formu-0164-istisna": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı"
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], ...KI64 }} />, ["kaydir:Teşvik belgesi numarası"]],
+  "kalip-formu-0164-bos-numara": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı"
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], kdvIstisnali: true }} />, ["kaydir:Teşvik belgesi numarası"]],
+  "kalip-formu-0164-uzun-numara": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı"
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], kdvIstisnali: true, tesvikBelgeNo: "TB-".padEnd(55, "9") }} />, ["kaydir:Teşvik belgesi numarası"]],
+  "kalip-formu-0164-ozet": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı"
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], ...KI64 }} />, ["kaydir:Tahsil edilecek fatura toplamı"]],
+  "kalip-formu-0164-kart-uyari": [<FormEkrani Bilesen={PartSaleForm} title="Kaydı Düzenle" krediKartiKomisyonlari={KK_0079}
+    ilk={{ id: 7904, customerId: 500, tur: "Kalıp", tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", ad: "Hamburger", ucret: "8000", fabrikaTeslim: false,
+      kaliplar: [], odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kartKomisyonu: { taksit: 1, oran: 3.15, toplamKesinti: 312, blokajGun: 0, yansitildi: false }, ...KI64 }} />, ["kaydir:Bu fatura tevkifatlı"]],
+  "kalip-formu-0164-kart": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı" krediKartiKomisyonlari={KK_0079}
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kkYansit: true, ...KI64 }} />, ["kaydir:Müşteriden çekilecek kart tutarı"]],
+  "kalip-formu-0164-kart-ihrac": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı" krediKartiKomisyonlari={KK_0079}
+    ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kkYansit: true, ...IK14 }} />, ["kaydir:Müşteriden çekilecek kart tutarı"]],
+  "musteri-formu-0164": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["~Düzenle", "kaydir:Teşvik belgesi numarası"]],
+  "musteri-detay-0164": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={KALIP_0164} services={[]} payments={[]} yedekParcaSatislar={[]} dealers={DEALERS}
+    parts={[{ id: 7, ad: "Rulman" }]} setServices={bos} setPartSales={bos} setYedekParcaSatislar={bos} calisanlar={CAL} initialDetailId={500} />, ["kaydir:Makina Geçmişi"]],
+  "musteri-detay-0164-borc": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={KALIP_0164} services={[]} payments={[]} yedekParcaSatislar={[]} dealers={DEALERS}
+    parts={[{ id: 7, ad: "Rulman" }]} setServices={bos} setPartSales={bos} setYedekParcaSatislar={bos} calisanlar={CAL} initialDetailId={500} />, ["kaydir:Kalan Borç"]],
+  "musteriler-0164-pil": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={[]} services={[]} payments={[]} />, []],
+  "finans-0164-kdv": [<FINANS musteriler={MUSTERI_0164} />, ["Göster", "kaydir:KDV Karşılaştırması"]],
+  "giderler-0164-kdv": [<GiderEkrani satis={SATIS_0164} />, ["tikla:KDV Karşılaştırması", "kaydir:KDV Karşılaştırması"]],
   // Spec 0095: garanti içi ücretsiz verme (form, garanti uyarısı, Stok satırı, kargo detay penceresi, bayi ve müşteri detayı).
   "yedek-parca-formu-ucretsiz": [<FormEkrani Bilesen={YedekParcaSatisForm} title="Yeni Yedek Parça Satışı" customers={MUSTERI_0095_AKTIF}
     ilk={{ aliciTipi: "musteri", musteriId: 500, currency: "TRY", tarih: "2026-10-20", faturaTipi: "Faturalı Yurtiçi", fabrikaTeslim: false, ucretsizMi: true, satirlar: [{ partId: 7, miktar: 2, birimFiyat: 750 }] }} />, ["kaydir:Garanti içi, ücretsiz verildi"]],
@@ -2103,6 +2287,11 @@ const EKRANLAR = {
   "arama-0149-tek": [aramaEkrani({ parts: PARCA_0149, customers: MUSTERI_0149, onGoKatalog: bos }), ["baslik:Genel arama (Ctrl+K)", `${ARAMA_KUTU}=ayna`]],
   "arama-0149-iki": [aramaEkrani({ parts: PARCA_0149, customers: MUSTERI_0149, onGoKatalog: bos }), ["baslik:Genel arama (Ctrl+K)", `${ARAMA_KUTU}=ayna 532`]],
   "musteriler-0106-suzgec": [musteri0106(), ["etiket:Teslim Bekleyenler (3)"]],
+  // Spec 0165: satış tipi süzgeci (veri tests/fixtures/0165-veri.js). Seçili tip, birinci süzgeçle birlikte, sıfırlı seçenek (boş durum), gruplu.
+  "musteriler-0165-tip": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Faturasız Yurtiçi (5)"]],
+  "musteriler-0165-birlikte": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Garantisi Bitenler (5)", "etiket:KDV İstisnalı (3)"]],
+  "musteriler-0165-bos": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Faturasız Yurtdışı (0)"]],
+  "musteriler-0165-gruplu": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["Firmaya Göre Grupla", "etiket:Faturalı Yurtiçi (5)"]],
   "musteri-formu-0106-durum": [musteri0106({ initialDetailId: 867 }), ["~Düzenle", "kaydir:Kalıp Ölçüleri"]],
   "musteri-detay-0106-kalip": [musteri0106({ initialDetailId: 862 }), ["kaydir:Kalıp Verildi"]],
   // Spec 0110: detay penceresinin kalıp kartı kaydırılmadan (0106 ekranı zaman çizelgesine kayıyor); OX CO'nun dört kalıbı.

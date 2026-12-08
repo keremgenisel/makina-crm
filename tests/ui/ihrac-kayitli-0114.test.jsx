@@ -58,12 +58,13 @@ const yeniMusteri = () => { fireEvent.click(screen.getByText("Yeni Müşteri"));
 describe("Spec 0114 A: seçici dört formda (AC-1–AC-4)", () => {
   it("AC-1: müşteri formunda beş seçenek, beşincisi 'İhraç Kayıtlı'", () => {
     musteriFormu(); yeniMusteri();
-    expect(secenekler()).toEqual([...SALE_TYPES, "İhraç Kayıtlı"]);
+    expect(secenekler()).toEqual([...SALE_TYPES, "İhraç Kayıtlı", "KDV İstisnalı"]); // spec 0164 ile: altıncı seçenek
   });
   it("AC-2 / AC-3: müşteri seçili Extra Kalıp formunda ve yedek parça formunda beş seçenek", () => {
     for (const ad of ["kalip", "yp"]) {
       render(FORMLAR[ad]());
-      expect(secenekler(), ad).toEqual([...SALE_TYPES, IHRAC_SECENEK]);
+      // Spec 0164 ile (R1): Extra Kalıp formunda altıncı seçenek "KDV İstisnalı"; yedek parça formunda yok.
+      expect(secenekler(), ad).toEqual([...SALE_TYPES, IHRAC_SECENEK, ...(ad === "kalip" ? ["KDV İstisnalı"] : [])]);
       cleanup();
     }
   });
@@ -280,7 +281,11 @@ describe("Spec 0114 R34: dışa aktarma (AC-65)", () => {
     fireEvent.click(within(e.container).getByText(/^Diğer \(/));
     const yp = within(e.container).getByText("Yedek Parça (Kargo) Satışları").closest("tr");
     await act(async () => { fireEvent.click(within(yp).getByTitle("İndir")); });
-    const sayfalar = Object.values(yakalanan.satirlar).filter(r => r[0]?.slice(-2).join("|") === IHRAC_EXPORT_HEAD.join("|"));
+    // Spec 0164 ile (R18): müşteri ve Extra Kalıp raporunun sonuna istisnanın iki sütunu eklendi; ihraç sütunları onların önünde.
+    // Spec 0171 ile (R15): müşteri raporunun en sonuna iadenin iki sütunu eklendi; önce onlar ayıklanır.
+    const iadesiz = (r) => (r[0]?.at(-1) === "İade Tarihi" ? r.map(x => x.slice(0, -2)) : r);
+    const ihr = (r0) => { const r = iadesiz(r0); return r[0]?.at(-1) === "Teşvik Belgesi No" ? r.map(x => x.slice(0, -2)) : r; };
+    const sayfalar = Object.values(yakalanan.satirlar).map(ihr).filter(r => r[0]?.slice(-2).join("|") === IHRAC_EXPORT_HEAD.join("|"));
     expect(sayfalar).toHaveLength(3);
     const isaretli = sayfalar.flatMap(r => r.slice(1)).filter(r => r.at(-2) === "Evet").map(r => r.at(-1)).sort((a, b) => a - b);
     expect(isaretli).toEqual([2000, 10000, 40000]);

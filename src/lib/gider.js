@@ -174,6 +174,13 @@ export const personelHedefKurus = (k) => {
 // fonksiyondan okunur (C2). ayrim: hangi bileşenin kendi hedefi olduğu ({ elden, ekResmi, ekElden }; true = ayrı hedef).
 // Ayrılmayan bileşen kendi tarafının maaş hedefine katılır (R21, Q2): ek resmi → ANA, ek elden → ELDEN (elden ayrı değilse
 // ANA), maaş elden → ANA. ayrim true = hepsi ayrı (TAM), false = hepsi ANA'da (tek hedef; 0048'in eski boolean çağrısı).
+// Spec 0167 R36, C5: dönemin personel kırılımının TEK okuyucusu. Kalemleri gezer, her kalemi personelHedefKurus ile okur; çalışan
+// bazlı hiçbir şey döndürmez (gizlilik sınırı veride). Personel davranışı çağıranın süzmesidir. Dönüş { resmiK, eldenK }.
+export const personelDonemKirilimi = (kalemler = []) => {
+  let resmiK = 0, eldenK = 0;
+  for (const k of kalemler || []) { const h = personelHedefKurus(k); resmiK += h.resmiK; eldenK += h.eldenK; }
+  return { resmiK, eldenK };
+};
 export const PERSONEL_TAM_AYRIM = { elden: true, ekResmi: true, ekElden: true };
 const PERSONEL_TEK = { elden: false, ekResmi: false, ekElden: false };
 const ayrimOf = (a) => (a === true || a == null ? PERSONEL_TAM_AYRIM : a === false ? PERSONEL_TEK : a);
@@ -1201,14 +1208,14 @@ const tedAdi = (tedMap, id) => tedMap.get(String(id))?.ad || "";
 export const hesaplaGiderRaporu = (
   { giderler = [], turler = [], tedarikciler = [], stock = [], customers = [], canliModeller = new Set(), yururlukAy = null },
   { baslangic, bitis },
-  { bugun, aylikPay = false } = {},
+  { bugun, aylikPay = false, personelDonem = false } = {},
 ) => {
   const turMap = turHaritasi(turler);
   const tedMap = new Map(tedarikciler.map(t => [String(t.id), t]));
   const makinaCoz = makinaCozucuOlustur({ stock, customers });
   const kapsam = yururlukKapsami({ baslangic, bitis }, yururlukAy);
   const bos = { yururlukOncesi: kapsam.durum === "oncesi", kapsamDisi: kapsam.kapsamDisi, bos: true };
-  if (kapsam.durum === "oncesi") return { ...bos, kalemler: [], ...(aylikPay ? { aylikPaylar: [] } : {}) };
+  if (kapsam.durum === "oncesi") return { ...bos, kalemler: [], ...(aylikPay ? { aylikPaylar: [] } : {}), ...(personelDonem ? { personelDonem: { resmiK: 0, eldenK: 0 } } : {}) };
   const bas = kapsam.etkinBaslangic;
   const canli = giderler.filter(k => !k.deletedAt);
   const kalemler = canli.filter(k => k.tarih >= bas && k.tarih <= bitis);
@@ -1352,6 +1359,8 @@ export const hesaplaGiderRaporu = (
     kalemler,
     toplam: tl(toplam), odenen: tl(odenen), odenmeyen: tl(odenmeyen), odenmeyenAdet,
     stopajToplam: tl(stopaj), stopajSatirlari, indirilecekKdv: tl(indKdv),
+    // Spec 0167 R36 (opt-in, 0059 ve 0092 deseni): dönemin personel resmi ve elden toplamı; seçeneksiz çıktı birebir eski.
+    ...(personelDonem ? { personelDonem: personelDonemKirilimi(kalemler.filter(k => davranisOf(k, turMap) === DAVRANIS.PERSONEL)) } : {}),
     // Spec 0076 R24/2: tek alan, kısıtlı kalem yoksa hiç eklenmez.
     ...(kisit.adet ? { kisitli: { adet: kisit.adet, indirilebilirKdv: tl(kisit.indirilebilirKdv), indirilemeyenKdv: tl(kisit.indirilemeyenKdv), kkegMatrah: tl(kisit.kkegMatrah), kkegKdv: tl(kisit.kkegKdv), kkegToplam: tl(kisit.kkegToplam) } } : {}),
     kovalar: { makina: tl(kova.makina), model: tl(kova.model), dagitma: tl(kova.dagitma), ortak: tl(kova.ortak) },
@@ -1446,7 +1455,9 @@ export const borcOzeti = (giderler = [], { turler = [], tedarikciler = [], yurur
 // eklenmez. Verilmezse çıktı birebir eskidir (0075'in üçüncü parametre deseni).
 // Spec 0114 C11, R18: ihraç kayıtlı teslimde ertelenen KDV (TL) beşinci KONUMLU parametre değil adlandırılmış seçenektir;
 // bilgi alanı `ertelenenKdv` üretir, farka girmez. Seçenek verilmeyen çağrının çıktısı birebir eskidir.
-export const kdvKarsilastir = (hesaplananKdvObj = {}, indirilecekTL = 0, tevkifatTL, satisTevkifatTL, { ertelenenKdvTL } = {}) => {
+// Spec 0164 R15/2: KDV istisnalı teslimlerin matrahı (TL) aynı seçenek nesnesinde `istisnaMatrahiTL`; bilgi alanı `istisnaMatrahi`
+// üretir, farka girmez (tam istisna: indirilecek KDV azalmaz, fark eksiye dönerse devreden büyür, R16).
+export const kdvKarsilastir = (hesaplananKdvObj = {}, indirilecekTL = 0, tevkifatTL, satisTevkifatTL, { ertelenenKdvTL, istisnaMatrahiTL } = {}) => {
   const hesaplanan = kurus(hesaplananKdvObj?.TRY);
   const ind = kurus(indirilecekTL);
   const fark = hesaplanan - ind;
@@ -1457,6 +1468,7 @@ export const kdvKarsilastir = (hesaplananKdvObj = {}, indirilecekTL = 0, tevkifa
   if (tevkifatTL !== undefined) sonuc.tevkifatKdv2 = tl(kurus(tevkifatTL));
   if (satisTevkifatTL !== undefined) sonuc.satisTevkifatAlici = tl(kurus(satisTevkifatTL));
   if (ertelenenKdvTL !== undefined) sonuc.ertelenenKdv = tl(kurus(ertelenenKdvTL));
+  if (istisnaMatrahiTL !== undefined) sonuc.istisnaMatrahi = tl(kurus(istisnaMatrahiTL));
   return sonuc;
 };
 export const kdvObjTopla = (...objs) => {

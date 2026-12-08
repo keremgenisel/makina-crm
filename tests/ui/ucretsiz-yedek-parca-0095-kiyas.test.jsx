@@ -20,6 +20,7 @@ import { YedekParcaSatisTab } from "../../src/components/stock/YedekParcaSatisTa
 import { SettingsExport } from "../../src/components/settings/SettingsExport";
 import { CUSTOMERS, PAYMENTS, SERVICES, PART_SALES, YEDEK, DEALERS, PARTS, KDV, FAB } from "../fixtures/0095-veri";import { ayikla0106 } from "../fixtures/0106-ayikla";
 import { metin0131, ayiklanan0131 } from "../fixtures/0131-ayikla";
+import { tipCubuguAyikla, ayiklanan0165 } from "../fixtures/0165-ayikla";
 import { ayikla0113 } from "../fixtures/0113-ayikla";
 
 
@@ -29,7 +30,8 @@ afterAll(() => vi.useRealTimers());
 afterEach(cleanup);
 
 // Spec 0131 ile (R13/2): zaman çizelgesindeki tahsilat günü metni iki taraftan da ayıklanır (tests/fixtures/0131-ayikla.js).
-const metin = (el) => metin0131(el);
+// Spec 0165 ile (Karar 2): müşteri listesinin satış tipi çubuğu da ayıklanır (tests/fixtures/0165-ayikla.js).
+const metin = (el) => metin0131(tipCubuguAyikla(el));
 const ortak = { customers: CUSTOMERS, dealers: DEALERS, services: SERVICES, partSales: PART_SALES, payments: PAYMENTS, yedekParcaSatislar: YEDEK, parts: PARTS, factory: FAB, kdvRates: KDV };
 
 // Bugünkü veriyle ekran metinleri ve dışa aktarma satırları (veri değişmeden önce ve sonra aynı çağrı).
@@ -119,6 +121,7 @@ describe("Spec 0095 AC-27: işaretsiz veride ekranlar birebir aynı", () => {
     for (const k of Object.keys(once)) if (k !== "disaAktarma") expect(ayikla0106(stokKutusuAyikla(k, finansAyikla(k, simdi[k]))), k).toBe(ayikla0106(stokKutusuAyikla(k, finansAyikla(k, once[k]))));
     expect(ayikla0113(once.finans)).not.toBe(once.finans); // ayıklama eski altında gerçekten iş yapıyor
     expect(ayiklanan0131()).toBeGreaterThan(0); // spec 0131: gün metni ayıklaması bugünkü çıktıda iş yapıyor
+    expect(ayiklanan0165()).toBeGreaterThan(0); // spec 0165: satış tipi çubuğu ayıklaması iş yapıyor
     expect(ayikla0113(simdi.finans)).not.toBe(simdi.finans); // ve yeni çıktıda da
     expect(Object.keys(once).filter(k => k.startsWith("anasayfa")).every(k => stokKutusuAyikla(k, once[k]) !== once[k] && stokKutusuAyikla(k, simdi[k]) !== simdi[k])).toBe(true);
     expect(Object.keys(simdi.disaAktarma).sort()).toEqual(Object.keys(once.disaAktarma).sort());

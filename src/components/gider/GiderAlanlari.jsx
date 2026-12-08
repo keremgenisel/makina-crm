@@ -1,4 +1,4 @@
-import { Icon, Select, Field, TutarInput, Input } from "../ui";
+import { Icon, Select, Field, TutarInput, Input, AyInput } from "../ui";
 import { HataMetni, Ipucu } from "../tasarim";
 import { HEDEF, HEDEF_SIRASI, EK_ODEME_TURLERI, KISIT_KUTU_ETIKETI, KISIT_FORM_NOTU, KAPSAM_ETIKETI, KAPSAM_IPUCU, KAPSAM_ANAHTARI, kalemDovizMetni, kurus as kurusGider } from "../../lib/gider";
 import { fmtCur, fmtTR } from "../../lib/utils";
@@ -15,9 +15,8 @@ export { tl2, HEDEF_AD, HEDEF_ADLARI, hedefAdi, hedefBasligi, taksitAdi, cokHede
 export { TutarInput };
 export { tutarMetni } from "../../lib/tutarGirdisi";
 
-export const AyInput = ({ value, onChange, id, ariaLabel }) => (
-  <input type="month" id={id} aria-label={ariaLabel} className="input" value={value || ""} onChange={e => onChange(e.target.value || null)} />
-);
+// Spec 0173 R9/2: `AyInput` ui.jsx'e taşındı; gider/ klasörünün çağrıları değişmesin diye aynı adla yeniden dışa verilir.
+export { AyInput };
 
 // Spec 0090 R38: makina seçici, model satırları ve atama alanı kalktı (gider formunda atama yok, tek maliyet modeli).
 

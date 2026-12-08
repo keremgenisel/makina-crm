@@ -4,9 +4,9 @@ import { turHaritasi, tutarCoz, DAVRANIS, ayOf, KDV_YONU, kdvYonuOf, kdvYonuSeci
   tevkifatliMi, tevkifatDogrula, TEVKIFAT_ORANLARI, tevkifatOranEtiketi, kisitliGiderMi, kisitDogrula, varsayilanIndirilebilirOran,
   kapsamSecilebilirMi, kapsamAySayisiCoz, kapsamVerisiKoru, kapsamAyOf, KAPSAM_ANAHTARI } from "../../lib/gider";
 import { logAction } from "../../lib/audit";
-import { Icon, Field, Input, Select, Btn, Modal, ConfirmDialog, TutarInput } from "../ui";
+import { Icon, Field, Input, Select, Btn, Modal, ConfirmDialog, TutarInput, AyInput } from "../ui"; // spec 0173 R9/2: ay girişi ui'dan
 import { KartBolum } from "../tasarim";
-import { AyInput, DavranisRozeti, KisitAlani, KapsamAlani, tl2, tutarMetni } from "../gider/GiderAlanlari";
+import { DavranisRozeti, KisitAlani, KapsamAlani, tl2, tutarMetni } from "../gider/GiderAlanlari";
 import { Segment, HataMetni, Ipucu } from "../tasarim";
 
 // Tekrarlayan gider tanımları (spec 0001 R3/R4, plan K2/K8/K9/K17/K28/K36). Kalemler yalnız Giderler

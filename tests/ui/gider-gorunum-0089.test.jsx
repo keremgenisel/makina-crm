@@ -35,7 +35,7 @@ const KUTULAR = ["Gider Türü Kırılımı", "KDV Karşılaştırması", "Tedar
 describe("Spec 0089: görünüm çubuğu (R1, R3)", () => {
   it("AC-1: çubukta iki düğme, sırayla Dönem Raporu ve Tedarikler ve Ekstre", () => {
     render(<GH />);
-    expect(cubuk().map(r => r.textContent)).toEqual(["Dönem Raporu", "Tedarikler ve Ekstre"]);
+    expect(cubuk().map(r => r.textContent)).toEqual(["Dönem Raporu", "Tedarikler ve Ekstre", "Diğer Gelirler"] /* spec 0170 ile (R15): üçüncü görünüm Diğer Gelirler */);
   });
   it("AC-2: Giderler açılınca Dönem Raporu çizilir", () => {
     render(<GH />);

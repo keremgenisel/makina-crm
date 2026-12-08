@@ -68,12 +68,12 @@ describe("Spec 0052: izin ekranı", () => {
     kasaAkordeonu();
     expect(screen.getByText("Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme")).toBeTruthy();
     expect(screen.getByText("Hesaplar arası virman")).toBeTruthy();
-    expect(screen.getByText("Çalışana avans ver ve sil")).toBeTruthy();
+    expect(screen.getByText("Avans ver ve sil (çalışan ve tedarikçi)")).toBeTruthy();
     expect(screen.getByLabelText("Hesap ekle, düzenle, kapat ve sil ve kasa iş listesini düzenleme").checked).toBe(true);
     expect(screen.getByTestId("kasa-etkisiz-ipucu").textContent).toBe("Kasa sekmesi olmayan kullanıcıda bu eylemler kullanılmaz.");
     // Kutular işaretlenebilir; Kasa açılınca ipucu kalkar, izinler hazırdır.
-    fireEvent.click(screen.getByLabelText("Çalışana avans ver ve sil"));
-    expect(screen.getByLabelText("Çalışana avans ver ve sil").checked).toBe(true);
+    fireEvent.click(screen.getByLabelText("Avans ver ve sil (çalışan ve tedarikçi)"));
+    expect(screen.getByLabelText("Avans ver ve sil (çalışan ve tedarikçi)").checked).toBe(true);
     fireEvent.click(kasaKutusu());
     expect(screen.queryByTestId("kasa-etkisiz-ipucu")).toBeNull();
   });
@@ -88,9 +88,9 @@ describe("Spec 0052: izin ekranı", () => {
     yonetici();
     await waitFor(() => expect(screen.getByText("ali")).toBeTruthy());
     // Spec 0088 ile: ALL_TABS'e Makina Maliyeti eklendi (on dört sekme).
-    expect(ALL_TABS).toHaveLength(14);
-    expect(within(satir("ali")).getByText("4 / 14")).toBeTruthy();
-    expect(within(satir("veli")).getByText("3 / 14")).toBeTruthy();
+    expect(ALL_TABS).toHaveLength(15); // spec 0167 ile: Kâr ve Vergi
+    expect(within(satir("ali")).getByText("4 / 15")).toBeTruthy(); // spec 0167 ile
+    expect(within(satir("veli")).getByText("3 / 15")).toBeTruthy();
     // Rol seçici admin'e geçince listeyi ALL_TABS'ten yazar (R18, zararsız: admin'in izni null kaydedilir).
     const src = readFileSync("src/components/settings/UserManager.jsx", "utf-8");
     expect(src).toMatch(/tabs: e\.target\.value === "admin" \? ALL_TABS\.map\(t => t\.id\)/);

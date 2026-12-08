@@ -1,7 +1,7 @@
 // Spec 0100: stoktaki makinanın üretim durumu, "önceki partiden kaldı" işareti ve parti üretim panosu. Saf modül, React'sız
 // (C1). Stok ekranı, pano ve Anasayfa aynı fonksiyonları çağırır (R31, C11); ekranlar saymaz, süzmez ve sıralamaz.
 // Motor tek `veri` nesnesi alır: `{ stock, customers, uretimPartileri }`, hepsi CANLI diziler (R31/2, Karar 19).
-import { trLower } from "./utils";
+import { trLower, iadeliMusteriIdleri } from "./utils";
 import { partiAcikMi } from "./uretimPartisi";
 
 // R1, Karar 12: kalıcı alan `stock[].uretimDurumu`, saklanan değerler yalnız bu ikisi.
@@ -161,7 +161,9 @@ export const partiUretimOzeti = (veri = {}, partiId) => {
     const r = satir(s.model);
     if (uretimDurumuOf(s) === URETIM_DURUMU.MONTAJ) r.montajda += 1; else r.hazir += 1;
   }
-  for (const c of canli(veri.customers).filter(bu)) satir(c.model).satildi += 1;
+  // Spec 0171 R29, Karar 36: iade edilen makina "satıldı" sayılmaz (stok kolunda dönen satırıyla sayılır).
+  const iadeli = veri.iadeler ? iadeliMusteriIdleri(veri.iadeler) : null;
+  for (const c of canli(veri.customers).filter(bu)) if (!iadeli?.has(String(c.id))) satir(c.model).satildi += 1;
   const liste = [...satirlar.values()];
   if (!liste.length) return bos;
   const toplam = { planlanan: 0, montajda: 0, hazir: 0, satildi: 0, kalan: 0, fazla: false };

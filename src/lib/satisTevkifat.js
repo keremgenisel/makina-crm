@@ -3,7 +3,7 @@
 // (gelir motorları gider.js'i içe almaz, R4). Alan adları 0075'in gider tarafıyla bilerek aynıdır (R34): tevkifatli, tevkifatPay,
 // tevkifatPayda. Gider tarafıyla karıştırmayın: orada tevkifatı biz beyan ederiz (KDV2), burada alıcı beyan eder.
 import { TEVKIFAT_ORANLARI } from "./constants";
-import { isFaturali, isYurtIci, satisTevkifati, satisKdvBolumu, parseMoney, tahsilKdvOrani, ihracKayitliEtkinMi } from "./utils";
+import { isFaturali, isYurtIci, satisTevkifati, satisKdvBolumu, parseMoney, tahsilKdvOrani, ihracKayitliEtkinMi, kdvIstisnaliEtkinMi } from "./utils";
 import { kartYansitmaAyrim } from "./krediKarti";
 
 export { TEVKIFAT_ORANLARI };
@@ -45,7 +45,10 @@ export const satisTevkifatUygula = (rec, form, saleType) => {
 // Spec 0114 R11/2: ihraç kayıtlı satışın anlık görüntüsü `ihracTaban: true` taşır ve KDV'siz taban olarak geri okunur; alanı
 // olmayan eski anlık görüntü ihraçsızdır (0079 R13 ile aynı kural). Dönen nesne bir kayıt değil, kart hesabının tabanıdır
 // (spec 0114 Ö-2: C12 taramasının gerekçeli istisnası).
+// Spec 0164 R17/2: istisnalı satışın anlık görüntüsü `istisnaTaban: true` taşır; dört fonksiyonda istisna dalı ihraç dalının
+// önünde sınanır (kapının sırası, R6/3).
 const tabanKaydi = (kk) => {
+  if (kk?.istisnaTaban === true) return { kdvIstisnali: true };
   if (kk?.ihracTaban === true) return { ihracKayitli: true };
   const m = /^(\d+)\/(\d+)$/.exec(String(kk?.tevkifatTaban || ""));
   return m ? { tevkifatli: true, tevkifatPay: Number(m[1]), tevkifatPayda: Number(m[2]) } : null;
@@ -61,16 +64,18 @@ export const kartTabanKaydi = (form, onceki = form) => {
 // Taban kaydın kendisiyse (makina tahsilatı müşteri kaydını verir) ihraç kapısı kaydın satış tipiyle sınanır; geri okunan anlık
 // görüntünün tipi yoktur, normalizeSaleType(undefined) faturalı yurtiçidir.
 const tabanIhracMi = (tabanKayit) => ihracKayitliEtkinMi(tabanKayit, tabanKayit?.faturaTipi ?? tabanKayit?.faturali);
+const tabanIstisnaMi = (tabanKayit) => kdvIstisnaliEtkinMi(tabanKayit, tabanKayit?.faturaTipi ?? tabanKayit?.faturali);
 export const kartTabanIsaretle = (kartKomisyonu, tabanKayit) => {
+  if (kartKomisyonu && tabanIstisnaMi(tabanKayit)) return { ...kartKomisyonu, istisnaTaban: true };
   if (kartKomisyonu && tabanIhracMi(tabanKayit)) return { ...kartKomisyonu, ihracTaban: true };
   const t = satisTevkifati(tabanKayit);
   return kartKomisyonu && t ? { ...kartKomisyonu, tevkifatTaban: satisTevkifatOranEtiketi(t) } : kartKomisyonu;
 };
 // Formdaki tevkifat (kapıdan geçmiş) ile kayıtlı anlık görüntünün tabanı farklı mı (R13/2 uyarısının koşulu).
 // Spec 0114 R11/2: taban etiketi ihraç işaretini de taşır; ihraç satışında tevkifat yoktur (R7), etiket "ihrac" olur.
-const etkinEtiket = (kayit, saleType) => (ihracKayitliEtkinMi(kayit, saleType) ? "ihrac"
+const etkinEtiket = (kayit, saleType) => (kdvIstisnaliEtkinMi(kayit, saleType) ? "istisna" : ihracKayitliEtkinMi(kayit, saleType) ? "ihrac"
   : satisTevkifatSecilebilirMi(saleType) ? satisTevkifatOranEtiketi(satisTevkifati(kayit)) : "");
-const anlikEtiket = (kk) => { const t = tabanKaydi(kk); return t?.ihracKayitli ? "ihrac" : satisTevkifatOranEtiketi(satisTevkifati(t)); };
+const anlikEtiket = (kk) => { const t = tabanKaydi(kk); return t?.kdvIstisnali ? "istisna" : t?.ihracKayitli ? "ihrac" : satisTevkifatOranEtiketi(satisTevkifati(t)); };
 export const kartTabaniEskiMi = (form, saleType, onceki = form) => !!onceki?.kartKomisyonu && !form?._kartYeniTaban
   && form?.yontem === "Kredi Kartı" && etkinEtiket(form, saleType) !== anlikEtiket(onceki.kartKomisyonu);
 // Makina satışı: tevkifat müşteri kaydında, kart anlık görüntüleri tahsilatlarda. Eski tabanlı kartlı tahsilat var mı.
@@ -84,7 +89,8 @@ export const makinaKartTabaniEskiMi = (form, payments = []) => {
 export const SATIS_TEVKIFAT_NOTU_TAHSIL = "Tevkifat müşteriden tahsil edilecek KDV'yi düşürür; düşülen kısmı alıcı kendisi vergi dairesine beyan eder ve öder.";
 export const SATIS_TEVKIFAT_NOTU_CIRO = "Satış bedeli ve ciro değişmez; tevkifat yalnız KDV'nin bölünmesidir.";
 export const SATIS_TEVKIFAT_NOTU_SINIR = "Tevkifat alt sınırı (2026'da KDV dâhil 12.000 TL) satıcı olarak bizim sorumluluğumuzdadır. Uygulama bu sınırı denetlemez; kararı muhasebeniz verir.";
-export const SATIS_TEVKIFAT_KART_UYARISI = "Kredi kartı komisyonu tevkifattan önceki tabanla hesaplanmış ve kayıtlı haliyle kalır. Gerekiyorsa kart bilgilerini yeniden girin.";
+// Spec 0164 R17/2: metin kavram adı taşımaz; tevkifat, ihraç kayıtlı ve KDV istisnasının üçünde de doğrudur.
+export const SATIS_TEVKIFAT_KART_UYARISI = "Kredi kartı komisyonu eski KDV tabanıyla hesaplanmış ve kayıtlı hâliyle kalır. Gerekiyorsa kart bilgilerini yeniden girin.";
 
 // R23: formun KDV kutusundaki satırlar. Rakamlar kaydedilecek motorun kendisinden (satisKdvBolumu). Blok faturayı temsil eder,
 // tahsilat kapsamını değil (R23/1): "bize ait tahsilat" satırı yoktur.
@@ -93,7 +99,9 @@ export const satisTevkifatOzeti = (saleType, bedel, tarih, kdvRates, kayit) => {
   const b = satisKdvBolumu(saleType, matrah, tarih, kdvRates, kayit);
   return { matrah, toplamKdv: b.toplamKdv, tevkifat: b.tevkifat, bizKdv: b.bizKdv, faturaToplami: matrah + b.bizKdv, tevkifatli: b.tevkifatli,
     // Spec 0114 R25 (plan R25): ihraç dalında iki anahtar daha; işaretsiz kayıtta şekil 0079 ile birebir aynı.
-    ...(b.ihracKayitli ? { ihracKayitli: true, ertelenenKdv: b.ertelenenKdv } : {}) };
+    ...(b.ihracKayitli ? { ihracKayitli: true, ertelenenKdv: b.ertelenenKdv } : {}),
+    // Spec 0164: istisna dalında tek anahtar; KDV kutusu satırlarını KdvIstisnasiOzetSatirlari çizer.
+    ...(b.kdvIstisnali ? { kdvIstisnali: true } : {}) };
 };
 
 // R31: KDV Karşılaştırması kartının bilgi satırı (Finans ve Giderler). Gider tarafının "Tevkifatla beyan edilecek KDV (KDV2)"

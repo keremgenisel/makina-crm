@@ -11,9 +11,9 @@ const ENTITY_LABELS = {
   yedek_parca_satis: "Yedek Parça Satışı",
   // Gider kaydı (spec 0001)
   gider: "Gider", gider_tanim: "Tekrarlayan Gider", gider_tur: "Gider Türü", tedarikci: "Tedarikçi",
-  uretim_partisi: "Üretim Partisi", malzeme: "Malzeme", // spec 0132 // spec 0022; etiketi 0068 ile eklendi (önceden ham anahtar görünüyordu)
+  uretim_partisi: "Üretim Partisi", malzeme: "Malzeme", vergi_donemi: "Vergi Dönemi", ortak: "Ortak", ortak_cari: "Ortak Cari", diger_gelir: "Diğer Gelir", gelir_tur: "Gelir Türü", // spec 0170; spec 0168; spec 0167; spec 0132 // spec 0022; etiketi 0068 ile eklendi (önceden ham anahtar görünüyordu)
   // Kasa (spec 0024)
-  kasa_hesap: "Kasa/Banka Hesabı", kasa_kapsam: "Kasa İş Listesi", kasa_hareketi: "Kasa Hareketi", virman: "Virman", avans: "Çalışan Avansı", cek: "Çek",
+  kasa_hesap: "Kasa/Banka Hesabı", kasa_kapsam: "Kasa İş Listesi", kasa_hareketi: "Kasa Hareketi", iade: "Satıştan İade" /* spec 0171 */, virman: "Virman", avans: "Çalışan Avansı", cek: "Çek",
 };
 const ACTION_LABELS = {
   fiyat_kipi_degisti: "Fiyat Kipi Değişti", // spec 0133 R4
@@ -277,9 +277,10 @@ export function SettingsAuditLog({ serverPermissions, geriAl = null, flash = () 
         </select>
       </div>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
-        <DateInput value={fDateFrom} onChange={e => setFDateFrom(e.target.value)} style={{ ...inp }} title="Başlangıç tarihi" />
+        {/* Spec 0173 R1, R1/2 (Karar 35): biçim bileşenden, genişlik saran kaptan. */}
+        <div style={{ width: 143 }}><DateInput value={fDateFrom} onChange={e => setFDateFrom(e.target.value)} title="Başlangıç tarihi" /></div>
         <span style={{ color: "var(--n400, #94a3b8)", fontSize: 13 }}>—</span>
-        <DateInput value={fDateTo} onChange={e => setFDateTo(e.target.value)} style={{ ...inp }} title="Bitiş tarihi" />
+        <div style={{ width: 143 }}><DateInput value={fDateTo} onChange={e => setFDateTo(e.target.value)} title="Bitiş tarihi" /></div>
         <Btn onClick={applyFilters}>Ara</Btn>
         {hasActiveFilter && (
           <Btn variant="ghost" onClick={resetFilters}>Sıfırla</Btn>

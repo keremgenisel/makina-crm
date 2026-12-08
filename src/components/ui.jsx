@@ -25,6 +25,7 @@ export const Icon = ({ name, size = 16 }) => {
     analiz:     "M3 3v18h18M7 16v-5M12 16V8M17 16v-9",
     gider:      "M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M9 16h3",
     kasa:       "M3 7h18v12H3zM3 11h18M7 15h3M16 7V5a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v2",
+    vergi:      "M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
     maliyet:    "M6 3h12v18H6zM9 7h6M9 11h1M12 11h1M15 11h0M9 14h1M12 14h1M9 17h1M12 17h1M15 14v3",
     mali:       "M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3M21 11h-5a2 2 0 0 0 0 4h5z", // spec 0043: Mali İşler grubu (cüzdan)
     chevronDown:  "M6 9l6 6 6-6",
@@ -63,15 +64,17 @@ export const Icon = ({ name, size = 16 }) => {
 // Field'lar (PickOrType, PaymentRowsEditor, özel dropdown'lar) bu eşleşmeye girmez, etiketsiz kalır —
 // önceki davranışla aynı, yeni bir regresyon yok.
 const LABELABLE_TYPES = new Set(["input", "select", "textarea"]);
-export const Field = ({ label, children }) => {
+// Spec 0172 Karar 35: isteğe bağlı `style` dış kaba eklenir (ızgarada satır paylaşımı için); verilmezse kap bugünküyle birebir aynı.
+export const Field = ({ label, children, style }) => {
   const autoId = useId();
   const kids = Children.toArray(children);
   const [first, ...rest] = kids;
-  const isSimpleComponent = isValidElement(first) && (first.type === Input || first.type === Select || first.type === MoneyInput);
+  // Spec 0173 R9/3: ay girişi de etiketi girdiye bağlar (Kâr ve Vergi'nin düz metin kutusundan geçişte bağ kopmasın).
+  const isSimpleComponent = isValidElement(first) && (first.type === Input || first.type === Select || first.type === MoneyInput || first.type === AyInput);
   const isNativeField = isValidElement(first) && typeof first.type === "string" && LABELABLE_TYPES.has(first.type);
   const canLabel = (isSimpleComponent || isNativeField) && !first.props.id;
   return (
-    <div style={{ marginBottom: 14 }}>
+    <div style={style ? { marginBottom: 14, ...style } : { marginBottom: 14 }}>
       <label htmlFor={canLabel ? autoId : undefined} style={{ display: "block", fontSize: 12, fontWeight: 600, color: "var(--n600, #475569)", marginBottom: 5 }}>{label}</label>
       {canLabel ? cloneElement(first, { id: autoId }) : first}
       {rest}
@@ -87,7 +90,9 @@ export const Field = ({ label, children }) => {
 // durumunu sıfırlıyor → yazılan tarih "eski değerine geri dönüyor". Çözüm: alanı KONTROLSÜZ tut
 // (defaultValue) ve DOM değerini yalnız DIŞ value gerçekten değiştiğinde VE alan odakta değilken
 // senkronla — kullanıcı yazarken React araya girip ezmesin. onChange yine parent'a normal iletilir.
-export const DateInput = ({ type = "date", value = "", onChange, ...props }) => {
+// Spec 0173 R1, R1/3, C2 (Karar 34): biçim bileşenden gelir (`className="input"`, metin kutusuyla tek kaynak); çağıranın sınıfı onu ezer
+// (çubuk ve belge istisnaları `className=""` verir), `style` iletilir. Satır içi kutunun genişliğini saran kap verir (R1/2).
+export const DateInput = ({ type = "date", value = "", onChange, className = "input", ...props }) => {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -95,10 +100,16 @@ export const DateInput = ({ type = "date", value = "", onChange, ...props }) => 
     if (el && document.activeElement !== el && el.value !== (value || "")) el.value = value || "";
   }, [value]);
   return (
-    <input ref={ref} lang="tr" {...props} type={type} defaultValue={value || ""}
+    <input ref={ref} lang="tr" {...props} className={className || undefined} type={type} defaultValue={value || ""}
       onChange={e => onChange?.(e)} />
   );
 };
+
+// Spec 0173 R9, R9/2, R9/5, R9/6: ay girişinin tek bileşeni (gider/GiderAlanlari'ndan taşındı, orada yeniden dışa verilir). onChange
+// DEĞER verir, boş `null`; `disabled` paylaşılan `.input:disabled` görünümünü alır.
+export const AyInput = ({ value, onChange, id, ariaLabel, disabled }) => (
+  <input type="month" id={id} aria-label={ariaLabel} className="input" value={value || ""} disabled={disabled} onChange={e => onChange(e.target.value || null)} />
+);
 
 export const Input = ({ style: _ignoredStyle, ...props }) =>
   (props.type === "date" || props.type === "datetime-local")

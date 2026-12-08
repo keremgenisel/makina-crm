@@ -5,6 +5,7 @@ import { kilitRedMesaji } from "../../lib/kilitAlanlari";
 import { kurusMetni, partiHesabi, partisizMakinaSayisi, planAdediDogrula, planAdetleriYaz, modelSayilari, ayAraligiMetni, PAY_KAYNAK_METNI, TARIHSIZ_SATIR_NEDENI } from "../../lib/makinaStandartMaliyet";
 import { URETIM_DEGIL_IBARESI } from "../../lib/uretimdekiModeller";
 import { donmusSeritMetni, DONDURULMADI_IBARESI, DONMUS_KATSAYI_IPUCU, DONMUS_TEDARIK_NOTU, PLAN_KAPALI_NEDENI } from "../../lib/uretimPartisi";
+import { partiIadeSayisi, IADE_METIN } from "../../lib/iade"; // spec 0171 Karar 35 (AC-30)
 
 // Spec 0088 R17–R22: seçilen partinin model-adet tablosu (partiye bağlı makinalardan ya da planlanan adetten), özet
 // (standart maliyet, önerilen ciro, gerçekleşen satış, iki kâr) ve gerçekleşen tedarik karşılaştırması.
@@ -93,6 +94,7 @@ export const PartiHesabi = ({ pay, modeller, canDo, baskasiKilitli, showToast, v
           ? <UyariSeridi aile="bilgi" testId="donmus-serit">{donmusSeritMetni(hesap.dondurma.kapanisGunu)}</UyariSeridi>
           : <UyariSeridi aile="uyari" testId="dondurulmadi-serit">{DONDURULMADI_IBARESI}</UyariSeridi>}</div>
       )}
+      {partiIadeSayisi(stock, parti.id) > 0 && <Ipucu><span data-testid="parti-iade">{IADE_METIN.partiIbaresi(partiIadeSayisi(stock, parti.id))}</span></Ipucu>}
       {partisiz > 0 && <Ipucu><span data-testid="partisiz-makina">{`${partisiz} makinanın partisi yok; parti hesabına girmezler.`}</span></Ipucu>}
       {/* Triyaj (bulgu 1): planlı ve partiye bağlı makinadan türeyen bulunamayan satırların metni ayrı. */}
       {hesap.bulunamayan.some(b => b.planlanan) && (

@@ -34,7 +34,7 @@ describe("Spec 0064: kilit alanlarının tek listesi (R19)", () => {
     for (const [alan, { etiket, pencereler }] of Object.entries(KILIT_ALANLARI)) {
       expect(etiket, alan).toBeTruthy();
       for (const f of pencereler) expect(existsSync(f), `${alan}: ${f}`).toBe(true);
-      const kullanan = pencereler.some(f => new RegExp(`(useLock|baskasiKilitli)\\(\\s*["']${regexKacis(alan)}["']`).test(kod(f)) || (alan === "ayar" && /useLock\("ayar"/.test(kod(f))));
+      const kullanan = pencereler.some(f => new RegExp(`(useLock|baskasiKilitli|kilitliIse)\\(\\s*["']${regexKacis(alan)}["']`).test(kod(f)) || (alan === "ayar" && /useLock\("ayar"/.test(kod(f))));
       expect(kullanan, alan).toBe(true);
     }
   });

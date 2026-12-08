@@ -5,6 +5,9 @@ import { Btn, Icon, Modal, Pagination } from "../ui";
 import { usePagination } from "../../hooks/usePagination";
 import { tl2, hedefAdi } from "./GiderAlanlari";
 import { DAVRANIS, HEDEF, kalemDovizMetni } from "../../lib/gider";
+import { VERGI_KART_ETIKETI } from "../../lib/vergiHatirlatma";
+import { TEMETTU_KART_ETIKETI, TEMETTU_SUZGEC_IBARESI } from "../../lib/temettuHatirlatma";
+import { trKurus, KZ_METIN } from "../../lib/karVergi";
 import { KAPSAM_KART_ALT_METNI, kapsamSayiEtiketi, kapsamBolumBasligi, KAPSAM_SUZGEC_IBARESI, kapsamBosEki, KAPSAM_BITIS_ESIK_VARSAYILAN } from "../../lib/giderKapsami";
 
 // Ödeme hatırlatıcısı arayüzü (spec 0003 R2–R4, R6, R9). Sessizdir: ses, açılışta pencere, bildirim yok.
@@ -14,7 +17,8 @@ import { KAPSAM_KART_ALT_METNI, kapsamSayiEtiketi, kapsamBolumBasligi, KAPSAM_SU
 const BOS_KAPSAM = { satirlar: [], sayi: 0, esikGun: KAPSAM_BITIS_ESIK_VARSAYILAN };
 
 // Anasayfa kartı: StatCard görsel dili, üç ayrı sayı (R2, AC-25; plan H2; spec 0092 R25/2: üçüncüsü sıfırken de çizilir).
-export const OdemeHatirlatmaKarti = ({ sonuc, kapsam = BOS_KAPSAM, onClick }) => (
+// Spec 0167 R29/2, Karar 41: dördüncü sayı yalnız `vergi` verilince (Kâr ve Vergi yetkisi); verilmezse kart bugünkü üç sayıdır.
+export const OdemeHatirlatmaKarti = ({ sonuc, kapsam = BOS_KAPSAM, vergi = null, temettu = null, onClick }) => (
   <div onClick={onClick} data-testid="odeme-hatirlatma-karti" className="stat-card stat-card--clickable"
     style={{ borderLeft: "4px solid var(--red600, #dc2626)", display: "flex", alignItems: "center", gap: 28, flexWrap: "wrap" }}>
     <div style={{ minWidth: 180 }}>
@@ -33,8 +37,60 @@ export const OdemeHatirlatmaKarti = ({ sonuc, kapsam = BOS_KAPSAM, onClick }) =>
       <div style={{ fontSize: 26, fontWeight: 700, color: kapsam.sayi ? "var(--blu700)" : "var(--n900, #0f172a)" }}>{kapsam.sayi}</div>
       <div style={{ fontSize: 12, color: "var(--n500, #64748b)" }}>{kapsamSayiEtiketi(kapsam.esikGun)}</div>
     </div>
+    {vergi && <div data-testid="hatirlatma-vergi-sayi">
+      <div style={{ fontSize: 26, fontWeight: 700, color: vergi.gecmis.length ? "var(--red700, #b91c1c)" : vergi.sayi ? "var(--amb700, #b45309)" : "var(--n900, #0f172a)" }}>{vergi.sayi}</div>
+      <div style={{ fontSize: 12, color: "var(--n500, #64748b)" }}>{VERGI_KART_ETIKETI}</div>
+    </div>}
+    {temettu && <div data-testid="hatirlatma-temettu-sayi">
+      <div style={{ fontSize: 26, fontWeight: 700, color: temettu.gecmis.length ? "var(--red700, #b91c1c)" : temettu.sayi ? "var(--amb700, #b45309)" : "var(--n900, #0f172a)" }}>{temettu.sayi}</div>
+      <div style={{ fontSize: 12, color: "var(--n500, #64748b)" }}>{TEMETTU_KART_ETIKETI}</div>
+    </div>}
   </div>
 );
+
+// Spec 0167 R29/2 (AC-61): dördüncü bölüm, vergi taksitleri (kapanmış dönemlerin donmuş taksitleri, Karar 45). İşaret Kâr ve
+// Vergi ekranında konur; pencere yalnız listeler.
+// Spec 0168 R16/2 (AC-37): beşinci bölüm, ödenmemiş temettü stopajları (Kasa yetkisiyle).
+const TemettuBolumu = ({ temettu }) => {
+  const satirlar = [...temettu.gecmis, ...temettu.yaklasan];
+  if (!satirlar.length) return null;
+  return (
+    <div data-testid="hatirlatma-bolum-temettu" style={{ background: "var(--n100, #f8fafc)", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 10, marginBottom: 14, overflow: "hidden" }}>
+      <div style={{ padding: "9px 12px 2px", fontSize: 12.5, fontWeight: 800, color: "var(--n700, #334155)", textTransform: "uppercase", letterSpacing: .5 }}>Temettü stopajı ({satirlar.length})</div>
+      <div data-testid="temettu-suzgec-ibaresi" style={{ padding: "0 12px 6px", fontSize: 11.5, color: "var(--n600, #475569)" }}>{TEMETTU_SUZGEC_IBARESI}</div>
+      <div style={{ background: "var(--surface, #ffffff)" }}>
+        {satirlar.map(o => (
+          <div key={o.id} data-testid="hatirlatma-temettu-satiri" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) 130px 120px 110px", gap: 10, padding: "8px 12px", fontSize: 13, borderTop: "1px solid var(--n150, #f1f5f9)" }}>
+            <b>{o.aciklama}{o.ortakAd ? ` · ${o.ortakAd}` : ""}</b>
+            <b style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{trKurus(o.tutarK)}</b>
+            <span>Vade {fmtTR(o.vade)}</span>
+            <span style={{ fontWeight: 700, color: o.gunFarki < 0 ? "var(--red700, #b91c1c)" : "var(--amb700, #b45309)" }}>{gunFarkiMetni(o.gunFarki)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+const VergiBolumu = ({ vergi }) => {
+  const satirlar = [...vergi.gecmis, ...vergi.yaklasan];
+  if (!satirlar.length) return null;
+  return (
+    <div data-testid="hatirlatma-bolum-vergi" style={{ background: "var(--n100, #f8fafc)", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 10, marginBottom: 14, overflow: "hidden" }}>
+      <div style={{ padding: "9px 12px 2px", fontSize: 12.5, fontWeight: 800, color: "var(--n700, #334155)", textTransform: "uppercase", letterSpacing: .5 }}>Vergi taksitleri ({satirlar.length})</div>
+      <div data-testid="vergi-suzgec-ibaresi" style={{ padding: "0 12px 6px", fontSize: 11.5, color: "var(--n600, #475569)" }}>{KZ_METIN.hatirlatmaIbaresi}</div>
+      <div style={{ background: "var(--surface, #ffffff)" }}>
+        {satirlar.map(o => (
+          <div key={`${o.donemId}-${o.taksitId}`} data-testid="hatirlatma-vergi-satiri" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1.6fr) 130px 120px 110px", gap: 10, padding: "8px 12px", fontSize: 13, borderTop: "1px solid var(--n150, #f1f5f9)" }}>
+            <b>{o.donemAd} · {o.sira}/{o.adet}. taksit</b>
+            <b style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{trKurus(o.tutarK)}</b>
+            <span>Vade {fmtTR(o.vade)}</span>
+            <span style={{ fontWeight: 700, color: o.gunFarki < 0 ? "var(--red700, #b91c1c)" : "var(--amb700, #b45309)" }}>{gunFarkiMetni(o.gunFarki)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 // Spec 0092 R25, R30, R31, R33/2, R34: üçüncü bölüm. Satır: tür, açıklama ya da tedarikçi, kapsam aralığı, bitişe kalan (ya da
 // geçen) gün ve gider tutarı (kalem listesinin "Tutar" sütunu). Eylem düğmesi yok; personel ve SGK hiç gelmez (R29).
@@ -143,9 +199,9 @@ const Bolum = ({ baslik, bolum, satirlar, odendiYetkisi, onOdendi }) => {
 };
 
 // Liste penceresi (R2–R4, R6; AC-13 boş durum). "Giderlerde Görüntüle" süzgeç açık hâlde Giderler'e götürür.
-export const OdemeHatirlatmaPenceresi = ({ sonuc, kapsam = BOS_KAPSAM, odendiYetkisi, onOdendi, onGiderlereGit, onClose }) => {
-  // Spec 0092 R32/2: boş durum üç sayıya bakar.
-  const bos = sonuc.sayilar.gecmis + sonuc.sayilar.yaklasan + kapsam.sayi === 0;
+export const OdemeHatirlatmaPenceresi = ({ sonuc, kapsam = BOS_KAPSAM, vergi = null, temettu = null, odendiYetkisi, onOdendi, onGiderlereGit, onClose }) => {
+  // Spec 0092 R32/2: boş durum üç sayıya bakar (spec 0167: vergi verildiyse dördüncüsüne de).
+  const bos = sonuc.sayilar.gecmis + sonuc.sayilar.yaklasan + kapsam.sayi + (vergi?.sayi || 0) + (temettu?.sayi || 0) === 0;
   return (
     <Modal wide title="Gider Ödemeleri" onClose={onClose}
       footer={<div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
@@ -164,6 +220,8 @@ export const OdemeHatirlatmaPenceresi = ({ sonuc, kapsam = BOS_KAPSAM, odendiYet
             <Bolum baslik={`Vadesi geçmiş (${sonuc.sayilar.gecmis})`} bolum="gecmis" satirlar={sonuc.gecmisSatirlar} odendiYetkisi={odendiYetkisi} onOdendi={onOdendi} />
             <Bolum baslik={`Yaklaşan (${sonuc.sayilar.yaklasan}) · ${sonuc.esikGun} gün içinde, bugün dahil`} bolum="yaklasan" satirlar={sonuc.yaklasanSatirlar} odendiYetkisi={odendiYetkisi} onOdendi={onOdendi} />
             <KapsamBolumu kapsam={kapsam} />
+            {vergi && <VergiBolumu vergi={vergi} />}
+            {temettu && <TemettuBolumu temettu={temettu} />}
           </>
         )}
       </div>

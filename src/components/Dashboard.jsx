@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { today, uid, cekBekliyorMu, fmtTR, fmtCur, parseMoney, trLower, isServisBorcluMu, kalipBorcTarafi, partSaleMusteriBorcuMu, isServisUcretliMi, isParcaUcretliMi, isParcaBorcluAnlasmaliFirmaya, isCekVadesiGecmis, effectiveTeklifTur, servisKanali, isYedekParcaBorcluMu, yedekParcaBedeli, UCRETSIZ_IBARESI, parcaAdi, calcKalanBorc, calcCiro, sumPayments, tahsilEdilecekKdv, tahsilKdvOrani } from "../lib/utils";
+import { today, uid, iadeBorcPayi, cekBekliyorMu, fmtTR, fmtCur, parseMoney, trLower, isServisBorcluMu, kalipBorcTarafi, partSaleMusteriBorcuMu, isServisUcretliMi, isParcaUcretliMi, isParcaBorcluAnlasmaliFirmaya, isCekVadesiGecmis, effectiveTeklifTur, servisKanali, isYedekParcaBorcluMu, yedekParcaBedeli, UCRETSIZ_IBARESI, parcaAdi, calcKalanBorc, calcCiro, sumPayments, tahsilEdilecekKdv, tahsilKdvOrani } from "../lib/utils";
 import { kartTahsilEdildiMi, yansitilanKomisyon } from "../lib/krediKarti";
 import { makeCanDo } from "../lib/permissions";
 import { sonSatislar } from "../lib/dashboardStats";
@@ -16,18 +16,25 @@ import { dovizIzAyrintisi } from "../lib/doviz"; // spec 0152 R14/4
 import { odemeGirisiYaz } from "../lib/formOdemesi";
 import { logAction, hareketDuzenlemeKaydi } from "../lib/audit";
 import { OdemeHatirlatmaKarti, OdemeHatirlatmaPenceresi } from "./gider/OdemeHatirlatma";
+import { vergiTaksitHatirlatmalari } from "../lib/vergiHatirlatma";
+import { temettuStopajHatirlatmalari } from "../lib/temettuHatirlatma";
 import { musteriKalibiBekliyorMu, extraKalipBekliyorMu, uretimFormHaritasi } from "../lib/musteriDurumu";
 import { stokDurumOzeti, kutuModelleri, kutuAltSatiri, kalanModelMetni, KUTU_ETIKETI, ORTUSME_CUMLESI, STOK_BOS_METNI, DURUM_ADLARI } from "../lib/stokDurumu";
 
 export const Dashboard = ({ customers, dealers, services, stock = [], partSales = [], yedekParcaSatislar = [], parts = [], payments = [], rates, ratesErr, factory = null, onGoStock, onGoCustomers, onGoDealers, onGoDealerDebtors, onGoExpired, onGoDebtors, onGoCustomerDetail, onGoWarrantyActive, onGoSerialPending, teklifler = [], onEvrakKaydet = null, onDismissTeklif = null, serverPermissions = null, uretimFormlari = [], onGoUretim = null, gorusmeler = [], setGorusmeler = null, teklifTakipGun = 7, onOpenTeklif = null, onDismissTakip = null, kdvRates = [], onGoYedekParca = null,
   // Ödeme hatırlatıcısı (spec 0003 R10): yalnız gider yetkisiyle; yetkisizde App boş dizi verir.
   giderYetki = false, giderler = [], giderTurleri = [], tedarikciler = [], giderAyarlari = {}, onGoGiderHatirlatma = null,
+  iadeler = [], // spec 0171 R14/2: iade edilen makinanın borcu iadeyle düşer
   // Spec 0024 R17: hatırlatıcıdaki "Ödendi" ödeme penceresini açar; ödeme hareket kaydıdır.
   hesapHareketleri = [], setHesapHareketleri = null, kasaHesaplari = [], kasaYetki = false,
   // Spec 0100 R30/2, C13: parti listesi KAPISIZ gelir (yalnız "önceki partiden" sayısı için); parti adı hiçbir yerde çizilmez.
   uretimPartileri = [],
   // Spec 0053 R10, R14 (plan Q9): pencerede çek yöntemleri; App yalnız kasa yetkisiyle verir.
-  cekler = [], setCekler = null }) => {
+  cekler = [], setCekler = null,
+  // Spec 0167 R29/2, Karar 41: vergi dönemleri yalnız Kâr ve Vergi yetkisiyle (null = dördüncü sayı ve bölüm yok).
+  vergiDonemleri = null,
+  // Spec 0168 R16/2, Karar 41: temettü stopajı (hareketler) yalnız Kasa yetkisiyle (null = beşinci sayı ve bölüm yok).
+  temettuStopajlari = null, ortaklar = [] }) => {
   const canCust = makeCanDo(serverPermissions, "customerActions");
   const canEvrak = makeCanDo(serverPermissions, "evrakActions");
   const [showDebtors, setShowDebtors] = useState(false);
@@ -46,6 +53,10 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
   const kapsamHatirlatma = useMemo(() => (giderYetki ? kapsamHatirlatmalari(giderler, {
     turler: giderTurleri, tedarikciler, yururlukAy: giderAyarlari?.yururlukAy || null, esikGun: kapsamBitisEsigi(giderAyarlari),
   }, bugunYerel) : null), [giderYetki, giderler, giderTurleri, tedarikciler, giderAyarlari, bugunYerel]);
+  const vergiHatirlatma = useMemo(() => (giderYetki && Array.isArray(vergiDonemleri)
+    ? vergiTaksitHatirlatmalari(vergiDonemleri, { esikGun: hatirlatmaEsigi(giderAyarlari) }, bugunYerel) : null), [giderYetki, vergiDonemleri, giderAyarlari, bugunYerel]);
+  const temettuHatirlatma = useMemo(() => (giderYetki && Array.isArray(temettuStopajlari)
+    ? temettuStopajHatirlatmalari(temettuStopajlari, ortaklar, { esikGun: hatirlatmaEsigi(giderAyarlari) }, bugunYerel) : null), [giderYetki, temettuStopajlari, ortaklar, giderAyarlari, bugunYerel]);
   // R6, plan H8: Giderler ile aynı işlem geçmişi satırı. Spec 0024 R17: "Ödendi" tutarı kalanla, hesabı son
   // kullanılanla dolu ödeme penceresini açar (taksitli hedefte en yakın açık taksit).
   const giderTurMap = useMemo(() => turHaritasi(giderTurleri), [giderTurleri]);
@@ -128,7 +139,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
     // Kalan borç = max(kayıtlı, CANLI). Canlı hesap blokajlı kredi kartı / tahsil edilmemiş çeki borçta
     // gösterir (ör. ilk satış kredi kartı tek çekim — kayıtlı kalanBorc yanlışlıkla 0 kalmış olabilir);
     // max() ise kayıtlı kalanBorc'u olan ama ciro alanı olmayan (içe aktarılmış/eski) kayıtları gizlemez.
-    const musteriKalan = (c) => Math.max(parseMoney(c.kalanBorc), calcKalanBorc(c, payments, kdvRates));
+    const musteriKalan = (c) => Math.max(parseMoney(c.kalanBorc), calcKalanBorc(c, payments, kdvRates, iadeler));
     const borcluMusteriler = customers.filter(c => musteriKalan(c) > 0);
     const borcluServisler = services.filter(s => isServisBorcluMu(s, factoryName));
     // Spec 0007: bayinin / dış firmanın sattığı ödenmemiş kalıp müşterinin değil o firmanın borcu (kalipBorcTarafi).
@@ -187,7 +198,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
     const recentServices = [...services].sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 20);
 
     return { expiredCount, seriNoBekleyenCount, garantiDevamCount, borcluMusteriler, borcluServisler, borcluKaliplar, borcluYedekParcalar, borcluCount, dealerBorcMap, borcluBayiCount, recentSales, recentServices };
-  }, [customers, services, partSales, yedekParcaSatislar, dealers, parts, payments, kdvRates, todayStr, factoryName]);
+  }, [customers, services, partSales, yedekParcaSatislar, dealers, parts, payments, kdvRates, todayStr, factoryName, iadeler]);
 
   const donusturBekleyenlar = useMemo(() => {
     // Spec 0006: kayıt onaylanan TEKLİFTEN doğar (X3); tamamen kaydedilmemiş (kısmen dahil) her onaylı teklif bekler.
@@ -399,11 +410,12 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
       </div>
 
       {/* Ödeme hatırlatıcısı (spec 0003, plan H2): 5 × 2 ızgaranın altında kendi satırında, iki ayrı sayı. */}
-      {hatirlatma && <div style={{ marginBottom: 20 }}><OdemeHatirlatmaKarti sonuc={hatirlatma} kapsam={kapsamHatirlatma} onClick={() => setShowHatirlatma(true)} /></div>}
+      {hatirlatma && <div style={{ marginBottom: 20 }}><OdemeHatirlatmaKarti sonuc={hatirlatma} kapsam={kapsamHatirlatma} vergi={vergiHatirlatma} temettu={temettuHatirlatma} onClick={() => setShowHatirlatma(true)} /></div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
-        {/* Son Satışlar */}
-        <div style={{ background: "var(--surface, #ffffff)", borderRadius: 12, padding: 22, boxShadow: "0 1px 4px rgba(0,0,0,.08)" }}>
+        {/* Son Satışlar. Spec 0172 Karar 41: kart bir ızgara kalemi ve `1fr`'in en küçük genişliği içeriği kadar; daralma izni
+            olmadan kırpılmayan ad kartı (ve sütunu) genişletirdi. Zincirin halkası (C4). */}
+        <div style={{ background: "var(--surface, #ffffff)", borderRadius: 12, padding: 22, boxShadow: "0 1px 4px rgba(0,0,0,.08)", minWidth: 0 }}>
           <div style={{ marginBottom: 14 }}>
             <div style={{ fontWeight: 700, color: "var(--n900, #0f172a)" }}>Son Satışlar</div>
             <div style={{ fontSize: 10.5, color: "var(--n400, #94a3b8)", marginTop: 3 }}>Makina, Extra Kalıp ve Yedek Parça satışlarını gösterir.</div>
@@ -435,7 +447,8 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
                       border: `1px solid ${r.tip === "makina" ? "var(--ambBr, #fde68a)" : r.tip === "yedek" ? "var(--grnBr, #bbf7d0)" : "var(--bluBr, #bfdbfe)"}` }}>
                       {r.tip === "makina" ? "Makina" : r.tip === "yedek" ? "Yedek Parça" : "Extra Kalıp"}
                     </span>
-                    <span style={{ fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.ad}</span>
+                    {/* Spec 0172 R16, R17: kırpan öğenin kendisi küçülebilir (flex kalemi; daralma izni burada), tam ad ipucunda. */}
+                    <span data-testid="son-satis-ad" title={r.ad} style={{ fontSize: 13, fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.ad}</span>
                   </div>
                   <div style={{ fontSize: 12, color: "var(--n500, #64748b)", marginTop: 2 }}>{r.detay}</div>
                 </div>
@@ -450,7 +463,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
         </div>
 
         {/* Son Servisler */}
-        <div style={{ background: "var(--surface, #ffffff)", borderRadius: 12, padding: 22, boxShadow: "0 1px 4px rgba(0,0,0,.08)" }}>
+        <div style={{ background: "var(--surface, #ffffff)", borderRadius: 12, padding: 22, boxShadow: "0 1px 4px rgba(0,0,0,.08)", minWidth: 0 }}>
           <div style={{ marginBottom: 14 }}>
             <div style={{ fontWeight: 700, color: "var(--n900, #0f172a)" }}>Son Servis Talepleri</div>
             <div style={{ fontSize: 10.5, color: "var(--n400, #94a3b8)", marginTop: 3 }}>Rozet servisi kimin yaptığını gösterir; parça ikonu (🔧) o serviste bizden yedek parça satıldığını belirtir.</div>
@@ -483,7 +496,8 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
                         {parcaSatildi && <Icon name="parts" size={10} />} {ypStil.et}
                       </span>
                     )}
-                    <span style={{ fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cust?.name || "—"}</span>
+                    {/* Spec 0172 R16/2: Son Satışlar'la aynı düzeltme (aynı kod, aynı eksik izin). */}
+                    <span data-testid="son-servis-ad" title={cust?.name || "—"} style={{ fontSize: 13, fontWeight: 600, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cust?.name || "—"}</span>
                   </div>
                   <div style={{ fontSize: 12, color: "var(--n500, #64748b)" }}>{cust?.model ? `${cust.model} · ` : ""}{sv.type}</div>
                 </div>
@@ -625,7 +639,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
 
       {/* Borçlu Firmalar */}
       {showHatirlatma && hatirlatma && (
-        <OdemeHatirlatmaPenceresi sonuc={hatirlatma} kapsam={kapsamHatirlatma} odendiYetkisi={canGider("gider_odeme") && !!setHesapHareketleri} onOdendi={hatirlatmaOdendi}
+        <OdemeHatirlatmaPenceresi sonuc={hatirlatma} kapsam={kapsamHatirlatma} vergi={vergiHatirlatma} temettu={temettuHatirlatma} odendiYetkisi={canGider("gider_odeme") && !!setHesapHareketleri} onOdendi={hatirlatmaOdendi}
           onGiderlereGit={onGoGiderHatirlatma ? () => { setShowHatirlatma(false); onGoGiderHatirlatma(); } : null} onClose={() => setShowHatirlatma(false)} />
       )}
       {hatOdemeKalemi && hatKilidi && (
@@ -699,7 +713,7 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
                   const komToplam = kalemler.reduce((s, k) => s + (k.kk && k.kk.yansitildi ? (Number(k.kk.toplamKesinti) || 0) : 0), 0);
                   // Yuvarlanmamış canlı kalan borç (ciro − alınan) + komisyon → Beklenen Tahsilat / müşteri modalıyla
                   // birebir aynı çıksın (calcKalanBorc'un Math.round'u ile komisyonu toplamak 1 TL saptırıyordu).
-                  const sagToplam = Math.max(parseMoney(c.kalanBorc), calcCiro(c, kdvRates, payments) - sumPayments(c.id, payments)) + komToplam;
+                  const sagToplam = Math.max(parseMoney(c.kalanBorc), calcCiro(c, kdvRates, payments) - iadeBorcPayi(iadeler, c.id) - sumPayments(c.id, payments)) + komToplam;
                   return (
                     <div key={c.id} onClick={() => goToCustomer(c.id)} title="Müşteri detayını aç"
                       style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", borderRadius: 10, background: "var(--redBg, #fef2f2)", border: "1px solid var(--redBr, #fecaca)", marginBottom: 6, cursor: "pointer" }}

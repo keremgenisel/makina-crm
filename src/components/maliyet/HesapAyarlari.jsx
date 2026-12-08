@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Btn, Field, Input, Select, Icon, LockConflict } from "../ui";
+import { Btn, Field, Input, Select, Icon, LockConflict, AyInput } from "../ui"; // spec 0173 R9/2: ay girişi ui'dan
 import { KartBolum, HataMetni, Ipucu } from "../tasarim";
-import { AyInput, DAVRANIS_AD } from "../gider/GiderAlanlari";
+import { DAVRANIS_AD } from "../gider/GiderAlanlari";
 import { useLock } from "../../hooks/useLock";
 import { kilitRedMesaji } from "../../lib/kilitAlanlari";
 import { MALIYET_ROLU_ETIKET, MALIYET_ROLLERI, maliyetRoluOf, rolBelirtildiMi, rolDavranisUyarisi, turRoluYaz, maliyetAyarDogrula, donemOnerisi,

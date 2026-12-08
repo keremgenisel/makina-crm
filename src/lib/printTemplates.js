@@ -1,10 +1,13 @@
 import LOGO from "../assets/logo.avif?inline";
 import { sayi, st, gecenAyEki, altBaslik, gun, detayTablo, rozet, rozetSatiri, bolum, belgeAcilis } from "./raporSunumu";
-import { today, todayTR, fmtTR, fmtCur, parseMoney, fmtKalipCapi, kalipText, stripAutoPrint, parcaAdi, parcaGruplari, numberToWordsEN, disServisMi, islemFirmaGoster, satisFirmaGoster, satisKdvBolumu, UCRETSIZ_IBARESI } from "./utils";
+import { today, todayTR, fmtTR, fmtCur, parseMoney, fmtKalipCapi, kalipText, stripAutoPrint, parcaAdi, parcaGruplari, numberToWordsEN, disServisMi, islemFirmaGoster, satisFirmaGoster, satisKdvBolumu, UCRETSIZ_IBARESI, fabrikaSatisiMi } from "./utils";
+import { firmaKimligi, unvanliFirma, donemSonuGunu } from "./firmaKimligi";
 import { COUNTRY_EN } from "./constants";
 import { tamirListesi, tamirEtiketIcerigi, sevkTarihi, sevkTeslimSekli, kalipListesiMetni, kalipDonusuParcalari, kalipDonusuMetni } from "./kalipTamiri";
 import { IHRAC_RAPOR_BASLIK, IHRAC_RAPOR_SATIRLARI, IHRAC_RAPOR_DIPNOTU, IHRAC_KDV_OZETI_DIPNOTU, ihracRaporAdet,
   IHRAC_DETAY_BASLIK, IHRAC_DETAY_SUTUNLARI, TEVKIFAT_DETAY_BASLIK, TEVKIFAT_DETAY_SUTUNLARI } from "./ihracKayitli";
+import { ISTISNA_RAPOR_BASLIK, ISTISNA_RAPOR_MATRAH, ISTISNA_RAPOR_DIPNOTU, ISTISNA_KDV_OZETI_DIPNOTU, istisnaRaporAdet, istisnaNumarasizMetni,
+  ISTISNA_DETAY_BASLIK, ISTISNA_DETAY_SUTUNLARI } from "./kdvIstisnasi";
 
 // TIRNAK da kaçırılır: bu değerler yalnız metin düğümlerinde değil, HTML ÖZNİTELİĞİ içinde
 // de kullanılıyor (ör. alt="${esc(...)}"). Tırnak kaçmazsa öznitelikten çıkılıp olay
@@ -56,9 +59,10 @@ const kalipTextEN = (c) => {
 // Evrak başlığında logo altındaki firma bilgi bloğu (Ayarlar > Firma Bilgileri'nden gelir):
 // firma adı (kalın), adres, "Şehir, Ülke", telefon · e-posta. Alanlar çağıran tarafından
 // escape edilmiş olmalı (escDeep) — burada tekrar escape edilmez.
+// Spec 0166 Karar 32: unvan çağıranda belgenin tarihiyle çözülür (firmaKimligi) ve `unvan` anahtarıyla gelir.
 const firmaBlok = (f, nameSize = 13, textSize = 9) => {
   if (!f) return "";
-  const ad = f.evrakFirmaAdi || f.name || "";
+  const ad = f.unvan || "";
   const adres = f.adres || f.address || "";
   const loc = [f.city, f.country].filter(Boolean).join(", ");
   const iletisim = [f.phone, f.email].filter(Boolean).join("  ·  ");
@@ -373,7 +377,7 @@ export function buildServiceFormHtml(sv, customers, kdvRates, { forEmail = false
   <div class="header">
     <div>
       <img src="${LOGO}" alt="Altuntaş Makina" style="height:34px;display:block" />
-      ${firmaBlok(factory ? escDeep(factory) : null, 11, 8.5)}
+      ${firmaBlok(factory ? escDeep(unvanliFirma(factory, firmaKimligi(factory, sv.date, "").evrakUnvani)) : null, 11, 8.5)}
       <div class="sub" style="margin-top:4px">${esc(L.title)}</div>
     </div>
     <div class="right">
@@ -502,7 +506,8 @@ export function buildMachineReportHtml(detailView, detailHistory, partSales, tra
     [L.notLabel, detailView.aciklama || "—"],
   ].map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("");
 
-  const raporFactoryName = factory?.name || "Altuntaş Makina";
+  // Spec 0166 C11, Karar 31: "Satış Yapan" bir karşılaştırma etiketidir (unvan değil): atıf anahtarı factory.name ile, eski varsayılanı
+  // da tanıyan fabrikaSatisiMi'den.
   const svcRows = detailHistory.length === 0
     ? `<tr><td colspan="5" style="text-align:center">${esc(L.servisYok)}</td></tr>`
     : detailHistory.map(sv =>
@@ -511,7 +516,7 @@ export function buildMachineReportHtml(detailView, detailHistory, partSales, tra
 
   const givenParts = (partSales || []).filter(ps => ps.customerId === detailView.id).sort((a, b) => (a.tarih || "").localeCompare(b.tarih || ""));
   const partRows = givenParts.map(ps =>
-    `<tr><td>${esc(fmtTR(ps.tarih))}</td><td>${esc(ps.ad)}${ps.olcu ? ` (${esc(ps.olcu)})` : ""}${(ps.satisFirma && ps.satisFirma !== raporFactoryName) ? `<br><span style="color:#555">${esc(L.satisYapanLabel)}: ${esc(satisFirmaGoster(ps))}</span>` : ""}</td></tr>`
+    `<tr><td>${esc(fmtTR(ps.tarih))}</td><td>${esc(ps.ad)}${ps.olcu ? ` (${esc(ps.olcu)})` : ""}${!fabrikaSatisiMi(ps.satisFirma, factory?.name) ? `<br><span style="color:#555">${esc(L.satisYapanLabel)}: ${esc(satisFirmaGoster(ps))}</span>` : ""}</td></tr>`
   ).join("");
 
   // Bu makinaya tahsis edilmiş yedek parça satışları (bayi üzerinden tahsis edildiyse belirtilir).
@@ -533,6 +538,7 @@ export function buildMachineReportHtml(detailView, detailHistory, partSales, tra
   yedekParcaTahsisleri.sort((a, b) => String(a.tarih || "").localeCompare(String(b.tarih || "")));
   // Bayi üzerinden gelmeyen (müşterinin doğrudan aldığı) satırlarda "Doğrudan" yerine fabrikanın
   // firma adını yaz (satış firma seçicideki "Fabrika" karşılığı).
+  // Spec 0166 C11, Karar 31: gerekçeli istisna; atıf anahtarı factory.name basılır, tarihli unvan değil (geçişte ad değişmez).
   const fabrikaKaynakAd = factory?.name || factory?.evrakFirmaAdi || L.kaynakDogrudan;
   const yedekParcaRows = yedekParcaTahsisleri.map(r =>
     `<tr><td>${esc(fmtTR(r.tarih))}</td><td>${esc(r.ad)}</td><td>${esc(r.miktar)}</td><td>${r.bayi ? `${esc(L.kaynakBayi)}: ${esc(r.bayi)}` : esc(fabrikaKaynakAd)}</td></tr>`
@@ -563,7 +569,7 @@ export function buildMachineReportHtml(detailView, detailHistory, partSales, tra
   <div class="header">
     <div>
       <img src="${LOGO}" alt="Altuntaş Makina" style="height:34px;display:block" />
-      ${firmaBlok(factory ? escDeep(factory) : null, 11, 8.5)}
+      ${firmaBlok(factory ? escDeep(unvanliFirma(factory, firmaKimligi(factory, detailView?.installDate, "").evrakUnvani)) : null, 11, 8.5)}
       <div class="sub" style="margin-top:4px">${esc(L.subBaslik)}</div>
     </div>
     <div class="right">
@@ -719,7 +725,7 @@ export function buildSandikEtiketiHtml(gonderen, alici, translations = {}) {
 const etiketGonderen = (factory) => {
   const f = factory || {};
   return {
-    ad: f.evrakFirmaAdi || f.name || "Altuntaş Makina",
+    ad: firmaKimligi(f, "", "Altuntaş Makina").evrakUnvani, // spec 0166 AC-15: etiket anlık, bugünün kimliği
     adres: f.adres || f.address || "",
     city: f.city || "", country: f.country || "",
     phone: f.phone || "", email: f.email || "",
@@ -1089,7 +1095,7 @@ export function buildPrintHtml(form, factory, translations = {}, kaseResmi = "",
   const fmt2 = (val) => { const s = n(val); return s ? `${s} ${curLabel}` : "—"; };
   const fmt2TL = (val) => { const num = parseMoney(val); return num ? `${num.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL` : ""; };
 
-  const companyName = f.evrakFirmaAdi || f.name || "ALTUNTAŞ MAKİNA SANAYİ";
+  const companyName = firmaKimligi(f, form.tarih, "ALTUNTAŞ MAKİNA SANAYİ").evrakUnvani; // spec 0166 R3
   const companyAddr = f.adres || "Topçular mah. Keresteciler sit. İşgören sok. No:33/2-3 Eyüp / İSTANBUL";
   const companyLoc = [f.city, f.country].filter(Boolean).join(", "); // Şehir, Ülke sırası
   const companyPhone = f.phone || "";
@@ -1102,7 +1108,7 @@ export function buildPrintHtml(form, factory, translations = {}, kaseResmi = "",
     <tr>
       <td style="vertical-align:top;padding-right:20px;">
         <img src="${LOGO}" style="height:56px;object-fit:contain;display:block;" alt="logo" />
-        ${firmaBlok({ name: companyName, adres: companyAddr, city: f.city, country: f.country, phone: companyPhone, email: companyEmail, web: f.web })}
+        ${firmaBlok({ unvan: companyName, adres: companyAddr, city: f.city, country: f.country, phone: companyPhone, email: companyEmail, web: f.web })}
       </td>
       <td style="text-align:right;vertical-align:middle;white-space:nowrap;">
         <div style="display:inline-block;background:${BRAND};color:#fff;padding:7px 16px;border-radius:6px;text-align:center;">
@@ -1453,7 +1459,9 @@ export function buildFaturaHtml(fatura, factory, total, logoB64, kaseResmi = "",
   const f = factory || {};
   // Yurt dışı faturaya özel firma adı: yalnızca burada kullanılır (teklif/proforma etkilenmez).
   // Boş ise normal evrak firma adına düşer (geriye dönük uyumlu).
-  const faturaFirma = f.faturaFirmaAdi || f.evrakFirmaAdi || f.name || "Altuntaş Makina";
+  // Spec 0166 R10/2: zincir okuma yolunda çözülür, kimlik faturanın tarihinden.
+  const faturaKimligi = firmaKimligi(f, fatura.tarih, "Altuntaş Makina");
+  const faturaFirma = faturaKimligi.faturaUnvani;
   const cur = fatura.currency || "USD";
   const fmt2 = (n) => (parseMoney(n) || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const amountWords = numberToWordsEN(total, cur);
@@ -1512,7 +1520,7 @@ export function buildFaturaHtml(fatura, factory, total, logoB64, kaseResmi = "",
   const packingText = packingParts.join(" / ");
 
   const logo = logoB64 ? `<img src="${logoB64}" style="height:56px;object-fit:contain;" alt="logo">` : "";
-  const fromLines = [f.evrakFirmaAdi || f.name || "Altuntaş Makina", f.adres || f.address || "", [f.city, f.country].filter(Boolean).join(", "), f.phone || "", f.email || ""].filter(Boolean).join("<br>");
+  const fromLines = [faturaKimligi.evrakUnvani, f.adres || f.address || "", [f.city, f.country].filter(Boolean).join(", "), f.phone || "", f.email || ""].filter(Boolean).join("<br>");
   const toLines = [
     fatura.firma || "—",
     !isH("alici", "adres") && fatura.adres ? fatura.adres.replace(/\n/g, "<br>") : "",
@@ -1543,7 +1551,7 @@ export function buildFaturaHtml(fatura, factory, total, logoB64, kaseResmi = "",
   </style></head><body>
   <table style="width:100%;margin-bottom:16px;">
     <tr>
-      <td style="vertical-align:top;">${logo}${firmaBlok({ ...f, evrakFirmaAdi: faturaFirma }, 12)}</td>
+      <td style="vertical-align:top;">${logo}${firmaBlok(unvanliFirma(f, faturaFirma), 12)}</td>
       <td style="text-align:right;vertical-align:top;">
         <div style="font-size:22px;font-weight:900;letter-spacing:2px;color:#1a1a1a;">${L.title}</div>
         <div style="margin-top:4px;font-size:10px;">
@@ -1649,6 +1657,34 @@ export function buildAylikRaporHtml(rapor, factory) {
   const tahsilatYontemRows = (rapor.tahsilatYontemKirilimi || []).map(x =>
     `<tr><td style="padding:3px 8px 3px 0;font-size:11px;">${x.yontem}</td><td style="padding:3px 8px;font-size:11px;text-align:right;color:#64748b;">${x.adet} kayıt</td><td style="padding:3px 0;font-size:11px;text-align:right;font-weight:700;">${paraSatir(x.tutar)}</td></tr>`).join("");
 
+  // Spec 0170 R7, R7/2, R16 (Karar 43): satışa bağlı olmayan gelirler kendi kutusunda, gelir başlıklarından sonra ve TAHSİLAT'tan
+  // önce; yalnız ayda kayıt varken. Yalnız tür adı ve tutar basılır, açıklama motor alanında hiç yoktur.
+  const dg = rapor.digerGelir || null;
+  const dgPara = (k) => paraSatir({ TRY: (Number(k) || 0) / 100 });
+  const digerGelirKutusu = dg ? bolum("DİĞER GELİRLER", `${dgPara(dg.toplamK)} · KDV'siz`, `
+    ${rozetSatiri(rozet("KDV'siz", "haric"), rozet(rapor.ayEtiketi, ""))}
+    <div style="font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;">Satışa bağlı olmayan gelirler (SGK teşviki, hibe, prim). Satış tutarlarına ve KDV özetine girmez.</div>
+    <table>
+      ${(dg.turler || []).map(t => st(t.ad, `${t.adet} kayıt · ${dgPara(t.tutarK)}`)).join("")}
+      ${st("Toplam", `${dg.adet} kayıt · ${dgPara(dg.toplamK)}${ga(o?.digerGelir ? dgPara(o.digerGelir.toplamK) : "—")}`)}
+    </table>`) : "";
+
+  // Spec 0171 R11, R11/2, R10 (AC-12, AC-51, AC-52): satıştan iade kendi kutusunda, gelir başlıklarından sonra ve TAHSİLAT'tan
+  // önce; yalnız ayda kayıt varken. Rakamlar motorun satistanIade nesnesinden; kutu yeniden hesaplamaz.
+  const ia = rapor.satistanIade || null;
+  const iadeKutusu = ia ? bolum("SATIŞTAN İADE", `${ia.adet} makina · ${paraSatir(ia.net)}`, `
+    ${rozetSatiri(rozet(rapor.ayEtiketi, ""))}
+    <div style="font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;">İade kendi ayında ciro ve KDV'den düşülür; satışın ayı ve fatura tipi kırılımları değişmez.</div>
+    <table>
+      ${st("İade edilen makina", `${ia.adet} adet`)}
+      ${st("İade tutarı (KDV hariç)", paraSatir(ia.net))}
+      ${st("İade KDV'si (bu ay doğan KDV'den düşülen)", paraSatir(ia.kdv))}${ia.aliciBeyan ? st("Alıcının beyanından düşen KDV (tevkifat)", `-${paraSatir(ia.aliciBeyan)}`) : ""}${ia.ertelenen ? st("Tecil edilen KDV'den düşen (ihraç kayıtlı)", `-${paraSatir(ia.ertelenen)}`) : ""}
+    </table>${detayTablo("İADE EDİLEN MAKİNALAR", ["Firma", "İade tarihi", "Model", "Fatura", "Tutar", "KDV"],
+      (ia.detay || []).map(d => [d.satisSilinmis ? `${d.firma} (satışı silinmiş)` : d.firma, gun(d.tarih), d.model, d.faturaTipi, paraSatir({ [d.paraBirimi]: d.net }), paraSatir({ [d.paraBirimi]: d.kdv })]),
+      ["left", "left", "left", "left", "right", "right"])}`) : "";
+  const iadeKdvSatiri = ia ? st("Satıştan iade KDV'si (düşüldü)", `-${paraSatir(ia.kdv)}`) : "";
+  const iadeDipnot = ia ? `<div style="font-size:9.5px;color:#64748b;margin-top:4px;">Bu ay doğan KDV'den satıştan iadelerin KDV'si düşüldü.</div>` : "";
+
   // ── Firma firma detay tabloları ──
   // Detay tablosu: başlık + kolon başlıkları + satırlar (hücreler HTML). Boşsa hiç basılmaz.
 
@@ -1720,6 +1756,15 @@ export function buildAylikRaporHtml(rapor, factory) {
     ${st(IHRAC_RAPOR_SATIRLARI.faturaToplami, paraSatir(ihr.faturaToplami))}
   </table>${detayTablo(IHRAC_DETAY_BASLIK, IHRAC_DETAY_SUTUNLARI, (ihr.detay || []).map(d => [d.firma, d.tur, gun(d.tarih), paraSatir(d.matrah), paraSatir(d.ertelenenKdv)]), ["left", "left", "left", "right", "right"])}
   <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">${IHRAC_RAPOR_DIPNOTU}</div>`)}` : "";
+  // Spec 0164 R12–R14, R23: KDV istisnalı teslim yoksa kutu ve koşullu dipnot hiç basılmaz (rapor birebir eski). Rakamlar motorun
+  // kdvIstisnaliTeslim nesnesinden; detayın belge numarası metin alanıdır (R12/5), girilmemişse "—".
+  const ist = rapor.kdvIstisnaliTeslim;
+  const istisnaDipnot = ist ? `<div style="font-size:9.5px;color:#64748b;margin-top:4px;">${ISTISNA_KDV_OZETI_DIPNOTU}</div>` : "";
+  const istisnaKutusu = ist ? `
+  ${bolum(ISTISNA_RAPOR_BASLIK, istisnaRaporAdet(ist.adet), `<table>
+    ${st(ISTISNA_RAPOR_MATRAH, paraSatir(ist.matrah))}
+  </table>${ist.numarasiz > 0 ? `<div data-istisna-numarasiz style="font-size:10px;color:#b45309;margin-top:6px;">${istisnaNumarasizMetni(ist.numarasiz)}</div>` : ""}${detayTablo(ISTISNA_DETAY_BASLIK, ISTISNA_DETAY_SUTUNLARI, (ist.detay || []).map(d => [d.firma, d.tur, gun(d.tarih), paraSatir(d.matrah), d.belgeNo || "—"]), ["left", "left", "left", "right", "left"])}
+  <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">${ISTISNA_RAPOR_DIPNOTU}</div>`)}` : "";
   const netKdvBaslik = (net, kdv) => `Net <b style="color:#fff;">${paraSatir(net)}</b> · KDV ${paraSatir(kdv)}`;
   const komVar = Object.values(rapor.bankaKomisyonuTutar || {}).some(v => v > 0);
 
@@ -1767,7 +1812,7 @@ export function buildAylikRaporHtml(rapor, factory) {
       </div>
     </div>`;
 
-  return `${belgeAcilis({ title: `Aylık Rapor ${rapor.ayEtiketi}`, baslik: "Aylık Faaliyet Raporu", ust: rapor.ayEtiketi, donem: rapor.donem, factory, sonSatir: `Oluşturma: ${rapor.olusturmaTarihi}` })}
+  return `${belgeAcilis({ title: `Aylık Rapor ${rapor.ayEtiketi}`, baslik: "Aylık Faaliyet Raporu", ust: rapor.ayEtiketi, donem: rapor.donem, factory: unvanliFirma(factory, firmaKimligi(factory, donemSonuGunu(rapor.ay), "Altuntaş Makina").evrakUnvani), sonSatir: `Oluşturma: ${rapor.olusturmaTarihi}` })}
 
   ${ozetKutusu}
 
@@ -1822,7 +1867,7 @@ export function buildAylikRaporHtml(rapor, factory) {
     ${faturaTablo("FATURA TİPİ KIRILIMI", rapor.yedekKargoFaturaKirilimi)}
     ${yedekKargoDetayTablo}`)}
 
-  ${bolum("TAHSİLAT — BU AY GİREN PARA", `${paraSatir(rapor.tahsilatTutar)} · KDV dahil`, `
+  ${digerGelirKutusu}${iadeKutusu}${bolum("TAHSİLAT — BU AY GİREN PARA", `${paraSatir(rapor.tahsilatTutar)} · KDV dahil`, `
     ${rozetSatiri(rozet("Tutarlar KDV dahil", "dahil"), rozet(rapor.ayEtiketi, ""))}
     <div style="font-size:10px;color:#475569;margin-bottom:8px;line-height:1.5;background:#f8fafc;border-left:3px solid #0d9488;padding:6px 10px;">
       <b>Ne demek?</b> Bu ay fiilen kasaya/hesaba giren paradır: nakit/havale girildiği anda, çekler ancak tahsil edildiklerinde
@@ -1866,10 +1911,10 @@ export function buildAylikRaporHtml(rapor, factory) {
     ${st("Servis + parça KDV'si", paraSatir(rapor.kdvKalemleri?.servis))}
     ${st("Extra kalıp KDV'si", paraSatir(rapor.kdvKalemleri?.extraKalip))}
     ${st("Yedek parça (kargo ve fabrika teslim) KDV'si", paraSatir(rapor.kdvKalemleri?.yedekKargo))}
-    ${st("Anlaşmalı servis parçası KDV'si", paraSatir(rapor.kdvKalemleri?.anlasmaliParca))}
+    ${st("Anlaşmalı servis parçası KDV'si", paraSatir(rapor.kdvKalemleri?.anlasmaliParca))}${iadeKdvSatiri}
     <tr><td style="padding:6px 8px 3px 0;font-size:12px;font-weight:800;border-top:2px solid #1a1a1a;">BU AY DOĞAN TOPLAM KDV</td><td style="padding:6px 0 3px;font-weight:800;font-size:13px;text-align:right;border-top:2px solid #1a1a1a;">${paraSatir(rapor.toplamKdv)}</td></tr>
   </table>
-  <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">Yalnızca Faturalı Yurtiçi işlemler KDV doğurur; faturasız ve yurtdışı işlemler bu toplama girmez. Beyanname öncesi kontrol amaçlıdır.</div>${tevkifatDipnot}${ihracDipnot}`)}${tevkifatKutusu}${ihracKutusu}
+  <div style="font-size:9.5px;color:#94a3b8;margin-top:6px;">Yalnızca Faturalı Yurtiçi işlemler KDV doğurur; faturasız ve yurtdışı işlemler bu toplama girmez. Beyanname öncesi kontrol amaçlıdır.</div>${tevkifatDipnot}${ihracDipnot}${istisnaDipnot}${iadeDipnot}`)}${tevkifatKutusu}${ihracKutusu}${istisnaKutusu}
 
   ${bolum("VERİLEN TEKLİFLER", "", `
     ${rozetSatiri(rozet(rapor.ayEtiketi, ""))}

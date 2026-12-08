@@ -2,7 +2,7 @@
 // Bu dosya src/components/gider/ klasörünün DIŞINDADIR (R36, C8): gizlilik testi o klasörde yazdırma çağrısını
 // yasaklıyor ve bu kural gevşetilmez. Yazdırma çağrısı ve yetki kapısı burada durur.
 import { useState } from "react";
-import { Btn, Icon } from "../ui";
+import { Btn, Icon, AyInput } from "../ui";
 import { giderKasaRaporu, buildGiderKasaRaporuHtml } from "../../lib/giderRaporu";
 import { yerelBugun } from "../../lib/utils";
 
@@ -31,7 +31,8 @@ export const GiderKasaRaporuDugmesi = ({ veri, kasaYetki = false, ay: disAy = nu
   return (
     <div data-testid="gider-kasa-raporu" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
       {disAy == null && (
-        <input type="month" className="input" aria-label="Rapor ayı" value={ay} onChange={e => setAy(e.target.value)} style={{ width: 150, padding: "5px 8px" }} />
+        // Spec 0173 R9/4 (Karar 36): ay girişi tek bileşenden; genişlik saran kaptan, boş değer "" (bileşen null verir).
+        <div style={{ width: 150 }}><AyInput ariaLabel="Rapor ayı" value={ay} onChange={v => setAy(v || "")} /></div>
       )}
       {/* Spec 0055 R1: "Kalem listesi" kutusu kaldırıldı; rapor her zaman kalem listesiyle çıkar. */}
       <Btn small variant="ghost" onClick={yazdir} title="Seçili ayın gider ve kasa raporunu yazdır/PDF kaydet"><Icon name="print" size={13} /> Gider ve Kasa Raporu</Btn>

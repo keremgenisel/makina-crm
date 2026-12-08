@@ -1,0 +1,94 @@
+[
+  {
+    "ad": "giderler-0170-gelir-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-0170-gelir-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-0170-gelir-form-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-0170-gelir-form-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-0170-gelir-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-0170-gelir-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-0170-gelir-tursuz-aydinlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Gelir türü tanımlı değil.Ayarlar › Giderler › Gelir Türleri'nden SGK t"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "giderler-0170-gelir-tursuz-karanlik.png",
+    "boyut": "2880x1800",
+    "seritler": [
+      "Gelir türü tanımlı değil.Ayarlar › Giderler › Gelir Türleri'nden SGK t"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gelirtur-0170-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gelirtur-0170-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gelirtur-0170-bos-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-gelirtur-0170-bos-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "finans-0170-diger-gelir-aydinlik.png",
+    "boyut": "2880x2572",
+    "piksel": 0
+  },
+  {
+    "ad": "finans-0170-diger-gelir-karanlik.png",
+    "boyut": "2880x2572",
+    "piksel": 0
+  },
+  {
+    "ad": "karvergi-0170-gelir-aydinlik.png",
+    "boyut": "2880x4506",
+    "seritler": [
+      "Bu satır satış kurlarıyla girilmelidir; kambiyo farkı ayrı satırda hes"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "karvergi-0170-gelir-karanlik.png",
+    "boyut": "2880x4506",
+    "seritler": [
+      "Bu satır satış kurlarıyla girilmelidir; kambiyo farkı ayrı satırda hes"
+    ],
+    "piksel": 0
+  }
+]

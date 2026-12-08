@@ -173,9 +173,9 @@ export const genelGiderPayi = (veri, ayarlar, bugun) => {
 // Spec 0091 R25, R25/3, R27 (C12): model kırılımı YALNIZ seçenekle istenir; seçeneksiz çıktı birebir eskisidir.
 // `{ modelKirilimi: true, katalog }` → `modelAdetleri` (dönemde üretilen adet, anahtar makinanın Türkçe küçültülmüş modeli,
 // C14b) ve `modelYokAdet` (modeli kataloğun hiçbir satırıyla eşleşmeyen dönem makinası). Dönem tanımsızken ikisi de null (R16).
-export const gercekUretim = ({ customers = [], stock = [], partStockLog = [] } = {}, ayarlar, havuzK = 0, secenek = null) => {
+export const gercekUretim = ({ customers = [], stock = [], partStockLog = [], iadeler = null } = {}, ayarlar, havuzK = 0, secenek = null) => {
   const d = maliyetAyarDogrula(ayarlar || {});
-  const liste = makinaListesi({ customers, stock, partStockLog });
+  const liste = makinaListesi({ customers, stock, partStockLog, iadeler });
   const cozulemeyen = liste.filter(m => !m.uretimTarihi).length;
   const kirilim = (donemdekiler) => {
     if (!secenek?.modelKirilimi) return {};
@@ -315,14 +315,23 @@ const tarihliDirekt = (katalog, modeller = []) => {
   };
   return { modelMap, direktOf };
 };
-const partiMakinalari = (veri, partiId) => makinaListesi({ customers: veri.customers || [], stock: veri.stock || [], partStockLog: veri.partStockLog || [] })
+const partiMakinalari = (veri, partiId) => makinaListesi({ customers: veri.customers || [], stock: veri.stock || [], partStockLog: veri.partStockLog || [], iadeler: veri.iadeler || null })
   .filter(m => m.kayit?.partiId != null && String(m.kayit.partiId) === String(partiId));
 // Spec 0136 R5–R7, R6/2 (plan turu Karar 46): makinanın görüntüdeki kaydı önce kendi anahtarıyla, bulunamazsa satış kaydının stok
 // bağıyla (`stok:<sourceStockId>`, kapanıştan sonra satılan stok makinası) aranır; ikisi de yoksa makina dondurulmamıştır.
-const donmusMakina = (goruntu, m) => {
+// Spec 0171 Karar 35 (AC-28): iadeyle stoğa dönen makina (`iadeId`) görüntüde satışın kaydıyla durur; iadenin satışının
+// anahtarıyla, o da yoksa satışın stok bağıyla aranır. `iadeSatislari`: iade kimliği → satılan müşteri kaydı.
+const donmusMakina = (goruntu, m, iadeSatislari = null) => {
   if (!goruntu) return null;
   const g = goruntu.makinalar || {};
+  const iadeli = m.tur === "stok" && m.kayit?.iadeId != null ? iadeSatislari?.get(String(m.kayit.iadeId)) : null;
+  if (iadeli) return g[`musteri:${iadeli.id}`] ?? (iadeli.sourceStockId != null ? g[`stok:${iadeli.sourceStockId}`] : undefined) ?? g[m.anahtar] ?? null;
   return g[m.anahtar] ?? (m.tur === "musteri" && m.kayit?.sourceStockId != null ? g[`stok:${m.kayit.sourceStockId}`] : undefined) ?? null;
+};
+const iadeSatisHaritasi = (veri) => {
+  if (!veri?.iadeler?.length) return null;
+  const musteri = new Map((veri.customers || []).map(c => [String(c.id), c]));
+  return new Map(veri.iadeler.filter(i => i && !i.deletedAt).map(i => [String(i.id), musteri.get(String(i.satisId))]).filter(([, c]) => c));
 };
 const donmusPlan = (goruntu, k) => (goruntu ? Object.entries(goruntu.planlar || {}).find(([ad]) => trLower(ad) === k)?.[1] ?? null : null);
 // Spec 0136 R10–R10/8: görüntüsü olan kapanmış partide satırların rakamları yalnız görüntüden; makina kümesi canlı kalır (R10/7),
@@ -333,7 +342,8 @@ export const partiHesabi = (parti, veri, { payK = 0, modeller = [], rates = null
   const { modelMap, direktOf } = tarihliDirekt(katalog, modeller);
   const goruntu = kapanisMaliyetiOf(parti);
   const donmusTamam = goruntu ? goruntu.durum === PARTI_DURUM.TAMAM : false;
-  const donmus = (m) => { const g = donmusMakina(goruntu, m); return g && g.direktK != null ? g : null; };
+  const iadeSatislari = iadeSatisHaritasi(veri);
+  const donmus = (m) => { const g = donmusMakina(goruntu, m, iadeSatislari); return g && g.direktK != null ? g : null; };
   // R16, R16/2, R18 (P8): türetilen satırın payı partinin kendi aylarından, makina başına toplanır; durum "tamam" değilse yazılmaz.
   const payTamam = partiPay ? partiPay.durum === PARTI_DURUM.TAMAM : true; // canlı pay (dondurulmamış makina da bunu okur, R7/2)
   const makinaPayi = new Map((partiPay?.makinaPaylari || []).map(x => [x.anahtar, x.payK]));
@@ -498,13 +508,14 @@ export const partiGosterimi = (o, parti) => {
 export const partiMaliyetSapmalari = (veri = {}, { katalog = null, modeller = [], partiSonucu = null } = {}) => {
   const { modelMap, direktOf } = tarihliDirekt(katalog, modeller);
   const canliPay = new Map((partiSonucu?.partiler || []).map(p => [String(p.id), p]));
+  const iadeSatislari = iadeSatisHaritasi(veri);
   const sonuc = [];
   for (const p of canliPartiler(veri.uretimPartileri)) {
     const g = kapanisMaliyetiOf(p);
     if (!g) continue;
     let kapanistaK = 0, bugunK = 0;
     for (const m of partiMakinalari(veri, p.id)) {
-      const e = donmusMakina(g, m); const k = trLower(m.model);
+      const e = donmusMakina(g, m, iadeSatislari); const k = trLower(m.model);
       if (!e || e.direktK == null || !modelMap.has(k)) continue;
       kapanistaK += e.direktK; bugunK += direktOf(k, uretimGunu(m)).direktK;
     }
@@ -574,7 +585,7 @@ export const partiGenelPaylari = (veri = {}, bugun) => {
   const yurAy = veri.yururlukAy || null;
   const partiler = canliPartiler(veri.uretimPartileri);
   const partiMap = new Map(partiler.map(p => [String(p.id), p]));
-  const makinalar = makinaListesi({ customers: veri.customers || [], stock: veri.stock || [], partStockLog: veri.partStockLog || [] }).sort(uretimSirasi);
+  const makinalar = makinaListesi({ customers: veri.customers || [], stock: veri.stock || [], partStockLog: veri.partStockLog || [], iadeler: veri.iadeler || null }).sort(uretimSirasi);
   const uyeler = new Map(partiler.map(p => [String(p.id), []]));
   const partisizAy = new Map();
   for (const m of makinalar) {

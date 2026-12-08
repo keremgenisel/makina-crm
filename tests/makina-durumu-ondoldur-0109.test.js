@@ -9,7 +9,7 @@ import { MAKINA_DURUMU } from "../src/lib/musteriDurumu.js";
 import { BLOB_SECTIONS, EYLEM_IDLERI, AYAR_ALAN_SEKMELERI } from "../electron/serverAuth.cjs";
 import { MERGE_KEYS } from "../src/lib/merge.js";
 // Spec 0132 ile (C5): malzeme bölümü bilinçli yeni bölümdür; bekçi onu ayıklayıp aynı iddiayı sürdürür.
-import { yeniAlanlariAyikla } from "./fixtures/0161-yeni-ayar"; // spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
+import { yeniAlanlariAyikla } from "./fixtures/0171-yeni-bolum"; // spec 0170 ile: digerGelirler ve gelirTurleri bölümleri de ayıklanır; spec 0168 ile: ortaklar bölümü de ayıklanır; spec 0167 ile: vergiDonemleri bölümü ve vergiAyarlari alanı da ayıklanır; spec 0133 ile: 0132 bölümü ve 0133 ayar alanı ayıklanır /* spec 0161 ile: 0161 ayar alanı da ayıklanır (AC-46) */
 
 const kok = path.join(__dirname, "..");
 const oku = (f) => readFileSync(path.join(kok, f), "utf-8");
@@ -46,7 +46,8 @@ describe("Spec 0109: kaynak taramaları", () => {
     const govde = kayit.slice(kayit.indexOf("export const makinaDurumuDamgala"), kayit.indexOf("export const makinaDurumuOnDoldur"));
     expect(govde).toMatch(/makinaDurumuOnDoldur\(stokSatiri\)/);
     expect(govde).not.toMatch(/uretimDurumuOf/);
-    expect(form).toMatch(/import \{ makinaDurumuOnDoldur, MAKINA_DURUMU_KAYNAK \} from "..\/..\/lib\/satisKaydi"/);
+    // Spec 0169 ile: form satisKuruUygula'yı da salt okunur alır (ilk ödeme kurunun önerisi, Karar 36); iddia aynı (uretimDurumuOf yok).
+    expect(form).toMatch(/import \{ makinaDurumuOnDoldur, MAKINA_DURUMU_KAYNAK(, satisKuruUygula)? \} from "..\/..\/lib\/satisKaydi"/);
     expect(form).not.toMatch(/uretimDurumuOf/);
   });
   it("R18: işaretin dört noktası (iki ayıklama, iki çağrı) ve kapı deductMachineStock içinde", () => {

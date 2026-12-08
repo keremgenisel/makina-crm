@@ -11,12 +11,12 @@ const SUTUNLAR = [
 const hucre = { padding: "11px 14px", fontSize: 13, textAlign: "right" };
 const baslik = { padding: "11px 14px", fontSize: 12, fontWeight: 700, color: "var(--n600, #475569)", borderBottom: "1px solid var(--n200, #e2e8f0)" };
 
-export const PartiUretimPanosu = ({ stock = [], customers = [], uretimPartileri = [] }) => {
+export const PartiUretimPanosu = ({ stock = [], customers = [], uretimPartileri = [], iadeler = [] }) => {
   const [secili, setSecili] = useState(() => panoVarsayilanParti(uretimPartileri)?.id ?? null);
   const varsayilan = panoVarsayilanParti(uretimPartileri);
   if (!varsayilan) return <BosDurum testId="bos-parti-panosu" baslik={PANO_BOS_PARTI} />;
   const partiId = uretimPartileri.some(p => String(p.id) === String(secili)) ? secili : varsayilan.id;
-  const ozet = partiUretimOzeti({ stock, customers, uretimPartileri }, partiId);
+  const ozet = partiUretimOzeti({ stock, customers, uretimPartileri, iadeler }, partiId); // spec 0171 R9: iade satıldı sayılmaz
   const fazlaEki = (fazla) => (fazla ? <div data-testid="pano-fazla" style={{ fontSize: 11, fontWeight: 600, color: "var(--red700, #b91c1c)", marginTop: 2 }}>{FAZLA_IBARESI}</div> : null);
   return (
     <div data-testid="parti-uretim-panosu">

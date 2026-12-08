@@ -42,15 +42,15 @@ describe("Spec 0086 R1, R2: paket listesi ve cümle", () => {
   });
   it("AC-3, AC-8, AC-9: dokuz paketin cümlesi listeden üretilir ve kendi bölümlerinin adlarını taşır", () => {
     expect(Object.fromEntries(YEDEK_PAKETLERI.map(p => [p.id, paketCumlesi(p)]))).toEqual({
-      musteri: "müşteriler, servisler, kalıp/parça satışları, ödemeler, tahsilata bağlı çekler, görüşmeler",
+      musteri: "müşteriler, servisler, kalıp/parça satışları, ödemeler, tahsilata bağlı çekler, görüşmeler, satıştan iadeler", // spec 0171 ile
       evrak: "teklifler ve proformalar, faturalar",
       stok: "makina stoğu, parça stoğu, stok hareketleri, üretim formları, yedek parça satışları",
       bayi: "bayiler",
       dosyalar: "dosyalar",
       // Spec 0132 ile (R22, C5/3): Tanımlar paketi malzeme listesini de sayar.
-      tanim: "özel modeller, standart modeller, kalıp tanımları, parça tipleri, yedek parça tanımları, malzemeler, firma çalışanları",
+      tanim: "özel modeller, standart modeller, kalıp tanımları, parça tipleri, yedek parça tanımları, malzemeler, firma çalışanları, ortaklar", // spec 0168 ile: ortaklar
       not: "notlar",
-      gider: "giderler, tekrarlayan giderler, gider türleri, tedarikçiler, üretim partileri, kasa ve banka hesapları, hesap hareketleri, bağsız ve verilen çekler, kasa iş listesi (kapsam dışı)",
+      gider: "giderler, tekrarlayan giderler, gider türleri, tedarikçiler, üretim partileri, kasa ve banka hesapları, hesap hareketleri, bağsız ve verilen çekler, kasa iş listesi (kapsam dışı), vergi dönemleri, diğer gelirler, gelir türleri" /* spec 0167 ile; spec 0170 ile iki gelir bölümü */,
       ayar: "firma bilgileri, uygulama ayarları, e-posta yapılandırması, e-posta geçmişi",
     });
   });
@@ -155,7 +155,7 @@ describe("Spec 0086 R3, R10, R9: taramalar", () => {
   });
   it("AC-15 (R10): paketlerin bolumler birleşimi bütün veri bölümlerine (sunucu BOLUM_ADLARI = BLOB_SECTIONS, 33) eşit", () => {
     // Spec 0132 ile (C5/3): malzemeler otuz üçüncü bölüm; iddia (birleşim = bütün bölümler) aynı.
-    expect(BLOB).toHaveLength(33);
+    expect(BLOB).toHaveLength(38); // spec 0167 ile: vergiDonemleri; spec 0168 ile: ortaklar; spec 0170 ile: digerGelirler, gelirTurleri; spec 0171 ile: iadeler
     expect([...BIRLESIM].sort()).toEqual([...BLOB].sort());
   });
   it("AC-16 (R9): renderer ve sunucu sözlüğü 32 blob bölümünde aynı anahtar ve adlar; iki e-posta alanı eşitliğin dışında", () => {
@@ -167,7 +167,7 @@ describe("Spec 0086 R3, R10, R9: taramalar", () => {
     const liste = JSON.parse(kaynak.slice(kaynak.indexOf("[", i), kaynak.indexOf("]", i) + 1));
     // factory/appSettings tekil nesne, standardModels model listesi: kimliksiz. partTypeDefs: X7, açık bulgu (specs/README.md).
     const KIMLIKSIZ = ["factory", "appSettings", "standardModels"], BILINEN_EKSIK = ["partTypeDefs"];
-    expect(liste).toHaveLength(29); // spec 0132 ile (C5/3): malzemeler kimlikli bölüm
+    expect(liste).toHaveLength(34); // spec 0171 ile: iadeler; spec 0170 ile: digerGelirler, gelirTurleri; spec 0168 ile: ortaklar; spec 0132 ile (C5/3): malzemeler kimlikli bölüm; spec 0167 ile vergiDonemleri
     expect([...liste].sort()).toEqual(BIRLESIM.filter(b => !KIMLIKSIZ.includes(b) && !BILINEN_EKSIK.includes(b)).sort());
     const claude = oku("CLAUDE.md");
     expect(claude).toContain("üç senkron noktası");

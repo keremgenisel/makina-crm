@@ -8,8 +8,9 @@ import {
 } from "../../../lib/utils";
 import { yansitilanKomisyon, kartTahsilEdildiMi } from "../../../lib/krediKarti";
 import { satisTipiSecimi } from "../../../lib/ihracKayitli";
+import { satisIadesi, iadeBorcPayi, IADE_METIN } from "../../../lib/iade";
 
-export function deriveCustomerDetail({ detailView, services, partSales, payments, kdvRates, models, todayStr, factoryName, yedekParcaSatislar = [], dealers = [], parts = [], customers = [] }) {
+export function deriveCustomerDetail({ detailView, services, partSales, payments, kdvRates, models, todayStr, factoryName, yedekParcaSatislar = [], dealers = [], parts = [], customers = [], iadeler = null }) {
     const detailHistory = detailView
       ? services.filter(s => s.customerId === detailView.id).sort((a, b) => (b.date || "").localeCompare(a.date || ""))
       : [];
@@ -162,13 +163,18 @@ export function deriveCustomerDetail({ detailView, services, partSales, payments
           desc: dolmus ? "Garanti süresi sona erdi" : "Garanti süresi bu tarihte sona erecek",
         });
       }
+      // Spec 0171 R30 (AC-54): makina iadesi zaman çizelgesinde kendi olayıyla (iade tarihinde).
+      const iade = iadeler ? satisIadesi(iadeler, detailView.id) : null;
+      if (iade) ev.push({ kind: "iade", date: iade.tarih, color: "var(--red600, #dc2626)", title: IADE_METIN.baslik, iade });
       return ev.sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999"));
     })();
     const detailModelInfo = detailView ? models.find(m => m.model === detailView.model) : null;
     const detailWarrantyOk = detailView?.warrantyEnd && detailView.warrantyEnd >= todayStr;
     const detailToplamOdeme = detailView ? sumPayments(detailView.id, payments) : 0;
-    const detailKalanBorcSaf = detailView ? calcKalanBorc(detailView, payments, kdvRates) : 0;
-    const detailCiro = detailKalanBorcSaf + detailToplamOdeme; // ciro SAF kalır (komisyon ciro değil, çift sayım olmaz)
+    // Spec 0171 R14/2: iade borçtan düşer (verilmezse eski hesap).
+    const detailIadePayi = detailView && iadeler ? iadeBorcPayi(iadeler, detailView.id) : 0;
+    const detailKalanBorcSaf = detailView ? calcKalanBorc(detailView, payments, kdvRates, iadeler) : 0;
+    const detailCiro = detailKalanBorcSaf + detailToplamOdeme + detailIadePayi; // ciro SAF kalır (komisyon ciro değil, çift sayım olmaz)
     // Yansıtılan kart komisyonu (henüz hesaba geçmemiş bloke ödemelerden): müşteriden çekilen kart tutarı
     // borca dahil → gösterilen Kalan Borç, Borçlu Firmalar / Beklenen Tahsilat ile tutarlı (çekilen kart = Bloke).
     const detailBlokeKomisyon = detailView ? payments
@@ -177,7 +183,7 @@ export function deriveCustomerDetail({ detailView, services, partSales, payments
     // Gösterim: YUVARLANMAMIŞ kalan borç + komisyon → yalnız bir kez (fmtCur) yuvarlanır. calcKalanBorc'un
     // içindeki Math.round ile komisyonu toplamak çift yuvarlama yapıp Beklenen Tahsilat'la 1 TL saptırıyordu;
     // burada ham ciro − alınan ödeme kullanılır (matematiksel olarak kartın netTutar'ına eşit).
-    const detailKalanBorcHam = detailView ? Math.max(0, calcCiro(detailView, kdvRates, payments) - detailToplamOdeme) : 0;
+    const detailKalanBorcHam = detailView ? Math.max(0, calcCiro(detailView, kdvRates, payments) - detailIadePayi - detailToplamOdeme) : 0;
     const detailKalanBorc = detailKalanBorcHam + detailBlokeKomisyon; // gösterim: yansıtılan komisyon dahil (tek yuvarlama)
 
     const detailEkBorcByCur = {};

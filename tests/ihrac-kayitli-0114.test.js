@@ -137,9 +137,10 @@ describe("Spec 0114 B: tahsil oranı ve kart tabanı (R11, R11/2)", () => {
 
 describe("Spec 0114 A: seçim çevrimi ve tek yazıcı", () => {
   it("R5, AC-56, AC-67 (saf yarısı): seçim yardımcısı yalnız satış tipi ve işaret anahtarlarını döndürür; ihraçta tevkifatı temizler", () => {
-    expect(satisTipiUygula(IHRAC_SECENEK)).toEqual({ faturaTipi: FY, ihracKayitli: true, tevkifatli: false, tevkifatPay: null, tevkifatPayda: null });
+    // Spec 0164 ile (R6, Karar 33): seçim karşı işareti (`kdvIstisnali`) de temizler; tek yazıcı onu kayda hiç yazmaz.
+    expect(satisTipiUygula(IHRAC_SECENEK)).toEqual({ faturaTipi: FY, ihracKayitli: true, kdvIstisnali: false, tevkifatli: false, tevkifatPay: null, tevkifatPayda: null });
     expect(satisTipiUygula(IHRAC_SECENEK, "faturali")).toMatchObject({ faturali: FY, ihracKayitli: true });
-    expect(satisTipiUygula("Faturasız Yurtiçi", "faturali")).toEqual({ faturali: "Faturasız Yurtiçi", ihracKayitli: false });
+    expect(satisTipiUygula("Faturasız Yurtiçi", "faturali")).toEqual({ faturali: "Faturasız Yurtiçi", ihracKayitli: false, kdvIstisnali: false });
     expect(satisTipiSecimi({ faturaTipi: FY, ...IK })).toBe(IHRAC_SECENEK);
     expect(satisTipiSecimi({ faturali: FY, ...IK })).toBe(IHRAC_SECENEK);
     expect(satisTipiSecimi({ faturaTipi: "" })).toBe(FY);
@@ -394,7 +395,7 @@ describe("Spec 0114: veri, birleştirme, sunucu (C5, C7, AC-53)", () => {
   it("C5 (kaynak yarısı): üç tablo dört noktada, servis tablosunda sütun yok; okumalar destructuring ile ayırır", () => {
     const db = oku("electron/db.cjs");
     expect(db).toContain('for (const t of ["customers", "part_sales", "yedek_parca_satis"]) ensureColumns(conn, t, IHRAC_KAYITLI_COLUMN);');
-    expect(db.match(/@ihracKayitli\)/g)).toHaveLength(3);
+    expect(db.match(/@ihracKayitli[,)]/g)).toHaveLength(3); // spec 0164 ile: iki tabloda INSERT listesi istisna sütunlarıyla devam eder
     expect(db.match(/ihracKayitli: ihracYaz\(/g)).toHaveLength(3);
     expect(db.match(/\.\.\.ihracOku\(ihracKayitli\)/g)).toHaveLength(3);
     const servisSema = db.slice(db.indexOf("CREATE TABLE IF NOT EXISTS services ("), db.indexOf(");", db.indexOf("CREATE TABLE IF NOT EXISTS services (")));
@@ -408,7 +409,8 @@ describe("Spec 0114: kaynak taramaları (C3, C10, C12, R4, R28, AC-41)", () => {
     // Yakalanan: atama (`.ihracKayitli =`), silme (`delete x.ihracKayitli`) ve nesne değişmezi içinde anahtar (`ihracKayitli:`).
     // İstisnalar kayıt değil: motorun dönüş şekli (utils.js, R9/2), kart tabanının geri okunan nesnesi ve formun KDV kutusu
     // özetinin dönüşü (satisTevkifat.js, R11/2 ve R25).
-    const ISTISNA = { "src/lib/utils.js": 1, "src/lib/satisTevkifat.js": 2 };
+    // Spec 0164 ile (R6): KDV istisnasının tek yazıcısı işaret açıkken ihraç işaretini kayıttan siler (bir silme).
+    const ISTISNA = { "src/lib/utils.js": 1, "src/lib/satisTevkifat.js": 2, "src/lib/kdvIstisnasi.js": 1 };
     const bulunan = {};
     for (const f of src) {
       if (f === "src/lib/ihracKayitli.js") continue;
@@ -428,7 +430,8 @@ describe("Spec 0114: kaynak taramaları (C3, C10, C12, R4, R28, AC-41)", () => {
     const metinler = ["İHRAÇ KAYITLI", "tecil edilen KDV", "11/1-c", "İhraç kayıtlı teslimde", "İhraç kayıtlı fatura:", "Ertelenen KDV", "İHRAÇ KAYITLI TESLİMLER", "İhraç Kayıtlı"];
     for (const f of src) {
       if (f === "src/lib/ihracKayitli.js") continue;
-      for (const m of metinler) expect(kodu(f).includes(m), `${f}: ${m}`).toBe(false);
+      // Spec 0164 ile (R1/2): seçenek adı "İhraç Kayıtlı" paylaşılan yaprak modüle taşındı; öteki metinler orada da yasak.
+      for (const m of metinler) if (!(f === "src/lib/satisTipi.js" && m === "İhraç Kayıtlı")) expect(kodu(f).includes(m), `${f}: ${m}`).toBe(false);
     }
   });
   it("C3 / C10: ertelenen KDV ekranlarda hesaplanmaz; yeni bir KDV çarpımı yazılmaz", () => {

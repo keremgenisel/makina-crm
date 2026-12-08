@@ -99,6 +99,7 @@ dbmod.writeBlobToDb({
     faturali: "Faturalı Yurtiçi", faturaBedeli: 600000,
     tevkifatli: true, tevkifatPay: 5, tevkifatPayda: 10, // spec 0079 AC-29
     ihracKayitli: true, // spec 0114 AC-49 (veritabanı katmanı tip ve tevkifatla birlikteliği denetlemez; kural motorda)
+    kdvIstisnali: true, tesvikBelgeNo: "TB-2026/123", // spec 0164 AC-51 (veritabanı katmanı birlikteliği denetlemez; kural motorda)
     odemePlani: [{ id: 1, vadeTarihi: "2026-08-30", tutar: 100000, odemeId: null }],
     tipSecimleri: { konveyor: "9", bant: "8", filtre_1: "5" },
     city: "İstanbul", ilce: "Kadıköy",
@@ -205,7 +206,7 @@ dbmod.writeBlobToDb({
   uretimPartileri: [{ id: 95, ad: "2026-1", baslangicAy: "2026-01", bitisAy: "2026-03", aciklama: "70 makina", kapanmaZamani: "2026-04-01T10:00:00", kapanisOrtaklari: { "2026-01": 100000, "2026-02": 150050 } },
     { id: 96, ad: "Açık", baslangicAy: "2026-08", bitisAy: null, aciklama: "", deletedAt: "2026-10-01T09:00:00.000Z" }], // spec 0068 R9b: çöpteki parti
   standartGiderler: [{ id: 91, grupId: 91, ad: "Kira", tutar: 20000, baslangicAy: "2026-01", bitisAy: "2026-06" }, { id: 92, grupId: 91, ad: "Kira", tutar: 25000, baslangicAy: "2026-07", bitisAy: null }],
-  partSales: [{ id: 600, customerId: 500, tur: "Kalıp", ad: "Adana", olcu: "55x125", ucret: 100, odendi: false, tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, // spec 0079 AC-29, spec 0114 AC-49
+  partSales: [{ id: 600, customerId: 500, tur: "Kalıp", ad: "Adana", olcu: "55x125", ucret: 100, odendi: false, tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, // spec 0079 AC-29, spec 0114 AC-49, spec 0164 AC-51 (numarasız)
     hesapId: 98, teklifId: 101, teklifKalemId: "k-kalip-1", uretimFormGonder: true, uretimFormId: 88,
     satisFirma: "Diğer", satisFirmaAd: "Aracı Firma", satisFirmaYetkili: "Mehmet Demir", satisFirmaTel: "05559876543", satisFirmaUlke: "Türkiye", satisFirmaSehir: "İzmir",
     kargoDurum: "Kargoya Verildi", kargoFirma: "Yurtiçi", kargoTakipNo: "KL-1", kargoTarih: "2026-07-20", kargoSorumlusu: "Ahmet", panoDusmeZamani: "2026-07-25T08:00", panoGizli: true, olusturmaZamani: "2026-07-20T14:35:10", fabrikaTeslim: true, teslimSekli: "fabrika",
@@ -215,6 +216,9 @@ dbmod.writeBlobToDb({
   payments: [
     { id: 900, customerId: 500, tarih: "2026-07-22", tutar: 132690.52, currency: "TRY", not: "Kart", yontem: "Kredi Kartı",
       taksitSayisi: 1, kartKomisyonu: { taksit: 1, oran: 3.1, toplamKesinti: 2880, netTutar: 129810, blokajGun: 40, hesabaGecis: "2026-08-31", yansitildi: true, bazTarih: "2026-07-22" }, hesapId: 97 },
+    // Spec 0169 C4, AC-47: döviz tahsilatın kuru (dört ondalık) ve kursuz döviz tahsilat (gövdede anahtar yok).
+    { id: 901, customerId: 500, tarih: "2027-02-01", tutar: 1500, currency: "USD", not: "", yontem: "Havale", kur: 41.1234 },
+    { id: 902, customerId: 500, tarih: "2027-02-02", tutar: 300, currency: "USD", not: "", yontem: "Nakit" },
   ],
   dealers: [{ id: 3, name: "Bayi X", country: "Türkiye", city: "Kocaeli", ilce: "Gebze" }],
   yedekParcaSatislar: [
@@ -447,6 +451,9 @@ check("spec 0058 AC-14: kapsam dışı girişleri (tahsilat ve hareket) alanlar�
   return k.length === 2 && t?.tur === "tahsilat" && t.kaynak === "servis" && t.kayitId === 4242 && t.zaman === "2026-10-01T10:00:00.000Z"
     && h?.tur === "hareket" && h.kaynak == null && h.kayitId === 976;
 })());
+check("spec 0169 AC-47: tahsilatın kuru tam turu (1 birim = X TL)", (blob.payments || []).find(x => x.id === 901)?.kur === 41.1234);
+check("spec 0169 AC-8 / C4: kursuz tahsilatın gövdesinde kur anahtarı yok", (() => { const p = (blob.payments || []).find(x => x.id === 902); return !!p && !("kur" in p); })());
+check("spec 0169 C4: kursuz eski tahsilatta da kur anahtarı yok", !("kur" in ((blob.payments || []).find(x => x.id === 900) || { kur: 1 })));
 check("spec 0024 R6: tahsilatın hesapId'si tam turu", (blob.payments || []).find(x => x.id === 900)?.hesapId === 97);
 check("payment kredi kartı taksit + komisyon snapshot (blokaj, yansitildi, bazTarih) roundtrip", (() => { const p = (blob.payments || []).find(x => x.id === 900); return p?.taksitSayisi === 1 && p?.kartKomisyonu?.blokajGun === 40 && p?.kartKomisyonu?.hesabaGecis === "2026-08-31" && p?.kartKomisyonu?.yansitildi === true && p?.kartKomisyonu?.bazTarih === "2026-07-22"; })());
 check("yedek parça satışı kredi kartı taksit + komisyon snapshot roundtrip", (() => { const s = (blob.yedekParcaSatislar || []).find(x => x.id === 650); return s?.taksitSayisi === 6 && s?.kartKomisyonu?.oran === 9.34 && s?.kartKomisyonu?.toplamKesinti === 60.54; })());
@@ -533,6 +540,29 @@ check("spec 0114 AC-49 / AC-50: ihracKayitli customers/part_sales/yedek_parca_sa
   const eskiIstemci = JSON.parse(JSON.stringify(blob));
   for (const k of ["customers", "partSales", "yedekParcaSatislar"]) eskiIstemci[k].forEach(x => { if (x.ihracKayitli !== true) delete x.ihracKayitli; });
   return var_ && yok && !degisenBolumler(blob, eskiIstemci).some(k => ["customers", "partSales", "yedekParcaSatislar"].includes(k));
+})());
+// Spec 0164 AC-51, AC-52, C5: işaret ve belge numarası iki tabloda roundtrip eder; numarasız kayıtta numara anahtarı, kapalı
+// kayıtta iki anahtar da HİÇ yok; alanı bilmeyen istemcinin gövdesi bölümü değişmiş göstermez.
+check("spec 0164 AC-51 / AC-52: kdvIstisnali ve tesvikBelgeNo customers/part_sales'ta roundtrip; kapalıda alan yok", (() => {
+  const b = (k, id) => (blob[k] || []).find(x => x.id === id);
+  const m = b("customers", 500), k = b("partSales", 600);
+  const var_ = m?.kdvIstisnali === true && m.tesvikBelgeNo === "TB-2026/123" && k?.kdvIstisnali === true && !("tesvikBelgeNo" in k);
+  const yok = [b("customers", 501), b("yedekParcaSatislar", 651), b("services", 2)].every(x => !!x && !("kdvIstisnali" in x) && !("tesvikBelgeNo" in x));
+  const { degisenBolumler } = require(path.join(root, "electron", "serverAuth.cjs"));
+  const eskiIstemci = JSON.parse(JSON.stringify(blob));
+  for (const t of ["customers", "partSales"]) eskiIstemci[t].forEach(x => { if (x.kdvIstisnali !== true) { delete x.kdvIstisnali; delete x.tesvikBelgeNo; } });
+  return var_ && yok && !degisenBolumler(blob, eskiIstemci).some(t => ["customers", "partSales"].includes(t));
+})());
+check("spec 0164 AC-51: iki tabloda iki sütun; yedek parça ve servis tablosunda yok (X1)", (() => {
+  const dbPath = dbmod.getDbPath();
+  dbmod.close();
+  const c = new Database(dbPath);
+  const ad = (t) => c.prepare(`PRAGMA table_info(${t})`).all().map(x => x.name);
+  const ok = ["customers", "part_sales"].every(t => ad(t).includes("kdvIstisnali") && ad(t).includes("tesvikBelgeNo"))
+    && !ad("yedek_parca_satis").includes("kdvIstisnali") && !ad("services").includes("kdvIstisnali");
+  c.close();
+  dbmod.migrateFromJsonIfNeeded();
+  return ok;
 })());
 check("spec 0114 AC-49: üç tabloda ihracKayitli sütunu, servis tablosunda yok", (() => {
   const dbPath = dbmod.getDbPath();
@@ -1277,6 +1307,175 @@ check("yetim dosya atlandı, geçerli + bayi dosyası korundu", (() => {
   check("spec 0157 AC-41: geçmiş satırının döviz alanları JSON'da aynen döner", esit(p0.maliyetGecmisi, girdi.parts[0].maliyetGecmisi));
   check("spec 0157 AC-42: boş alanın anahtarı gövdede yok", !("maliyetParaBirimi" in p1) && !("maliyetKuru" in p1));
   check("spec 0157 AC-43: işlem kaleminin para birimi ve kuru JSON'da aynen döner", esit(p1.maliyetKalemleri, girdi.parts[1].maliyetKalemleri));
+}
+
+// ── Spec 0166: tarihli firma kimliği (AC-1, AC-7, AC-8, AC-43) ──
+{
+  const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+  const tabanFirma = { name: "Altuntaş Makina", evrakFirmaAdi: "Altuntaş Makina Sanayi", city: "Konya" };
+  dbmod.writeBlobToDb({ customers: [], factory: { ...tabanFirma } });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0166 AC-8 / AC-43: kimlik geçmişi yokken gövdede anahtar yok (null da değil)", b.factory && !("kimlikGecmisi" in b.factory));
+  dbmod.writeBlobToDb({ customers: [], factory: { ...tabanFirma, kimlikGecmisi: [] } });
+  b = dbmod.readBlobFromDb();
+  check("spec 0166 AC-8: boş liste NULL yazılır, okumada anahtar yok", !("kimlikGecmisi" in b.factory));
+  const liste = [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Makina Sanayi Ltd. Şti.", tur: "ltd" },
+    { from: "2028-06-01", unvan: "Altuntaş Makina A.Ş.", tur: "as" }];
+  dbmod.writeBlobToDb({ customers: [], factory: { ...tabanFirma, kimlikGecmisi: liste } });
+  const dbYol = dbmod.getDbPath();
+  dbmod.close();
+  const ham = new Database(dbYol);
+  const satir = ham.prepare(`SELECT kimlikGecmisi FROM factory WHERE id = 1`).get();
+  ham.close();
+  check("spec 0166 AC-1: kimlik geçmişi factory tablosunun JSON sütununda", esit(JSON.parse(satir?.kimlikGecmisi || "null"), liste));
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  check("spec 0166 AC-1 / AC-7: üç satır, üç şirket türü aynen döner", esit(b.factory.kimlikGecmisi, liste));
+  check("spec 0166 C4: firma kaydının unvan alanları yerinde", b.factory.name === "Altuntaş Makina" && b.factory.evrakFirmaAdi === "Altuntaş Makina Sanayi");
+}
+
+// ── Spec 0167: vergi dönemleri ve vergi ayarı (C7, C8, AC-14, AC-51, AC-84) ──
+{
+  const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+  dbmod.writeBlobToDb({ customers: [], appSettings: { kdvRate: 20 } });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0167 AC-51: dönemsiz ve ayarsız gövdede vergiAyarlari anahtarı yok, vergiDonemleri boş", !("vergiAyarlari" in b.appSettings) && esit(b.vergiDonemleri, []));
+  const tam = { id: 801, ad: "2026 Yıllık", tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12",
+    girdiler: { mali: { kkeg: "7.500" }, taksit: { sayi: "2", vadeler: ["2027-03-31", "2027-07-31"] } }, taksitOdemeleri: { t1: "2027-03-30" },
+    kapanis: { kapanisGunu: "2027-01-10", tur: "sahis", karK: 12345, taksitler: [{ id: "t1", sira: 1, vade: "2027-03-31", tutarK: 100 }] } };
+  const sade = { id: 802, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03" };
+  const cop = { id: 803, tur: "gecici", baslangicAy: "2026-04", bitisAy: "2026-06", deletedAt: "2026-10-01T09:00:00.000Z" };
+  const ayar = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 158000, oran: 15 }, { ustSinir: null, oran: 27 }], kurum: { genel: 25 } }] };
+  dbmod.writeBlobToDb({ customers: [], vergiDonemleri: [tam, sade, cop], appSettings: { kdvRate: 20, vergiAyarlari: ayar } });
+  const dbYol = dbmod.getDbPath();
+  dbmod.close();
+  const ham = new Database(dbYol);
+  const r = ham.prepare(`SELECT * FROM vergi_donemleri WHERE id = 802`).get();
+  const ay = ham.prepare(`SELECT vergiAyarlari FROM app_settings WHERE id = 1`).get();
+  ham.close();
+  check("spec 0167 C7: sade dönemin JSON alanları NULL", r && r.girdiler === null && r.taksitOdemeleri === null && r.kapanis === null && r.ad === null);
+  check("spec 0167 C8: vergi ayarı app_settings JSON sütununda", esit(JSON.parse(ay?.vergiAyarlari || "null"), ayar));
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  const sirali = (o) => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+  check("spec 0167 AC-67: dolu dönem (girdiler, işaretler, kapanış) birebir geri gelir", esit(sirali(b.vergiDonemleri.find(d => d.id === 801)), sirali(tam)));
+  check("spec 0167 C7: sade dönemin gövdesinde boş anahtar yok", esit(sirali(b.vergiDonemleri.find(d => d.id === 802)), sirali(sade)));
+  check("spec 0167 AC-14: çöpteki dönemin damgası korunur", b.vergiDonemleri.find(d => d.id === 803)?.deletedAt === cop.deletedAt);
+  check("spec 0167 C8: vergi ayarı birebir döner", esit(b.appSettings.vergiAyarlari, ayar));
+  dbmod.writeBlobToDb({ customers: [], vergiDonemleri: [sade], appSettings: { kdvRate: 20, vergiAyarlari: undefined } });
+  b = dbmod.readBlobFromDb();
+  check("spec 0167 AC-84: boşalan vergi ayarı NULL yazılır, gövdede anahtar yok", !("vergiAyarlari" in b.appSettings));
+  dbmod.writeBlobToDb({ customers: [] });
+  b = dbmod.readBlobFromDb();
+  check("spec 0167 AC-84 (db): bölümü göndermeyen yazım dönem listesini silmez", b.vergiDonemleri.length === 1 && b.vergiDonemleri[0].id === 802);
+}
+
+// ── Spec 0171: satıştan iade (C6, C12; AC-34, AC-39): iade tablosu, stok ve hareket iade bağı ──
+{
+  const sirali = (x) => (Array.isArray(x) ? x.map(sirali) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sirali(x[k])])) : x);
+  const esit = (a, c) => JSON.stringify(sirali(a)) === JSON.stringify(sirali(c));
+  dbmod.writeBlobToDb({ customers: [] });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0171: iadesiz gövdede iade bölümü boş liste", esit(b.iadeler, []));
+  const i1 = { id: 9001, satisTur: "makina", satisId: 811, tarih: "2026-09-15", paraBirimi: "TRY", neden: "Arıza",
+    donmus: { faturaTipi: "Faturalı Yurtiçi", matrah: 90000, netTutar: 100000, toplamKdv: 18000, bizKdv: 18000, tevkifat: 0, ciro: 118000 } };
+  const i2 = { id: 9002, satisTur: "makina", satisId: 812, tarih: "2026-09-16", paraBirimi: "USD", kur: 41.25, donmus: { netTutar: 1000 }, deletedAt: "2026-09-20T00:00:00Z" };
+  const st = { id: 7998, model: "AK100", serialNo: "S-811", addedDate: "2026-09-15", iadeId: 9001, parcalar: [] };
+  const st2 = { id: 7997, model: "AK100", serialNo: "S-1", addedDate: "2026-09-15", parcalar: [] };
+  const hr = { id: 1, tur: "iadeOdemesi", tarih: "2026-09-16", tutar: 5000, hesapId: 51, iadeId: 9001 };
+  dbmod.writeBlobToDb({ customers: [], iadeler: [i1, i2], stock: [st, st2], hesapHareketleri: [hr] });
+  dbmod.close();
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  check("spec 0171 AC-34: iade kaydı birebir döner (donmus JSON, kur, çöp damgası)", esit(b.iadeler.find(x => x.id === 9001), i1) && esit(b.iadeler.find(x => x.id === 9002), i2));
+  check("spec 0171 C12: stok satırının iadeId'si döner; iadesiz satırda anahtar yok", b.stock.find(x => x.id === 7998)?.iadeId === 9001 && !("iadeId" in b.stock.find(x => x.id === 7997)));
+  check("spec 0171 R23/2: geri ödeme hareketi iadeId ile döner", b.hesapHareketleri.find(x => x.id === 1)?.iadeId === 9001 && b.hesapHareketleri.find(x => x.id === 1)?.tur === "iadeOdemesi");
+  check("spec 0171 AC-39: iadeEdildi saklanmaz", !b.customers?.some?.(c => "iadeEdildi" in c));
+  dbmod.writeBlobToDb({ customers: [] });
+  b = dbmod.readBlobFromDb();
+  check("spec 0171: bölümü göndermeyen yazım iade kayıtlarını silmez", b.iadeler.length === 2);
+  dbmod.writeBlobToDb({ customers: [], iadeler: [], stock: [], hesapHareketleri: [] });
+}
+
+// ── Spec 0170: satışa bağlı olmayan gelirler ve gelir türleri (C3, R1, R2/3; AC-1, AC-12, AC-28, AC-32) ──
+{
+  const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+  dbmod.writeBlobToDb({ customers: [] });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0170 AC-17: gelirsiz gövdede iki bölüm boş liste", esit(b.digerGelirler, []) && esit(b.gelirTurleri, []));
+  const turler = [{ id: 901, ad: "SGK teşviki", karZararSatiri: "sgkTesvik" }, { id: 902, ad: "KOSGEB hibesi" }];
+  const g1 = { id: 911, tarih: "2026-09-01", turId: 901, tutar: 26304.62, aciklama: "Ağustos" };
+  const g2 = { id: 912, tarih: "2026-09-02", turId: 902, tutar: 5000 };
+  // Okuma savunması (AC-12, AC-28): para birimi ya da KDV anahtarı taşıyan gövde yazılsa da sütunu yok, okunmaz.
+  const g3 = { id: 913, tarih: "2026-09-03", turId: 902, tutar: 1, paraBirimi: "USD", kdvOrani: 20, deletedAt: "2026-09-04T00:00:00Z" };
+  dbmod.writeBlobToDb({ customers: [], gelirTurleri: turler, digerGelirler: [g1, g2, g3] });
+  const dbYol = dbmod.getDbPath();
+  dbmod.close();
+  const ham = new Database(dbYol);
+  const meta = ham.prepare(`SELECT value FROM meta WHERE key = 'gelirTurleri'`).get();
+  const sutunlar = ham.prepare(`PRAGMA table_info(diger_gelirler)`).all().map(r => r.name);
+  ham.close();
+  check("spec 0170 R2/3: gelir türleri meta JSON satırında", esit(JSON.parse(meta?.value || "null"), turler));
+  check("spec 0170 AC-28 / AC-32: tabloda para birimi ve KDV sütunu yok", esit(sutunlar, ["id", "tarih", "turId", "tutar", "aciklama", "deletedAt"]));
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  check("spec 0170 AC-1: gelir kaydı birebir döner (boş açıklama gövdede yok)", esit(b.digerGelirler.find(x => x.id === 911), g1) && esit(b.digerGelirler.find(x => x.id === 912), g2));
+  check("spec 0170 AC-12 / R6: para birimi ve KDV anahtarı okunmaz; çöp damgası korunur", esit(b.digerGelirler.find(x => x.id === 913), { id: 913, tarih: "2026-09-03", turId: 902, tutar: 1, deletedAt: "2026-09-04T00:00:00Z" }));
+  check("spec 0170 R2: gelir türleri birebir döner", esit(b.gelirTurleri, turler));
+  dbmod.writeBlobToDb({ customers: [] });
+  b = dbmod.readBlobFromDb();
+  check("spec 0170: bölümü göndermeyen yazım gelir kayıtlarını ve türlerini silmez", b.digerGelirler.length === 3 && b.gelirTurleri.length === 2);
+  dbmod.writeBlobToDb({ customers: [], gelirTurleri: [], digerGelirler: [] });
+  dbmod.close();
+  const ham2 = new Database(dbYol);
+  const meta2 = ham2.prepare(`SELECT value FROM meta WHERE key = 'gelirTurleri'`).get();
+  ham2.close();
+  check("spec 0170: boş tür listesi meta satırını siler", meta2 === undefined);
+  dbmod.migrateFromJsonIfNeeded();
+}
+
+// ── Spec 0168: ortaklar listesi ve ortak cari hareketleri (C9, Karar 32, 37; AC-12, AC-31, AC-61) ──
+{
+  const esit = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+  dbmod.writeBlobToDb({ customers: [] });
+  let b = dbmod.readBlobFromDb();
+  check("spec 0168 AC-31: ortaksız gövdede ortaklar boş liste", esit(b.ortaklar, []));
+  const ortaklar = [{ id: 71, ad: "Ali Ortak", payOrani: 60 }, { id: 72, ad: "Veli Ortak" }];
+  const oc = { id: 970, tur: "ortakCari", tarih: "2026-11-10", tutar: 4050, yon: "giren", ortakCariId: 71, hesapId: 2, dovizTutar: 100, kur: 40.5, paraBirimi: "USD", aciklama: "Sermaye" };
+  const st = { id: 971, tur: "temettuStopaji", tarih: "2026-11-20", tutar: 1500, ortakCariId: 72, hesapId: null, odendi: false, vade: "2026-12-26", kaynak: "temettu:5", aciklama: "Temettü · 2025" };
+  const stOd = { id: 972, tur: "temettuStopaji", tarih: "2026-12-01", tutar: 900, ortakCariId: 71, hesapId: 1, odendi: true, vade: "2026-12-26", kaynak: "temettu:5", aciklama: "Temettü · 2025" };
+  const av = { id: 973, tur: "avans", tarih: "2026-11-10", tutar: 100, calisanId: 5, hesapId: null };
+  dbmod.writeBlobToDb({ customers: [], ortaklar, hesapHareketleri: [oc, st, stOd, av] });
+  const dbYol = dbmod.getDbPath();
+  dbmod.close();
+  const ham = new Database(dbYol);
+  const meta = ham.prepare(`SELECT value FROM meta WHERE key = 'ortaklar'`).get();
+  const avR = ham.prepare(`SELECT ortakCariId, vade, odendi FROM hesap_hareketleri WHERE id = 973`).get();
+  ham.close();
+  check("spec 0168 C9: ortaklar meta JSON satırında", esit(JSON.parse(meta?.value || "null"), ortaklar));
+  check("spec 0168 C9: ortak dışı harekette üç yeni sütun NULL", avR && avR.ortakCariId === null && avR.vade === null && avR.odendi === null);
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  const sirali = (o) => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
+  const bul = (id) => b.hesapHareketleri.find(m => m.id === id);
+  check("spec 0168 AC-1: ortaklar birebir döner", esit(b.ortaklar, ortaklar));
+  const okunan = bul(970) || {};
+  check("spec 0168 AC-12: döviz ortak hareketi kuru ve yönüyle birebir döner", Object.keys(oc).every(k => esit(okunan[k], oc[k])));
+  check("spec 0168 Karar 32: ödenmemiş stopaj odendi false ve vadesiyle döner", bul(971)?.odendi === false && bul(971)?.vade === "2026-12-26" && bul(971)?.ortakCariId === 72);
+  check("spec 0168 Karar 32: ödenmiş stopaj odendi true döner", bul(972)?.odendi === true && bul(972)?.hesapId === 1);
+  check("spec 0168 C9: ortak dışı hareketin gövdesinde yeni anahtar yok", !("ortakCariId" in bul(973)) && !("vade" in bul(973)) && !("odendi" in bul(973)));
+  dbmod.writeBlobToDb({ customers: [] });
+  b = dbmod.readBlobFromDb();
+  check("spec 0168 AC-61: bölümü göndermeyen yazım ortak listesini silmez", esit(b.ortaklar, ortaklar));
+  dbmod.writeBlobToDb({ customers: [], ortaklar: [] });
+  dbmod.close();
+  const ham2 = new Database(dbYol);
+  const meta2 = ham2.prepare(`SELECT value FROM meta WHERE key = 'ortaklar'`).get();
+  ham2.close();
+  check("spec 0168 Karar 37: boş liste meta satırını siler", meta2 === undefined);
+  dbmod.migrateFromJsonIfNeeded();
+  b = dbmod.readBlobFromDb();
+  check("spec 0168 Karar 37: boş listede gövde boş dizi", esit(b.ortaklar, []));
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });

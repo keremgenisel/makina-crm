@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Icon, Field, Btn, TutarInput } from "../ui";
+import { Icon, Field, Btn, TutarInput, AyInput } from "../ui"; // spec 0173 R9/2: ay girişi ui'dan
 import { KartBolum, Segment } from "../tasarim";
 import { esikAltiKalemSayisi, tutarCoz, kisitOranCoz, varsayilanIndirilebilirOran, KISIT_ORAN_VARSAYILAN } from "../../lib/gider";
-import { AyInput, tutarMetni } from "../gider/GiderAlanlari";
+import { tutarMetni } from "../gider/GiderAlanlari";
 import { HataMetni, Ipucu } from "../tasarim";
 import { hatirlatmaEsikDogrula, hatirlatmaEsigi } from "../../lib/odemeHatirlatma";
 import { kapsamBitisEsikDogrula, kapsamBitisEsigi, KAPSAM_BITIS_ESIK_ETIKETI, KAPSAM_BITIS_ESIK_VARSAYILAN } from "../../lib/giderKapsami";

@@ -60,6 +60,7 @@ export const bosNot = (t) => `<div style="font-size:10.5px;color:#64748b;font-st
 
 // Belgenin açılışı: <head>, sayfa stili ve üst başlık bandı (sol: belge adı, ay, dönem; sağ: firma bloğu). Kapanış
 // "</body></html>" çağıranındır. sonSatir verilirse firma bloğunun en altına yazılır (faaliyet: oluşturma tarihi).
+// Spec 0166 R16, Karar 32: firma ÇÖZÜLMÜŞ gelir (`unvan`, çağıran firmaKimligi ile belgenin tarihinden çözer); tarih almaz.
 export const belgeAcilis = ({ title, baslik, ust, donem, factory, sonSatir = null, ekStil = "" }) => `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
 <title>${title}</title>
 <style>body{font-family:'Segoe UI',Arial,sans-serif;color:#1a1a1a;max-width:720px;margin:24px auto;padding:0 16px;} table{border-collapse:collapse;width:100%;}${ekStil}</style>
@@ -71,7 +72,7 @@ export const belgeAcilis = ({ title, baslik, ust, donem, factory, sonSatir = nul
       <div style="font-size:11px;color:#94a3b8;">Dönem: ${donem}</div>
     </div>
     <div style="text-align:right;font-size:11px;color:#64748b;">
-      <div style="font-weight:700;font-size:13px;color:#1a1a1a;">${factory?.evrakFirmaAdi || factory?.name || "Altuntaş Makina"}</div>
+      <div style="font-weight:700;font-size:13px;color:#1a1a1a;">${factory?.unvan ?? ""}</div>
       ${factory?.adres ? `<div>${factory.adres}</div>` : ""}
       ${[factory?.city, factory?.country].filter(Boolean).length ? `<div>${[factory?.city, factory?.country].filter(Boolean).join(", ")}</div>` : ""}
       ${[factory?.phone, factory?.email].filter(Boolean).length ? `<div>${[factory?.phone, factory?.email].filter(Boolean).join("  ·  ")}</div>` : ""}
