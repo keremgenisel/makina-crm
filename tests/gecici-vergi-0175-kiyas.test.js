@@ -11,7 +11,8 @@ import { kurus } from "../src/lib/gider";
 import * as F from "./fixtures/0175-veri";
 
 const A1 = "tests/fixtures/0175-once.json", A2 = "tests/fixtures/0175-gecici-once.json";
-const j = (x) => JSON.parse(JSON.stringify(x));
+// spec 0177 ile (Karar 39): veriye geçici oran (15, bugünkü ilk dilim oranı) girdi; seçilen tablonun yeni anahtarı ayıklanır.
+const j = (x) => JSON.parse(JSON.stringify(x, (k, v) => (k === "geciciOran" ? undefined : v)));
 const adEsle = (h) => { const x = j(h); if (x?.mahsup && "oneriVar" in x.mahsup) { x.mahsup.otomatik = x.mahsup.oneriVar; delete x.mahsup.oneriVar; } return x; };
 const tablo = F.AYAR.tablolar[0];
 const gecicisiz = () => ({

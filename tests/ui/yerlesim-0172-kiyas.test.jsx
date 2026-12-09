@@ -4,6 +4,7 @@
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import fs from "node:fs";
+import { ayikla0177Metin } from "../fixtures/0177-ayikla";
 import { FirmaKap, GelirKap, VergiAyarKap, KarVergiKap, AnalizKap, AnasayfaKap, metinAyikla } from "./yerlesim-0172-ekranlar";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -27,7 +28,9 @@ describe("Spec 0172 kıyas", () => {
     if (process.env.YAZ_0172) fs.writeFileSync(ALTIN, JSON.stringify(simdi, null, 1));
     const altin = JSON.parse(fs.readFileSync(ALTIN, "utf-8"));
     expect(Object.keys(simdi)).toEqual(Object.keys(altin));
-    for (const ad of Object.keys(altin)) expect(simdi[ad], ad).toEqual(altin[ad]);
+    // spec 0177 ile (Karar 41): kayıtlı tablo kartının yeni "Geçici vergi oranı" satırı ayıklanır.
+    const ayik = (ad, x) => (ad.startsWith("vergiayar") && x?.metin != null ? { ...x, metin: ayikla0177Metin(x.metin) } : x);
+    for (const ad of Object.keys(altin)) expect(ayik(ad, simdi[ad]), ad).toEqual(altin[ad]);
     expect(altin.karvergi.oneri).toMatch(/^Öneri:/);
     expect(altin.anasayfa.metin).toContain("ÇOK UZUN ADLI GIDA");
     expect(altin.analiz.metin).toContain("AKF3703_DS180_UZUNMODEL");

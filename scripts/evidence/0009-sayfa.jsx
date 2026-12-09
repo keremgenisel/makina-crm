@@ -488,7 +488,10 @@ const F166 = { name: "Altuntaş Makina", evrakFirmaAdi: "Altuntaş Makina Sanayi
 // Spec 0167: Kâr ve Vergi. Veri tests/fixtures/0167-veri.js; türler eşlenmiş (muhtelif eşlenmemiş), şahıs 2026, Ltd 2027.
 const T167 = V167.turler.map(t => ({ ...t, ...({ 1: { karZararSatiri: "alis" }, 2: { karZararSatiri: "genelYonetim" }, 4: { karZararSatiri: "genelYonetim" }, 5: { karZararSatiri: "kkeg" }, 6: { karZararSatiri: "finansman" } }[t.id] || {}) }));
 const F167 = { name: "Altuntaş Makina", city: "Konya", kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Makina Sanayi Ltd. Şti.", tur: "ltd" }] };
-const VA167 = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 158000, oran: 15 }, { ustSinir: 330000, oran: 20 }, { ustSinir: 800000, oran: 27 }, { ustSinir: null, oran: 40 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 } }] };
+const VA167 = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 158000, oran: 15 }, { ustSinir: 330000, oran: 20 }, { ustSinir: 800000, oran: 27 }, { ustSinir: null, oran: 40 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 }, geciciOran: 15 }] }; // spec 0177 (Karar 40): geçici oran kendi alanında
+// Spec 0177: geçici oransız ve sınırsız dilimsiz kopyalar.
+const VA177_ORANSIZ = { tablolar: VA167.tablolar.map(({ geciciOran: _g, ...t }) => t) };
+const VA177_SINIRSIZSIZ = { tablolar: VA167.tablolar.map(t => ({ ...t, sahis: t.sahis.filter(d => d.ustSinir != null) })) };
 const D167 = { id: 16701, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { elleSatirlar: { amortisman: "18.000" }, mali: { kkeg: "7.500" }, taksit: { sayi: "2", vadeler: ["2027-03-31", "2027-07-31"] } } };
 const VERI167 = { satisVeri: V167.satisVeri, satisSecenek: V167.satisSecenek, giderler: V167.GIDERLER, turler: T167, tedarikciler: V167.tedarikciler, yururlukAy: "2026-01", hareketler: V167.HAREKETLER };
 const donmus167 = () => { const h = dh167(D167, { kaynak: dk167(D167, VERI167), turler: T167, factory: F167, vergiAyarlari: VA167, donemler: [D167], bugun: "2027-01-10" }); return { ...D167, kapanis: kg167(D167, h, "2027-01-10"), taksitOdemeleri: { t1: "2027-03-30" } }; };
@@ -2068,6 +2071,13 @@ const EKRANLAR = {
   "ayarlar-vergi": [ayarlar("vergi"), []],
   "ayarlar-vergi-dolu": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), []],
   "ayarlar-vergi-form": [ayarlar("vergi"), ["Oran Tablosu Ekle"]],
+  // Spec 0177: dilim kaldırma, geçici vergi oranı alanı, sınırsız dilim uyarısı, geçici oran girilmemiş dönem.
+  "ayarlar-vergi-0177-dilimli": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle"]],
+  "ayarlar-vergi-0177-kaldirilmis": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle", "baslik:Kaldır"]],
+  "ayarlar-vergi-0177-bos-tarife": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır"]],
+  "ayarlar-vergi-0177-oransiz": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA177_ORANSIZ } }), ["Düzenle"]],
+  "ayarlar-vergi-0177-uyari": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA177_SINIRSIZSIZ } }), ["Düzenle"]],
+  "karvergi-0177-oran-yok": [<KarVergi0167 donemler={donemler175()} vergiAyarlari={VA177_ORANSIZ} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
   "ayarlar-gidertur-0167": [ayarlar("gidertur", { giderTurleri: [...TURLER.map(t => (t.davranis === "normal" ? { ...t, karZararSatiri: "genelYonetim" } : t)), { id: 77, ad: "Hammadde alımı", davranis: "normal", maliyetRolu: "urunAgaci" }] }), []],
   "ayarlar-cinssira-bos": [ayarlar("cinssira"), []],
   "kilit-cins-sira": [ayarlar("cinssira"), []],

@@ -32,7 +32,7 @@ describe("Spec 0175 taramalar", () => {
 
 // ── Motor ──
 import {
-  vergiHesapla, ilkDilim, geciciMahsupOnerisi, donemDogrula, donemHesabi, kapanisGoruntusu, donemAdi, taksitDagit,
+  vergiHesapla, geciciMahsupOnerisi, donemDogrula, donemHesabi, kapanisGoruntusu, donemAdi, taksitDagit,
   geciciDonemOnerisi, geciciYilSecenekleri, geciciCeyrekUyarisi, geciciSecimUygula, mahsupIbaresi, tekOranIbaresi,
   GECICI_DONEM_ADLARI, CEYREK_UYARISI, geciciMahsupKapsami, mahsupVergisizMetni, DONEM_TURU, KZ_METIN, AY_HATASI, AY_SIRA_HATASI, AY_UZUN_HATASI, cakismaHatasi,
 } from "../src/lib/karVergi";
@@ -52,28 +52,26 @@ const sahis = (matrahTL, tur, t = tablo) => vergiHesapla({ matrahK: kurus(matrah
 const kapat = (d, donemler, bugun) => { const h = donemHesabi(d, F.ctx(d, { donemler, bugun })); return { ...d, kapanis: kapanisGoruntusu(d, h, bugun) }; };
 
 describe("Spec 0175 A: oran", () => {
-  it("AC-1 / AC-2 / AC-39: geçicide matrahın tamamına ilk dilimin oranı; dizi tek elemanlı, tekOran işareti", () => {
+  // spec 0177 ile: oran tarifenin ilk diliminden değil geçici vergi oranı alanından (veride ikisi de 15; ayrım 0177 AC-15/AC-25'te).
+  it("AC-1 / AC-2 / AC-39: geçicide matrahın tamamına geçici vergi oranı; dizi tek elemanlı, tekOran işareti", () => {
     const v = sahis(50000, GECICI);
     expect(v.tekOran).toBe(15);
     expect(v.detay).toEqual([{ dilimK: kurus(50000), oran: 15, vergiK: kurus(7500) }]);
     expect(v).toMatchObject({ neden: null, hesaplananK: kurus(7500), odenecekVergiK: kurus(7500), uygulanan: "hesaplanan" });
   });
-  it("AC-2 / R2/2: ilk dilim en küçük üst sınırlıdır, dizinin ilk elemanı değil", () => {
-    expect(tablo.sahis[0].oran).toBe(20);
-    expect(ilkDilim(tablo.sahis)).toEqual({ ustSinir: 100000, oran: 15 });
-    expect(ilkDilim([{ ustSinir: null, oran: 27 }])).toEqual({ ustSinir: null, oran: 27 });
-  });
+  // spec 0177 ile (R8/3): "ilk dilim en küçük üst sınırlıdır" testi kalktı; oran tarifeden okunmaz, `ilkDilim` silindi.
   it("AC-3: matrah ilk dilimin üst sınırını aşsa da üst dilimler devreye girmez", () => {
     const v = sahis(500000, GECICI);
     expect(v.detay.length).toBe(1);
     expect(v.hesaplananK).toBe(kurus(75000));
   });
-  it("AC-4: ilk dilimin oranı girilmemişse vergi hesaplanmaz, geciciOranYok (yalnız motor)", () => {
-    for (const oran of [null, undefined, "", "abc"]) expect(sahis(1000, GECICI, { sahis: [{ ustSinir: 100, oran }, { ustSinir: null, oran: 27 }] }).neden).toBe(KZ_METIN.geciciOranYok);
-    expect(KZ_METIN.geciciOranYok).toBe("Şahıs tarifesinin ilk diliminin oranı girilmemiş; geçici vergi hesaplanmadı.");
+  it("AC-4 (spec 0177 ile): geçici vergi oranı girilmemişse vergi hesaplanmaz, geciciOranYok (tarife dolu olsa da)", () => {
+    for (const geciciOran of [null, undefined, "", "abc"]) expect(sahis(1000, GECICI, { sahis: [{ ustSinir: 100, oran: 15 }, { ustSinir: null, oran: 27 }], geciciOran }).neden).toBe(KZ_METIN.geciciOranYok);
+    expect(KZ_METIN.geciciOranYok).toBe("Geçici vergi oranı girilmemiş; geçici vergi hesaplanmadı. Oran Ayarlar › Firma › Vergi Ayarları'ndan girilir.");
   });
   it("AC-5: oran tablosu hiç yoksa bugünkü neden metni", () => {
-    expect(sahis(1000, GECICI, { sahis: [] }).neden).toBe(KZ_METIN.oranYok);
+    // spec 0177 ile (R8/2): geçicide kapı tarifeye bakmaz; tarifesiz ve geçici oransız tabloda geçici oranın nedeni.
+    expect(sahis(1000, GECICI, { sahis: [] }).neden).toBe(KZ_METIN.geciciOranYok);
     const d = { ...F.G2 };
     expect(donemHesabi(d, F.ctx(d, { vergiAyarlari: undefined })).vergiNeden).toBe(KZ_METIN.oranYok);
   });
@@ -148,7 +146,7 @@ describe("Spec 0175 B: mahsup", () => {
     expect(geciciMahsupOnerisi(F.G2, [z, F.G2])).toBe(0);
   });
   it("AC-23: tebliğ örneği — %15, kümülatif 100 / 300 / 800 → 15 / 30 / 75", () => {
-    const AYAR15 = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 1000, oran: 15 }, { ustSinir: null, oran: 27 }], kurum: {} }] };
+    const AYAR15 = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 1000, oran: 15 }, { ustSinir: null, oran: 27 }], kurum: {}, geciciOran: 15 }] }; // spec 0177 ile
     const ctx = (d, l, bugun) => F.ctx(d, { donemler: l, vergiAyarlari: AYAR15, bugun });
     const d = (id, bit, m) => ({ id, tur: GECICI, baslangicAy: "2026-01", bitisAy: bit, girdiler: { matrahElle: String(m) } });
     let l = [];
@@ -226,7 +224,7 @@ describe("Spec 0175 C: dönem önerisi ve çakışma", () => {
     expect(donemAdi(v.kayit)).toBe(donemAdi({ tur: GECICI, baslangicAy: "2026-01", bitisAy: "2026-06" }));
   });
   it("AC-8 / R6: tek oran ibaresi değeri ve kaynağı yazar (ayarın ondalığı, virgülle)", () => {
-    expect(tekOranIbaresi(15)).toBe("Geçici dönemde tek oran: %15 (şahıs tarifesinin ilk dilimi)");
+    expect(tekOranIbaresi(15)).toBe("Geçici dönemde tek oran: %15 (vergi ayarlarındaki geçici vergi oranı)"); // spec 0177 ile (R8/4)
     expect(tekOranIbaresi(15.5)).toMatch(/%15,5 /);
   });
 });
@@ -248,8 +246,11 @@ describe("Spec 0175 taramalar (AC-9, AC-20, AC-32, AC-33)", () => {
     expect(src).not.toMatch(/Geçici dönemde mahsup elle girilir/);
     expect(src).not.toMatch(/\.otomatik\b|otomatik:/);
   });
-  it("AC-9: Vergi Ayarları'na alan eklenmedi (dosya geçici kavramını bilmez)", () => {
-    expect(oku("src/components/settings/SettingsVergi.jsx")).not.toMatch(/gecici|geçici|tekOran/i);
+  // spec 0177 ile (C7): 0175'in "Vergi Ayarları'na alan eklenmez" kısıtı kalktı; geçici oran kendi alanında, tek oran işareti ekranda yok.
+  it("AC-9 (spec 0177 ile): Vergi Ayarları geçici oranı kendi alanından yazar, tek oran işaretini ve ilk dilimi bilmez", () => {
+    const v = yorumsuz(oku("src/components/settings/SettingsVergi.jsx"));
+    expect(v).toMatch(/GECICI_ORAN_ETIKETI/);
+    expect(v).not.toMatch(/tekOran|ilkDilim/);
   });
 });
 

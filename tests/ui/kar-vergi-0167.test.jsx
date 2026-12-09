@@ -17,7 +17,8 @@ beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-1
 
 const T = V.turler.map(t => ({ ...t, ...({ 1: { karZararSatiri: "alis" }, 2: { karZararSatiri: "genelYonetim" }, 4: { karZararSatiri: "genelYonetim" }, 5: { karZararSatiri: "kkeg" }, 6: { karZararSatiri: "finansman" } }[t.id] || {}) }));
 const F = { name: "Altuntaş Makina", kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Ltd.", tur: "ltd" }] };
-const AYAR = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 100000, oran: 15 }, { ustSinir: null, oran: 27 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 } }] };
+// spec 0177 ile: geçici dönem oranını kendi alanından okur (bugünkü ilk dilim oranı 15 girildi).
+const AYAR = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 100000, oran: 15 }, { ustSinir: null, oran: 27 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 }, geciciOran: 15 }] };
 const D = { id: 1, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { taksit: { sayi: "2", vadeler: ["2027-03-31", "2027-07-31"] } } };
 const son = {};
 const Kap = ({ ilk = [D], factory = F, vergiAyarlari = AYAR, perms = null, setVar = true, toast = vi.fn() }) => {

@@ -325,7 +325,7 @@ boşluk `Field`'in kendisinden gelir.
 - `Field` alt kenarda **14 piksel** boşluk taşır. Etiketsiz bir hücre (ızgaradaki "Ekle" düğmesi gibi) komşu kutularla aynı alt
   kenarda durması için aynı alt boşluğu taşıyan bir sarmalayıcıya alınır (`marginBottom: 14`).
 
-**Örnek:** `src/components/settings/SettingsVergi.jsx:18` (kurum oranları, `subgrid`)
+**Örnek:** `src/components/settings/SettingsVergi.jsx:19` (kurum oranları ve şahıs dilimleri, `subgrid`)
 
 ## Metin kırpma zinciri (spec 0172)
 

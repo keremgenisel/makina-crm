@@ -36,7 +36,8 @@ const T = turler.map(t => ({ ...t, ...({ 1: { karZararSatiri: "alis" }, 2: { kar
 const VERI = { satisVeri, satisSecenek, giderler: GIDERLER, turler: T, tedarikciler, yururlukAy: "2026-01", hareketler: HAREKETLER };
 const SAHIS = { name: "Altuntaş Makina", kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }, { from: "2027-01-01", unvan: "Altuntaş Ltd. Şti.", tur: "ltd" }] };
 const AYAR = { tablolar: [
-  { from: "2026-01-01", sahis: [{ ustSinir: 100000, oran: 15 }, { ustSinir: 300000, oran: 20 }, { ustSinir: null, oran: 27 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 } },
+  // spec 0177 ile: geçici dönem oranını kendi alanından okur (bugünkü ilk dilim oranı 15 girildi).
+  { from: "2026-01-01", sahis: [{ ustSinir: 100000, oran: 15 }, { ustSinir: 300000, oran: 20 }, { ustSinir: null, oran: 27 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 }, geciciOran: 15 },
 ] };
 const YILLIK = { id: 1, tur: DONEM_TURU.YILLIK, baslangicAy: "2026-01", bitisAy: "2026-12" };
 const ctx = (d, o = {}) => ({ kaynak: donemKaynaklari(d, VERI), turler: T, factory: SAHIS, vergiAyarlari: AYAR, donemler: [d], bugun: "2027-01-10", ...o });

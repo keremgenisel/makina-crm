@@ -88,7 +88,7 @@ export const KZ_METIN = Object.freeze({
   dovizTlUyarisi: "Bu satır satış kurlarıyla girilmelidir; kambiyo farkı ayrı satırda hesaplanıyor.",
   turYok: "Bu dönemin tarihinde şirket türü girilmemiş. Ayarlar › Firma › Firma Kimliği'nden şirket türünü, Ayarlar › Firma › Vergi Ayarları'ndan oranları girin.",
   // Spec 0175 R3 (AC-4): savunma dalı; doğrulayıcı oranı zorunlu tuttuğu için ekrandan üretilemez.
-  geciciOranYok: "Şahıs tarifesinin ilk diliminin oranı girilmemiş; geçici vergi hesaplanmadı.",
+  geciciOranYok: "Geçici vergi oranı girilmemiş; geçici vergi hesaplanmadı. Oran Ayarlar › Firma › Vergi Ayarları'ndan girilir.", // spec 0177 R9
   oranYok: "Vergi oranı tablosu girilmemiş; vergi hesaplanmadı. Oranlar Ayarlar › Firma › Vergi Ayarları'ndan girilir.",
   oranOnce: (gun) => `Dönemin tarihi (${gunMetni(gun)}) ilk vergi oranı tablosunun başlangıcından önce; vergi hesaplanmadı.`,
   yururlukOncesi: "Dönem bütünüyle gider kayıtlarının yürürlük ayından önce; gider tarafı boş, vergi hesaplanmadı.",
@@ -154,14 +154,24 @@ const oranGecerli = (v) => { const n = say(v); return n === null || (Number.isFi
 // Spec 0168 R14, Karar 34: temettü stopaj oranı aynı tarihli tabloda (`temettuStopaji`); kira stopajından ayrı kavram.
 export const TEMETTU_STOPAJ_ETIKETI = "Temettü stopaj oranı";
 export const temettuStopajOrani = (ayar, gun) => { const v = oranTablosuSec(ayar, gun).tablo?.temettuStopaji; return v == null || v === "" ? null : Number(v); };
+// Spec 0177 R7–R7/4, R11 (Karar 38): geçici vergi oranı tablonun kardeşi alan (`geciciOran`); temettü stopajının ikizi.
+// Hesap seçilmiş tablodan `geciciOranOf` ile, ayar düzeyinde tarihli okuma `geciciVergiOrani` ile (aynı yardımcı). Tarifeden türetilmez.
+export const GECICI_ORAN_ETIKETI = "Geçici vergi oranı";
+export const GECICI_ORAN_IPUCU = "Geçici vergi döneminde matrahın tamamına bu oran uygulanır.";
+export const geciciOranOf = (tablo) => { const v = tablo?.geciciOran; return v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v); };
+export const geciciVergiOrani = (ayar, gun) => geciciOranOf(oranTablosuSec(ayar, gun).tablo);
+// R3/2 (Karar 37): kayıtta elenecek tamamen boş satırlar sayılmaz; doğrulayıcı ile uyarı aynı elemeyi kullanır.
+const bosDilimMi = (d) => String(d?.ustSinir ?? "").trim() === "" && String(d?.oran ?? "").trim() === "";
+export const doluDilimler = (sahis) => (sahis || []).filter(d => !bosDilimMi(d));
+export const SINIRSIZ_DILIM_UYARISI = "Tarifede üst sınırı boş dilim yok: son dilimin üst sınırını aşan matrah vergilenmez. Kayıt engellenmez.";
+export const sinirsizDilimYokMu = (sahis) => { const l = doluDilimler(sahis); return l.length > 0 && !l.some(d => String(d?.ustSinir ?? "").trim() === ""); };
 export const KURUM_ALANLARI = Object.freeze([{ id: "genel", ad: "Genel oran" }, { id: "ihracat", ad: "İhracat kazancı oranı" }, { id: "uretim", ad: "Üretim kazancı oranı" }, { id: "asgari", ad: "Yurt içi asgari vergi oranı" }]);
 export const tabloDogrula = (t, tablolar = [], haricFrom = null) => {
   const hata = {};
   const from = String(t?.from ?? "").trim();
   if (!gecerliGunMu(from)) hata.from = TABLO_TARIH_HATASI;
   else if ((tablolar || []).some(x => x.from === from && x.from !== haricFrom)) hata.from = tabloAyniTarihHatasi(from);
-  const dilimler = (t?.sahis || []).filter(d => !(String(d?.ustSinir ?? "").trim() === "" && String(d?.oran ?? "").trim() === ""))
-    .map(d => ({ ustSinir: say(d.ustSinir), oran: say(d.oran) }));
+  const dilimler = doluDilimler(t?.sahis).map(d => ({ ustSinir: say(d.ustSinir), oran: say(d.oran) }));
   dilimler.forEach((d, i) => {
     if (d.oran === null || !oranGecerli(d.oran)) hata[`sahis.${i}.oran`] = ORAN_HATASI;
     if (d.ustSinir !== null && !(Number.isFinite(d.ustSinir) && d.ustSinir > 0)) hata[`sahis.${i}.ustSinir`] = UST_SINIR_HATASI;
@@ -176,8 +186,10 @@ export const tabloDogrula = (t, tablolar = [], haricFrom = null) => {
   // AC-6: dilimler üst sınıra göre sıralanır, sınırsız dilim sonda.
   const ts = say(t?.temettuStopaji);
   if (!oranGecerli(t?.temettuStopaji)) hata.temettuStopaji = ORAN_HATASI;
+  const go = say(t?.geciciOran); // spec 0177 R7/2, R12: temettüyle aynı kural ve aynı koşul
+  if (!oranGecerli(t?.geciciOran)) hata.geciciOran = ORAN_HATASI;
   const sirali = [...dilimler].sort((a, b) => (a.ustSinir === null ? 1 : b.ustSinir === null ? -1 : a.ustSinir - b.ustSinir));
-  return Object.keys(hata).length ? { hata, tablo: null } : { hata: null, tablo: { from, sahis: sirali, kurum, ...(ts != null ? { temettuStopaji: ts } : {}) } };
+  return Object.keys(hata).length ? { hata, tablo: null } : { hata: null, tablo: { from, sahis: sirali, kurum, ...(ts != null ? { temettuStopaji: ts } : {}), ...(go != null ? { geciciOran: go } : {}) } };
 };
 export const vergiTablolari = (ayar) => (Array.isArray(ayar?.tablolar) ? ayar.tablolar.filter(t => t && gecerliGunMu(t.from)) : [])
   .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
@@ -378,27 +390,18 @@ export const sahisVergisi = (matrahK, dilimler = []) => {
   }
   return { vergiK: vergi, detay };
 };
-// Spec 0175 R2/2: "ilk dilim" en küçük üst sınırlı dilimdir (sınırsız dilim yalnız başka dilim yoksa), dizinin ilk elemanı değil.
-export const ilkDilim = (dilimler = []) => {
-  let en = null;
-  for (const d of dilimler || []) {
-    if (!d) continue;
-    const u = d.ustSinir == null ? Infinity : Number(d.ustSinir);
-    if (!en || u < en.u) en = { d, u };
-  }
-  return en ? en.d : null;
-};
 // C2: dönem türü `tur` parametresiyle gelir; varsayılan yıllık = bugünkü davranış.
 export const vergiHesapla = ({ matrahK, rejim, tablo, girdiler = {}, tur = DONEM_TURU.YILLIK }) => {
   if (rejim === VERGI_REJIMI.SAHIS) {
-    if (!tablo?.sahis?.length) return { neden: KZ_METIN.oranYok };
     if (tur === DONEM_TURU.GECICI) {
-      // Spec 0175 R1, R2, R6/2: geçici dönemde matrahın tamamına tarifenin ilk diliminin oranı; şekil aynı, tek elemanlı dizi.
-      const oran = ilkDilim(tablo.sahis)?.oran;
-      if (oran == null || oran === "" || !Number.isFinite(Number(oran))) return { neden: KZ_METIN.geciciOranYok };
+      // Spec 0175 R1, R6/2: geçici dönemde matrahın tamamına tek oran; şekil aynı, tek elemanlı dizi. Spec 0177 R8, R8/2: oran kendi
+      // alanından, kapı dönem türüne göre (geçicide tarifeye hiç bakılmaz).
+      const oran = geciciOranOf(tablo);
+      if (oran == null) return { neden: KZ_METIN.geciciOranYok };
       const dilimK = Math.max(0, matrahK), vergiK = oranUygula(dilimK, oran);
       return { neden: null, hesaplananK: vergiK, odenecekVergiK: vergiK, uygulanan: "hesaplanan", detay: dilimK > 0 ? [{ dilimK, oran, vergiK }] : [], tekOran: oran };
     }
+    if (!tablo?.sahis?.length) return { neden: KZ_METIN.oranYok };
     const s = sahisVergisi(matrahK, tablo.sahis);
     return { neden: null, hesaplananK: s.vergiK, odenecekVergiK: s.vergiK, uygulanan: "hesaplanan", detay: s.detay };
   }
@@ -455,7 +458,7 @@ export const MAHSUP_IBARESI = Object.freeze({
 export const mahsupVergisizMetni = (n) => `Vergisi hesaplanmadan kapanmış ${n} dönem öneriye girmedi; ödediyseniz mahsubu elle girin.`;
 export const mahsupIbaresi = (tur, oneriK, vergisizSayi = 0) => `${MAHSUP_IBARESI[tur] || MAHSUP_IBARESI[DONEM_TURU.YILLIK]}: ${trKurus(oneriK)}${vergisizSayi > 0 ? `. ${mahsupVergisizMetni(vergisizSayi)}` : ""}`;
 // R6, R6/3: tek oranın ibaresi (oran ayarın girdiği ondalıkla, virgülle).
-export const TEK_ORAN_KAYNAGI = "şahıs tarifesinin ilk dilimi";
+export const TEK_ORAN_KAYNAGI = "vergi ayarlarındaki geçici vergi oranı"; // spec 0177 R8/4
 export const tekOranIbaresi = (oran) => `Geçici dönemde tek oran: %${String(oran).replace(".", ",")} (${TEK_ORAN_KAYNAGI})`;
 
 // ── Geçici dönem önerisi (spec 0175 R14–R18) ──

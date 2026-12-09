@@ -1,0 +1,1023 @@
+{
+ "yillikSahis": {
+  "donmus": false,
+  "kimlik": {
+   "gun": "2026-12-31",
+   "tur": "sahis",
+   "rejim": "sahis",
+   "turAdi": "Şahıs işletmesi",
+   "unvan": "Altuntaş Makina Sanayi",
+   "ikiKimlik": false
+  },
+  "tablo": {
+   "satirlar": [
+    {
+     "id": "satislar",
+     "ad": "Satışlar (yurt içi faturalı)",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 25100000,
+     "tutarK": 25100000,
+     "duzeltildi": false
+    },
+    {
+     "id": "yurtdisi",
+     "ad": "Yurtdışı satış",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 3000000,
+     "tutarK": 3000000,
+     "duzeltildi": false
+    },
+    {
+     "id": "dovizSatisTl",
+     "ad": "Döviz satışların TL karşılığı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoKar",
+     "ad": "Kambiyo kârı",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 20000,
+     "tutarK": 20000,
+     "duzeltildi": false
+    },
+    {
+     "id": "sgkTesvik",
+     "ad": "SGK teşviki",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "digerGelir",
+     "ad": "Diğer gelirler",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "stokFarki",
+     "ad": "Dönem sonu stok farkı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "alis",
+     "ad": "Alış",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 2099900,
+     "tutarK": 2099900,
+     "duzeltildi": false
+    },
+    {
+     "id": "isciUcretleri",
+     "ad": "İşçi ücretleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 6234400,
+     "tutarK": 6234400,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelUretim",
+     "ad": "Genel üretim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelYonetim",
+     "ad": "Genel yönetim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 2530000,
+     "tutarK": 2530000,
+     "duzeltildi": false
+    },
+    {
+     "id": "finansman",
+     "ad": "Finansman giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 35000,
+     "tutarK": 35000,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoZarar",
+     "ad": "Kambiyo zararı",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 10000,
+     "tutarK": 10000,
+     "duzeltildi": false
+    },
+    {
+     "id": "kkegGider",
+     "ad": "Kanunen kabul edilmeyen giderler",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 750000,
+     "tutarK": 750000,
+     "duzeltildi": false
+    },
+    {
+     "id": "satistanIade",
+     "ad": "Satıştan iade",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "amortisman",
+     "ad": "Amortisman",
+     "taraf": "gider",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    }
+   ],
+   "serbest": [],
+   "gelirToplamK": 28120000,
+   "giderToplamK": 11659300,
+   "karK": 16460700,
+   "faturaliTlK": 28100000,
+   "bilgi": {
+    "faturasizK": 2550000,
+    "faturasizDoviz": [
+     {
+      "faturaTipi": "Faturasız Yurtdışı",
+      "paraBirimi": "EUR",
+      "netK": 900000
+     }
+    ],
+    "dovizSatislar": [
+     {
+      "faturaTipi": "Faturalı Yurtdışı",
+      "paraBirimi": "USD",
+      "netK": 2030000
+     }
+    ],
+    "eldenK": 2433100,
+    "sahipsizAdet": 1,
+    "satisKurSayac": {
+     "kursuz": 0,
+     "tarihsiz": 0,
+     "satisKurusuz": 0,
+     "uyusmayan": 0,
+     "ciro": 0,
+     "sahipsiz": 0,
+     "eksik": 0
+    }
+   },
+   "kkegOneriK": 930000,
+   "eslesmemisTurSayisi": 1,
+   "kapsam": {
+    "durum": "tam"
+   }
+  },
+  "matrah": {
+   "turetilenK": 16460700,
+   "matrahK": 16460700,
+   "elle": false
+  },
+  "vergi": {
+   "neden": null,
+   "hesaplananK": 3292140,
+   "odenecekVergiK": 3292140,
+   "uygulanan": "hesaplanan",
+   "detay": [
+    {
+     "dilimK": 16460700,
+     "oran": 20,
+     "vergiK": 3292140
+    }
+   ]
+  },
+  "vergiNeden": null,
+  "mahsup": {
+   "oneriK": 0,
+   "mahsupK": 0,
+   "duzeltildi": false,
+   "oneriVar": true
+  },
+  "taksit": {
+   "hata": null,
+   "taksitler": [
+    {
+     "id": "t1",
+     "sira": 1,
+     "vade": "",
+     "tutarK": 3292140,
+     "vadeHata": null
+    }
+   ],
+   "elle": false
+  },
+  "oranTablosu": {
+   "from": "2026-01-01",
+   "sahis": [
+    {
+     "ustSinir": 300000,
+     "oran": 20
+    },
+    {
+     "ustSinir": 100000,
+     "oran": 15
+    },
+    {
+     "ustSinir": null,
+     "oran": 27
+    }
+   ],
+   "kurum": {
+    "genel": 25,
+    "ihracat": 20,
+    "uretim": 24,
+    "asgari": 10
+   },
+   "temettuStopaji": 10
+  },
+  "odenecekK": 3292140
+ },
+ "yillikKurum": {
+  "donmus": false,
+  "kimlik": {
+   "gun": "2026-12-31",
+   "tur": "ltd",
+   "rejim": "kurum",
+   "turAdi": "Limited Şirket",
+   "unvan": "Altuntaş Ltd. Şti.",
+   "ikiKimlik": false
+  },
+  "tablo": {
+   "satirlar": [
+    {
+     "id": "satislar",
+     "ad": "Satışlar (yurt içi faturalı)",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 25100000,
+     "tutarK": 25100000,
+     "duzeltildi": false
+    },
+    {
+     "id": "yurtdisi",
+     "ad": "Yurtdışı satış",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 3000000,
+     "tutarK": 3000000,
+     "duzeltildi": false
+    },
+    {
+     "id": "dovizSatisTl",
+     "ad": "Döviz satışların TL karşılığı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoKar",
+     "ad": "Kambiyo kârı",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 20000,
+     "tutarK": 20000,
+     "duzeltildi": false
+    },
+    {
+     "id": "sgkTesvik",
+     "ad": "SGK teşviki",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "digerGelir",
+     "ad": "Diğer gelirler",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "stokFarki",
+     "ad": "Dönem sonu stok farkı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "alis",
+     "ad": "Alış",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 2099900,
+     "tutarK": 2099900,
+     "duzeltildi": false
+    },
+    {
+     "id": "isciUcretleri",
+     "ad": "İşçi ücretleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 6234400,
+     "tutarK": 6234400,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelUretim",
+     "ad": "Genel üretim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelYonetim",
+     "ad": "Genel yönetim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 2530000,
+     "tutarK": 2530000,
+     "duzeltildi": false
+    },
+    {
+     "id": "finansman",
+     "ad": "Finansman giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 35000,
+     "tutarK": 35000,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoZarar",
+     "ad": "Kambiyo zararı",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 10000,
+     "tutarK": 10000,
+     "duzeltildi": false
+    },
+    {
+     "id": "kkegGider",
+     "ad": "Kanunen kabul edilmeyen giderler",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 750000,
+     "tutarK": 750000,
+     "duzeltildi": false
+    },
+    {
+     "id": "satistanIade",
+     "ad": "Satıştan iade",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "amortisman",
+     "ad": "Amortisman",
+     "taraf": "gider",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    }
+   ],
+   "serbest": [],
+   "gelirToplamK": 28120000,
+   "giderToplamK": 11659300,
+   "karK": 16460700,
+   "faturaliTlK": 28100000,
+   "bilgi": {
+    "faturasizK": 2550000,
+    "faturasizDoviz": [
+     {
+      "faturaTipi": "Faturasız Yurtdışı",
+      "paraBirimi": "EUR",
+      "netK": 900000
+     }
+    ],
+    "dovizSatislar": [
+     {
+      "faturaTipi": "Faturalı Yurtdışı",
+      "paraBirimi": "USD",
+      "netK": 2030000
+     }
+    ],
+    "eldenK": 2433100,
+    "sahipsizAdet": 1,
+    "satisKurSayac": {
+     "kursuz": 0,
+     "tarihsiz": 0,
+     "satisKurusuz": 0,
+     "uyusmayan": 0,
+     "ciro": 0,
+     "sahipsiz": 0,
+     "eksik": 0
+    }
+   },
+   "kkegOneriK": 930000,
+   "eslesmemisTurSayisi": 1,
+   "kapsam": {
+    "durum": "tam"
+   }
+  },
+  "matrah": {
+   "turetilenK": 16460700,
+   "matrahK": 10000000,
+   "elle": true
+  },
+  "vergi": {
+   "neden": null,
+   "hesaplananK": 2300000,
+   "asgariK": 900000,
+   "asgariNeden": null,
+   "odenecekVergiK": 2300000,
+   "uygulanan": "hesaplanan",
+   "detay": [
+    {
+     "tur": "genel",
+     "ad": "Genel",
+     "kazancK": 6000000,
+     "oran": 25,
+     "vergiK": 1500000
+    },
+    {
+     "tur": "ihracat",
+     "ad": "İhracat kazancı",
+     "kazancK": 4000000,
+     "oran": 20,
+     "vergiK": 800000
+    }
+   ]
+  },
+  "vergiNeden": null,
+  "mahsup": {
+   "oneriK": 0,
+   "mahsupK": 0,
+   "duzeltildi": false,
+   "oneriVar": true
+  },
+  "taksit": {
+   "hata": null,
+   "taksitler": [
+    {
+     "id": "t1",
+     "sira": 1,
+     "vade": "",
+     "tutarK": 2300000,
+     "vadeHata": null
+    }
+   ],
+   "elle": false
+  },
+  "oranTablosu": {
+   "from": "2026-01-01",
+   "sahis": [
+    {
+     "ustSinir": 300000,
+     "oran": 20
+    },
+    {
+     "ustSinir": 100000,
+     "oran": 15
+    },
+    {
+     "ustSinir": null,
+     "oran": 27
+    }
+   ],
+   "kurum": {
+    "genel": 25,
+    "ihracat": 20,
+    "uretim": 24,
+    "asgari": 10
+   },
+   "temettuStopaji": 10
+  },
+  "odenecekK": 2300000
+ },
+ "geciciKurum": {
+  "donmus": false,
+  "kimlik": {
+   "gun": "2026-06-30",
+   "tur": "ltd",
+   "rejim": "kurum",
+   "turAdi": "Limited Şirket",
+   "unvan": "Altuntaş Ltd. Şti.",
+   "ikiKimlik": false
+  },
+  "tablo": {
+   "satirlar": [
+    {
+     "id": "satislar",
+     "ad": "Satışlar (yurt içi faturalı)",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 6000000,
+     "tutarK": 6000000,
+     "duzeltildi": false
+    },
+    {
+     "id": "yurtdisi",
+     "ad": "Yurtdışı satış",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "dovizSatisTl",
+     "ad": "Döviz satışların TL karşılığı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoKar",
+     "ad": "Kambiyo kârı",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "sgkTesvik",
+     "ad": "SGK teşviki",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "digerGelir",
+     "ad": "Diğer gelirler",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "stokFarki",
+     "ad": "Dönem sonu stok farkı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "alis",
+     "ad": "Alış",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "isciUcretleri",
+     "ad": "İşçi ücretleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 2888800,
+     "tutarK": 2888800,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelUretim",
+     "ad": "Genel üretim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelYonetim",
+     "ad": "Genel yönetim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "finansman",
+     "ad": "Finansman giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoZarar",
+     "ad": "Kambiyo zararı",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "kkegGider",
+     "ad": "Kanunen kabul edilmeyen giderler",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "satistanIade",
+     "ad": "Satıştan iade",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "amortisman",
+     "ad": "Amortisman",
+     "taraf": "gider",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    }
+   ],
+   "serbest": [],
+   "gelirToplamK": 6000000,
+   "giderToplamK": 2888800,
+   "karK": 3111200,
+   "faturaliTlK": 6000000,
+   "bilgi": {
+    "faturasizK": 0,
+    "faturasizDoviz": [],
+    "dovizSatislar": [],
+    "eldenK": 655400,
+    "sahipsizAdet": 1,
+    "satisKurSayac": {
+     "kursuz": 0,
+     "tarihsiz": 0,
+     "satisKurusuz": 0,
+     "uyusmayan": 0,
+     "ciro": 0,
+     "sahipsiz": 0,
+     "eksik": 0
+    }
+   },
+   "kkegOneriK": 0,
+   "eslesmemisTurSayisi": 0,
+   "kapsam": {
+    "durum": "tam"
+   }
+  },
+  "matrah": {
+   "turetilenK": 3111200,
+   "matrahK": 10000000,
+   "elle": true
+  },
+  "vergi": {
+   "neden": null,
+   "hesaplananK": 2300000,
+   "asgariK": 900000,
+   "asgariNeden": null,
+   "odenecekVergiK": 2300000,
+   "uygulanan": "hesaplanan",
+   "detay": [
+    {
+     "tur": "genel",
+     "ad": "Genel",
+     "kazancK": 6000000,
+     "oran": 25,
+     "vergiK": 1500000
+    },
+    {
+     "tur": "ihracat",
+     "ad": "İhracat kazancı",
+     "kazancK": 4000000,
+     "oran": 20,
+     "vergiK": 800000
+    }
+   ]
+  },
+  "vergiNeden": null,
+  "mahsup": {
+   "oneriK": 0,
+   "mahsupK": 0,
+   "duzeltildi": false,
+   "oneriVar": true
+  },
+  "taksit": {
+   "hata": null,
+   "taksitler": [
+    {
+     "id": "t1",
+     "sira": 1,
+     "vade": "",
+     "tutarK": 2300000,
+     "vadeHata": null
+    }
+   ],
+   "elle": false
+  },
+  "oranTablosu": {
+   "from": "2026-01-01",
+   "sahis": [
+    {
+     "ustSinir": 300000,
+     "oran": 20
+    },
+    {
+     "ustSinir": 100000,
+     "oran": 15
+    },
+    {
+     "ustSinir": null,
+     "oran": 27
+    }
+   ],
+   "kurum": {
+    "genel": 25,
+    "ihracat": 20,
+    "uretim": 24,
+    "asgari": 10
+   },
+   "temettuStopaji": 10
+  },
+  "odenecekK": 2300000
+ },
+ "vergiSahis": [
+  {
+   "neden": null,
+   "hesaplananK": 1000000,
+   "odenecekVergiK": 1000000,
+   "uygulanan": "hesaplanan",
+   "detay": [
+    {
+     "dilimK": 5000000,
+     "oran": 20,
+     "vergiK": 1000000
+    }
+   ]
+  },
+  {
+   "neden": null,
+   "hesaplananK": 2000000,
+   "odenecekVergiK": 2000000,
+   "uygulanan": "hesaplanan",
+   "detay": [
+    {
+     "dilimK": 10000000,
+     "oran": 20,
+     "vergiK": 2000000
+    }
+   ]
+  },
+  {
+   "neden": null,
+   "hesaplananK": 7350000,
+   "odenecekVergiK": 7350000,
+   "uygulanan": "hesaplanan",
+   "detay": [
+    {
+     "dilimK": 30000000,
+     "oran": 20,
+     "vergiK": 6000000
+    },
+    {
+     "dilimK": 5000000,
+     "oran": 27,
+     "vergiK": 1350000
+    }
+   ]
+  },
+  {
+   "neden": null,
+   "hesaplananK": 22200000,
+   "odenecekVergiK": 22200000,
+   "uygulanan": "hesaplanan",
+   "detay": [
+    {
+     "dilimK": 30000000,
+     "oran": 20,
+     "vergiK": 6000000
+    },
+    {
+     "dilimK": 60000000,
+     "oran": 27,
+     "vergiK": 16200000
+    }
+   ]
+  }
+ ],
+ "vergiKurum": {
+  "neden": null,
+  "hesaplananK": 2300000,
+  "asgariK": 900000,
+  "asgariNeden": null,
+  "odenecekVergiK": 2300000,
+  "uygulanan": "hesaplanan",
+  "detay": [
+   {
+    "tur": "genel",
+    "ad": "Genel",
+    "kazancK": 6000000,
+    "oran": 25,
+    "vergiK": 1500000
+   },
+   {
+    "tur": "ihracat",
+    "ad": "İhracat kazancı",
+    "kazancK": 4000000,
+    "oran": 20,
+    "vergiK": 800000
+   }
+  ]
+ },
+ "dogrulama": [
+  {
+   "hata": null,
+   "tablo": {
+    "from": "2026-01-01",
+    "sahis": [
+     {
+      "ustSinir": 100000,
+      "oran": 15
+     },
+     {
+      "ustSinir": 300000,
+      "oran": 20
+     },
+     {
+      "ustSinir": null,
+      "oran": 27
+     }
+    ],
+    "kurum": {
+     "genel": 25,
+     "uretim": 24,
+     "asgari": 10
+    },
+    "temettuStopaji": 10
+   }
+  },
+  {
+   "hata": null,
+   "tablo": {
+    "from": "2027-01-01",
+    "sahis": [],
+    "kurum": {}
+   }
+  },
+  {
+   "hata": null,
+   "tablo": {
+    "from": "2028-01-01",
+    "sahis": [
+     {
+      "ustSinir": 50000,
+      "oran": 0
+     },
+     {
+      "ustSinir": null,
+      "oran": 35.5
+     }
+    ],
+    "kurum": {
+     "genel": 0
+    }
+   }
+  }
+ ],
+ "dogrulamaGecici": [
+  {
+   "hata": null,
+   "tablo": {
+    "from": "2026-01-01",
+    "sahis": [
+     {
+      "ustSinir": 100000,
+      "oran": 15
+     },
+     {
+      "ustSinir": 300000,
+      "oran": 20
+     },
+     {
+      "ustSinir": null,
+      "oran": 27
+     }
+    ],
+    "kurum": {
+     "genel": 25,
+     "uretim": 24,
+     "asgari": 10
+    },
+    "temettuStopaji": 10
+   }
+  },
+  {
+   "hata": null,
+   "tablo": {
+    "from": "2027-01-01",
+    "sahis": [],
+    "kurum": {}
+   }
+  },
+  {
+   "hata": null,
+   "tablo": {
+    "from": "2028-01-01",
+    "sahis": [
+     {
+      "ustSinir": 50000,
+      "oran": 0
+     },
+     {
+      "ustSinir": null,
+      "oran": 35.5
+     }
+    ],
+    "kurum": {
+     "genel": 0
+    }
+   }
+  }
+ ],
+ "ekran": {
+  "kart": [
+   "01.01.2026 tarihinden itibaren Düzenle SilŞahıs tarifesi: 300.000 → %20 · 100.000 → %15 · üstü → %27Kurum: Genel oran %25 · İhracat kazancı oranı %20 · Üretim kazancı oranı %24 · Yurt içi asgari vergi oranı %10Temettü stopaj oranı: %10"
+  ],
+  "govde": {
+   "tablolar": [
+    {
+     "from": "2026-01-01",
+     "sahis": [
+      {
+       "ustSinir": 100000,
+       "oran": 15
+      },
+      {
+       "ustSinir": 300000,
+       "oran": 20
+      },
+      {
+       "ustSinir": null,
+       "oran": 27
+      }
+     ],
+     "kurum": {
+      "genel": 25,
+      "ihracat": 20,
+      "uretim": 24,
+      "asgari": 10
+     },
+     "temettuStopaji": 10
+    }
+   ]
+  }
+ }
+}

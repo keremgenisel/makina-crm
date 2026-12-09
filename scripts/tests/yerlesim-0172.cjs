@@ -52,6 +52,14 @@ const OLC = {
   })()`,
 };
 // CodeQL js/bad-code-sanitization (#56, #57; #47 emsali): betik metnine gömülen değer JSON'la yazılır ve </>, ayraç karakterleri kaçışlanır.
+// Spec 0177 AC-29, AC-30 (Karar 34, 35): dilimin kaldırma düğmesi giriş kutularıyla aynı hizada (dikey merkez), oran kutusundan
+// ızgara aralığı (10 px) kadar uzakta; satırda hata metni çıksa da.
+const OLC_DILIM = `(() => {
+  const s = [...document.querySelectorAll('[data-testid="vergi-dilim"]')]; if (!s.length) return null;
+  return s.map(r => { const [k1, k2] = [...r.querySelectorAll("input")].map(i => i.getBoundingClientRect()), b = r.querySelector('[data-testid="vergi-dilim-kaldir"] button').getBoundingClientRect();
+    const m = (x) => x.top + x.height / 2;
+    return { kutuFark: Math.abs(m(k1) - m(k2)), dugmeFark: Math.abs(m(b) - m(k2)), aralik: b.left - k2.right, hata: !!r.querySelector('[role="alert"]') }; });
+})()`;
 const jsGom = (x) => JSON.stringify(x).replace(/[<>/\u2028\u2029]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
 const tikla = (js) => `(() => { const b = ${js}; if (b) b.click(); return !!b; })()`;
 const yaz = (secici, deger) => `(() => { const i = document.querySelector(${jsGom(secici)}); if (!i) return false;
@@ -85,6 +93,16 @@ app.whenReady().then(async () => {
       check(`${w} AC-14: dördüncü etiket iki satıra sarar, birincisi tek satır`, v.etiket[3] >= 2 && v.etiket[0] === 1, JSON.stringify(v.etiket));
       check(`${w} AC-12: dört kutunun üst kenarı aynı (< 0,5 px)`, Math.max(...v.ust) - Math.min(...v.ust) < ESIK, JSON.stringify(v.ust));
       check(`${w} (triyaj): etiket ile kutu arası Field'in kendi 5 px'i (satır aralığı sıfır)`, v.etiketKutu.every(x => Math.abs(x - 5) < ESIK), JSON.stringify(v.etiketKutu));
+      const dl = await bekle(win, OLC_DILIM);
+      console.log(JSON.stringify({ w, dl }));
+      check(`${w} spec 0177 AC-30: kaldırma düğmesi her dilimde kutularla aynı hizada (< 0,5 px)`, !!dl && dl.every(x => x.dugmeFark < ESIK && x.kutuFark < ESIK), JSON.stringify(dl));
+      check(`${w} spec 0177 AC-29: düğme ile oran kutusu arası ızgara aralığı (10 px)`, !!dl && dl.every(x => Math.abs(x.aralik - 10) < ESIK), JSON.stringify(dl?.map(x => x.aralik)));
+      await win.webContents.executeJavaScript(`(() => { const i = document.querySelectorAll('[data-testid="vergi-dilim"]')[0].querySelectorAll("input")[1]; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "abc"); i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
+      await win.webContents.executeJavaScript(tikla(`[...document.querySelectorAll("button")].find(b => b.textContent.trim() === "Kaydet")`));
+      const dh = await bekle(win, `(() => { const r = ${OLC_DILIM}; return r && r[0].hata ? r : null; })()`);
+      console.log(JSON.stringify({ w, dh }));
+      check(`${w} spec 0177 AC-30: oran kutusunda hata metni varken düğme ve kutular aynı hizada`, !!dh && dh[0].dugmeFark < ESIK && dh[0].kutuFark < ESIK, JSON.stringify(dh?.[0]));
+      await win.webContents.executeJavaScript(`(() => { const i = document.querySelectorAll('[data-testid="vergi-dilim"]')[0].querySelectorAll("input")[1]; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(i, "15"); i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
       await win.webContents.executeJavaScript(yaz('[data-testid="kurum-oranlari"] input', "abc"));
       await win.webContents.executeJavaScript(tikla(`[...document.querySelectorAll("button")].find(b => b.textContent.trim() === "Kaydet")`));
       const vh = await bekle(win, `(() => { const r = ${OLC.izgara("kurum-oranlari")}; return r && r.hata.some(Boolean) ? r : null; })()`);

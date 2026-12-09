@@ -8,7 +8,8 @@ export const VERI = { satisVeri, satisSecenek, giderler: GIDERLER, turler: T, te
 export const SAHIS = { name: "Altuntaş Makina", kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi", tur: "sahis" }] };
 export const LTD = { name: "Altuntaş Makina", kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Ltd. Şti.", tur: "ltd" }] };
 // Bilerek SIRASIZ dilimler (R2/2): en küçük üst sınırlı dilim ikinci eleman.
-export const AYAR = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 300000, oran: 20 }, { ustSinir: 100000, oran: 15 }, { ustSinir: null, oran: 27 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 } }] };
+// spec 0177 ile (Karar 39): geçici oran kendi alanında; bugünkü ilk dilim oranı (15) girildi, rakamlar aynı kalır.
+export const AYAR = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 300000, oran: 20 }, { ustSinir: 100000, oran: 15 }, { ustSinir: null, oran: 27 }], kurum: { genel: 25, ihracat: 20, uretim: 24, asgari: 10 }, geciciOran: 15 }] };
 export const KURUM_GIRDI = { matrahElle: "100.000", kazanc: { genel: "60.000", ihracat: "40.000" }, asgariMatrah: "90.000" };
 export const YILLIK = { id: 1, tur: DONEM_TURU.YILLIK, baslangicAy: "2026-01", bitisAy: "2026-12" };
 export const YILLIK_KURUM = { ...YILLIK, id: 2, girdiler: KURUM_GIRDI };

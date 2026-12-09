@@ -17,7 +17,8 @@ import * as D from "./fixtures/0178-veri";
 
 const { V, F } = D;
 const A1 = "tests/fixtures/0178-once.json", A2 = "tests/fixtures/0178-odemeli-once.json";
-const j = (x) => JSON.parse(JSON.stringify(x));
+// spec 0177 ile: 0175 verisinin ayarına geçici oran girdi; seçilen tablonun yeni anahtarı ayıklanır.
+const j = (x) => JSON.parse(JSON.stringify(x, (k, v) => (k === "geciciOran" ? undefined : v)));
 const uret = ({ giderler, hareketler }) => {
   const sec = { turler: V.turler, tedarikciler: V.tedarikciler, yururlukAy: "2026-01" };
   const odeme = taksitOdemeleri(giderler, hareketler);

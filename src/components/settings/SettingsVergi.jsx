@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Btn, Field, Input, Icon, ConfirmDialog } from "../ui";
-import { KartBolum, HataMetni, Ipucu, BosDurum } from "../tasarim";
+import { KartBolum, HataMetni, Ipucu, BosDurum, UyariSeridi } from "../tasarim";
 import { gunMetni } from "../../lib/gecerlilik";
-import { vergiTablolari, vergiAyariYaz, tabloDogrula, KURUM_ALANLARI, TEMETTU_STOPAJ_ETIKETI } from "../../lib/karVergi";
+import { vergiTablolari, vergiAyariYaz, tabloDogrula, KURUM_ALANLARI, TEMETTU_STOPAJ_ETIKETI, GECICI_ORAN_ETIKETI, GECICI_ORAN_IPUCU,
+  SINIRSIZ_DILIM_UYARISI, sinirsizDilimYokMu } from "../../lib/karVergi";
 
 // Spec 0167 R1–R7 (AC-1–AC-8): Ayarlar › Firma › Vergi Ayarları. Tarihli oran tabloları `appSettings.vergiAyarlari`'na yazılır;
 // boşalınca `undefined` (anahtar silinmez, 0091 ve 0161 dersi). Uygulama hazır oran getirmez (R5). Şahıs tarifesi dilim üst sınırı
 // ve oranı, kurum (Ltd ve A.Ş. aynı tablo, R3) kazanç türüne göre oranlar ve asgari vergi oranı. Eylem izni yok; kilit `ayar:vergi`.
 export const VERGI_AYAR_IPUCU = "Oranlar muhasebeden alınır ve buraya girilir; uygulama hazır oran getirmez. Bir dönem, bitiş ayının son gününde geçerli tabloyu kullanır. Limited ve Anonim şirket aynı kurum oranlarını okur.";
-const bosForm = () => ({ haricFrom: null, from: "", sahis: [{ ustSinir: "", oran: "" }], kurum: { genel: "", ihracat: "", uretim: "", asgari: "" }, temettuStopaji: "" });
+const bosForm = () => ({ haricFrom: null, from: "", sahis: [{ ustSinir: "", oran: "" }], kurum: { genel: "", ihracat: "", uretim: "", asgari: "" }, temettuStopaji: "", geciciOran: "" });
 const formOf = (t) => ({ haricFrom: t.from, from: t.from, sahis: [...t.sahis.map(d => ({ ustSinir: d.ustSinir ?? "", oran: d.oran ?? "" })), { ustSinir: "", oran: "" }],
-  kurum: Object.fromEntries(KURUM_ALANLARI.map(a => [a.id, t.kurum?.[a.id] ?? ""])), temettuStopaji: t.temettuStopaji ?? "" });
+  kurum: Object.fromEntries(KURUM_ALANLARI.map(a => [a.id, t.kurum?.[a.id] ?? ""])), temettuStopaji: t.temettuStopaji ?? "", geciciOran: t.geciciOran ?? "" });
 const yuzde = (v) => (v == null || v === "" ? "—" : `%${String(v).replace(".", ",")}`);
 const sayiMetni = (v) => (v == null ? "üstü" : new Intl.NumberFormat("tr-TR").format(v));
 
@@ -35,6 +36,10 @@ export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
     setSilinecek(null);
     flash?.("ok", "Vergi oranı tablosu silindi.");
   };
+  // Spec 0177 R2, R4, R6: kaldırma yalnız formdaki satırı düşürür; kalan satırların değeri ve formdaki sırası korunur.
+  // Triyaj (bulgu 1): hata metinleri satır sırasıyla tutulur; kaldırma sıraları kaydırdığı için eski hatalar temizlenir (yoksa yanlış
+  // satırın altında kalırdı). Kayıt yeniden doğrular.
+  const dilimKaldir = (i) => { setForm(p => ({ ...p, sahis: p.sahis.filter((_, j) => j !== i) })); setHata(null); };
   const dilim = (i, k, v) => setForm(p => ({ ...p, sahis: p.sahis.map((d, j) => (j === i ? { ...d, [k]: v } : d)) }));
   return (
     <KartBolum title="Vergi Ayarları" icon="vergi" testId="vergi-ayarlari">
@@ -53,6 +58,7 @@ export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
           <div style={{ fontSize: 12.5, color: "var(--n600, #475569)" }}>
             Kurum: {KURUM_ALANLARI.map(a => `${a.ad} ${yuzde(t.kurum?.[a.id])}`).join(" · ")}
           </div>
+          <div data-testid="vergi-gecici-orani" style={{ fontSize: 12.5, color: "var(--n600, #475569)" }}>{GECICI_ORAN_ETIKETI}: {yuzde(t.geciciOran)}</div>
           <div data-testid="vergi-temettu-orani" style={{ fontSize: 12.5, color: "var(--n600, #475569)" }}>{TEMETTU_STOPAJ_ETIKETI}: {yuzde(t.temettuStopaji)}</div>
         </div>
       ))}
@@ -66,19 +72,33 @@ export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
           </div>
           <div style={{ fontSize: 12, fontWeight: 700, color: "var(--n500, #64748b)", margin: "10px 0 6px" }}>ŞAHIS TARİFESİ (gelir vergisi)</div>
           {form.sahis.map((d, i) => (
-            <div key={i} data-testid="vergi-dilim" style={{ display: "grid", gridTemplateColumns: "200px 140px", gap: 10 }}>
-              <Field label={`${i + 1}. dilim üst sınırı (TL)`}>
+            // Spec 0177 R1/2 (Karar 34): satır paylaşımı (spec 0172); etiket, kutu ve hata üç satırı paylaşır, kaldırma düğmesi kutunun
+            // satırında durur, hata metni çıksa da kutuyla hizası bozulmaz. Düğme sözlüğün satır içi işlem kuralından (Karar 35).
+            <div key={i} data-testid="vergi-dilim" style={{ display: "grid", gridTemplateColumns: "200px 140px auto", gridTemplateRows: "auto auto auto", columnGap: 10, rowGap: 0, justifyContent: "start" }}>
+              <Field label={`${i + 1}. dilim üst sınırı (TL)`} style={SATIR_PAYLASIMI}>
                 <Input value={d.ustSinir} onChange={e => dilim(i, "ustSinir", e.target.value)} placeholder="Son dilimde boş" />
                 <HataMetni>{hata?.[`sahis.${i}.ustSinir`]}</HataMetni>
               </Field>
-              <Field label={`${i + 1}. dilim oranı (%)`}>
+              <Field label={`${i + 1}. dilim oranı (%)`} style={SATIR_PAYLASIMI}>
                 <Input value={d.oran} onChange={e => dilim(i, "oran", e.target.value)} />
                 <HataMetni>{hata?.[`sahis.${i}.oran`]}</HataMetni>
               </Field>
+              <div data-testid="vergi-dilim-kaldir" style={{ gridColumn: 3, gridRow: 2, alignSelf: "center", display: "inline-flex", gap: 6 }}>
+                <Btn small variant="danger" title="Kaldır" aria-label={`${i + 1}. dilimi kaldır`} onClick={() => dilimKaldir(i)}><Icon name="trash" size={12} /></Btn>
+              </div>
             </div>
           ))}
           <HataMetni>{hata?.sahis}</HataMetni>
+          {sinirsizDilimYokMu(form.sahis) && <div style={{ margin: "4px 0 8px" }}><UyariSeridi aile="uyari" testId="vergi-sinirsiz-uyari">{SINIRSIZ_DILIM_UYARISI}</UyariSeridi></div>}
           <Btn small variant="ghost" onClick={() => setForm(p => ({ ...p, sahis: [...p.sahis, { ustSinir: "", oran: "" }] }))}><Icon name="plus" size={13} /> Dilim Ekle</Btn>
+          {/* Spec 0177 R7–R7/4: geçici vergi oranı kendi alanında; tarifeden türetilmez, hazır oran yok. */}
+          <div style={{ width: 240, marginTop: 10 }}>
+            <Field label={`${GECICI_ORAN_ETIKETI} (%)`}>
+              <Input aria-label={`${GECICI_ORAN_ETIKETI} (%)`} value={form.geciciOran} onChange={e => setForm(p => ({ ...p, geciciOran: e.target.value }))} />
+              <HataMetni>{hata?.geciciOran}</HataMetni>
+              <div data-testid="vergi-gecici-ipucu"><Ipucu>{GECICI_ORAN_IPUCU}</Ipucu></div>
+            </Field>
+          </div>
           <div style={{ fontSize: 12, fontWeight: 700, color: "var(--n500, #64748b)", margin: "12px 0 6px" }}>KURUM (Limited ve Anonim şirket)</div>
           {/* Spec 0172 R8, R8/2: satır paylaşımı (subgrid); etiket, kutu ve hata metni ızgaranın üç satırını paylaşır, uzun etiket ya da
               tek alandaki hata kutuyu kaydırmaz. Satır aralığı sıfır: etiket ile kutu arası Field'in kendi boşluğu kalır. */}
