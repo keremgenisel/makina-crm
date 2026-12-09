@@ -451,7 +451,7 @@ const H0060 = [
   { id: 4, tur: "odeme", tarih: "2026-09-15", tutar: t0060(603, "ana")[0].tutar, hesapId: 1, giderId: 603, taksitId: t0060(603, "ana")[0].id, yontem: "Havale" },
 ];
 
-function GiderEkrani({ g0 = GIDERLER, turler = TURLER, ayar = AYAR, t0 = TANIMLAR, p0 = [], musteriler = MUSTERILER, stok = [], h0 = null, rapor = null, cekli = false, tedler = TED, satis = SATIS, parcalar = [], malzemeler = [], rates = {}, ratesErr = false }) {
+function GiderEkrani({ g0 = GIDERLER, turler = TURLER, ayar = AYAR, t0 = TANIMLAR, p0 = [], musteriler = MUSTERILER, stok = [], h0 = null, rapor = null, cekli = false, tedler = TED, satis = SATIS, parcalar = [], malzemeler = [], rates = {}, ratesErr = false, vergiDonemleri = null }) {
   const [giderler, setGiderler] = useState(g0);
   // Spec 0024: h0 verilirse ödeme durumu hareketlerden türer (App gibi); verilmezse eski ekranlar saklı durumu okur.
   const [hareketler, setHareketler] = useState(h0);
@@ -462,7 +462,7 @@ function GiderEkrani({ g0 = GIDERLER, turler = TURLER, ayar = AYAR, t0 = TANIMLA
     giderTurleri={turler} tedarikciler={ted} setTedarikciler={setTed}
     calisanlar={CAL} standardModels={MODELLER} customModels={[]} appSettings={ayar} serverPermissions={null}
     satisVerisi={satis} showToast={bos} customers={musteriler} stock={stok} factory={{ name: "Altuntaş Makina" }} rates={rates} ratesErr={ratesErr} parts={parcalar} malzemeler={malzemeler}
-    uretimPartileri={partiler} setUretimPartileri={setPartiler}
+    uretimPartileri={partiler} setUretimPartileri={setPartiler} vergiDonemleri={vergiDonemleri} onGoKarVergi={vergiDonemleri ? bos : null}
     setHesapHareketleri={setHareketler} {...(h0 ? { hesapHareketleri: hareketler, kasaHesaplari: KASA_HESAPLAR, kasaYetki: true } : {})}
     {...(rapor ? { giderKasaRaporVerisi: rapor, kasaYetki: true } : {})}
     {...(cekli ? { cekler: [], setCekler: bos, payments: [], ...(cekli.cekler ? cekli : {}) } : {})} />;
@@ -497,6 +497,19 @@ const G175_1 = { id: 17501, tur: "gecici", baslangicAy: "2026-01", bitisAy: "202
 const G175_2 = { id: 17502, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-06", girdiler: { matrahElle: "80.000", taksit: { sayi: "1", vadeler: ["2026-08-17"] } } };
 const donemler175 = () => { const h = dh167(G175_1, { kaynak: dk167(G175_1, VERI167), turler: T167, factory: F167, vergiAyarlari: VA167, donemler: [G175_1], bugun: "2026-05-01" });
   return [{ ...G175_1, kapanis: kg167(G175_1, h, "2026-05-01") }, G175_2]; };
+// Spec 0178: kapanmış 1. dönemin (G175_1) taksidi; ödeme hâlleri bağlı gider kalemi ve hareketle.
+const VK178 = (tutar, id = 17890) => ({ id, tarih: "2026-09-10", turId: 5, tutar, kdvOrani: 0, kdvYonu: "haric", aciklama: "2026 Geçici (01–03) · 1/1. taksit vergi ödemesi", vergiDonemId: 17501, vergiTaksitId: "t1" });
+const VH178 = (tutar, id = 17891, giderId = 17890) => ({ id, tur: "odeme", tarih: "2026-09-10", tutar, giderId, hesapId: 51, yontem: "Havale" });
+const KASA178 = [{ id: 51, ad: "Ziraat", tur: "banka", paraBirimi: "TRY", acilisBakiyesi: 100000, acilisTarihi: "2026-01-01", kapali: false }];
+function KarVergi0178({ donemler, g0 = [], h0 = [] }) {
+  const [l, setL] = useState(donemler);
+  const [g, setG] = useState([...V167.GIDERLER, ...g0]);
+  const [h, setH] = useState([...V167.HAREKETLER, ...h0]);
+  return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V167.CUSTOMERS} services={V167.SERVICES} partSales={V167.PART_SALES} payments={[]} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
+    giderler={g} giderTurleri={T167} tedarikciler={V167.tedarikciler} stock={[]} hesapHareketleri={h} factory={F167}
+    appSettings={{ kdvRates: V167.KDV, vergiAyarlari: VA167, giderAyarlari: { yururlukAy: "2026-01" } }} serverPermissions={null} showToast={bos}
+    setGiderler={setG} setHesapHareketleri={setH} kasaHesaplari={KASA178} />;
+}
 function KarVergi0167({ donemler = [D167], factory = F167, vergiAyarlari = VA167 }) {
   const [l, setL] = useState(donemler);
   return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V167.CUSTOMERS} services={V167.SERVICES} partSales={V167.PART_SALES} payments={[]} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
@@ -2030,6 +2043,13 @@ const EKRANLAR = {
     factory={{ ...F167, kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş A.Ş.", tur: "as" }] }} />, []],
   "karvergi-0167-yeni": [<KarVergi0167 />, ["Yeni Dönem"]],
   "karvergi-0175-gecici": [<KarVergi0167 donemler={donemler175()} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
+  "karvergi-0178-odenmedi": [<KarVergi0178 donemler={[donemler175()[0]]} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
+  "karvergi-0178-kismen": [<KarVergi0178 donemler={[donemler175()[0]]} g0={[VK178(1000)]} h0={[VH178(1000)]} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
+  "karvergi-0178-tam": [<KarVergi0178 donemler={[donemler175()[0]]} g0={[VK178(1000), VK178(3666.8, 17892)]} h0={[VH178(1000), VH178(3666.8, 17893, 17892)]} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
+  "karvergi-0178-pencere": [<KarVergi0178 donemler={[donemler175()[0]]} />, ["kaydir:Vergi Hesabı ve Ödeme Planı", "etiket:1. taksidi öde"]],
+  "karvergi-0178-uyari": [<KarVergi0178 donemler={[donemler175()[0]]} />, ["kaydir:Vergi Hesabı ve Ödeme Planı", "etiket:1. taksidi öde", "sec:Gider türü=7"]],
+  "karvergi-0178-acik": [<KarVergi0178 donemler={[donemler175()[1]]} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
+  "giderler-0178-rozet": [<GiderEkrani g0={[...GIDERLER, VK178(1000)]} vergiDonemleri={donemler175()} />, ["kaydir:Gider Kalemleri"]],
   "karvergi-0175-form": [<KarVergi0167 donemler={donemler175()} />, ["Yeni Dönem", "dugme:Geçici vergi dönemi", "sec:Dönem=2"]],
   "karvergi-0175-dorduncu": [<KarVergi0167 donemler={donemler175()} />, ["Yeni Dönem", "dugme:Geçici vergi dönemi", "sec:Dönem=4"]],
   "karvergi-0175-ceyrek": [<KarVergi0167 donemler={donemler175()} />, ["Yeni Dönem", "dugme:Geçici vergi dönemi", "sec:Dönem=1", "doldur:Bitiş ayı=2026-05"]],

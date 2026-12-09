@@ -1386,7 +1386,9 @@ export const hesaplaGiderRaporu = (
 // "Kime ne kadar borçluyuz" (R19, K30): dönemden bağımsız, tutara göre çoktan aza.
 // Spec 0061 R2, R17 (AC-27): borç kapsamının TEK tanımı. borcOzeti ve açık kalemler motoru bunu çağırır; çöpteki, ödenmiş,
 // tarihsiz, yürürlük öncesi ve gider tarihi `bugun`den sonra olan kalem kapsam dışıdır (ödenecek 0 hedef düzeyinde düşer).
-export const borcKapsamindaMi = (k, { esik = "", bugun = null } = {}) => !(k.deletedAt || k.odendi || !k.tarih || k.tarih < esik || (bugun && k.tarih > bugun));
+// Spec 0178 Karar 33: vergi ödemesinden doğan kalem (vergi dönemi bağı taşır) borç kapsamına girmez; vergi borcunun tek takipçisi
+// Kâr ve Vergi'nin hatırlatıcısıdır (X4). Bağsız kalemde kural değişmez.
+export const borcKapsamindaMi = (k, { esik = "", bugun = null } = {}) => !(k.deletedAt || k.odendi || !k.tarih || k.tarih < esik || (bugun && k.tarih > bugun) || k.vergiDonemId != null);
 // Spec 0153 R22/2, R22/3 (Karar 13, plan P2): satır tedarikçi bazındadır ve lira toplar; döviz kalemin ANA hedefi satırın
 // `dovizKalemleri`ne kalem başına (kalan, kalemin para biriminde) yazılır. Anahtar yalnız döviz kalem varken doğar (C7).
 const dovizKalemEkle = (satir, k, h, kalanK) => {

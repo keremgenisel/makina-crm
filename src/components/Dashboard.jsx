@@ -16,6 +16,7 @@ import { dovizIzAyrintisi } from "../lib/doviz"; // spec 0152 R14/4
 import { odemeGirisiYaz } from "../lib/formOdemesi";
 import { logAction, hareketDuzenlemeKaydi } from "../lib/audit";
 import { OdemeHatirlatmaKarti, OdemeHatirlatmaPenceresi } from "./gider/OdemeHatirlatma";
+import { taksitOdemeleri } from "../lib/vergiTaksit";
 import { vergiTaksitHatirlatmalari } from "../lib/vergiHatirlatma";
 import { temettuStopajHatirlatmalari } from "../lib/temettuHatirlatma";
 import { musteriKalibiBekliyorMu, extraKalipBekliyorMu, uretimFormHaritasi } from "../lib/musteriDurumu";
@@ -54,7 +55,9 @@ export const Dashboard = ({ customers, dealers, services, stock = [], partSales 
     turler: giderTurleri, tedarikciler, yururlukAy: giderAyarlari?.yururlukAy || null, esikGun: kapsamBitisEsigi(giderAyarlari),
   }, bugunYerel) : null), [giderYetki, giderler, giderTurleri, tedarikciler, giderAyarlari, bugunYerel]);
   const vergiHatirlatma = useMemo(() => (giderYetki && Array.isArray(vergiDonemleri)
-    ? vergiTaksitHatirlatmalari(vergiDonemleri, { esikGun: hatirlatmaEsigi(giderAyarlari) }, bugunYerel) : null), [giderYetki, vergiDonemleri, giderAyarlari, bugunYerel]);
+    // Spec 0178 R13/2: ödenmişlik tek okuyucudan (bağlı gider kalemlerinin ödemeleri).
+    ? vergiTaksitHatirlatmalari(vergiDonemleri, { esikGun: hatirlatmaEsigi(giderAyarlari), odeme: taksitOdemeleri(giderler, hesapHareketleri) }, bugunYerel) : null),
+  [giderYetki, vergiDonemleri, giderAyarlari, bugunYerel, giderler, hesapHareketleri]);
   const temettuHatirlatma = useMemo(() => (giderYetki && Array.isArray(temettuStopajlari)
     ? temettuStopajHatirlatmalari(temettuStopajlari, ortaklar, { esikGun: hatirlatmaEsigi(giderAyarlari) }, bugunYerel) : null), [giderYetki, temettuStopajlari, ortaklar, giderAyarlari, bugunYerel]);
   // R6, plan H8: Giderler ile aynı işlem geçmişi satırı. Spec 0024 R17: "Ödendi" tutarı kalanla, hesabı son

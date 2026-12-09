@@ -1,11 +1,14 @@
 // Spec 0167 R29, R29/2: vergi taksitleri ödeme hatırlatıcısının DÖRDÜNCÜ ve ayrı kaynağıdır (spec 0092 emsali). Gider kalemi
 // motoruna girmez (borç özeti, açık kalemler, ekstreler etkilenmez). Yalnız kapanmış dönemlerin donmuş taksitleri okunur
 // (plan turu Karar 45: vergi dönem kapanınca kesinleşir; açık dönemin taksit tutarı canlı veriyle değişir). Ödenmiş taksit
-// (dönem kaydındaki işaret) ve vadesiz taksit düşer. Saf; saat okumaz.
+// ve vadesiz taksit düşer. Saf; saat okumaz.
+// Spec 0178 R13/2 (Karar 36): ödenmişlik dönem kaydındaki işaretten değil tek okuyucudan (`odeme` = taksitOdemeleri sonucu);
+// tam ödenmiş taksit düşer, kısmen ödenmiş taksit kalan tutarıyla kalır.
 import { gunFarki } from "./odemeHatirlatma";
 import { kapanisOf, donemAdi } from "./karVergi";
+import { taksitDurumu } from "./vergiTaksit";
 
-export const vergiTaksitHatirlatmalari = (donemler = [], { esikGun = 7 } = {}, bugun) => {
+export const vergiTaksitHatirlatmalari = (donemler = [], { esikGun = 7, odeme = null } = {}, bugun) => {
   const gecmis = [], yaklasan = [];
   for (const d of donemler || []) {
     if (!d || d.deletedAt) continue;
@@ -13,9 +16,11 @@ export const vergiTaksitHatirlatmalari = (donemler = [], { esikGun = 7 } = {}, b
     if (!k) continue;
     const n = (k.taksitler || []).length;
     for (const t of k.taksitler || []) {
-      if (!t.vade || d.taksitOdemeleri?.[t.id]) continue;
+      if (!t.vade) continue;
+      const kalanK = taksitDurumu(odeme, d.id, t).kalanK;
+      if (kalanK <= 0 && (Number(t.tutarK) || 0) > 0) continue;
       const fark = gunFarki(bugun, t.vade);
-      const satir = { donemId: d.id, donemAd: donemAdi(d), taksitId: t.id, sira: t.sira, adet: n, vade: t.vade, tutarK: t.tutarK, gunFarki: fark };
+      const satir = { donemId: d.id, donemAd: donemAdi(d), taksitId: t.id, sira: t.sira, adet: n, vade: t.vade, tutarK: kalanK, gunFarki: fark };
       if (fark < 0) gecmis.push(satir);
       else if (fark <= esikGun) yaklasan.push(satir);
     }

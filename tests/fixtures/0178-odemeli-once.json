@@ -1,0 +1,3295 @@
+{
+ "rapor": {
+  "yururlukOncesi": false,
+  "kapsamDisi": null,
+  "bos": false,
+  "kalemler": [
+   {
+    "id": 1,
+    "tarih": "2026-09-05",
+    "turId": 1,
+    "tutar": 10000,
+    "kdvOrani": 20,
+    "tedarikciId": 11,
+    "aciklama": "Sac levha",
+    "sonOdemeTarihi": "2026-09-20",
+    "kdvYonu": "haric",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   },
+   {
+    "id": 2,
+    "tarih": "2026-09-01",
+    "turId": 2,
+    "girisYonu": "brut",
+    "tutar": 20000,
+    "stopajOrani": 20,
+    "kdvOrani": 0,
+    "tedarikciId": 12,
+    "aciklama": "Eylül kirası",
+    "sonOdemeTarihi": "2026-09-10",
+    "kdvYonu": "haric",
+    "netTutar": 16000,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": [
+     {
+      "id": 7001,
+      "hedef": "ana",
+      "sira": 1,
+      "vade": "2026-09-10",
+      "tutar": 16000,
+      "odendi": false,
+      "odemeTarihi": null
+     },
+     {
+      "id": 7002,
+      "hedef": "stopaj",
+      "sira": 1,
+      "vade": null,
+      "tutar": 4000,
+      "odendi": false,
+      "odemeTarihi": null
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "tarih": "2026-09-15",
+    "turId": 1,
+    "tutar": 1000,
+    "kdvOrani": 0,
+    "aciklama": "Temizlik",
+    "sonOdemeTarihi": "2026-10-03",
+    "kdvYonu": "haric",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   },
+   {
+    "id": 4,
+    "tarih": "2026-09-30",
+    "turId": 3,
+    "calisanId": 21,
+    "calisanAd": "Zümrüt Kaplanoğlu",
+    "resmiTutar": 31111,
+    "eldenTutar": 17777,
+    "ekOdemeler": [
+     {
+      "tur": "prim",
+      "aciklama": "Eylül primi",
+      "resmiTutar": 2345,
+      "eldenTutar": null
+     }
+    ],
+    "sonOdemeTarihi": "2026-10-05",
+    "kdvYonu": null,
+    "yolParasi": null,
+    "tutar": null,
+    "kdvOrani": 0,
+    "tedarikciId": null,
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": [
+     {
+      "id": 7003,
+      "hedef": "ana",
+      "sira": 1,
+      "vade": "2026-10-05",
+      "tutar": 31111,
+      "odendi": false,
+      "odemeTarihi": null
+     },
+     {
+      "id": 7004,
+      "hedef": "elden",
+      "sira": 1,
+      "vade": "2026-10-05",
+      "tutar": 17777,
+      "odendi": false,
+      "odemeTarihi": null
+     },
+     {
+      "id": 7005,
+      "hedef": "ekResmi",
+      "sira": 1,
+      "vade": "2026-10-05",
+      "tutar": 2345,
+      "odendi": false,
+      "odemeTarihi": null
+     }
+    ]
+   },
+   {
+    "id": 6,
+    "tarih": "2026-09-06",
+    "turId": 1,
+    "tutar": 2000,
+    "kdvOrani": 0,
+    "tedarikciId": 11,
+    "aciklama": "Bant",
+    "kdvYonu": "haric",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   },
+   {
+    "id": 7,
+    "tarih": "2026-09-03",
+    "turId": 1,
+    "tutar": 3000,
+    "kdvOrani": 0,
+    "tedarikciId": 13,
+    "aciklama": "Vida & somun",
+    "sonOdemeTarihi": "2026-09-12",
+    "kdvYonu": "haric",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   },
+   {
+    "id": 8,
+    "tarih": "2026-08-12",
+    "turId": 1,
+    "tutar": 4000,
+    "kdvOrani": 20,
+    "tedarikciId": 11,
+    "aciklama": "Ağustos sacı",
+    "sonOdemeTarihi": "2026-08-25",
+    "kdvYonu": "haric",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   },
+   {
+    "id": 21,
+    "tarih": "2026-09-08",
+    "turId": 4,
+    "tutar": 5000,
+    "kdvOrani": 20,
+    "aciklama": "Binek yakıt",
+    "kdvYonu": "haric",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "kisitliGider": true,
+    "indirilebilirOran": 70,
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   },
+   {
+    "id": 22,
+    "tarih": "2026-09-26",
+    "turId": 5,
+    "tutar": 7500,
+    "kdvOrani": 0,
+    "aciklama": "Geçici vergi ödemesi",
+    "kdvYonu": "haric",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   },
+   {
+    "id": 23,
+    "tarih": "2026-09-12",
+    "turId": 6,
+    "tutar": 350,
+    "kdvOrani": 0,
+    "aciklama": "Havale masrafı",
+    "kdvYonu": "haric",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   },
+   {
+    "id": 24,
+    "tarih": "2026-09-14",
+    "turId": 7,
+    "tutar": 210,
+    "kdvOrani": 0,
+    "aciklama": "Kırtasiye",
+    "kdvYonu": "haric",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   },
+   {
+    "id": 9001,
+    "tarih": "2026-05-10",
+    "turId": 5,
+    "tutar": 4000,
+    "kdvOrani": 0,
+    "kdvYonu": "haric",
+    "aciklama": "2026 Geçici (01–03) · 1/2. taksit",
+    "vergiDonemId": 11,
+    "vergiTaksitId": "t1",
+    "stopajOrani": null,
+    "girisYonu": null,
+    "netTutar": null,
+    "resmiTutar": null,
+    "eldenTutar": null,
+    "sgkTutar": null,
+    "yolParasi": null,
+    "calisanId": null,
+    "calisanAd": null,
+    "ekOdemeler": [],
+    "odendi": false,
+    "odemeTarihi": null,
+    "taksitler": []
+   }
+  ],
+  "toplam": 108593,
+  "odenen": 0,
+  "odenmeyen": 108593,
+  "odenmeyenAdet": 12,
+  "stopajToplam": 4000,
+  "stopajSatirlari": [
+   {
+    "kalemId": 2,
+    "tarih": "2026-09-01",
+    "aciklama": "Eylül kirası",
+    "brut": 20000,
+    "stopajOrani": 20,
+    "stopaj": 4000,
+    "girisYonu": "brut"
+   }
+  ],
+  "indirilecekKdv": 3500,
+  "kisitli": {
+   "adet": 1,
+   "indirilebilirKdv": 700,
+   "indirilemeyenKdv": 300,
+   "kkegMatrah": 1500,
+   "kkegKdv": 300,
+   "kkegToplam": 1800
+  },
+  "kovalar": {
+   "makina": 0,
+   "model": 0,
+   "dagitma": 0,
+   "ortak": 108593
+  },
+  "kovaKatki": {
+   "makina": 0,
+   "model": 0,
+   "dagitma": 0,
+   "ortak": 12
+  },
+  "makinaBazli": [],
+  "modelBazli": [],
+  "dagitmaKalemleri": [],
+  "kismiOrtak": [],
+  "dusenAtamalar": [],
+  "turKirilimi": [
+   {
+    "turId": 3,
+    "ad": "Maaşlar",
+    "davranis": "personel",
+    "toplam": 51233,
+    "adet": 1,
+    "calisanlar": [
+     {
+      "calisanId": 21,
+      "ad": "Zümrüt Kaplanoğlu",
+      "resmi": 31111,
+      "elden": 17777,
+      "yol": 0,
+      "ek": 2345,
+      "toplam": 51233,
+      "ekSatirlari": [
+       {
+        "kalemId": 4,
+        "tarih": "2026-09-30",
+        "tur": "prim",
+        "aciklama": "Eylül primi",
+        "tutar": 2345
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "turId": 1,
+    "ad": "Hammadde",
+    "davranis": "normal",
+    "toplam": 20000,
+    "adet": 5,
+    "calisanlar": null
+   },
+   {
+    "turId": 2,
+    "ad": "Kira",
+    "davranis": "kira",
+    "toplam": 20000,
+    "adet": 1,
+    "calisanlar": null
+   },
+   {
+    "turId": 5,
+    "ad": "Vergi ve Ceza",
+    "davranis": "normal",
+    "toplam": 11500,
+    "adet": 2,
+    "calisanlar": null
+   },
+   {
+    "turId": 4,
+    "ad": "Akaryakıt",
+    "davranis": "normal",
+    "toplam": 5300,
+    "adet": 1,
+    "calisanlar": null
+   },
+   {
+    "turId": 6,
+    "ad": "Banka Masrafı",
+    "davranis": "normal",
+    "toplam": 350,
+    "adet": 1,
+    "calisanlar": null
+   },
+   {
+    "turId": 7,
+    "ad": "Muhtelif",
+    "davranis": "normal",
+    "toplam": 210,
+    "adet": 1,
+    "calisanlar": null
+   }
+  ],
+  "tedarikciKirilimi": {
+   "satirlar": [
+    {
+     "tedarikciId": "12",
+     "ad": "Yıldız Gayrimenkul",
+     "harcama": 20000,
+     "acikBorc": 16000,
+     "vadesiGecti": false
+    },
+    {
+     "tedarikciId": "11",
+     "ad": "Demir Bant",
+     "harcama": 16000,
+     "acikBorc": 18800,
+     "vadesiGecti": false
+    },
+    {
+     "tedarikciId": "13",
+     "ad": "A<B Ticaret",
+     "harcama": 3000,
+     "acikBorc": 3000,
+     "vadesiGecti": false
+    }
+   ],
+   "secilmemis": {
+    "harcama": 18360,
+    "adet": 6,
+    "acikBorc": 20059
+   },
+   "toplamHarcama": 57360,
+   "tedarikciBorcu": 37800,
+   "toplamBorc": 57859
+  },
+  "mukerrerUyari": []
+ },
+ "borc": {
+  "satirlar": [
+   {
+    "tur": "calisanlar",
+    "ad": "Çalışanlar · 2 kişi",
+    "kisi": 2,
+    "tutar": 86675,
+    "vadesiGecti": false,
+    "ayrinti": [
+     {
+      "calisanId": 22,
+      "ad": "Ayşe Gizlitepe",
+      "tutar": 35442,
+      "resmi": 28888,
+      "elden": 6554,
+      "hedefler": {
+       "ana": 28888,
+       "elden": 5555,
+       "ekElden": 999
+      },
+      "vadesiGecti": false,
+      "kalemler": [
+       {
+        "id": 25,
+        "tarih": "2026-03-31",
+        "turId": 3,
+        "calisanId": 22,
+        "calisanAd": "Ayşe Gizlitepe",
+        "resmiTutar": 28888,
+        "eldenTutar": 4444,
+        "yolParasi": 1111,
+        "ekOdemeler": [
+         {
+          "tur": "ikramiye",
+          "aciklama": "Mart",
+          "resmiTutar": null,
+          "eldenTutar": 999
+         }
+        ],
+        "kdvYonu": null,
+        "tutar": null,
+        "kdvOrani": 0,
+        "tedarikciId": null,
+        "stopajOrani": null,
+        "girisYonu": null,
+        "netTutar": null,
+        "odendi": false,
+        "odemeTarihi": null,
+        "taksitler": [
+         {
+          "id": 8001,
+          "hedef": "ana",
+          "sira": 1,
+          "vade": null,
+          "tutar": 28888,
+          "odendi": false,
+          "odemeTarihi": null
+         },
+         {
+          "id": 8002,
+          "hedef": "elden",
+          "sira": 1,
+          "vade": null,
+          "tutar": 5555,
+          "odendi": false,
+          "odemeTarihi": null
+         },
+         {
+          "id": 8003,
+          "hedef": "ekElden",
+          "sira": 1,
+          "vade": null,
+          "tutar": 999,
+          "odendi": false,
+          "odemeTarihi": null
+         }
+        ],
+        "sonOdemeTarihi": null
+       }
+      ]
+     },
+     {
+      "calisanId": 21,
+      "ad": "Zümrüt Kaplanoğlu",
+      "tutar": 51233,
+      "resmi": 33456,
+      "elden": 17777,
+      "hedefler": {
+       "ana": 31111,
+       "elden": 17777,
+       "ekResmi": 2345
+      },
+      "vadesiGecti": false,
+      "kalemler": [
+       {
+        "id": 4,
+        "tarih": "2026-09-30",
+        "turId": 3,
+        "calisanId": 21,
+        "calisanAd": "Zümrüt Kaplanoğlu",
+        "resmiTutar": 31111,
+        "eldenTutar": 17777,
+        "ekOdemeler": [
+         {
+          "tur": "prim",
+          "aciklama": "Eylül primi",
+          "resmiTutar": 2345,
+          "eldenTutar": null
+         }
+        ],
+        "sonOdemeTarihi": "2026-10-05",
+        "kdvYonu": null,
+        "yolParasi": null,
+        "tutar": null,
+        "kdvOrani": 0,
+        "tedarikciId": null,
+        "stopajOrani": null,
+        "girisYonu": null,
+        "netTutar": null,
+        "odendi": false,
+        "odemeTarihi": null,
+        "taksitler": [
+         {
+          "id": 7003,
+          "hedef": "ana",
+          "sira": 1,
+          "vade": "2026-10-05",
+          "tutar": 31111,
+          "odendi": false,
+          "odemeTarihi": null
+         },
+         {
+          "id": 7004,
+          "hedef": "elden",
+          "sira": 1,
+          "vade": "2026-10-05",
+          "tutar": 17777,
+          "odendi": false,
+          "odemeTarihi": null
+         },
+         {
+          "id": 7005,
+          "hedef": "ekResmi",
+          "sira": 1,
+          "vade": "2026-10-05",
+          "tutar": 2345,
+          "odendi": false,
+          "odemeTarihi": null
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tur": "secilmemis",
+    "ad": "Tedarikçi seçilmemiş",
+    "tutar": 19060,
+    "adet": 6,
+    "vadesiGecti": false,
+    "kalemler": [
+     {
+      "id": 3,
+      "tarih": "2026-09-15",
+      "turId": 1,
+      "tutar": 1000,
+      "kdvOrani": 0,
+      "aciklama": "Temizlik",
+      "sonOdemeTarihi": "2026-10-03",
+      "kdvYonu": "haric",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     },
+     {
+      "id": 21,
+      "tarih": "2026-09-08",
+      "turId": 4,
+      "tutar": 5000,
+      "kdvOrani": 20,
+      "aciklama": "Binek yakıt",
+      "kdvYonu": "haric",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "kisitliGider": true,
+      "indirilebilirOran": 70,
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     },
+     {
+      "id": 22,
+      "tarih": "2026-09-26",
+      "turId": 5,
+      "tutar": 7500,
+      "kdvOrani": 0,
+      "aciklama": "Geçici vergi ödemesi",
+      "kdvYonu": "haric",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     },
+     {
+      "id": 23,
+      "tarih": "2026-09-12",
+      "turId": 6,
+      "tutar": 350,
+      "kdvOrani": 0,
+      "aciklama": "Havale masrafı",
+      "kdvYonu": "haric",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     },
+     {
+      "id": 24,
+      "tarih": "2026-09-14",
+      "turId": 7,
+      "tutar": 210,
+      "kdvOrani": 0,
+      "aciklama": "Kırtasiye",
+      "kdvYonu": "haric",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     },
+     {
+      "id": 9001,
+      "tarih": "2026-05-10",
+      "turId": 5,
+      "tutar": 4000,
+      "kdvOrani": 0,
+      "kdvYonu": "haric",
+      "aciklama": "2026 Geçici (01–03) · 1/2. taksit",
+      "vergiDonemId": 11,
+      "vergiTaksitId": "t1",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     }
+    ]
+   },
+   {
+    "tur": "tedarikci",
+    "tedarikciId": 11,
+    "ad": "Demir Bant",
+    "tutar": 18800,
+    "vadesiGecti": true,
+    "kalemler": [
+     {
+      "id": 1,
+      "tarih": "2026-09-05",
+      "turId": 1,
+      "tutar": 10000,
+      "kdvOrani": 20,
+      "tedarikciId": 11,
+      "aciklama": "Sac levha",
+      "sonOdemeTarihi": "2026-09-20",
+      "kdvYonu": "haric",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     },
+     {
+      "id": 6,
+      "tarih": "2026-09-06",
+      "turId": 1,
+      "tutar": 2000,
+      "kdvOrani": 0,
+      "tedarikciId": 11,
+      "aciklama": "Bant",
+      "kdvYonu": "haric",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     },
+     {
+      "id": 8,
+      "tarih": "2026-08-12",
+      "turId": 1,
+      "tutar": 4000,
+      "kdvOrani": 20,
+      "tedarikciId": 11,
+      "aciklama": "Ağustos sacı",
+      "sonOdemeTarihi": "2026-08-25",
+      "kdvYonu": "haric",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     }
+    ]
+   },
+   {
+    "tur": "tedarikci",
+    "tedarikciId": 12,
+    "ad": "Yıldız Gayrimenkul",
+    "tutar": 16000,
+    "vadesiGecti": true,
+    "kalemler": [
+     {
+      "id": 2,
+      "tarih": "2026-09-01",
+      "turId": 2,
+      "girisYonu": "brut",
+      "tutar": 20000,
+      "stopajOrani": 20,
+      "kdvOrani": 0,
+      "tedarikciId": 12,
+      "aciklama": "Eylül kirası",
+      "sonOdemeTarihi": "2026-09-10",
+      "kdvYonu": "haric",
+      "netTutar": 16000,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": [
+       {
+        "id": 7001,
+        "hedef": "ana",
+        "sira": 1,
+        "vade": "2026-09-10",
+        "tutar": 16000,
+        "odendi": false,
+        "odemeTarihi": null
+       },
+       {
+        "id": 7002,
+        "hedef": "stopaj",
+        "sira": 1,
+        "vade": null,
+        "tutar": 4000,
+        "odendi": false,
+        "odemeTarihi": null
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "tur": "vergiDairesi",
+    "ad": "Vergi dairesi",
+    "tutar": 4000,
+    "adet": 1,
+    "vadesiGecti": false,
+    "kalemler": [
+     {
+      "id": 2,
+      "tarih": "2026-09-01",
+      "turId": 2,
+      "girisYonu": "brut",
+      "tutar": 20000,
+      "stopajOrani": 20,
+      "kdvOrani": 0,
+      "tedarikciId": 12,
+      "aciklama": "Eylül kirası",
+      "sonOdemeTarihi": "2026-09-10",
+      "kdvYonu": "haric",
+      "netTutar": 16000,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": [
+       {
+        "id": 7001,
+        "hedef": "ana",
+        "sira": 1,
+        "vade": "2026-09-10",
+        "tutar": 16000,
+        "odendi": false,
+        "odemeTarihi": null
+       },
+       {
+        "id": 7002,
+        "hedef": "stopaj",
+        "sira": 1,
+        "vade": null,
+        "tutar": 4000,
+        "odendi": false,
+        "odemeTarihi": null
+       }
+      ]
+     }
+    ],
+    "kaynaklar": [
+     "stopaj"
+    ]
+   },
+   {
+    "tur": "tedarikci",
+    "tedarikciId": 13,
+    "ad": "A<B Ticaret",
+    "tutar": 3000,
+    "vadesiGecti": true,
+    "kalemler": [
+     {
+      "id": 7,
+      "tarih": "2026-09-03",
+      "turId": 1,
+      "tutar": 3000,
+      "kdvOrani": 0,
+      "tedarikciId": 13,
+      "aciklama": "Vida & somun",
+      "sonOdemeTarihi": "2026-09-12",
+      "kdvYonu": "haric",
+      "stopajOrani": null,
+      "girisYonu": null,
+      "netTutar": null,
+      "resmiTutar": null,
+      "eldenTutar": null,
+      "sgkTutar": null,
+      "yolParasi": null,
+      "calisanId": null,
+      "calisanAd": null,
+      "ekOdemeler": [],
+      "odendi": false,
+      "odemeTarihi": null,
+      "taksitler": []
+     }
+    ]
+   }
+  ],
+  "toplam": 147535
+ },
+ "acik": {
+  "kovalar": [
+   {
+    "ad": "0-30 gün",
+    "kalemAdet": 10,
+    "kalanK": 10329300
+   },
+   {
+    "ad": "31-60 gün",
+    "kalemAdet": 1,
+    "kalanK": 480000
+   },
+   {
+    "ad": "61-90 gün",
+    "kalemAdet": 0,
+    "kalanK": 0
+   },
+   {
+    "ad": "90+ gün",
+    "kalemAdet": 2,
+    "kalanK": 3944200
+   }
+  ],
+  "gecmisAdet": 4,
+  "vadesizAdet": 8,
+  "kalemAdet": 13,
+  "toplamK": 14753500,
+  "taraflar": [
+   {
+    "tur": "calisanlar",
+    "id": null,
+    "ad": "Çalışanlar",
+    "kovalar": {
+     "0-30 gün": 5123300,
+     "31-60 gün": 0,
+     "61-90 gün": 0,
+     "90+ gün": 3544200
+    },
+    "toplamK": 8667500,
+    "kalemAdet": 2,
+    "kisi": 2,
+    "ayrinti": [
+     {
+      "calisanId": 22,
+      "ad": "Ayşe Gizlitepe",
+      "kovalar": {
+       "0-30 gün": 0,
+       "31-60 gün": 0,
+       "61-90 gün": 0,
+       "90+ gün": 3544200
+      },
+      "toplamK": 3544200
+     },
+     {
+      "calisanId": 21,
+      "ad": "Zümrüt Kaplanoğlu",
+      "kovalar": {
+       "0-30 gün": 5123300,
+       "31-60 gün": 0,
+       "61-90 gün": 0,
+       "90+ gün": 0
+      },
+      "toplamK": 5123300
+     }
+    ]
+   },
+   {
+    "tur": "secilmemis",
+    "id": null,
+    "ad": "Tedarikçi seçilmemiş",
+    "kovalar": {
+     "0-30 gün": 1506000,
+     "31-60 gün": 0,
+     "61-90 gün": 0,
+     "90+ gün": 400000
+    },
+    "toplamK": 1906000,
+    "kalemAdet": 6
+   },
+   {
+    "tur": "tedarikci",
+    "id": 11,
+    "ad": "Demir Bant",
+    "kovalar": {
+     "0-30 gün": 1400000,
+     "31-60 gün": 480000,
+     "61-90 gün": 0,
+     "90+ gün": 0
+    },
+    "toplamK": 1880000,
+    "kalemAdet": 3
+   },
+   {
+    "tur": "tedarikci",
+    "id": 12,
+    "ad": "Yıldız Gayrimenkul",
+    "kovalar": {
+     "0-30 gün": 1600000,
+     "31-60 gün": 0,
+     "61-90 gün": 0,
+     "90+ gün": 0
+    },
+    "toplamK": 1600000,
+    "kalemAdet": 1
+   },
+   {
+    "tur": "vergiDairesi",
+    "id": null,
+    "ad": "Vergi dairesi",
+    "kovalar": {
+     "0-30 gün": 400000,
+     "31-60 gün": 0,
+     "61-90 gün": 0,
+     "90+ gün": 0
+    },
+    "toplamK": 400000,
+    "kalemAdet": 1
+   },
+   {
+    "tur": "tedarikci",
+    "id": 13,
+    "ad": "A<B Ticaret",
+    "kovalar": {
+     "0-30 gün": 300000,
+     "31-60 gün": 0,
+     "61-90 gün": 0,
+     "90+ gün": 0
+    },
+    "toplamK": 300000,
+    "kalemAdet": 1
+   }
+  ],
+  "satirlar": [
+   {
+    "kalemId": 8,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "tedarikci",
+    "tarafId": 11,
+    "tarafAd": "Demir Bant",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Hammadde",
+    "aciklama": "Ağustos sacı",
+    "tarih": "2026-08-12",
+    "vade": "2026-08-25",
+    "yas": 50,
+    "kova": "31-60 gün",
+    "kalanK": 480000,
+    "gecti": true,
+    "vadesiz": false
+   },
+   {
+    "kalemId": 2,
+    "hedef": "ana",
+    "davranis": "kira",
+    "cokHedef": true,
+    "tarafTur": "tedarikci",
+    "tarafId": 12,
+    "tarafAd": "Yıldız Gayrimenkul",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Kira",
+    "aciklama": "Eylül kirası",
+    "tarih": "2026-09-01",
+    "vade": "2026-09-10",
+    "yas": 30,
+    "kova": "0-30 gün",
+    "kalanK": 1600000,
+    "gecti": true,
+    "vadesiz": false
+   },
+   {
+    "kalemId": 7,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "tedarikci",
+    "tarafId": 13,
+    "tarafAd": "A<B Ticaret",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Hammadde",
+    "aciklama": "Vida & somun",
+    "tarih": "2026-09-03",
+    "vade": "2026-09-12",
+    "yas": 28,
+    "kova": "0-30 gün",
+    "kalanK": 300000,
+    "gecti": true,
+    "vadesiz": false
+   },
+   {
+    "kalemId": 1,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "tedarikci",
+    "tarafId": 11,
+    "tarafAd": "Demir Bant",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Hammadde",
+    "aciklama": "Sac levha",
+    "tarih": "2026-09-05",
+    "vade": "2026-09-20",
+    "yas": 26,
+    "kova": "0-30 gün",
+    "kalanK": 1200000,
+    "gecti": true,
+    "vadesiz": false
+   },
+   {
+    "kalemId": 3,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "secilmemis",
+    "tarafId": null,
+    "tarafAd": "Tedarikçi seçilmemiş",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Hammadde",
+    "aciklama": "Temizlik",
+    "tarih": "2026-09-15",
+    "vade": "2026-10-03",
+    "yas": 16,
+    "kova": "0-30 gün",
+    "kalanK": 100000,
+    "gecti": false,
+    "vadesiz": false
+   },
+   {
+    "kalemId": 4,
+    "hedef": "ana",
+    "davranis": "personel",
+    "cokHedef": true,
+    "tarafTur": "calisanlar",
+    "tarafId": null,
+    "tarafAd": "Çalışanlar",
+    "calisanId": 21,
+    "calisanAd": "Zümrüt Kaplanoğlu",
+    "personel": true,
+    "turAd": "Maaşlar",
+    "aciklama": "Personel gideri",
+    "tarih": "2026-09-30",
+    "vade": "2026-10-05",
+    "yas": 1,
+    "kova": "0-30 gün",
+    "kalanK": 3111100,
+    "gecti": false,
+    "vadesiz": false
+   },
+   {
+    "kalemId": 4,
+    "hedef": "ekResmi",
+    "davranis": "personel",
+    "cokHedef": true,
+    "tarafTur": "calisanlar",
+    "tarafId": null,
+    "tarafAd": "Çalışanlar",
+    "calisanId": 21,
+    "calisanAd": "Zümrüt Kaplanoğlu",
+    "personel": true,
+    "turAd": "Maaşlar",
+    "aciklama": "Personel gideri",
+    "tarih": "2026-09-30",
+    "vade": "2026-10-05",
+    "yas": 1,
+    "kova": "0-30 gün",
+    "kalanK": 234500,
+    "gecti": false,
+    "vadesiz": false
+   },
+   {
+    "kalemId": 4,
+    "hedef": "elden",
+    "davranis": "personel",
+    "cokHedef": true,
+    "tarafTur": "calisanlar",
+    "tarafId": null,
+    "tarafAd": "Çalışanlar",
+    "calisanId": 21,
+    "calisanAd": "Zümrüt Kaplanoğlu",
+    "personel": true,
+    "turAd": "Maaşlar",
+    "aciklama": "Personel gideri",
+    "tarih": "2026-09-30",
+    "vade": "2026-10-05",
+    "yas": 1,
+    "kova": "0-30 gün",
+    "kalanK": 1777700,
+    "gecti": false,
+    "vadesiz": false
+   },
+   {
+    "kalemId": 25,
+    "hedef": "ana",
+    "davranis": "personel",
+    "cokHedef": true,
+    "tarafTur": "calisanlar",
+    "tarafId": null,
+    "tarafAd": "Çalışanlar",
+    "calisanId": 22,
+    "calisanAd": "Ayşe Gizlitepe",
+    "personel": true,
+    "turAd": "Maaşlar",
+    "aciklama": "Personel gideri",
+    "tarih": "2026-03-31",
+    "vade": null,
+    "yas": 184,
+    "kova": "90+ gün",
+    "kalanK": 2888800,
+    "gecti": false,
+    "vadesiz": true
+   },
+   {
+    "kalemId": 25,
+    "hedef": "ekElden",
+    "davranis": "personel",
+    "cokHedef": true,
+    "tarafTur": "calisanlar",
+    "tarafId": null,
+    "tarafAd": "Çalışanlar",
+    "calisanId": 22,
+    "calisanAd": "Ayşe Gizlitepe",
+    "personel": true,
+    "turAd": "Maaşlar",
+    "aciklama": "Personel gideri",
+    "tarih": "2026-03-31",
+    "vade": null,
+    "yas": 184,
+    "kova": "90+ gün",
+    "kalanK": 99900,
+    "gecti": false,
+    "vadesiz": true
+   },
+   {
+    "kalemId": 25,
+    "hedef": "elden",
+    "davranis": "personel",
+    "cokHedef": true,
+    "tarafTur": "calisanlar",
+    "tarafId": null,
+    "tarafAd": "Çalışanlar",
+    "calisanId": 22,
+    "calisanAd": "Ayşe Gizlitepe",
+    "personel": true,
+    "turAd": "Maaşlar",
+    "aciklama": "Personel gideri",
+    "tarih": "2026-03-31",
+    "vade": null,
+    "yas": 184,
+    "kova": "90+ gün",
+    "kalanK": 555500,
+    "gecti": false,
+    "vadesiz": true
+   },
+   {
+    "kalemId": 9001,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "secilmemis",
+    "tarafId": null,
+    "tarafAd": "Tedarikçi seçilmemiş",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Vergi ve Ceza",
+    "aciklama": "2026 Geçici (01–03) · 1/2. taksit",
+    "tarih": "2026-05-10",
+    "vade": null,
+    "yas": 144,
+    "kova": "90+ gün",
+    "kalanK": 400000,
+    "gecti": false,
+    "vadesiz": true
+   },
+   {
+    "kalemId": 2,
+    "hedef": "stopaj",
+    "davranis": "kira",
+    "cokHedef": true,
+    "tarafTur": "vergiDairesi",
+    "tarafId": null,
+    "tarafAd": "Vergi dairesi",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Kira",
+    "aciklama": "Eylül kirası",
+    "tarih": "2026-09-01",
+    "vade": null,
+    "yas": 30,
+    "kova": "0-30 gün",
+    "kalanK": 400000,
+    "gecti": false,
+    "vadesiz": true
+   },
+   {
+    "kalemId": 6,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "tedarikci",
+    "tarafId": 11,
+    "tarafAd": "Demir Bant",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Hammadde",
+    "aciklama": "Bant",
+    "tarih": "2026-09-06",
+    "vade": null,
+    "yas": 25,
+    "kova": "0-30 gün",
+    "kalanK": 200000,
+    "gecti": false,
+    "vadesiz": true
+   },
+   {
+    "kalemId": 21,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "secilmemis",
+    "tarafId": null,
+    "tarafAd": "Tedarikçi seçilmemiş",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Akaryakıt",
+    "aciklama": "Binek yakıt",
+    "tarih": "2026-09-08",
+    "vade": null,
+    "yas": 23,
+    "kova": "0-30 gün",
+    "kalanK": 600000,
+    "gecti": false,
+    "vadesiz": true
+   },
+   {
+    "kalemId": 23,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "secilmemis",
+    "tarafId": null,
+    "tarafAd": "Tedarikçi seçilmemiş",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Banka Masrafı",
+    "aciklama": "Havale masrafı",
+    "tarih": "2026-09-12",
+    "vade": null,
+    "yas": 19,
+    "kova": "0-30 gün",
+    "kalanK": 35000,
+    "gecti": false,
+    "vadesiz": true
+   },
+   {
+    "kalemId": 24,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "secilmemis",
+    "tarafId": null,
+    "tarafAd": "Tedarikçi seçilmemiş",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Muhtelif",
+    "aciklama": "Kırtasiye",
+    "tarih": "2026-09-14",
+    "vade": null,
+    "yas": 17,
+    "kova": "0-30 gün",
+    "kalanK": 21000,
+    "gecti": false,
+    "vadesiz": true
+   },
+   {
+    "kalemId": 22,
+    "hedef": "ana",
+    "davranis": "normal",
+    "cokHedef": false,
+    "tarafTur": "secilmemis",
+    "tarafId": null,
+    "tarafAd": "Tedarikçi seçilmemiş",
+    "calisanId": null,
+    "calisanAd": "",
+    "personel": false,
+    "turAd": "Vergi ve Ceza",
+    "aciklama": "Geçici vergi ödemesi",
+    "tarih": "2026-09-26",
+    "vade": null,
+    "yas": 5,
+    "kova": "0-30 gün",
+    "kalanK": 750000,
+    "gecti": false,
+    "vadesiz": true
+   }
+  ]
+ },
+ "hatirlatma": {
+  "sayilar": {
+   "gecmis": 4,
+   "yaklasan": 2
+  },
+  "gecmis": [
+   {
+    "kalem": {
+     "id": 8,
+     "tarih": "2026-08-12",
+     "turId": 1,
+     "tutar": 4000,
+     "kdvOrani": 20,
+     "tedarikciId": 11,
+     "aciklama": "Ağustos sacı",
+     "sonOdemeTarihi": "2026-08-25",
+     "kdvYonu": "haric",
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": []
+    },
+    "id": 8,
+    "hedef": "ana",
+    "anahtar": "8:ana",
+    "vade": "2026-08-25",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": -37,
+    "odenecekK": 480000,
+    "odenecek": 4800,
+    "taraf": "Demir Bant",
+    "personel": false,
+    "gecti": true,
+    "taksit": null
+   },
+   {
+    "kalem": {
+     "id": 2,
+     "tarih": "2026-09-01",
+     "turId": 2,
+     "girisYonu": "brut",
+     "tutar": 20000,
+     "stopajOrani": 20,
+     "kdvOrani": 0,
+     "tedarikciId": 12,
+     "aciklama": "Eylül kirası",
+     "sonOdemeTarihi": "2026-09-10",
+     "kdvYonu": "haric",
+     "netTutar": 16000,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": [
+      {
+       "id": 7001,
+       "hedef": "ana",
+       "sira": 1,
+       "vade": "2026-09-10",
+       "tutar": 16000,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7002,
+       "hedef": "stopaj",
+       "sira": 1,
+       "vade": null,
+       "tutar": 4000,
+       "odendi": false,
+       "odemeTarihi": null
+      }
+     ]
+    },
+    "id": 2,
+    "hedef": "ana",
+    "anahtar": "2:ana",
+    "vade": "2026-09-10",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": -21,
+    "odenecekK": 1600000,
+    "odenecek": 16000,
+    "taraf": "Yıldız Gayrimenkul",
+    "personel": false,
+    "gecti": true,
+    "taksit": null
+   },
+   {
+    "kalem": {
+     "id": 7,
+     "tarih": "2026-09-03",
+     "turId": 1,
+     "tutar": 3000,
+     "kdvOrani": 0,
+     "tedarikciId": 13,
+     "aciklama": "Vida & somun",
+     "sonOdemeTarihi": "2026-09-12",
+     "kdvYonu": "haric",
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": []
+    },
+    "id": 7,
+    "hedef": "ana",
+    "anahtar": "7:ana",
+    "vade": "2026-09-12",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": -19,
+    "odenecekK": 300000,
+    "odenecek": 3000,
+    "taraf": "A<B Ticaret",
+    "personel": false,
+    "gecti": true,
+    "taksit": null
+   },
+   {
+    "kalem": {
+     "id": 1,
+     "tarih": "2026-09-05",
+     "turId": 1,
+     "tutar": 10000,
+     "kdvOrani": 20,
+     "tedarikciId": 11,
+     "aciklama": "Sac levha",
+     "sonOdemeTarihi": "2026-09-20",
+     "kdvYonu": "haric",
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": []
+    },
+    "id": 1,
+    "hedef": "ana",
+    "anahtar": "1:ana",
+    "vade": "2026-09-20",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": -11,
+    "odenecekK": 1200000,
+    "odenecek": 12000,
+    "taraf": "Demir Bant",
+    "personel": false,
+    "gecti": true,
+    "taksit": null
+   }
+  ],
+  "yaklasan": [
+   {
+    "kalem": {
+     "id": 3,
+     "tarih": "2026-09-15",
+     "turId": 1,
+     "tutar": 1000,
+     "kdvOrani": 0,
+     "aciklama": "Temizlik",
+     "sonOdemeTarihi": "2026-10-03",
+     "kdvYonu": "haric",
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": []
+    },
+    "id": 3,
+    "hedef": "ana",
+    "anahtar": "3:ana",
+    "vade": "2026-10-03",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": 2,
+    "odenecekK": 100000,
+    "odenecek": 1000,
+    "taraf": "Tedarikçi seçilmemiş",
+    "personel": false,
+    "gecti": false,
+    "taksit": null
+   },
+   {
+    "kalem": {
+     "id": 4,
+     "tarih": "2026-09-30",
+     "turId": 3,
+     "calisanId": 21,
+     "calisanAd": "Zümrüt Kaplanoğlu",
+     "resmiTutar": 31111,
+     "eldenTutar": 17777,
+     "ekOdemeler": [
+      {
+       "tur": "prim",
+       "aciklama": "Eylül primi",
+       "resmiTutar": 2345,
+       "eldenTutar": null
+      }
+     ],
+     "sonOdemeTarihi": "2026-10-05",
+     "kdvYonu": null,
+     "yolParasi": null,
+     "tutar": null,
+     "kdvOrani": 0,
+     "tedarikciId": null,
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": [
+      {
+       "id": 7003,
+       "hedef": "ana",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 31111,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7004,
+       "hedef": "elden",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 17777,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7005,
+       "hedef": "ekResmi",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 2345,
+       "odendi": false,
+       "odemeTarihi": null
+      }
+     ]
+    },
+    "id": 4,
+    "hedef": "ana",
+    "anahtar": "4:ana",
+    "vade": "2026-10-05",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": 4,
+    "odenecekK": 3111100,
+    "odenecek": 31111,
+    "taraf": "Zümrüt Kaplanoğlu",
+    "personel": true,
+    "gecti": false,
+    "taksit": null
+   },
+   {
+    "kalem": {
+     "id": 4,
+     "tarih": "2026-09-30",
+     "turId": 3,
+     "calisanId": 21,
+     "calisanAd": "Zümrüt Kaplanoğlu",
+     "resmiTutar": 31111,
+     "eldenTutar": 17777,
+     "ekOdemeler": [
+      {
+       "tur": "prim",
+       "aciklama": "Eylül primi",
+       "resmiTutar": 2345,
+       "eldenTutar": null
+      }
+     ],
+     "sonOdemeTarihi": "2026-10-05",
+     "kdvYonu": null,
+     "yolParasi": null,
+     "tutar": null,
+     "kdvOrani": 0,
+     "tedarikciId": null,
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": [
+      {
+       "id": 7003,
+       "hedef": "ana",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 31111,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7004,
+       "hedef": "elden",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 17777,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7005,
+       "hedef": "ekResmi",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 2345,
+       "odendi": false,
+       "odemeTarihi": null
+      }
+     ]
+    },
+    "id": 4,
+    "hedef": "elden",
+    "anahtar": "4:elden",
+    "vade": "2026-10-05",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": 4,
+    "odenecekK": 1777700,
+    "odenecek": 17777,
+    "taraf": "Zümrüt Kaplanoğlu",
+    "personel": true,
+    "gecti": false,
+    "taksit": null
+   },
+   {
+    "kalem": {
+     "id": 4,
+     "tarih": "2026-09-30",
+     "turId": 3,
+     "calisanId": 21,
+     "calisanAd": "Zümrüt Kaplanoğlu",
+     "resmiTutar": 31111,
+     "eldenTutar": 17777,
+     "ekOdemeler": [
+      {
+       "tur": "prim",
+       "aciklama": "Eylül primi",
+       "resmiTutar": 2345,
+       "eldenTutar": null
+      }
+     ],
+     "sonOdemeTarihi": "2026-10-05",
+     "kdvYonu": null,
+     "yolParasi": null,
+     "tutar": null,
+     "kdvOrani": 0,
+     "tedarikciId": null,
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": [
+      {
+       "id": 7003,
+       "hedef": "ana",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 31111,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7004,
+       "hedef": "elden",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 17777,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7005,
+       "hedef": "ekResmi",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 2345,
+       "odendi": false,
+       "odemeTarihi": null
+      }
+     ]
+    },
+    "id": 4,
+    "hedef": "ekResmi",
+    "anahtar": "4:ekResmi",
+    "vade": "2026-10-05",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": 4,
+    "odenecekK": 234500,
+    "odenecek": 2345,
+    "taraf": "Zümrüt Kaplanoğlu",
+    "personel": true,
+    "gecti": false,
+    "taksit": null
+   }
+  ],
+  "gecmisSatirlar": [
+   {
+    "tur": "kalem",
+    "kalem": {
+     "id": 8,
+     "tarih": "2026-08-12",
+     "turId": 1,
+     "tutar": 4000,
+     "kdvOrani": 20,
+     "tedarikciId": 11,
+     "aciklama": "Ağustos sacı",
+     "sonOdemeTarihi": "2026-08-25",
+     "kdvYonu": "haric",
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": []
+    },
+    "id": 8,
+    "hedef": "ana",
+    "anahtar": "8:ana",
+    "vade": "2026-08-25",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": -37,
+    "odenecekK": 480000,
+    "odenecek": 4800,
+    "taraf": "Demir Bant",
+    "personel": false,
+    "gecti": true,
+    "taksit": null
+   },
+   {
+    "tur": "kalem",
+    "kalem": {
+     "id": 2,
+     "tarih": "2026-09-01",
+     "turId": 2,
+     "girisYonu": "brut",
+     "tutar": 20000,
+     "stopajOrani": 20,
+     "kdvOrani": 0,
+     "tedarikciId": 12,
+     "aciklama": "Eylül kirası",
+     "sonOdemeTarihi": "2026-09-10",
+     "kdvYonu": "haric",
+     "netTutar": 16000,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": [
+      {
+       "id": 7001,
+       "hedef": "ana",
+       "sira": 1,
+       "vade": "2026-09-10",
+       "tutar": 16000,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7002,
+       "hedef": "stopaj",
+       "sira": 1,
+       "vade": null,
+       "tutar": 4000,
+       "odendi": false,
+       "odemeTarihi": null
+      }
+     ]
+    },
+    "id": 2,
+    "hedef": "ana",
+    "anahtar": "2:ana",
+    "vade": "2026-09-10",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": -21,
+    "odenecekK": 1600000,
+    "odenecek": 16000,
+    "taraf": "Yıldız Gayrimenkul",
+    "personel": false,
+    "gecti": true,
+    "taksit": null
+   },
+   {
+    "tur": "kalem",
+    "kalem": {
+     "id": 7,
+     "tarih": "2026-09-03",
+     "turId": 1,
+     "tutar": 3000,
+     "kdvOrani": 0,
+     "tedarikciId": 13,
+     "aciklama": "Vida & somun",
+     "sonOdemeTarihi": "2026-09-12",
+     "kdvYonu": "haric",
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": []
+    },
+    "id": 7,
+    "hedef": "ana",
+    "anahtar": "7:ana",
+    "vade": "2026-09-12",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": -19,
+    "odenecekK": 300000,
+    "odenecek": 3000,
+    "taraf": "A<B Ticaret",
+    "personel": false,
+    "gecti": true,
+    "taksit": null
+   },
+   {
+    "tur": "kalem",
+    "kalem": {
+     "id": 1,
+     "tarih": "2026-09-05",
+     "turId": 1,
+     "tutar": 10000,
+     "kdvOrani": 20,
+     "tedarikciId": 11,
+     "aciklama": "Sac levha",
+     "sonOdemeTarihi": "2026-09-20",
+     "kdvYonu": "haric",
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": []
+    },
+    "id": 1,
+    "hedef": "ana",
+    "anahtar": "1:ana",
+    "vade": "2026-09-20",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": -11,
+    "odenecekK": 1200000,
+    "odenecek": 12000,
+    "taraf": "Demir Bant",
+    "personel": false,
+    "gecti": true,
+    "taksit": null
+   }
+  ],
+  "yaklasanSatirlar": [
+   {
+    "tur": "kalem",
+    "kalem": {
+     "id": 3,
+     "tarih": "2026-09-15",
+     "turId": 1,
+     "tutar": 1000,
+     "kdvOrani": 0,
+     "aciklama": "Temizlik",
+     "sonOdemeTarihi": "2026-10-03",
+     "kdvYonu": "haric",
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "resmiTutar": null,
+     "eldenTutar": null,
+     "sgkTutar": null,
+     "yolParasi": null,
+     "calisanId": null,
+     "calisanAd": null,
+     "ekOdemeler": [],
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": []
+    },
+    "id": 3,
+    "hedef": "ana",
+    "anahtar": "3:ana",
+    "vade": "2026-10-03",
+    "vadeEtiketi": "Son ödeme",
+    "gunFarki": 2,
+    "odenecekK": 100000,
+    "odenecek": 1000,
+    "taraf": "Tedarikçi seçilmemiş",
+    "personel": false,
+    "gecti": false,
+    "taksit": null
+   },
+   {
+    "tur": "personel",
+    "vade": "2026-10-05",
+    "kalem": {
+     "id": 4,
+     "tarih": "2026-09-30",
+     "turId": 3,
+     "calisanId": 21,
+     "calisanAd": "Zümrüt Kaplanoğlu",
+     "resmiTutar": 31111,
+     "eldenTutar": 17777,
+     "ekOdemeler": [
+      {
+       "tur": "prim",
+       "aciklama": "Eylül primi",
+       "resmiTutar": 2345,
+       "eldenTutar": null
+      }
+     ],
+     "sonOdemeTarihi": "2026-10-05",
+     "kdvYonu": null,
+     "yolParasi": null,
+     "tutar": null,
+     "kdvOrani": 0,
+     "tedarikciId": null,
+     "stopajOrani": null,
+     "girisYonu": null,
+     "netTutar": null,
+     "odendi": false,
+     "odemeTarihi": null,
+     "taksitler": [
+      {
+       "id": 7003,
+       "hedef": "ana",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 31111,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7004,
+       "hedef": "elden",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 17777,
+       "odendi": false,
+       "odemeTarihi": null
+      },
+      {
+       "id": 7005,
+       "hedef": "ekResmi",
+       "sira": 1,
+       "vade": "2026-10-05",
+       "tutar": 2345,
+       "odendi": false,
+       "odemeTarihi": null
+      }
+     ]
+    },
+    "adet": 1,
+    "odenecek": 51233,
+    "kalemler": [
+     {
+      "kalem": {
+       "id": 4,
+       "tarih": "2026-09-30",
+       "turId": 3,
+       "calisanId": 21,
+       "calisanAd": "Zümrüt Kaplanoğlu",
+       "resmiTutar": 31111,
+       "eldenTutar": 17777,
+       "ekOdemeler": [
+        {
+         "tur": "prim",
+         "aciklama": "Eylül primi",
+         "resmiTutar": 2345,
+         "eldenTutar": null
+        }
+       ],
+       "sonOdemeTarihi": "2026-10-05",
+       "kdvYonu": null,
+       "yolParasi": null,
+       "tutar": null,
+       "kdvOrani": 0,
+       "tedarikciId": null,
+       "stopajOrani": null,
+       "girisYonu": null,
+       "netTutar": null,
+       "odendi": false,
+       "odemeTarihi": null,
+       "taksitler": [
+        {
+         "id": 7003,
+         "hedef": "ana",
+         "sira": 1,
+         "vade": "2026-10-05",
+         "tutar": 31111,
+         "odendi": false,
+         "odemeTarihi": null
+        },
+        {
+         "id": 7004,
+         "hedef": "elden",
+         "sira": 1,
+         "vade": "2026-10-05",
+         "tutar": 17777,
+         "odendi": false,
+         "odemeTarihi": null
+        },
+        {
+         "id": 7005,
+         "hedef": "ekResmi",
+         "sira": 1,
+         "vade": "2026-10-05",
+         "tutar": 2345,
+         "odendi": false,
+         "odemeTarihi": null
+        }
+       ]
+      },
+      "id": 4,
+      "hedef": "ana",
+      "anahtar": "4:ana",
+      "vade": "2026-10-05",
+      "vadeEtiketi": "Son ödeme",
+      "gunFarki": 4,
+      "odenecekK": 5123300,
+      "odenecek": 51233,
+      "taraf": "Zümrüt Kaplanoğlu",
+      "personel": true,
+      "gecti": false,
+      "taksit": null,
+      "hedefler": [
+       {
+        "hedef": "ana",
+        "odenecek": 31111,
+        "vade": "2026-10-05"
+       },
+       {
+        "hedef": "elden",
+        "odenecek": 17777,
+        "vade": "2026-10-05"
+       },
+       {
+        "hedef": "ekResmi",
+        "odenecek": 2345,
+        "vade": "2026-10-05"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "kalemIdleri": {},
+  "esikGun": 7,
+  "bugun": "2026-10-01"
+ },
+ "bakiye": [
+  [
+   "51",
+   {
+    "hesap": {
+     "id": 51,
+     "ad": "Ziraat",
+     "tur": "banka",
+     "paraBirimi": "TRY",
+     "acilisBakiyesi": 100000,
+     "acilisTarihi": "2026-01-01",
+     "kapali": false
+    },
+    "acilisK": 10000000,
+    "girenK": 0,
+    "cikanK": 5080000,
+    "satirlar": [
+     {
+      "tarih": "2026-05-10",
+      "tur": "odeme",
+      "hareket": {
+       "id": 9101,
+       "tur": "odeme",
+       "tarih": "2026-05-10",
+       "tutar": 4000,
+       "giderId": 9001,
+       "hesapId": 51,
+       "yontem": "Havale"
+      },
+      "girenK": 0,
+      "cikanK": 400000,
+      "bakiyeK": 9600000
+     },
+     {
+      "tarih": "2026-08-10",
+      "tur": "odeme",
+      "hareket": {
+       "id": 109,
+       "tur": "odeme",
+       "tarih": "2026-08-10",
+       "tutar": 5000,
+       "yontem": "Havale",
+       "hesapId": 51,
+       "giderId": 99,
+       "taksitId": null
+      },
+      "girenK": 0,
+      "cikanK": 500000,
+      "bakiyeK": 9100000
+     },
+     {
+      "tarih": "2026-08-20",
+      "tur": "odeme",
+      "hareket": {
+       "id": 111,
+       "tur": "odeme",
+       "tarih": "2026-08-20",
+       "tutar": 4800,
+       "yontem": "Havale",
+       "hesapId": 51,
+       "giderId": 8,
+       "taksitId": null
+      },
+      "girenK": 0,
+      "cikanK": 480000,
+      "bakiyeK": 8620000
+     },
+     {
+      "tarih": "2026-09-11",
+      "tur": "odeme",
+      "hareket": {
+       "id": 112,
+       "tur": "odeme",
+       "tarih": "2026-09-11",
+       "tutar": 4000,
+       "yontem": "Havale",
+       "hesapId": 51,
+       "giderId": 2,
+       "taksitId": 7002
+      },
+      "girenK": 0,
+      "cikanK": 400000,
+      "bakiyeK": 8220000
+     },
+     {
+      "tarih": "2026-09-12",
+      "tur": "virman",
+      "hareket": {
+       "id": 105,
+       "tur": "virman",
+       "tarih": "2026-09-12",
+       "tutar": 5000,
+       "hesapId": 51,
+       "karsiHesapId": 52
+      },
+      "girenK": 0,
+      "cikanK": 500000,
+      "bakiyeK": 7720000
+     },
+     {
+      "tarih": "2026-09-18",
+      "tur": "odeme",
+      "hareket": {
+       "id": 101,
+       "tur": "odeme",
+       "tarih": "2026-09-18",
+       "tutar": 12000,
+       "yontem": "Havale",
+       "hesapId": 51,
+       "giderId": 1,
+       "taksitId": null
+      },
+      "girenK": 0,
+      "cikanK": 1200000,
+      "bakiyeK": 6520000
+     },
+     {
+      "tarih": "2026-10-05",
+      "tur": "odeme",
+      "hareket": {
+       "id": 102,
+       "tur": "odeme",
+       "tarih": "2026-10-05",
+       "tutar": 16000,
+       "yontem": "Havale",
+       "hesapId": 51,
+       "giderId": 2,
+       "taksitId": 7001
+      },
+      "girenK": 0,
+      "cikanK": 1600000,
+      "bakiyeK": 4920000
+     }
+    ],
+    "bakiyeK": 4920000,
+    "acilis": 100000,
+    "giren": 0,
+    "cikan": 50800,
+    "bakiye": 49200,
+    "borc": null
+   }
+  ],
+  [
+   "52",
+   {
+    "hesap": {
+     "id": 52,
+     "ad": "Kasa",
+     "tur": "kasa",
+     "paraBirimi": "TRY",
+     "acilisBakiyesi": 20000,
+     "acilisTarihi": "2026-09-10",
+     "kapali": false
+    },
+    "acilisK": 2000000,
+    "girenK": 500000,
+    "cikanK": 3645600,
+    "satirlar": [
+     {
+      "tarih": "2026-09-08",
+      "tur": "avans",
+      "hareket": {
+       "id": 106,
+       "tur": "avans",
+       "tarih": "2026-09-08",
+       "tutar": 3000,
+       "calisanId": 21,
+       "hesapId": 52
+      },
+      "girenK": 0,
+      "cikanK": 300000,
+      "bakiyeK": 1700000
+     },
+     {
+      "tarih": "2026-09-12",
+      "tur": "virman",
+      "hareket": {
+       "id": 105,
+       "tur": "virman",
+       "tarih": "2026-09-12",
+       "tutar": 5000,
+       "hesapId": 51,
+       "karsiHesapId": 52
+      },
+      "girenK": 500000,
+      "cikanK": 0,
+      "bakiyeK": 2200000
+     },
+     {
+      "tarih": "2026-09-30",
+      "tur": "odeme",
+      "hareket": {
+       "id": 103,
+       "tur": "odeme",
+       "tarih": "2026-09-30",
+       "tutar": 33456,
+       "yontem": "Nakit",
+       "hesapId": 52,
+       "giderId": 4,
+       "taksitId": 7003
+      },
+      "girenK": 0,
+      "cikanK": 3345600,
+      "bakiyeK": -1145600
+     }
+    ],
+    "bakiyeK": -1145600,
+    "acilis": 20000,
+    "giren": 5000,
+    "cikan": 36456,
+    "bakiye": -11456,
+    "borc": null
+   }
+  ],
+  [
+   "53",
+   {
+    "hesap": {
+     "id": 53,
+     "ad": "Döviz",
+     "tur": "banka",
+     "paraBirimi": "USD",
+     "acilisBakiyesi": 1000,
+     "acilisTarihi": "2026-01-01",
+     "kapali": false
+    },
+    "acilisK": 100000,
+    "girenK": 0,
+    "cikanK": 16000,
+    "satirlar": [
+     {
+      "tarih": "2026-09-02",
+      "tur": "avans",
+      "hareket": {
+       "id": 150,
+       "tur": "avans",
+       "tarih": "2026-09-02",
+       "tutar": 4000,
+       "dovizTutar": 100,
+       "kur": 40,
+       "paraBirimi": "USD",
+       "tedarikciId": 11,
+       "hesapId": 53
+      },
+      "girenK": 0,
+      "cikanK": 10000,
+      "bakiyeK": 90000
+     },
+     {
+      "tarih": "2026-09-03",
+      "tur": "avans",
+      "hareket": {
+       "id": 152,
+       "tur": "avans",
+       "tarih": "2026-09-03",
+       "tutar": 2000,
+       "dovizTutar": 50,
+       "kur": 40,
+       "paraBirimi": "USD",
+       "tedarikciId": 13,
+       "hesapId": 53
+      },
+      "girenK": 0,
+      "cikanK": 5000,
+      "bakiyeK": 85000
+     },
+     {
+      "tarih": "2027-01-05",
+      "tur": "avans",
+      "hareket": {
+       "id": 154,
+       "tur": "avans",
+       "tarih": "2027-01-05",
+       "tutar": 410,
+       "dovizTutar": 10,
+       "kur": 41,
+       "paraBirimi": "USD",
+       "tedarikciId": 11,
+       "hesapId": 53
+      },
+      "girenK": 0,
+      "cikanK": 1000,
+      "bakiyeK": 84000
+     }
+    ],
+    "bakiyeK": 84000,
+    "acilis": 1000,
+    "giren": 0,
+    "cikan": 160,
+    "bakiye": 840,
+    "borc": null
+   }
+  ],
+  [
+   "54",
+   {
+    "hesap": {
+     "id": 54,
+     "ad": "Eski",
+     "tur": "banka",
+     "paraBirimi": "TRY",
+     "acilisBakiyesi": 0,
+     "acilisTarihi": "2026-01-01",
+     "kapali": true
+    },
+    "acilisK": 0,
+    "girenK": 0,
+    "cikanK": 0,
+    "satirlar": [],
+    "bakiyeK": 0,
+    "acilis": 0,
+    "giren": 0,
+    "cikan": 0,
+    "bakiye": 0,
+    "borc": null
+   }
+  ],
+  [
+   "55",
+   {
+    "hesap": {
+     "id": 55,
+     "ad": "Yeni",
+     "tur": "kasa",
+     "paraBirimi": "TRY",
+     "acilisBakiyesi": 500,
+     "acilisTarihi": "2026-11-01",
+     "kapali": false
+    },
+    "acilisK": 50000,
+    "girenK": 0,
+    "cikanK": 0,
+    "satirlar": [],
+    "bakiyeK": 50000,
+    "acilis": 500,
+    "giren": 0,
+    "cikan": 0,
+    "bakiye": 500,
+    "borc": null
+   }
+  ],
+  [
+   "56",
+   {
+    "hesap": {
+     "id": 56,
+     "ad": "Euro Hesap",
+     "tur": "banka",
+     "paraBirimi": "EUR",
+     "acilisBakiyesi": 0,
+     "acilisTarihi": "2026-01-01",
+     "kapali": false
+    },
+    "acilisK": 0,
+    "girenK": 0,
+    "cikanK": 0,
+    "satirlar": [],
+    "bakiyeK": 0,
+    "acilis": 0,
+    "giren": 0,
+    "cikan": 0,
+    "bakiye": 0,
+    "borc": null
+   }
+  ]
+ ],
+ "kasaRaporu": {
+  "ay": "2026-05",
+  "ayAdi": "Mayıs 2026",
+  "bas": "2026-05-01",
+  "son": "2026-05-31",
+  "gider": {
+   "yururlukOncesi": false,
+   "bos": false,
+   "ozet": {
+    "toplam": 4000,
+    "odenen": 4000,
+    "odenmeyen": 0,
+    "indirilecekKdv": 0,
+    "stopaj": 0
+   },
+   "turler": [
+    {
+     "ad": "Vergi ve Ceza",
+     "adet": 1,
+     "toplam": 4000
+    }
+   ],
+   "tedarikciler": {
+    "satirlar": [],
+    "secilmemis": {
+     "harcama": 4000,
+     "adet": 1,
+     "acikBorc": 0
+    },
+    "toplamHarcama": 4000,
+    "toplamBorc": 0
+   },
+   "odemeDurumu": {
+    "gecmisAdet": 0,
+    "gecmisTutar": 0,
+    "yaklasanAdet": 0,
+    "yaklasanTutar": 0,
+    "esikGun": 7
+   },
+   "kovalar": {
+    "makina": 0,
+    "model": 0,
+    "dagitma": 0,
+    "ortak": 4000
+   },
+   "kdv": {
+    "hesaplananTL": 0,
+    "indirilecek": 0,
+    "fark": 0,
+    "odenecek": 0,
+    "devreden": 0,
+    "haricTutarlar": []
+   },
+   "yontem": {
+    "satirlar": [
+     {
+      "ad": "Havale",
+      "tutar": 4000
+     }
+    ],
+    "personel": 0,
+    "toplam": 4000
+   },
+   "ekOdemeTurleri": [],
+   "yaslandirma": {
+    "kovalar": [
+     {
+      "ad": "61-90 gün",
+      "kalemAdet": 1,
+      "kalanK": 3544200
+     }
+    ],
+    "toplamK": 3544200,
+    "gruplar": [
+     {
+      "ad": "Çalışanlar",
+      "kovalarK": [
+       0,
+       0,
+       3544200,
+       0
+      ],
+      "toplamK": 3544200
+     }
+    ]
+   },
+   "stopaj": null,
+   "tevkifat": null,
+   "sgk": null,
+   "kalemler": [
+    {
+     "tarih": "2026-05-10",
+     "tur": "Vergi ve Ceza",
+     "aciklama": "2026 Geçici (01–03) · 1/2. taksit",
+     "tedarikci": "",
+     "tutar": 4000,
+     "durum": "Ödendi"
+    }
+   ],
+   "vadeler": {
+    "gecmis": [],
+    "yaklasan": []
+   },
+   "tedarikciKalemleri": [
+    {
+     "ad": "Tedarikçi seçilmemiş",
+     "kalemler": [
+      {
+       "tarih": "2026-05-10",
+       "tur": "Vergi ve Ceza",
+       "aciklama": "2026 Geçici (01–03) · 1/2. taksit",
+       "tedarikci": "",
+       "tutar": 4000,
+       "durum": "Ödendi"
+      }
+     ]
+    }
+   ]
+  },
+  "kasa": {
+   "bloklar": [
+    {
+     "paraBirimi": "TRY",
+     "satirlar": [
+      {
+       "ad": "Ziraat",
+       "tur": "Banka",
+       "paraBirimi": "TRY",
+       "kapali": false,
+       "devredenK": 10000000,
+       "acilisSatiriK": 0,
+       "girenK": 0,
+       "cikanK": 400000,
+       "kapanisK": 9600000
+      }
+     ],
+     "toplam": {
+      "devredenK": 10000000,
+      "acilisSatiriK": 0,
+      "girenK": 0,
+      "cikanK": 400000,
+      "kapanisK": 9600000
+     }
+    },
+    {
+     "paraBirimi": "EUR",
+     "satirlar": [
+      {
+       "ad": "Euro Hesap",
+       "tur": "Banka",
+       "paraBirimi": "EUR",
+       "kapali": false,
+       "devredenK": 0,
+       "acilisSatiriK": 0,
+       "girenK": 0,
+       "cikanK": 0,
+       "kapanisK": 0
+      }
+     ],
+     "toplam": {
+      "devredenK": 0,
+      "acilisSatiriK": 0,
+      "girenK": 0,
+      "cikanK": 0,
+      "kapanisK": 0
+     }
+    },
+    {
+     "paraBirimi": "USD",
+     "satirlar": [
+      {
+       "ad": "Döviz",
+       "tur": "Banka",
+       "paraBirimi": "USD",
+       "kapali": false,
+       "devredenK": 100000,
+       "acilisSatiriK": 0,
+       "girenK": 0,
+       "cikanK": 0,
+       "kapanisK": 100000
+      }
+     ],
+     "toplam": {
+      "devredenK": 100000,
+      "acilisSatiriK": 0,
+      "girenK": 0,
+      "cikanK": 0,
+      "kapanisK": 100000
+     }
+    }
+   ],
+   "ozet": {
+    "odeme": {
+     "adet": 1,
+     "tutarK": 400000
+    },
+    "virman": {
+     "adet": 0,
+     "tutarK": 0
+    },
+    "avans": {
+     "adet": 0,
+     "tutarK": 0
+    },
+    "mahsup": {
+     "adet": 0,
+     "tutarK": 0
+    },
+    "tahsilat": {
+     "adet": 0,
+     "tutarK": 0,
+     "kaynaklar": []
+    },
+    "yontemKirilimi": [
+     {
+      "ad": "Havale",
+      "tutarK": 400000
+     }
+    ]
+   },
+   "hesapsiz": {
+    "odemeAdet": 0,
+    "avansAdet": 0,
+    "liste": [],
+    "tahsilatAdet": 0,
+    "tahsilatlar": []
+   },
+   "cek": {
+    "elde": {
+     "adet": 1,
+     "tutarK": {
+      "TRY": 400000
+     }
+    },
+    "tahsil": {
+     "adet": 0,
+     "tutarK": {},
+     "liste": []
+    },
+    "ciro": {
+     "adet": 0,
+     "tutarK": {},
+     "liste": []
+    },
+    "karsiliksiz": {
+     "adet": 0,
+     "tutarK": {},
+     "liste": []
+    },
+    "gecmisYokAdet": 1
+   },
+   "avansK": 0,
+   "avansAy": {
+    "verilenK": 0,
+    "mahsupK": 0
+   },
+   "odemeler": [
+    {
+     "tarih": "2026-05-10",
+     "hesap": "Ziraat",
+     "yontem": "Havale",
+     "kalem": "2026 Geçici (01–03) · 1/2. taksit",
+     "hedef": "",
+     "tutarK": 400000
+    }
+   ],
+   "virmanlar": [],
+   "tahsilatlar": []
+  },
+  "onceki": {
+   "ay": "2026-04",
+   "yururlukOncesi": false,
+   "gider": {
+    "toplam": 0,
+    "odenen": 0,
+    "odenmeyen": 0,
+    "indirilecekKdv": 0,
+    "stopaj": 0
+   },
+   "kasa": {
+    "TRY": {
+     "girenK": 0,
+     "cikanK": 0,
+     "kapanisK": 10000000
+    },
+    "EUR": {
+     "girenK": 0,
+     "cikanK": 0,
+     "kapanisK": 0
+    },
+    "USD": {
+     "girenK": 0,
+     "cikanK": 0,
+     "kapanisK": 100000
+    }
+   }
+  },
+  "firma": {
+   "name": "Altuntaş Makina",
+   "unvan": "Altuntaş Makina",
+   "city": "Konya"
+  }
+ },
+ "yillik": {
+  "donmus": false,
+  "kimlik": {
+   "gun": "2026-12-31",
+   "tur": "sahis",
+   "rejim": "sahis",
+   "turAdi": "Şahıs işletmesi",
+   "unvan": "Altuntaş Makina Sanayi",
+   "ikiKimlik": false
+  },
+  "tablo": {
+   "satirlar": [
+    {
+     "id": "satislar",
+     "ad": "Satışlar (yurt içi faturalı)",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 25100000,
+     "tutarK": 25100000,
+     "duzeltildi": false
+    },
+    {
+     "id": "yurtdisi",
+     "ad": "Yurtdışı satış",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 3000000,
+     "tutarK": 3000000,
+     "duzeltildi": false
+    },
+    {
+     "id": "dovizSatisTl",
+     "ad": "Döviz satışların TL karşılığı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoKar",
+     "ad": "Kambiyo kârı",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 20000,
+     "tutarK": 20000,
+     "duzeltildi": false
+    },
+    {
+     "id": "sgkTesvik",
+     "ad": "SGK teşviki",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "digerGelir",
+     "ad": "Diğer gelirler",
+     "taraf": "gelir",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "stokFarki",
+     "ad": "Dönem sonu stok farkı",
+     "taraf": "gelir",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "alis",
+     "ad": "Alış",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 2099900,
+     "tutarK": 2099900,
+     "duzeltildi": false
+    },
+    {
+     "id": "isciUcretleri",
+     "ad": "İşçi ücretleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 6234400,
+     "tutarK": 6234400,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelUretim",
+     "ad": "Genel üretim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "genelYonetim",
+     "ad": "Genel yönetim giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 2530000,
+     "tutarK": 2530000,
+     "duzeltildi": false
+    },
+    {
+     "id": "finansman",
+     "ad": "Finansman giderleri",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 35000,
+     "tutarK": 35000,
+     "duzeltildi": false
+    },
+    {
+     "id": "kambiyoZarar",
+     "ad": "Kambiyo zararı",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 10000,
+     "tutarK": 10000,
+     "duzeltildi": false
+    },
+    {
+     "id": "kkegGider",
+     "ad": "Kanunen kabul edilmeyen giderler",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 750000,
+     "tutarK": 750000,
+     "duzeltildi": false
+    },
+    {
+     "id": "satistanIade",
+     "ad": "Satıştan iade",
+     "taraf": "gider",
+     "kaynak": "oto",
+     "oneriK": 0,
+     "tutarK": 0,
+     "duzeltildi": false
+    },
+    {
+     "id": "amortisman",
+     "ad": "Amortisman",
+     "taraf": "gider",
+     "kaynak": "elle",
+     "oneriK": null,
+     "tutarK": 0,
+     "duzeltildi": false
+    }
+   ],
+   "serbest": [],
+   "gelirToplamK": 28120000,
+   "giderToplamK": 11659300,
+   "karK": 16460700,
+   "faturaliTlK": 28100000,
+   "bilgi": {
+    "faturasizK": 2550000,
+    "faturasizDoviz": [
+     {
+      "faturaTipi": "Faturasız Yurtdışı",
+      "paraBirimi": "EUR",
+      "netK": 900000
+     }
+    ],
+    "dovizSatislar": [
+     {
+      "faturaTipi": "Faturalı Yurtdışı",
+      "paraBirimi": "USD",
+      "netK": 2030000
+     }
+    ],
+    "eldenK": 2433100,
+    "sahipsizAdet": 1,
+    "satisKurSayac": {
+     "kursuz": 0,
+     "tarihsiz": 0,
+     "satisKurusuz": 0,
+     "uyusmayan": 0,
+     "ciro": 0,
+     "sahipsiz": 0,
+     "eksik": 0
+    }
+   },
+   "kkegOneriK": 930000,
+   "eslesmemisTurSayisi": 1,
+   "kapsam": {
+    "durum": "tam"
+   }
+  },
+  "matrah": {
+   "turetilenK": 16460700,
+   "matrahK": 16460700,
+   "elle": false
+  },
+  "vergi": {
+   "neden": null,
+   "hesaplananK": 3292140,
+   "odenecekVergiK": 3292140,
+   "uygulanan": "hesaplanan",
+   "detay": [
+    {
+     "dilimK": 16460700,
+     "oran": 20,
+     "vergiK": 3292140
+    }
+   ]
+  },
+  "vergiNeden": null,
+  "mahsup": {
+   "oneriK": 0,
+   "mahsupK": 0,
+   "duzeltildi": false,
+   "oneriVar": true
+  },
+  "taksit": {
+   "hata": null,
+   "taksitler": [
+    {
+     "id": "t1",
+     "sira": 1,
+     "vade": "",
+     "tutarK": 3292140,
+     "vadeHata": null
+    }
+   ],
+   "elle": false
+  },
+  "oranTablosu": {
+   "from": "2026-01-01",
+   "sahis": [
+    {
+     "ustSinir": 300000,
+     "oran": 20
+    },
+    {
+     "ustSinir": 100000,
+     "oran": 15
+    },
+    {
+     "ustSinir": null,
+     "oran": 27
+    }
+   ],
+   "kurum": {
+    "genel": 25,
+    "ihracat": 20,
+    "uretim": 24,
+    "asgari": 10
+   }
+  },
+  "odenecekK": 3292140
+ },
+ "mahsup": {
+  "oneriK": 0,
+  "vergisizSayi": 0
+ },
+ "vergiHatirlatma": {
+  "gecmis": [
+   {
+    "donemId": 11,
+    "donemAd": "2026 Geçici (01–03)",
+    "taksitId": "t1",
+    "sira": 1,
+    "adet": 2,
+    "vade": "2026-05-17",
+    "tutarK": 1000000,
+    "gunFarki": -24
+   }
+  ],
+  "yaklasan": [
+   {
+    "donemId": 11,
+    "donemAd": "2026 Geçici (01–03)",
+    "taksitId": "t2",
+    "sira": 2,
+    "adet": 2,
+    "vade": "2026-06-17",
+    "tutarK": 234000,
+    "gunFarki": 7
+   }
+  ],
+  "sayi": 2,
+  "esikGun": 7
+ }
+}

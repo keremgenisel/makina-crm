@@ -2,6 +2,7 @@
 // taksit dağıtımı ve kapanış görüntüsü. React almaz, veri yazmaz, saat okumaz (bugün çağırandan). Bütün tutarlar kuruş
 // tamsayısıyla (C11). Uygulama vergi HESAPLAMAZ, oran uygular: matrahı kullanıcı verir ya da kârdan yalnız kullanıcının girdiği
 // düzeltme satırlarıyla türer (C1); oranlar ayardan okunur, kodda oran sabiti yoktur (C2).
+import { taksitDurumu } from "./vergiTaksit";
 import { kurus, esitBol, hesaplaGiderRaporu, turHaritasi, tutarCoz, DAVRANIS } from "./gider";
 import { kurFarkiToplami } from "./kasa";
 import { satisKurFarki } from "./kurFarki";
@@ -103,7 +104,8 @@ export const KZ_METIN = Object.freeze({
   ikiKimlik: "Dönem iki şirket türüne yayılıyor; beyan kapanıştaki türle verilir. Gerekirse dönemi bölün.",
   sapma: "Kapanıştan sonra değişen kayıt var: aşağıdaki satırların canlı rakamı donmuş rakamdan farklı.",
   esitlik: (k) => `Satışlar + Yurtdışı satış = faturalı TL ciro (${k}).`,
-  odemeBag: "Vergi ödemesinin gider kaydı ile buradaki taksit işareti ayrı kayıtlardır; biri ötekini güncellemez.",
+  // Spec 0178 R2, R13: ödeme bir gider kalemi ve kasa hareketi üretir; taksidin durumu o kalemden okunur.
+  odemeBag: "Taksit buradan ödenir: ödeme bir gider kalemi ve kasa hareketi üretir, kasa bakiyesi düşer; taksidin durumu o kalemden okunur.",
   asgariYok: "Asgari vergi matrahı girilmedi; asgari vergi hesaplanmadı.",
   kazancYok: "Kazanç türleri girilmedi; kurumlar vergisi hesaplanmadı.",
   kazancFark: (k) => `Kazanç türlerinin toplamı matrahtan ${k} farklı.`,
@@ -429,7 +431,9 @@ export const vergiHesapla = ({ matrahK, rejim, tablo, girdiler = {}, tur = DONEM
 // yıllıkta yalnız ödenmiş taksitler (R9).
 // Triyaj bulgu 1: vergisi hesaplanmadan kapanmış (donmuş ödenecek vergisi boş) kapsanan dönemler öneriye sıfır girer; sayısı
 // `vergisizSayi` ile döner ve ibarede yazılır (kullanıcı o dönemin mahsubunu elle girmesi gerektiğini bilsin).
-export const geciciMahsupKapsami = (d, donemler = []) => {
+// Spec 0178 R23, R23/2 (Karar 37): yıllık kolun "ödenmiş" ölçütü bağlı gider kaleminin ödemesinden (tek okuyucu
+// `vergiOdemesi.taksitOdemeleri`'nin sonucu `odeme`); taksit başına ödenen tutar, taksidin tutarıyla sınırlı.
+export const geciciMahsupKapsami = (d, donemler = [], odeme = null) => {
   if (!d) return { oneriK: 0, vergisizSayi: 0 };
   let t = 0, vergisiz = 0;
   for (const g of donemler || []) {
@@ -438,15 +442,15 @@ export const geciciMahsupKapsami = (d, donemler = []) => {
     if (!k) continue;
     if (k.vergiNeden) { vergisiz++; continue; } // kapanış görüntüsü vergisiz kapanışta nedeni saklar
     if (d.tur === DONEM_TURU.GECICI) t += Math.max(0, Number(k.odenecekK) || 0);
-    else for (const ts of k.taksitler || []) if (g.taksitOdemeleri?.[ts.id]) t += ts.tutarK;
+    else for (const ts of k.taksitler || []) t += taksitDurumu(odeme, g.id, ts).odenenK;
   }
   return { oneriK: t, vergisizSayi: vergisiz };
 };
-export const geciciMahsupOnerisi = (d, donemler = []) => geciciMahsupKapsami(d, donemler).oneriK;
+export const geciciMahsupOnerisi = (d, donemler = [], odeme = null) => geciciMahsupKapsami(d, donemler, odeme).oneriK;
 // R12: mahsup satırının ibaresi (iki adlı metin).
 export const MAHSUP_IBARESI = Object.freeze({
   [DONEM_TURU.GECICI]: "Öneri: bu dönemin içinde kalan kapanmış geçici dönemlerin ödenecek vergisi (ödenmemiş olanlar da sayılır)",
-  [DONEM_TURU.YILLIK]: "Öneri: bu yılın kapanmış geçici dönemlerinin ödenmiş taksitleri",
+  [DONEM_TURU.YILLIK]: "Öneri: bu yılın kapanmış geçici dönemlerinin ödenmiş vergisi (gider kaleminden)",
 });
 export const mahsupVergisizMetni = (n) => `Vergisi hesaplanmadan kapanmış ${n} dönem öneriye girmedi; ödediyseniz mahsubu elle girin.`;
 export const mahsupIbaresi = (tur, oneriK, vergisizSayi = 0) => `${MAHSUP_IBARESI[tur] || MAHSUP_IBARESI[DONEM_TURU.YILLIK]}: ${trKurus(oneriK)}${vergisizSayi > 0 ? `. ${mahsupVergisizMetni(vergisizSayi)}` : ""}`;
@@ -539,7 +543,7 @@ export const donemHesabi = (d, ctx = {}) => {
   const v = vergiHesapla({ matrahK: matrah.matrahK, rejim: kimlik.rejim, tablo: sec.tablo, girdiler, tur: d?.tur === DONEM_TURU.GECICI ? DONEM_TURU.GECICI : DONEM_TURU.YILLIK });
   if (v.neden) { sonuc.vergiNeden = v.neden; return sonuc; }
   sonuc.vergi = v;
-  const { oneriK, vergisizSayi } = geciciMahsupKapsami(d, ctx.donemler);
+  const { oneriK, vergisizSayi } = geciciMahsupKapsami(d, ctx.donemler, ctx.vergiOdeme); // spec 0178: ödeme bağlamı
   const m = girdiler.mahsup;
   const duzeltildi = m != null && m !== "";
   const mahsupK = duzeltildi ? kurusOf(m) : oneriK;

@@ -58,7 +58,7 @@ ekranların alt sekmeleri (`kip="sekme"`), tarih ön ayarları (özel aralığı
   bileşene yalnız görünür seçenekler gider.
 - `sekme` kipini süzgeç için, `dugme` kipini gezinme için kullanmayın; ekran okuyucu yanlış model kurar.
 
-**Örnek:** `src/components/Giderler.jsx:311`
+**Örnek:** `src/components/Giderler.jsx:325`
 **Örnek:** `src/components/Documents.jsx:1139`
 **Örnek:** `src/components/Customers.jsx:515` (düğme kipi, içerik genişliği, sayı rozeti; spec 0165 ile yanında ikinci boyut, satış tipi çubuğu: iki bağımsız süzgeç ayrı `Segment` grubudur, ilk seçenekleri aynı erişilebilir adı taşımaz, "Hepsi" / "Tüm tipler")
 **Örnek:** `src/components/Stock.jsx:63` (sekme kipi)
@@ -144,7 +144,7 @@ Spec 0016 ile:
 **Örnek:** `src/components/settings/SettingsCompany.jsx:221` (ayar, katlanabilir)
 **Örnek:** `src/components/settings/SettingsKKKomisyon.jsx:54` (ayar, geniş)
 **Örnek:** `src/components/Documents.jsx:1134` (kart, etiket başlık)
-**Örnek:** `src/components/gider/DonemRaporu.jsx:44` (kart, başlık + alt satır)
+**Örnek:** `src/components/gider/DonemRaporu.jsx:62` (kart, başlık + alt satır)
 **Örnek:** `src/components/SimpleDealers.jsx:378` (başlıksız liste kabı)
 **Örnek:** `src/components/SimpleDealers.jsx:564` (detay bölümü, başlık)
 **Örnek:** `src/components/customers/detail/CustomerFilesSection.jsx:102` (denetimli katlanma, eylem yuvası)
@@ -192,7 +192,7 @@ girilmemiş bir dönem seçildiyse; **arama ya da süzgeç sonucu boşsa da** (s
   kullanıcıya gösterilmez; hangi ekranda hangi düğme olacağı ürün kararıdır.
 - Form içindeki boş satır listeleri (Evrak formunun satırları gibi): formun kendi işidir.
 
-**Örnek:** `src/components/Giderler.jsx:378`
+**Örnek:** `src/components/Giderler.jsx:392`
 **Örnek:** `src/components/Customers.jsx:558` (iki durum, sabit açıklama, spec 0016 R6)
 **Örnek:** `src/components/Documents.jsx:887` (ayrımlı ekran, yalnız başlık)
 
@@ -219,7 +219,7 @@ nedeninin önüne geçiyorsa **bölümüyle birlikte** sayfa sonuna alınabilir.
 sırası korunur ve şeridin metni yerine göre yeniden yazılmaz. Örnek: Kasa › Hesaplar'da deneme dönemi şeridi ve hesapsız
 notu, hesabı belirtilmemiş kayıtlar bloğuyla birlikte Çalışan avanslarının altında durur; kullanıcı Kasa'ya bakiyeler için gelir.
 
-**Örnek:** `src/components/Giderler.jsx:345`
+**Örnek:** `src/components/Giderler.jsx:357`
 **Örnek:** `src/components/Kasa.jsx:737` (sayfa sonundaki şerit, spec 0083)
 **Örnek:** `src/components/stock/PartStokTab.jsx:159` (hata ailesi)
 
@@ -340,7 +340,7 @@ içeriği kadardır ve kırpılmayan metin sütunu genişletir.
 - Ad ile alt satır aynı öğede durmaz; alt satır kırpılmaz ve sarar.
 - Taşma kırpmayla çözülür, sütun büyütülerek değil. Sabit karakter sınırı kullanılmaz.
 
-**Örnek:** `src/components/Dashboard.jsx:451` (Son Satışlar firma adı, `minWidth: 0`)
+**Örnek:** `src/components/Dashboard.jsx:454` (Son Satışlar firma adı, `minWidth: 0`)
 
 ## Tarih girişi (spec 0173)
 
@@ -363,7 +363,7 @@ yazılmaz; istisnalar yalnız çubuk içine gömülü iki girdidir (Giderler'in 
 **değer** verir ve boşu `null` yapar; form durumu boş dizge tutuyorsa çağıran `v || ""` ile çevirir. `Field` etiketi `AyInput`'u
 girdiye bağlar; `disabled` desteklenir ve tarih kutusuyla aynı görünür.
 
-**Örnek:** `src/components/karvergi/KarVergi.jsx:215` (dönem formunun başlangıç ayı, `AyInput`)
+**Örnek:** `src/components/karvergi/KarVergi.jsx:244` (dönem formunun başlangıç ayı, `AyInput`)
 
 ## Pencere boyutu (spec 0050)
 

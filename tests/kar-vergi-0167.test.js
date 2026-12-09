@@ -11,6 +11,12 @@ import {
 } from "../src/lib/karVergi";
 import { vergiTaksitHatirlatmalari } from "../src/lib/vergiHatirlatma";
 import { karVergiRaporuHtml } from "../src/lib/karVergiRaporu";
+import { taksitOdemeleri } from "../src/lib/vergiTaksit";
+// spec 0178 ile: ödenmişlik dönem kaydındaki işaretten değil, bağlı gider kaleminin ödemesinden (tek okuyucu).
+const vergiOdendi = (donemId, taksitId, tutar, tarih = "2026-05-17") => taksitOdemeleri(
+  [{ id: `vk-${donemId}-${taksitId}`, tarih, turId: 5, tutar, vergiDonemId: donemId, vergiTaksitId: taksitId }],
+  [{ id: `vh-${donemId}-${taksitId}`, tur: "odeme", tarih, tutar, giderId: `vk-${donemId}-${taksitId}`, hesapId: 51 }]);
+
 import { kurus, hesaplaGiderRaporu } from "../src/lib/gider";
 import { VERGI_REJIMI } from "../src/lib/firmaKimligi";
 import { satisVeri, satisSecenek, GIDERLER, HAREKETLER, turler, tedarikciler, AD } from "./fixtures/0167-veri";
@@ -259,15 +265,16 @@ describe("Spec 0167 D: matrah, vergi, mahsup, taksit (R21–R28)", () => {
     expect(vergiHesapla({ matrahK: m, rejim: VERGI_REJIMI.KURUM, tablo: AYAR.tablolar[0], girdiler: {} }).neden).toBe(KZ_METIN.kazancYok);
   });
   it("AC-34 / AC-66 / Karar 40: yıllık dönemde aynı yılın kapanmış geçici dönemlerinin ödenmiş taksitleri önerilir; düzeltilince işaretlenir", () => {
-    const g1 = { id: 11, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03", kapanis: { kapanisGunu: "2026-05-01", taksitler: [{ id: "t1", tutarK: 50000 }, { id: "t2", tutarK: 30000 }] }, taksitOdemeleri: { t1: "2026-05-17" } };
-    const g2 = { id: 12, tur: "gecici", baslangicAy: "2026-04", bitisAy: "2026-06", taksitOdemeleri: { t1: "2026-08-17" } }; // kapanmamış
+    const g1 = { id: 11, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03", kapanis: { kapanisGunu: "2026-05-01", taksitler: [{ id: "t1", tutarK: 50000 }, { id: "t2", tutarK: 30000 }] } };
+    const g2 = { id: 12, tur: "gecici", baslangicAy: "2026-04", bitisAy: "2026-06" }; // kapanmamış
+    const od = vergiOdendi(11, "t1", 500); // spec 0178 ile: ödeme gider kaleminden
     const l = [YILLIK, g1, g2];
-    expect(geciciMahsupOnerisi(YILLIK, l)).toBe(50000);
+    expect(geciciMahsupOnerisi(YILLIK, l, od)).toBe(50000);
     expect(geciciMahsupOnerisi(g1, l)).toBe(0); // spec 0175: kendini kimlikle saymaz
-    const h = donemHesabi(YILLIK, { ...ctx(YILLIK), donemler: l });
+    const h = donemHesabi(YILLIK, { ...ctx(YILLIK), donemler: l, vergiOdeme: od });
     expect(h.mahsup).toMatchObject({ oneriK: 50000, mahsupK: 50000, duzeltildi: false, oneriVar: true }); // spec 0175 R12/2: `otomatik` → `oneriVar`
     const d = { ...YILLIK, girdiler: { mahsup: "100" } };
-    expect(donemHesabi(d, { ...ctx(d), donemler: l }).mahsup).toMatchObject({ mahsupK: 10000, duzeltildi: true });
+    expect(donemHesabi(d, { ...ctx(d), donemler: l, vergiOdeme: od }).mahsup).toMatchObject({ mahsupK: 10000, duzeltildi: true });
     // spec 0175 ile (R7, R12/2): geçicide de öneri hesaplanır; g2 (Nisan-Haziran) g1'i kapsamadığı için 0.
     expect(donemHesabi(g2, { ...ctx(g2), donemler: l }).mahsup).toMatchObject({ oneriK: 0, oneriVar: true });
   });
@@ -298,7 +305,8 @@ describe("Spec 0167 E: hatırlatıcı ve karşılaştırma", () => {
     expect(r.gecmis.map(x => x.taksitId)).toEqual(["t1"]);
     expect(r.yaklasan).toEqual([]);
     expect(vergiTaksitHatirlatmalari([kapali], { esikGun: 7 }, "2027-03-25").yaklasan.map(x => x.taksitId)).toEqual(["t1"]);
-    expect(vergiTaksitHatirlatmalari([{ ...kapali, taksitOdemeleri: { t1: "2027-03-30" } }], { esikGun: 7 }, "2027-04-02").sayi).toBe(0);
+    // spec 0178 ile: ödenen taksit bağlı gider kaleminin ödemesinden düşer.
+    expect(vergiTaksitHatirlatmalari([kapali], { esikGun: 7, odeme: vergiOdendi(kapali.id, "t1", kapali.kapanis.taksitler[0].tutarK / 100, "2027-03-30") }, "2027-04-02").sayi).toBe(0);
     expect(vergiTaksitHatirlatmalari([{ ...kapali, deletedAt: "x" }], {}, "2027-04-02").sayi).toBe(0);
   });
   it("AC-43 / AC-81: karşılaştırmada en çok iki dönem; üçüncüsü en eskiyi düşürür", () => {

@@ -183,7 +183,9 @@ export function buildMergePlan(myData, serverData, { bilinenLogIdleri = null, ta
     ...(x.makinaTur === "musteri" ? { makinaId: remapRef(maps.customers, x.makinaId) } : {}),
   });
   adds.giderTanimlari = adds.giderTanimlari.map(giderRef);
-  adds.giderler = adds.giderler.map(g => ({ ...giderRef(g), tanimId: remapRef(maps.giderTanimlari, g.tanimId) }));
+  // Spec 0178 C10: vergi ödemesinden doğan kalemin dönem bağı yeniden atanan dönem kimliğini izler; taksit bağı dönem içi dizedir, çevrilmez.
+  adds.giderler = adds.giderler.map(g => ({ ...giderRef(g), tanimId: remapRef(maps.giderTanimlari, g.tanimId),
+    ...(g.vergiDonemId != null ? { vergiDonemId: remapRef(maps.vergiDonemleri, g.vergiDonemId) } : {}) }));
   // Spec 0024: hareket kaleme ve hesaplara kimlikle bağlı; taksit kimliği kalemin içinde taşındığı için değişmez.
   adds.hesapHareketleri = adds.hesapHareketleri.map(h => ({
     ...h,

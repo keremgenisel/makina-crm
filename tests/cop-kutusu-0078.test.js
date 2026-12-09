@@ -72,7 +72,7 @@ describe("Spec 0078 B: canlı dizi tek yerde (App)", () => {
     const say = (re) => (app.match(re) || []).length;
     const canli = say(/hesapHareketleri=\{(?:giderYetki \? )?(?:canliHareketler|odemeHareketleri)/g) + say(/giderTanimlari=\{(?:giderYetki \? )?canliGiderTanimlari/g)
       + say(/kasaHesaplari=\{(?:(?:kasaYetki|tahsilatHesapYetki) \? )?canliKasaHesaplari/g);
-    expect(canli).toBe(15); // spec 0167 ile: Kâr ve Vergi ekranı canlı hareketleri alır (kur farkı okuyucusu)
+    expect(canli).toBe(16); // spec 0167 ile: Kâr ve Vergi ekranı canlı hareketleri alır (kur farkı okuyucusu); spec 0178 ile: canlı kasa hesaplarını da (vergi ödemesi, Karar 39)
     const ham = say(/hesapHareketleri=\{hesapHareketleri\}/g) + say(/giderTanimlari=\{giderTanimlari\}/g)
       + say(/kasaHesaplari=\{kasaHesaplari\}/g) + say(/giderTurleri=\{(?:giderYetki \? )?giderTurleri/g) + say(/cekler=\{(?:kasaYetki \? )?(?:cekler|ceklerBagli)/g);
     expect(ham).toBe(17); // spec 0167 ile: Kâr ve Vergi ekranı giderTurleri'ni ham alır (eşleme çöpteki türü de okur)

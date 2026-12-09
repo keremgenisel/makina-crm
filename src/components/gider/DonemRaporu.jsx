@@ -6,6 +6,24 @@ import { fmtTR, trLower, aramaKelimeleri, kelimelerEslesir } from "../../lib/uti
 import { tl2, DavranisRozeti, hedefAdi, hedefBasligi, cokHedefliMi } from "./GiderAlanlari";
 import { KartBolum, BosDurum } from "../tasarim";
 import { PERSONEL_ODEMELERI, GOC_YONTEM_NOTU } from "../../lib/odemeYontemi";
+import { donemAdi } from "../../lib/karVergi";
+
+// Spec 0178 R18, R19 (Karar 40): vergi ödemesinden doğan kalemin dönem rozeti; ad okuma anında dönemden türer (kayda kopyalanmaz).
+// Kâr ve Vergi'yi görmeyen kullanıcıda düz metin.
+export const VERGI_DONEMI_YOK = "silinmiş vergi dönemi";
+export const VERGI_KALEM_KILIDI = "Vergi ödemesi kalemi burada düzenlenmez ve ödenmez; ödemeyi Kâr ve Vergi'den girin, düzeltmek için kalemi silip yeniden girin.";
+const VergiDonemRozeti = ({ k, donemler, onGit }) => {
+  const dn = (donemler || []).find(x => String(x.id) === String(k.vergiDonemId));
+  const ad = `Vergi: ${dn ? donemAdi(dn) : VERGI_DONEMI_YOK}`;
+  return (
+    <div data-testid="vergi-donem-rozeti" style={{ marginTop: 4, fontWeight: 400 }}>
+      {dn && onGit
+        ? <button type="button" className="btn btn--ghost btn--sm" data-testid="vergi-donem-git" onClick={() => onGit(dn.id)}>{ad}</button>
+        : <Rozet renk="mavi">{ad}</Rozet>}
+      <div data-testid="vergi-kalem-kilidi" style={{ fontSize: 11, color: "var(--n500, #64748b)", marginTop: 2 }}>{VERGI_KALEM_KILIDI}</div>
+    </div>
+  );
+};
 
 // Giderler sekmesi › Dönem Raporu parçaları (spec 0001 R8, R13–R15, R17, R19, R20; plan K21, K30, K33).
 // Personel ayrıntısı her yerde varsayılan KAPALI başlar ve kalıcı değildir (R17, K21).
@@ -227,7 +245,8 @@ const YontemOzeti = ({ y, vade }) => {
 // Spec 0003 R8: ödeme süzgeci üst bileşenden yönetilebilir (odemeFiltre/onOdemeFiltre); "Hatırlatma kapsamı"
 // seçeneği ve kapsamdaki satırların vurgusu odemeHatirlatmalari çıktısından (hatirlatma) gelir.
 export const KalemListesi = ({ kalemler, giderTurleri, tedarikciler, bugun, canDo, onDuzenle, onSil, onOdendi,
-  odemeFiltre, onOdemeFiltre, hatirlatma = null, onOdemePlani, onHedefDegistir, yontemKirilimlari = null, baslangicFiltre = null }) => {
+  odemeFiltre, onOdemeFiltre, hatirlatma = null, onOdemePlani, onHedefDegistir, yontemKirilimlari = null, baslangicFiltre = null,
+  vergiDonemleri = null, onGoKarVergi = null }) => {
   const [personelAcik, setPersonelAcik] = useState(false);
   // Spec 0026 R18: genel aramadan gelinirse ilk değer (açıklama/tedarikçi metni ya da tür); süzgecin kuralı aynı (C7).
   const [yerelFiltre, setYerelFiltre] = useState(() => ({ tur: "", ted: "", odeme: "", ara: "", ...(baslangicFiltre || {}) }));
@@ -326,7 +345,7 @@ export const KalemListesi = ({ kalemler, giderTurleri, tedarikciler, bugun, canD
       : kismen ? <Rozet renk="turuncu">Kısmen ödendi</Rozet> : <Rozet renk="kirmizi">Ödenmedi</Rozet>;
     return (
       <div>
-        {canDo("gider_odeme") && onOdendi
+        {canDo("gider_odeme") && onOdendi && k.vergiDonemId == null /* spec 0178 triyaj: vergi kalemi buradan ödenmez */
           ? <button type="button" onClick={() => onOdendi(k)} title={k.odendi ? "Ödemeleri görüntüle" : "Ödeme kaydet"} style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}>{rozet}</button>
           : rozet}
         {kismen && <div data-testid="kismen-ozet" style={{ fontSize: 11.5, color: "var(--orTx, #c2410c)", marginTop: 3 }}>Ödenen {tl2((toplamK - kalanK) / 100)} · kalan {tl2(kalanK / 100)}</div>}
@@ -338,7 +357,9 @@ export const KalemListesi = ({ kalemler, giderTurleri, tedarikciler, bugun, canD
   };
   const islem = (k) => (
     <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
-      {canDo("gider_edit") && <Btn small variant="ghost" onClick={() => onDuzenle(k)} title="Düzenle"><Icon name="edit" size={12} /></Btn>}
+      {/* Spec 0178 triyaj (bulgu 1): vergi ödemesi kalemi gider formunda düzenlenmez (tutar, tür ve ödeme Kâr ve Vergi'nin taksit
+          sınırı ve eşleme uyarısından geçmeli); düzenleme ödemenin silinip Kâr ve Vergi'den yeniden girilmesidir. */}
+      {canDo("gider_edit") && k.vergiDonemId == null && <Btn small variant="ghost" onClick={() => onDuzenle(k)} title="Düzenle"><Icon name="edit" size={12} /></Btn>}
       {canDo("gider_delete") && <Btn small variant="danger" onClick={() => onSil(k)} title="Sil"><Icon name="trash" size={12} /></Btn>}
     </div>
   );
@@ -357,6 +378,7 @@ export const KalemListesi = ({ kalemler, giderTurleri, tedarikciler, bugun, canD
           <div style={{ fontWeight: 600 }}>{d === DAVRANIS.PERSONEL ? k.calisanAd : (k.aciklama || <span style={{ color: "var(--n500, #64748b)", fontWeight: 400 }}>Açıklama yok</span>)}</div>
           {/* Spec 0074 R19 (S4): SGK kaleminin tarafı kurumdur; "Tedarikçi seçilmemiş" yazılmaz. */}
           {d !== DAVRANIS.PERSONEL && <div style={{ fontSize: 12, color: ted || kurumTarafAdi(d) ? "var(--n700, #334155)" : "var(--n500, #64748b)", marginTop: 2 }}>{kurumTarafAdi(d) || (ted ? ted.ad : "Tedarikçi seçilmemiş")}</div>}
+          {k.vergiDonemId != null && <VergiDonemRozeti k={k} donemler={vergiDonemleri} onGit={onGoKarVergi} />}
           {d === DAVRANIS.PERSONEL && <div style={{ fontSize: 12, color: "var(--n500, #64748b)", marginTop: 2 }}>Resmi {tl2(k.resmiTutar)} · Elden {tl2(k.eldenTutar)}{Number(k.yolParasi) > 0 ? ` · Yol parası ${tl2(k.yolParasi)}` : ""}{ekOdemeKurus(k) > 0 ? ` · Ek ödeme ${tl2(ekOdemeKurus(k) / 100)}` : ""}
             {/* Spec 0060 R6 (AC-8): ek ödemeler türüyle ve tutarıyla; satır yalnız personel grubu açıkken çizilir (K21, AC-36). */}
             {ekOdemeKurus(k) > 0 && <span data-testid="ek-odeme-tur-kirilimi"> ({ekOdemeTurToplamlari([k]).map(t => `${t.ad} ${tl2(t.toplamK / 100)}`).join(", ")})</span>}</div>}

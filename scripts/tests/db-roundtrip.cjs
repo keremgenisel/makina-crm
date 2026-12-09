@@ -1358,7 +1358,10 @@ check("yetim dosya atlandı, geçerli + bayi dosyası korundu", (() => {
   dbmod.migrateFromJsonIfNeeded();
   b = dbmod.readBlobFromDb();
   const sirali = (o) => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
-  check("spec 0167 AC-67: dolu dönem (girdiler, işaretler, kapanış) birebir geri gelir", esit(sirali(b.vergiDonemleri.find(d => d.id === 801)), sirali(tam)));
+  // spec 0178 ile (R17): `taksitOdemeleri` ölü sütun; ne yazılır ne okunur, öteki alanlar birebir.
+  const { taksitOdemeleri: _olu, ...tamSiz } = tam;
+  check("spec 0167 AC-67: dolu dönem (girdiler, kapanış) birebir geri gelir", esit(sirali(b.vergiDonemleri.find(d => d.id === 801)), sirali(tamSiz)));
+  check("spec 0178 R17: taksitOdemeleri gövdede yok", !("taksitOdemeleri" in b.vergiDonemleri.find(d => d.id === 801)));
   check("spec 0167 C7: sade dönemin gövdesinde boş anahtar yok", esit(sirali(b.vergiDonemleri.find(d => d.id === 802)), sirali(sade)));
   check("spec 0167 AC-14: çöpteki dönemin damgası korunur", b.vergiDonemleri.find(d => d.id === 803)?.deletedAt === cop.deletedAt);
   check("spec 0167 C8: vergi ayarı birebir döner", esit(b.appSettings.vergiAyarlari, ayar));
@@ -1368,6 +1371,28 @@ check("yetim dosya atlandı, geçerli + bayi dosyası korundu", (() => {
   dbmod.writeBlobToDb({ customers: [] });
   b = dbmod.readBlobFromDb();
   check("spec 0167 AC-84 (db): bölümü göndermeyen yazım dönem listesini silmez", b.vergiDonemleri.length === 1 && b.vergiDonemleri[0].id === 802);
+}
+
+// ── Spec 0178 R8, R17, AC-31: giderler.vergiDonemId/vergiTaksitId; vergi dışı kalemin gövdesi değişmez; ölü sütun yazılmaz ──
+{
+  const vk = { id: 9301, tarih: "2026-05-10", turId: 5, tutar: 4000, kdvOrani: 0, aciklama: "Vergi", vergiDonemId: 11, vergiTaksitId: "t1" };
+  const nk = { id: 9302, tarih: "2026-05-11", turId: 5, tutar: 10, kdvOrani: 0, aciklama: "Düz" };
+  dbmod.writeBlobToDb({ customers: [], giderler: [vk, nk], vergiDonemleri: [{ id: 11, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03", taksitOdemeleri: { t1: "2026-05-10" } }] });
+  const dbYol = dbmod.getDbPath();
+  dbmod.close();
+  const ham = new Database(dbYol);
+  const kol = ham.prepare(`PRAGMA table_info(giderler)`).all().map(c => c.name);
+  const dr = ham.prepare(`SELECT taksitOdemeleri FROM vergi_donemleri WHERE id = 11`).get();
+  const nr = ham.prepare(`SELECT vergiDonemId, vergiTaksitId FROM giderler WHERE id = 9302`).get();
+  ham.close();
+  check("spec 0178 R8: giderler iki sütunu taşır", kol.includes("vergiDonemId") && kol.includes("vergiTaksitId"));
+  check("spec 0178 R17: ölü sütuna yazılmaz", dr && dr.taksitOdemeleri === null);
+  check("spec 0178 C6: vergi dışı kalemde iki sütun NULL", nr && nr.vergiDonemId === null && nr.vergiTaksitId === null);
+  dbmod.migrateFromJsonIfNeeded();
+  const b = dbmod.readBlobFromDb();
+  const v = b.giderler.find(k => k.id === 9301), n = b.giderler.find(k => k.id === 9302);
+  check("spec 0178 R8: bağ birebir döner", v?.vergiDonemId === 11 && v?.vergiTaksitId === "t1");
+  check("spec 0178 AC-31: vergi dışı kalemin gövdesinde iki anahtar yok", n && !("vergiDonemId" in n) && !("vergiTaksitId" in n));
 }
 
 // ── Spec 0171: satıştan iade (C6, C12; AC-34, AC-39): iade tablosu, stok ve hareket iade bağı ──

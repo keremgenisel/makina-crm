@@ -239,7 +239,7 @@ CREATE TABLE IF NOT EXISTS giderler (
   deletedAt TEXT, kdvYonu TEXT, sgkTutar REAL, yolParasi REAL, dagitimAy INTEGER,
   tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER,
   kisitliGider INTEGER, indirilebilirOran INTEGER,
-  dovizTutar REAL, kur REAL, paraBirimi TEXT
+  dovizTutar REAL, kur REAL, paraBirimi TEXT, vergiDonemId INTEGER, vergiTaksitId TEXT
 );
 CREATE TABLE IF NOT EXISTS gider_model_satirlari (
   id INTEGER PRIMARY KEY,
@@ -696,6 +696,8 @@ const ucretsizOku = (ucretsizMi) => (toBool(ucretsizMi) ? { ucretsizMi: true } :
 const GIDER_KISIT_COLUMNS = [["kisitliGider", "INTEGER"], ["indirilebilirOran", "INTEGER"]];
 // Spec 0153 C8: döviz kalemin üç alanı yalnız `giderler`'de (X3: tanım lira kalır); boş değer gövdeye yazılmaz.
 const GIDER_DOVIZ_COLUMNS = [["dovizTutar", "REAL"], ["kur", "REAL"], ["paraBirimi", "TEXT"]];
+// Spec 0178 R8: vergi ödemesinden doğan kalemin vergi dönemi ve taksit bağı (boşken gövdede yok).
+const GIDER_VERGI_COLUMNS = [["vergiDonemId", "INTEGER"], ["vergiTaksitId", "TEXT"]];
 const kisitYaz = (g) => (g?.kisitliGider ? { kisitliGider: 1, indirilebilirOran: Number.isInteger(Number(g.indirilebilirOran)) && g.indirilebilirOran !== "" && g.indirilebilirOran != null ? Number(g.indirilebilirOran) : null }
   : { kisitliGider: null, indirilebilirOran: null });
 const kisitOku = (kisitliGider, indirilebilirOran) => (toBool(kisitliGider) ? { kisitliGider: true, ...(indirilebilirOran != null ? { indirilebilirOran } : {}) } : {});
@@ -1065,10 +1067,10 @@ function populateAll(conn, data, skip = new Set()) {
     const stmt = conn.prepare(`
       INSERT INTO giderler (id, tarih, turId, aciklama, tedarikciId, tutar, kdvOrani, odemeYontemi, sonOdemeTarihi, odendi, odemeTarihi,
         stopajOrani, girisYonu, netTutar, calisanId, calisanAd, resmiTutar, eldenTutar, tanimId, donem, atamaTur, makinaTur, makinaId, deletedAt, kdvYonu, sgkTutar, yolParasi, dagitimAy,
-        tevkifatli, tevkifatPay, tevkifatPayda, kisitliGider, indirilebilirOran, dovizTutar, kur, paraBirimi)
+        tevkifatli, tevkifatPay, tevkifatPayda, kisitliGider, indirilebilirOran, dovizTutar, kur, paraBirimi, vergiDonemId, vergiTaksitId)
       VALUES (@id, @tarih, @turId, @aciklama, @tedarikciId, @tutar, @kdvOrani, @odemeYontemi, @sonOdemeTarihi, @odendi, @odemeTarihi,
         @stopajOrani, @girisYonu, @netTutar, @calisanId, @calisanAd, @resmiTutar, @eldenTutar, @tanimId, @donem, @atamaTur, @makinaTur, @makinaId, @deletedAt, @kdvYonu, @sgkTutar, @yolParasi, @dagitimAy,
-        @tevkifatli, @tevkifatPay, @tevkifatPayda, @kisitliGider, @indirilebilirOran, @dovizTutar, @kur, @paraBirimi)
+        @tevkifatli, @tevkifatPay, @tevkifatPayda, @kisitliGider, @indirilebilirOran, @dovizTutar, @kur, @paraBirimi, @vergiDonemId, @vergiTaksitId)
     `);
     // Alt satıra id verilmez (yedek_parca_tahsis dersi: rowid çakışması tüm kaydı geri alıyordu).
     const mStmt = conn.prepare(`INSERT INTO gider_model_satirlari (gider_id, modelAd, birimMaliyet, adet, sort_order) VALUES (?, ?, ?, ?, ?)`);
@@ -1085,6 +1087,7 @@ function populateAll(conn, data, skip = new Set()) {
         atamaTur: g.atamaTur ?? null, makinaTur: g.makinaTur ?? null, makinaId: g.makinaId ?? null, deletedAt: g.deletedAt ?? null,
         kdvYonu: g.kdvYonu ?? null, sgkTutar: g.sgkTutar ?? null, yolParasi: g.yolParasi ?? null, dagitimAy: dagitimAyYaz(g.dagitimAy),
         ...tevkifatYaz(g), ...kisitYaz(g), dovizTutar: g.dovizTutar ?? null, kur: g.kur ?? null, paraBirimi: g.paraBirimi ?? null,
+        vergiDonemId: g.vergiDonemId ?? null, vergiTaksitId: g.vergiTaksitId ?? null,
       });
       (g.modelSatirlari || []).forEach((m, idx) => mStmt.run(g.id, m.modelAd ?? null, m.birimMaliyet ?? null, m.adet ?? null, idx));
       (g.ekOdemeler || []).forEach((e, idx) => ekStmt.run(g.id, e.tur ?? null, e.aciklama ?? null, e.resmiTutar ?? null, e.eldenTutar ?? null, idx));
@@ -1151,9 +1154,10 @@ function populateAll(conn, data, skip = new Set()) {
   }
   if (Array.isArray(data.vergiDonemleri) && !skip.has("vergiDonemleri")) { // spec 0167
     conn.prepare(`DELETE FROM vergi_donemleri`).run();
-    const stmt = conn.prepare(`INSERT INTO vergi_donemleri (id, ad, tur, baslangicAy, bitisAy, girdiler, taksitOdemeleri, kapanis, deletedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    // Spec 0178 R17: `taksitOdemeleri` ölü sütun (şemada kalır; ne yazılır ne okunur).
+    const stmt = conn.prepare(`INSERT INTO vergi_donemleri (id, ad, tur, baslangicAy, bitisAy, girdiler, kapanis, deletedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`);
     const doluNesne = (o) => (o && typeof o === "object" && Object.keys(o).length ? json(o) : null);
-    for (const d of data.vergiDonemleri) stmt.run(d.id, d.ad ?? null, d.tur ?? null, d.baslangicAy ?? null, d.bitisAy ?? null, doluNesne(d.girdiler), doluNesne(d.taksitOdemeleri), doluNesne(d.kapanis), d.deletedAt ?? null);
+    for (const d of data.vergiDonemleri) stmt.run(d.id, d.ad ?? null, d.tur ?? null, d.baslangicAy ?? null, d.bitisAy ?? null, doluNesne(d.girdiler), doluNesne(d.kapanis), d.deletedAt ?? null);
   }
   if (Array.isArray(data.malzemeler) && !skip.has("malzemeler")) {
     conn.prepare(`DELETE FROM malzemeler`).run();
@@ -1346,6 +1350,7 @@ function applyColumnMigrations(conn) {
   for (const t of ["customers", "part_sales"]) ensureColumns(conn, t, KDV_ISTISNA_COLUMNS); // spec 0164 (X1: yedek parçaya eklenmez)
   ensureColumns(conn, "giderler", GIDER_KISIT_COLUMNS); // spec 0076 R33
   ensureColumns(conn, "giderler", GIDER_DOVIZ_COLUMNS); // spec 0153 C8
+  ensureColumns(conn, "giderler", GIDER_VERGI_COLUMNS); // spec 0178 R8
   ensureColumns(conn, "gider_tanimlari", GIDER_KISIT_COLUMNS);
   ensureColumns(conn, "factory", FACTORY_NEW_COLUMNS);
   ensureColumns(conn, "factory", FACTORY_KIMLIK_COLUMN); // spec 0166
@@ -1913,8 +1918,8 @@ function readBlobFromDb() {
   const kdvYonuAlani = (v) => (v == null ? {} : { kdvYonu: v });
   // Spec 0070: boş SGK / yol parası da blob'a yazılmaz (alanı tanımayan istemcinin blob'u değişmiş görünmesin).
   const bosOlmayan = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null));
-  const giderler = db.prepare(`SELECT * FROM giderler`).all().map(({ odendi, kdvYonu, sgkTutar, yolParasi, dagitimAy, tevkifatli, tevkifatPay, tevkifatPayda, kisitliGider, indirilebilirOran, dovizTutar, kur, paraBirimi, ...rest }) => ({
-    ...rest, ...kdvYonuAlani(kdvYonu), ...bosOlmayan({ sgkTutar, yolParasi, dagitimAy, dovizTutar, kur, paraBirimi }), ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...kisitOku(kisitliGider, indirilebilirOran), odendi: toBool(odendi), modelSatirlari: modelSatirByGider.get(rest.id) || [], taksitler: taksitByGider.get(rest.id) || [],
+  const giderler = db.prepare(`SELECT * FROM giderler`).all().map(({ odendi, kdvYonu, sgkTutar, yolParasi, dagitimAy, tevkifatli, tevkifatPay, tevkifatPayda, kisitliGider, indirilebilirOran, dovizTutar, kur, paraBirimi, vergiDonemId, vergiTaksitId, ...rest }) => ({
+    ...rest, ...kdvYonuAlani(kdvYonu), ...bosOlmayan({ sgkTutar, yolParasi, dagitimAy, dovizTutar, kur, paraBirimi, vergiDonemId, vergiTaksitId }), ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...kisitOku(kisitliGider, indirilebilirOran), odendi: toBool(odendi), modelSatirlari: modelSatirByGider.get(rest.id) || [], taksitler: taksitByGider.get(rest.id) || [],
     ekOdemeler: ekByGider.get(rest.id) || [],
   }));
   const giderTanimlari = db.prepare(`SELECT * FROM gider_tanimlari`).all().map(({ modelSatirlari, uretilenAylar, kapatildi, kdvYonu, dagitimAy, tevkifatli, tevkifatPay, tevkifatPayda, deletedAt, kisitliGider, indirilebilirOran, ...rest }) => ({
@@ -1932,10 +1937,9 @@ function readBlobFromDb() {
   const iadeler = db.prepare(`SELECT * FROM iadeler`).all().map(({ donmus, ...rest }) => ({
     ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null)), ...(donmus ? { donmus: parseJsonCol(donmus, {}) } : {}) }));
   const digerGelirler = db.prepare(`SELECT * FROM diger_gelirler`).all().map(r => Object.fromEntries(Object.entries(r).filter(([, v]) => v != null)));
-  const vergiDonemleri = db.prepare(`SELECT * FROM vergi_donemleri`).all().map(({ girdiler, taksitOdemeleri, kapanis, ...rest }) => ({
+  const vergiDonemleri = db.prepare(`SELECT * FROM vergi_donemleri`).all().map(({ girdiler, taksitOdemeleri: _olu, kapanis, ...rest }) => ({ // spec 0178 R17: ölü sütun okunmaz
     ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v != null)),
     ...(girdiler ? { girdiler: parseJsonCol(girdiler, {}) } : {}),
-    ...(taksitOdemeleri ? { taksitOdemeleri: parseJsonCol(taksitOdemeleri, {}) } : {}),
     ...(kapanis ? { kapanis: parseJsonCol(kapanis, null) } : {}),
   }));
   const malzemeler = db.prepare(`SELECT * FROM malzemeler`).all().map(({ bantlar, fiyatGecmisi, fireBantlari, emniyetPayi: _oluSutun, boyFiyati: _oluBoyFiyati, geldigiBoy: _oluGeldigiBoy, ...rest }) => ({

@@ -338,14 +338,15 @@ export const ciroTutariK = (cekSatiri, kalanK) => (cekSatiri ? Math.max(0, Math.
 // önce düşülecek kayıtlı hareket kimlikleri (formda silme Kaydet'e kadar bekler, Q4). Dönüş yazılan hareketler.
 // Spec 0073 R5, R20 (Q8): bütün hareket yazımlarının TEK kapısı. guncellenenler: kimliği korunarak yerinde değişen hareketler
 // (düzenleme); ödeme ve mahsup penceresi, avans ve virman pencereleri, Kasa listeleri ve çalışan ekstresi buradan yazar.
-export const odemeGirisiYaz = ({ hareketler = [], cek = null, silinenler = [], guncellenenler = [] }, { setHesapHareketleri, setCekler, uid }) => {
+// Spec 0178 Karar 34: isteğe bağlı `zaman`, silinenlere çağıranın damgasını basar (vergi kalemiyle aynı damga, birlikte geri alınsın).
+export const odemeGirisiYaz = ({ hareketler = [], cek = null, silinenler = [], guncellenenler = [], zaman: verilenZaman = null }, { setHesapHareketleri, setCekler, uid }) => {
   const yeni = hareketler.map(h => ({ ...h, id: uid() }));
   const sil = new Set(silinenler.map(String));
   const gun = new Map(guncellenenler.map(h => [String(h.id), h]));
   if (yeni.length || sil.size || gun.size) {
     // Spec 0078 R2, R34: silinen hareket çöp kutusuna gider (deletedAt damgası, kimlik ve bağlar yerinde); çeke bağlı hareket
     // çöp kutusuna girmez ve kalıcı çıkar (çek durumunun türevidir; 0073 zaten kullanıcıya sildirmiyor).
-    const zaman = new Date().toISOString();
+    const zaman = verilenZaman || new Date().toISOString();
     setHesapHareketleri(p => [...(p || []).filter(h => !(sil.has(String(h.id)) && h.cekId != null))
       .map(h => (sil.has(String(h.id)) ? { ...h, deletedAt: zaman } : gun.get(String(h.id)) || h)), ...yeni]);
   }

@@ -219,7 +219,14 @@ export const SettingsTrash = ({
     yedekParcaStokYenidenDus(s);
     showToast("Yedek parça satışı geri alındı.");
   };
-  const restoreGider = (g) => { setGiderler?.(p => p.map(x => x.id === g.id ? { ...x, deletedAt: undefined } : x)); showToast("Gider kalemi geri alındı; raporlara aynı tutarla döner."); };
+  // Spec 0178 Karar 34: vergi ödemesi kaleminin aynı damgayla çöpe atılmış ödeme hareketleri kalemle birlikte geri gelir.
+  const restoreGider = (g) => {
+    setGiderler?.(p => p.map(x => x.id === g.id ? { ...x, deletedAt: undefined } : x));
+    if (g.vergiDonemId != null && g.deletedAt && setHesapHareketleri) {
+      setHesapHareketleri(p => (Array.isArray(p) ? p.map(x => (String(x.giderId) === String(g.id) && x.deletedAt === g.deletedAt ? { ...x, deletedAt: undefined } : x)) : p));
+    }
+    showToast("Gider kalemi geri alındı; raporlara aynı tutarla döner.");
+  };
   const purgeGider = (g) => { setGiderler?.(p => p.filter(x => x.id !== g.id)); showToast("Gider kalemi kalıcı olarak silindi."); };
   const giderCanDo = makeCanDo(serverPermissions, "giderActions");
   const tedarikciYetki = giderYetki && !!setTedarikciler && giderCanDo("tedarikci_delete");

@@ -1,6 +1,8 @@
 import { Btn, Field, Input } from "../ui";
 import { KartBolum, HataMetni, Ipucu, UyariSeridi } from "../tasarim";
 import { fmtTR } from "../../lib/utils";
+import { taksitDurumu, TAKSIT_DURUMU } from "../../lib/vergiTaksit";
+import { VERGI_METIN } from "../../lib/vergiOdemesi";
 import { MALI_ALANLAR, KAZANC_TURLERI, KZ_METIN, trKurus, tutarGecersizMi, mahsupIbaresi, tekOranIbaresi } from "../../lib/karVergi";
 import { VERGI_REJIMI } from "../../lib/firmaKimligi";
 
@@ -24,11 +26,13 @@ const Alan = ({ ad, deger, onChange, disabled, testId, placeholder, style, ek })
 );
 
 // Spec 0172 R8/2, R10: eşit sütunlu ızgarada alanın üç öğesi (etiket, kutu, hata) ızgaranın satırlarını paylaşır.
+const TAKSIT_DURUMU_ADLARI = { [TAKSIT_DURUMU.KISMEN]: "Kısmen ödendi", [TAKSIT_DURUMU.ODENDI]: "Ödendi" };
 const SATIR_PAYLASIMI = { display: "grid", gridTemplateRows: "subgrid", gridRow: "span 3" };
-export const VergiBlogu = ({ donem, hesap: h, duzenlenebilir, isaretlenebilir, girdiYaz, vergiTaksitIsaretle }) => {
+// Spec 0178 R1, R15, R16, R20: taksit satırında ödenen, kalan ve ödeme tarihleri (tek okuyucudan, `odeme`) ve "Öde" düğmesi;
+// düğme açık dönemde ve izin ya da hesap eksikken pasif, nedeni `odemePasifNeden`'de.
+export const VergiBlogu = ({ donem, hesap: h, duzenlenebilir, girdiYaz, odeme = null, odemePasifNeden = null, onOde = null }) => {
   const g = donem?.girdiler || {};
   const kap = h.donmus ? h.kapanis : null;
-  const odemeler = donem?.taksitOdemeleri || {};
   const yaz = (anahtar, v) => girdiYaz(() => ({ [anahtar]: v }));
   const maliYaz = (id, v) => girdiYaz(x => ({ mali: { ...(x.mali || {}), [id]: v } }));
   const kazancYaz = (id, v) => girdiYaz(x => ({ kazanc: { ...(x.kazanc || {}), [id]: v } }));
@@ -103,7 +107,7 @@ export const VergiBlogu = ({ donem, hesap: h, duzenlenebilir, isaretlenebilir, g
             </div>)}
           {!kap && h.taksit?.hata && <HataMetni>{h.taksit.hata}</HataMetni>}
           <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8, fontSize: 13 }} data-testid="taksit-tablosu">
-            <thead><tr style={{ fontSize: 11, color: "var(--n500, #64748b)", textAlign: "left" }}><th>Taksit</th><th>Vade</th><th style={{ textAlign: "right" }}>Tutar</th><th>Ödendi</th></tr></thead>
+            <thead><tr style={{ fontSize: 11, color: "var(--n500, #64748b)", textAlign: "left" }}><th>Taksit</th><th>Vade</th><th style={{ textAlign: "right" }}>Tutar</th><th style={{ textAlign: "right" }}>Ödenen</th><th style={{ textAlign: "right" }}>Kalan</th><th style={{ paddingLeft: 8 }}>Ödeme</th></tr></thead>
             <tbody>{taksitler.map((t, i) => (
               <tr key={t.id} data-testid="taksit-satiri" style={{ borderTop: "1px solid var(--n150, #f1f5f9)" }}>
                 <td style={{ padding: "4px 0" }}>{t.sira}/{taksitler.length}</td>
@@ -115,10 +119,22 @@ export const VergiBlogu = ({ donem, hesap: h, duzenlenebilir, isaretlenebilir, g
                   <Input aria-label={`${t.sira}. taksit tutarı`} value={g.taksit?.tutarlar?.[i] ?? ""} placeholder={(t.tutarK / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2 })}
                     onChange={e => taksitYaz(x => { const v = [...(x.tutarlar || [])]; v[i] = e.target.value; return { tutarlar: v }; })} />
                 ) : trKurus(t.tutarK)}</td>
-                <td><input type="checkbox" aria-label={`${t.sira}. taksit ödendi`} disabled={!isaretlenebilir} checked={!!odemeler[t.id]} onChange={e => vergiTaksitIsaretle(t.id, e.target.checked)} />
-                  {odemeler[t.id] && <span style={{ fontSize: 11, color: "var(--n500, #64748b)", marginLeft: 4 }}>{fmtTR(odemeler[t.id])}</span>}</td>
+                {(() => {
+                  const ds = taksitDurumu(odeme, donem?.id, t);
+                  const pasif = !kap ? VERGI_METIN.kapanmadi : odemePasifNeden;
+                  return (<>
+                    <td style={{ textAlign: "right" }} data-testid="taksit-odenen">{trKurus(ds.odenenK)}</td>
+                    <td style={{ textAlign: "right" }} data-testid="taksit-kalan">{trKurus(ds.kalanK)}
+                      {ds.durum !== TAKSIT_DURUMU.ODENMEDI && <div data-testid="taksit-durumu" style={{ fontSize: 11, color: ds.durum === TAKSIT_DURUMU.ODENDI ? "var(--grn700, #15803d)" : "var(--amb700, #b45309)" }}>{TAKSIT_DURUMU_ADLARI[ds.durum]}</div>}</td>
+                    <td style={{ paddingLeft: 8 }}>
+                      {ds.kalanK > 0 && <Btn small variant="ghost" disabled={!!pasif || !onOde} title={pasif || undefined} aria-label={`${t.sira}. taksidi öde`} onClick={() => onOde?.(t)} testId="taksit-ode">Öde</Btn>}
+                      {ds.tarihler.length > 0 && <div data-testid="taksit-odeme-tarihleri" style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>{ds.tarihler.map(fmtTR).join(", ")}</div>}
+                    </td>
+                  </>);
+                })()}
               </tr>))}</tbody>
           </table>
+          {(!kap ? VERGI_METIN.kapanmadi : odemePasifNeden) && <div data-testid="taksit-ode-nedeni"><Ipucu>{!kap ? VERGI_METIN.kapanmadi : odemePasifNeden}</Ipucu></div>}
           <div data-testid="odeme-bag-ibaresi"><Ipucu>{KZ_METIN.odemeBag}</Ipucu></div>
         </>
       )}

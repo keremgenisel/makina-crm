@@ -20,7 +20,7 @@ import { GiderKasaRaporuDugmesi } from "./rapor/GiderKasaRaporuDugmesi";
 import { GiderForm } from "./GiderForm";
 import { tl2 } from "./gider/GiderAlanlari";
 import { Segment, BosDurum, UyariSeridi } from "./tasarim";
-import { StatKart, TurKirilimi, TedarikciKirilimi, BorcOzeti, KalemListesi, YontemKirilimi } from "./gider/DonemRaporu";
+import { StatKart, TurKirilimi, TedarikciKirilimi, BorcOzeti, KalemListesi, YontemKirilimi, VERGI_KALEM_KILIDI } from "./gider/DonemRaporu";
 import { AcikKalemler } from "./gider/AcikKalemler";
 import { yontemKirilimlari, donemYontemKirilimi } from "../lib/odemeYontemi";
 import { DigerGelirler } from "./gider/DigerGelirler"; // spec 0170 R15
@@ -48,6 +48,9 @@ const DONEMSIZ = new Set();
 // Spec 0082 R10: bilinmeyen başlangıç görünümü (ör. kaldırılan "standart") sessizce Dönem Raporu açar.
 const gecerliGorunum = (g) => (GORUNUMLER.some(x => x.value === g) ? g : "rapor");
 
+// Spec 0178 Karar 34: vergi bağlı kalemin çöp onayındaki seçeneklerin anlamı.
+export const VERGI_KALEM_SIL_METNI = "Bağlı ödeme hareketi ne olsun? \"Ödemeyi de çöpe at\" kasa bakiyesini geri getirir ve Çöp Kutusu'ndan kalemle birlikte geri alınır; \"Ödemeyi bırak\" hareketi kasada bırakır.";
+
 export const Giderler = ({
   giderler: giderlerHam = [], setGiderler, giderTanimlari = [], setGiderTanimlari, giderTurleri = [], tedarikciler = [], setTedarikciler,
   calisanlar = [], stock = [], customers = [], standardModels = [], customModels = [], parts = [], malzemeler = [], // spec 0096 R13/5: ham parça dizisi (tedarikçi kullanımı); spec 0140: ham malzemeler (Ana tedarikçi)
@@ -69,6 +72,7 @@ export const Giderler = ({
   aktifKullanici = "",
   // Spec 0170 R15: satışa bağlı olmayan gelirler (ham dizi, işlevsel güncelleyiciyle yazılır) ve gelir türleri.
   digerGelirler = [], setDigerGelirler = null, gelirTurleri = [],
+  vergiDonemleri = null, onGoKarVergi = null, // spec 0178 R18, R19
 }) => {
   const canDo = makeCanDo(serverPermissions, "giderActions");
   // Canlı yerel gün (spec 0003 C3, H1): hatırlatma kapsamı Anasayfa kartıyla aynı "bugün"e bakmalı (AC-14).
@@ -186,6 +190,8 @@ export const Giderler = ({
     return yazilan;
   };
   const kaydet = (kayit, odemePlani = null) => {
+    // Spec 0178 triyaj (bulgu 1): vergi bağlı kalem gider formundan yazılmaz (taksit sınırı ve eşleme uyarısı atlanırdı).
+    if (kayit.id != null && giderler.find(k => k.id === kayit.id)?.vergiDonemId != null) { showToast(VERGI_KALEM_KILIDI, "err"); setForm(null); return; }
     const plan = odemePlani && setHesapHareketleri ? odemePlani : null;
     if (kayit.id == null) {
       const yeni = { ...kayit, id: uid() };
@@ -222,7 +228,7 @@ export const Giderler = ({
   const odemeKalemi = odemeHedefi == null ? null : giderler.find(k => k.id === odemeHedefi.kalemId) || null;
   // Hareket yazıcısı yoksa (bölümü tanımayan eski sunucu, triyaj bulgu 2) ödeme penceresi açılmaz.
   const odemeGirisi = !!setHesapHareketleri;
-  const odendiDegistir = (k) => setOdemeHedefi({ kalemId: k.id, hedef: null });
+  const odendiDegistir = (k) => (k.vergiDonemId != null ? showToast(VERGI_KALEM_KILIDI, "err") : setOdemeHedefi({ kalemId: k.id, hedef: null }));
   const [planKalemId, setPlanKalemId] = useState(null);
   // Spec 0074 R18: 0070'in SGK toplu ödeme penceresi kalktı; SGK kendi kaleminden, bu ödeme penceresiyle ödenir.
   const planKalemi = planKalemId == null ? null : giderler.find(k => k.id === planKalemId) || null;
@@ -230,7 +236,7 @@ export const Giderler = ({
   // Spec 0064 R1, R25: gider formu, ödeme penceresi ve ödeme planı (ödendi ve hedef anahtarları pencere açar) aynı kalemin
   // TEK kilidini paylaşır; kilit burada, pencereleri açan ebeveynde alınır ki iç pencere kapanınca dıştaki kilitsiz kalmasın.
   // Yeni kalemde kimlik yok, kilit alınmaz (R17).
-  const hedefDegistir = (k, hedef) => setOdemeHedefi({ kalemId: k.id, hedef: { hedef } });
+  const hedefDegistir = (k, hedef) => (k.vergiDonemId != null ? showToast(VERGI_KALEM_KILIDI, "err") : setOdemeHedefi({ kalemId: k.id, hedef: { hedef } }));
   // Spec 0041 R5, R13 + 0053 R17: pencere doğrulanmış girişi ({hareketler, cek}) verir; hepsi tek güncellemeyle yazılır.
   // Triyaj (bulgu 3): çöpe taşıma onayı da aynı kilidi alır; yoksa başkasının ödeme penceresi açıkken kalem çöpe gider,
   // o kullanıcı çöpteki kaleme ödeme yazardı (Kasa hesap, tedarikçi ve parti silmesiyle aynı kural).
@@ -255,10 +261,18 @@ export const Giderler = ({
     logAction({ serverPermissions, action: "odeme_iptal", entity: "gider", entityId: k.id, entityName: k.aciklama || k.calisanAd || "", detail: { tutar: h.tutar ?? null, tarih: h.tarih, ...dovizIzAyrintisi(h) } });
     showToast("Ödeme silindi.");
   };
-  const sil = () => {
+  // Spec 0178 R14/2 (Karar 34): vergi bağı taşıyan kalemde bağlı ödemenin ne olacağı sorulur. "Ödemeyi de çöpe at" hareketleri
+  // kalemle AYNI damgayla çöpe atar (Çöp Kutusu kalemi geri alınca birlikte döner, bakiye geri gelir); "Ödemeyi bırak" hareketi
+  // kasada bırakır. Tek yazma yolu `odemeGirisiYaz` (damga parametresiyle).
+  const sil = (odemeyiDeAt = false) => {
     if (giderKilidi) return;
     const k = silinecek;
-    setGiderler(p => withDeleted(p, x => x.id === k.id));
+    const zaman = new Date().toISOString();
+    setGiderler(p => p.map(x => (x.id === k.id ? { ...x, deletedAt: zaman } : x)));
+    if (odemeyiDeAt && setHesapHareketleri) {
+      const bagli = (hesapHareketleri || []).filter(h => !h.deletedAt && String(h.giderId) === String(k.id) && h.cekId == null).map(h => h.id);
+      if (bagli.length) odemeGirisiYaz({ silinenler: bagli, zaman }, { setHesapHareketleri, setCekler, uid });
+    }
     logAction({ serverPermissions, action: "silindi", entity: "gider", entityId: k.id, entityName: k.aciklama || k.calisanAd || "" });
     setSilinecek(null);
     showToast("Gider çöp kutusuna taşındı.");
@@ -352,7 +366,7 @@ export const Giderler = ({
           <UyariSeridi aile="uyari" baslik={`Hatırlatma kapsamı: ${hatirlatma.kalemIdleri.size} kalem (${hatirlatma.sayilar.gecmis} vadesi geçmiş, ${hatirlatma.sayilar.yaklasan} yaklaşan)`} metin={`Hatırlatma kapsamı dönemden bağımsızdır: dönem filtresi devre dışı, tüm zamanlardaki kalemler gösteriliyor. Eşik ${hatirlatma.esikGun} gün.`} testId="hatirlatma-modu" />
           <KalemListesi kalemler={hatirlatmaKalemleri} giderTurleri={giderTurleri} tedarikciler={tedarikciler} bugun={bugun} canDo={canDo}
             onDuzenle={(k) => setForm({ kalemId: k.id })} onSil={setSilinecek} onOdendi={odemeGirisi ? odendiDegistir : null} onOdemePlani={(k) => setPlanKalemId(k.id)} onHedefDegistir={odemeGirisi ? hedefDegistir : null}
-            odemeFiltre={odemeFiltre} onOdemeFiltre={setOdemeFiltre} hatirlatma={hatirlatma} yontemKirilimlari={kirilimlar} />
+            odemeFiltre={odemeFiltre} onOdemeFiltre={setOdemeFiltre} hatirlatma={hatirlatma} yontemKirilimlari={kirilimlar} vergiDonemleri={vergiDonemleri} onGoKarVergi={onGoKarVergi} />
         </>
       )}
       {/* Spec 0061 R1, R21, R22: kip açıkken kapsam ibaresi, açık kalemler tablosu ve dönemden bağımsız borç kartı; dönem kartları gizli. */}
@@ -388,7 +402,7 @@ export const Giderler = ({
                     ve kırılım kartları sonra (açık kalemler kipinin sırası). KalemListesi props'u değişmedi (R16). */}
                 <KalemListesi kalemler={rapor.kalemler} giderTurleri={giderTurleri} tedarikciler={tedarikciler} bugun={bugun} canDo={canDo}
                   onDuzenle={(k) => setForm({ kalemId: k.id })} onSil={setSilinecek} onOdendi={odemeGirisi ? odendiDegistir : null} onOdemePlani={(k) => setPlanKalemId(k.id)} onHedefDegistir={odemeGirisi ? hedefDegistir : null}
-                  odemeFiltre={odemeFiltre} onOdemeFiltre={setOdemeFiltre} hatirlatma={hatirlatma} yontemKirilimlari={kirilimlar} baslangicFiltre={yerelKalemFiltresi ?? baslangicKalemFiltresi} />
+                  odemeFiltre={odemeFiltre} onOdemeFiltre={setOdemeFiltre} hatirlatma={hatirlatma} yontemKirilimlari={kirilimlar} baslangicFiltre={yerelKalemFiltresi ?? baslangicKalemFiltresi} vergiDonemleri={vergiDonemleri} onGoKarVergi={onGoKarVergi} />
                 <BorcOzeti ozet={borc} />
                 {/* Spec 0081 R4, R15: yan kutular kapalı başlar (katlanir; durum kartın kendi iç durumu, saklanmaz); spec 0090 R7, R9 ile
                     Makina Maliyeti Kovaları kalktı, dört kutu kaldı. Tür ve KDV
@@ -448,9 +462,20 @@ export const Giderler = ({
           hesaplar={kasaHesaplari} hesapSecimi={kasaYetki} hareketler={hesapHareketleri || []} baskasiKilitli={baskasiKilitli}
           odemeYetkisi={canDo("gider_odeme") && !!setHesapHareketleri && !hareketBolumuYok} onKaydet={stopajOdemeKaydet} onClose={() => setStopajPenceresi(false)} />
       )}
-      {silinecek && (
+      {silinecek && silinecek.vergiDonemId != null && (
+        <Modal title="Vergi ödemesi kalemi silinsin mi?" onClose={() => setSilinecek(null)} maxWidth={520}
+          footer={<><Btn variant="ghost" onClick={() => setSilinecek(null)}>Vazgeç</Btn>
+            <Btn variant="ghost" testId="vergi-kalem-odemeyi-birak" onClick={() => sil(false)}>Ödemeyi bırak</Btn>
+            <Btn variant="danger" testId="vergi-kalem-odemeyi-de-at" onClick={() => sil(true)}><Icon name="trash" size={14} /> Ödemeyi de çöpe at</Btn></>}>
+          <div data-testid="vergi-kalem-sil-onayi" style={{ fontSize: 13.5, lineHeight: 1.5 }}>
+            {`${fmtTR(silinecek.tarih)} tarihli “${silinecek.aciklama || "vergi ödemesi"}” kalemi Çöp Kutusu'na taşınacak ve taksit ödenmemiş duruma döner. `}
+            {VERGI_KALEM_SIL_METNI}
+          </div>
+        </Modal>
+      )}
+      {silinecek && silinecek.vergiDonemId == null && (
         <ConfirmDialog title="Gider silinsin mi?" message={`${fmtTR(silinecek.tarih)} tarihli “${silinecek.aciklama || silinecek.calisanAd || "gider"}” kalemi Çöp Kutusu'na taşınacak. 30 gün içinde geri alınabilir.${silinecek.tanimId != null ? " Tekrarlayan tanımdan geldiği için o ay yeniden üretilmez." : ""}`}
-          confirmLabel="Çöp Kutusuna Taşı" onConfirm={sil} onCancel={() => setSilinecek(null)} />
+          confirmLabel="Çöp Kutusuna Taşı" onConfirm={() => sil(false)} onCancel={() => setSilinecek(null)} />
       )}
       </>)}
     </div>

@@ -330,6 +330,14 @@ check("temiz kurulumda appSettings krediKartiKomisyonlari kolonu oluştu", (() =
   check("spec 0168: temiz kurulumda ortaklar ve stopaj hareketi yazıldı", h === null && b.ortaklar?.[0]?.ad === "Ali" && b.hesapHareketleri?.[0]?.vade === "2026-12-26" && b.hesapHareketleri?.[0]?.odendi === false);
 }
 
+// Spec 0178 R8: temiz kurulumda giderler.vergiDonemId ve vergiTaksitId sütunları var.
+{
+  let h = null;
+  try { dbmod.writeBlobToDb({ parts: [], giderler: [{ id: 81, tarih: "2026-05-10", turId: 5, tutar: 1, kdvOrani: 0, vergiDonemId: 11, vergiTaksitId: "t1" }] }); } catch (e) { h = e; }
+  const b = dbmod.readBlobFromDb();
+  check("spec 0178: temiz kurulumda vergi bağlı kalem yazıldı", h === null && b.giderler?.[0]?.vergiDonemId === 11 && b.giderler?.[0]?.vergiTaksitId === "t1");
+}
+
 // Spec 0171 C6: temiz kurulumda iadeler tablosu ve stock/hesap_hareketleri.iadeId sütunları var.
 {
   let h = null;

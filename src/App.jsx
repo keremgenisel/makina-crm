@@ -991,6 +991,9 @@ export default function App() {
   useEffect(() => { if (tab !== "kasa" && kasaAcilis) setKasaAcilis(null); }, [tab, kasaAcilis]);
   // Spec 0088 R23/3: genel aramanın üretim partisi sonucu Makina Maliyeti'ni açar (giderAcilis / kasaAcilis deseni).
   const [maliyetAcilis, setMaliyetAcilis] = useState(null);
+  // Spec 0178 R19: Giderler'deki vergi dönemi rozeti Kâr ve Vergi'yi o dönem seçili açar (genel arama deseni).
+  const [karVergiAcilis, setKarVergiAcilis] = useState(null);
+  useEffect(() => { if (tab !== "karvergi" && karVergiAcilis) setKarVergiAcilis(null); }, [tab, karVergiAcilis]);
   useEffect(() => { if (tab !== "maliyet" && maliyetAcilis) setMaliyetAcilis(null); }, [tab, maliyetAcilis]);
   const copMusteriler = useMemo(() => customers.filter(c => c.deletedAt), [customers]);
   // Spec 0090 R27: bugünkü maliyet motoru (makinaMaliyeti.js) uygulamada artık hiç çağrılmaz; dosyası ve testleri bir sürüm
@@ -1800,7 +1803,8 @@ export default function App() {
           hesapHareketleri={odemeHareketleri} setHesapHareketleri={hareketYazici} hareketBolumuYok={!hareketBolumuVar} kasaHesaplari={kasaYetki ? canliKasaHesaplari : []} kasaYetki={kasaYetki}
           cekler={kasaYetki ? ceklerBagli : []} setCekler={kasaYetki ? setCekler : null} payments={kasaYetki ? livePayments : []}
           giderKasaRaporVerisi={giderKasaRaporVerisi}
-          digerGelirler={digerGelirler} setDigerGelirler={setDigerGelirler} gelirTurleri={gelirTurleri} />}
+          digerGelirler={digerGelirler} setDigerGelirler={setDigerGelirler} gelirTurleri={gelirTurleri}
+          vergiDonemleri={liveVergiDonemleri} onGoKarVergi={karVergiYetki ? (donemId) => { setKarVergiAcilis(o => ({ donemId, no: (o?.no || 0) + 1 })); setTab("karvergi"); } : null} /* spec 0178 R19, Karar 40 */ />}
         {activeTab === "kasa"      && kasaYetki && <Kasa iadeler={liveIadeler} ortaklar={ortaklar} vergiAyarlari={appSettings.vergiAyarlari} aktifKullanici={savedUsername} rates={rates} ratesErr={ratesErr} kasaHesaplari={canliKasaHesaplari} hamKasaHesaplari={kasaHesaplari} setKasaHesaplari={setKasaHesaplari} hesapHareketleri={canliHareketler} setHesapHareketleri={hareketYazici}
           payments={livePayments} customers={liveCustomers} giderler={giderlerOdemeli} giderTurleri={giderTurleri} tedarikciler={liveTedarikciler} tumTedarikciler={tedarikciler} serverPermissions={effectivePermissions} showToast={showToast}
           calisanlar={calisanlar} yururlukAy={appSettings.giderAyarlari?.yururlukAy || null}
@@ -1815,7 +1819,9 @@ export default function App() {
           uretimPartileri={liveUretimPartileri} setUretimPartileri={setUretimPartileri} appSettings={appSettings} setAppSettings={setAppSettings} rates={rates}
           tumMusteriler={customers} serverPermissions={effectivePermissions} showToast={showToast} iadeler={liveIadeler}
           key={`maliyet-${maliyetAcilis?.no || 0}`} baslangicGorunum={maliyetAcilis?.gorunum || "modeller"} />}
-        {activeTab === "karvergi"  && karVergiYetki && <KarVergi aktifKullanici={savedUsername} vergiDonemleri={liveVergiDonemleri} setVergiDonemleri={setVergiDonemleri}
+        {activeTab === "karvergi"  && karVergiYetki && <KarVergi key={`karvergi-${karVergiAcilis?.no || 0}`} baslangicDonemId={karVergiAcilis?.donemId ?? null}
+          setGiderler={setGiderler} setHesapHareketleri={hareketYazici} kasaHesaplari={kasaYetki ? canliKasaHesaplari : null} /* spec 0178 R7/2, Karar 39 */
+          aktifKullanici={savedUsername} vergiDonemleri={liveVergiDonemleri} setVergiDonemleri={setVergiDonemleri}
           customers={liveCustomers} services={liveServices} partSales={livePartSales} payments={livePayments} teklifler={liveTeklifler} dealers={liveDealers} yedekParcaSatislar={liveYedekParcaSatislar}
           giderler={liveGiderler} giderTurleri={giderTurleri} tedarikciler={liveTedarikciler} stock={liveStock} hesapHareketleri={canliHareketler || []}
           digerGelirler={digerGelirler} gelirTurleri={gelirTurleri} iadeler={iadeler}

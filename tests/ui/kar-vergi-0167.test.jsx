@@ -149,13 +149,14 @@ describe("Spec 0167 ekran: dönem", () => {
     expect(son.l[0].kapanis).toMatchObject({ kapanisGunu: "2027-01-10", tur: "sahis", rejim: "sahis" });
     expect(screen.getByTestId("donmus-serit")).toBeTruthy();
     expect(screen.queryByLabelText("Matrah (elle, muhasebeden)")).toBeNull();
-    fireEvent.click(screen.getByLabelText("1. taksit ödendi"));
-    expect(son.l[0].taksitOdemeleri).toEqual({ t1: "2027-01-10" });
+    // spec 0178 ile (R1, R17): işaret kutusu yok; ödeme girişi kapanmış dönemde açılır ve dönem kaydına bayrak yazılmaz.
+    expect(screen.queryByLabelText("1. taksit ödendi")).toBeNull();
+    expect(screen.getAllByTestId("taksit-ode").length).toBeGreaterThan(0);
     expect(son.l[0].kapanis.taksitler).toHaveLength(2);
     fireEvent.click(screen.getByTestId("donem-ac"));
     fireEvent.click(screen.getByRole("button", { name: /Evet, Aç/ }));
     expect("kapanis" in son.l[0]).toBe(false);
-    expect(son.l[0].taksitOdemeleri).toEqual({ t1: "2027-01-10" });
+    expect("taksitOdemeleri" in son.l[0]).toBe(false);
   });
   it("AC-68: donmuş dönemde canlı veri değişirse sapma uyarısı; rakam değişmez", () => {
     const veri = { satisVeri: V.satisVeri, satisSecenek: V.satisSecenek, giderler: V.GIDERLER, turler: T, tedarikciler: V.tedarikciler, yururlukAy: "2026-01", hareketler: V.HAREKETLER };
@@ -192,7 +193,9 @@ describe("Spec 0167 ekran: dönem", () => {
     expect(screen.queryByTestId("yeni-donem")).toBeNull();
     expect(screen.queryByTestId("donem-kapat")).toBeNull();
     expect(screen.getByLabelText("Matrah (elle, muhasebeden)").disabled).toBe(true);
-    expect(screen.getByLabelText("1. taksit ödendi").disabled).toBe(true);
+    // spec 0178 ile: işaret kutusu yok; açık dönemde ödeme düğmesi pasif (dönem kapanmadan plan kesinleşmez).
+    expect(screen.queryByLabelText("1. taksit ödendi")).toBeNull();
+    expect(screen.getAllByTestId("taksit-ode").every(b => b.disabled)).toBe(true);
   });
   it("AC-44: yazdır düğmesi çıktıyı Kâr ve Vergi adıyla gönderir", () => {
     const printHtml = vi.fn();
@@ -310,8 +313,7 @@ describe("Spec 0167 triyaj (bulgu 2): okumak kilit almaz", () => {
     fireEvent.change(tutar(KZ_SATIR.AMORTISMAN), { target: { value: "1" } });
     expect(son.l[0].girdiler.elleSatirlar).toBeUndefined();
     expect(toast).toHaveBeenCalled();
-    fireEvent.click(screen.getByLabelText("1. taksit ödendi"));
-    expect(son.l[0].taksitOdemeleri).toBeUndefined();
+    expect(screen.queryByLabelText("1. taksit ödendi")).toBeNull(); // spec 0178 ile: işaret kutusu kalktı
     fireEvent.click(screen.getByTestId("donem-kapat"));
     fireEvent.click(screen.getByRole("button", { name: /Evet, Kapat/ }));
     expect(son.l[0].kapanis).toBeUndefined();

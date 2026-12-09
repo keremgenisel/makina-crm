@@ -2127,3 +2127,21 @@ describe("Spec 0171: satıştan iade sunucu kapısı", () => {
     expect(sonuc(JSON.stringify({ tabs: ["gider", "finance"], giderActions: ["iade_odemesi"] }), y, k)).toBe(false);
   });
 });
+
+// Spec 0178 C6, AC-34: vergi ödemesi yeni izin istemez; kalem gider_add, hareket gider_odeme ile (bugünkü kurallar). Yetkisiz yazım
+// sunucuda bugünkü gibi reddedilir.
+describe("Spec 0178: vergi ödemesi sunucu kapısı", () => {
+  const db = { giderler: [], hesapHareketleri: [], vergiDonemleri: [{ id: 11, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03" }] };
+  const kalem = { id: 9001, tarih: "2026-05-10", turId: 5, tutar: 4000, kdvOrani: 0, vergiDonemId: 11, vergiTaksitId: "t1" };
+  const yeni = { ...db, giderler: [kalem], hesapHareketleri: [{ id: 9101, tur: "odeme", tarih: "2026-05-10", tutar: 4000, giderId: 9001, hesapId: 51 }] };
+  const sonuc = (perms) => {
+    const y = yazmaYetkisiVar(perms, "user", degisenBolumler(db, yeni), db, yeni);
+    return y.ok ? eylemDenetimi(db, yeni, perms, "user").ok : false;
+  };
+  it("AC-34: iki izinle geçer, biri eksikken reddedilir", () => {
+    const p = (ids) => JSON.stringify({ tabs: ["gider", "karvergi", "kasa", "finance"], giderActions: ids });
+    expect(sonuc(p(["gider_add", "gider_odeme"]))).toBe(true);
+    expect(sonuc(p(["gider_odeme"]))).toBe(false);
+    expect(sonuc(p(["gider_add"]))).toBe(false);
+  });
+});

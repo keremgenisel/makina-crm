@@ -1,4 +1,5 @@
 // Spec 0175: geçici vergi dönemi; motor (oran, mahsup, çakışma, yardımcılar), tebliğ örneği ve kaynak taramaları.
+import { ayikla0178 } from "./fixtures/0178-ayikla";
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -24,7 +25,8 @@ describe("Spec 0175 taramalar", () => {
     const simdi = Object.fromEntries(DOSYALAR.map(f => [f, kumeler(f)]));
     if (process.env.YAZ_0175) fs.writeFileSync(ALTIN, JSON.stringify(simdi, null, 1));
     const altin = JSON.parse(fs.readFileSync(ALTIN, "utf-8"));
-    for (const f of DOSYALAR) expect(simdi[f], f).toEqual(altin[f]);
+    const ayik = ayikla0178(simdi, altin); // spec 0178 ile: vergi ödemesinin bilinçli içe almaları ayıklanır
+    for (const f of DOSYALAR) expect(ayik[f], f).toEqual(altin[f]);
   });
 });
 
@@ -37,6 +39,12 @@ import {
 import { VERGI_REJIMI } from "../src/lib/firmaKimligi";
 import { kurus } from "../src/lib/gider";
 import * as F from "./fixtures/0175-veri";
+import { taksitOdemeleri } from "../src/lib/vergiTaksit";
+// spec 0178 ile: ödenmişlik dönem kaydındaki işaretten değil, bağlı gider kaleminin ödemesinden (tek okuyucu).
+const vergiOdendi = (donemId, taksitId, tutar, tarih = "2026-05-17") => taksitOdemeleri(
+  [{ id: `vk-${donemId}-${taksitId}`, tarih, turId: 5, tutar, vergiDonemId: donemId, vergiTaksitId: taksitId }],
+  [{ id: `vh-${donemId}-${taksitId}`, tur: "odeme", tarih, tutar, giderId: `vk-${donemId}-${taksitId}`, hesapId: 51 }]);
+
 
 const GECICI = DONEM_TURU.GECICI, YILLIK = DONEM_TURU.YILLIK;
 const tablo = F.AYAR.tablolar[0];
@@ -103,7 +111,7 @@ describe("Spec 0175 B: mahsup", () => {
   });
   it("AC-16: yıllıkta yalnız ödenmiş taksitler", () => {
     expect(geciciMahsupOnerisi(F.YILLIK, [F.YILLIK, F.G1])).toBe(0);
-    expect(geciciMahsupOnerisi(F.YILLIK, [F.YILLIK, { ...F.G1, taksitOdemeleri: { t1: "2026-05-17" } }])).toBe(1000000);
+    expect(geciciMahsupOnerisi(F.YILLIK, [F.YILLIK, F.G1], vergiOdendi(F.G1.id, "t1", 10000))).toBe(1000000); // spec 0178 ile
   });
   it("AC-17: açık dönem mahsuba girmez; çöpteki de girmez", () => {
     const g3 = { id: 30, tur: GECICI, baslangicAy: "2026-01", bitisAy: "2026-09" };
@@ -155,7 +163,7 @@ describe("Spec 0175 B: mahsup", () => {
   });
   it("AC-20 / R12: iki adlı ibare; geçici olan ödenmemişleri de saydığını yazar", () => {
     expect(mahsupIbaresi(GECICI, 1234000)).toMatch(/ödenmemiş olanlar da sayılır/);
-    expect(mahsupIbaresi(YILLIK, 0)).toMatch(/ödenmiş taksitleri/);
+    expect(mahsupIbaresi(YILLIK, 0)).toMatch(/ödenmiş vergisi \(gider kaleminden\)/); // spec 0178 R23/2 ile
     expect(mahsupIbaresi(GECICI, 1234000)).toMatch(/12\.340,00 ₺/);
   });
   it("R9/2 çift sayım: taksitler ödenecek tutardan dağıtılır", () => {

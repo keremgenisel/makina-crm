@@ -14,6 +14,10 @@ import {
 import { KarZararTablosu } from "./KarZararTablosu";
 import { VergiBlogu } from "./VergiBlogu";
 import { KarVergiRaporuDugmesi } from "../rapor/KarVergiRaporuDugmesi";
+import { VergiOdemePenceresi } from "./VergiOdemePenceresi";
+import { taksitOdemeleri, taksitDurumu, donemOdemeliMi, vergiOdemePlani, VERGI_METIN } from "../../lib/vergiOdemesi";
+import { odemeGirisiYaz } from "../../lib/formOdemesi";
+import { turHaritasi } from "../../lib/gider";
 
 // Spec 0167: Mali İşler › Kâr ve Vergi. Ekran yalnız çizer ve yazar; bütün hesap saf motorda (`karVergi.js`, C12). Dönem
 // başına motor çağrıları tek memoda (R39, Karar 43). Yazımlar `gider_tanim` ile (Karar 41), dönemin kilidi `vergi_donemi`.
@@ -28,11 +32,13 @@ export const KarVergi = ({
   giderler = [], giderTurleri = [], tedarikciler = [], stock = [], hesapHareketleri = [],
   digerGelirler = [], gelirTurleri = [], iadeler = [], /* spec 0171 R12 */ // spec 0170 R9/2: satışa bağlı olmayan gelirler (aylık rapor motorundan okunur)
   factory = null, appSettings = {}, serverPermissions = null, showToast = () => {},
+  // Spec 0178 R7/2: vergi ödemesinin yazıcıları ve hesaplar (kasaHesaplari App'te Kasa yetkisiyle, Karar 39); R19 açılış.
+  setGiderler = null, setHesapHareketleri = null, kasaHesaplari = null, baslangicDonemId = null,
 }) => {
   const bugun = useBugun();
   const yazabilir = makeCanDo(serverPermissions, "giderActions")("gider_tanim") && !!setVergiDonemleri;
   const donemler = useMemo(() => [...vergiDonemleri].filter(d => !d.deletedAt).sort((a, b) => (a.bitisAy < b.bitisAy ? 1 : a.bitisAy > b.bitisAy ? -1 : a.tur === DONEM_TURU.YILLIK ? -1 : 1)), [vergiDonemleri]);
-  const [seciliId, setSeciliId] = useState(null);
+  const [seciliId, setSeciliId] = useState(baslangicDonemId);
   const secili = donemler.find(d => String(d.id) === String(seciliId)) || donemler[0] || null;
   const [form, setForm] = useState(null);
   const [formHata, setFormHata] = useState(null);
@@ -57,7 +63,9 @@ export const KarVergi = ({
     return donemler.filter(d => ids.has(String(d.id)));
   }, [donemler, secili?.id, karsilastir]);
   const kaynaklar = useMemo(() => new Map(hesaplanacak.map(d => [String(d.id), donemKaynaklari(d, veri)])), [hesaplanacak, veri]);
-  const hesap = (d) => (d ? donemHesabi(d, { kaynak: kaynaklar.get(String(d.id)), turler: giderTurleri, factory, vergiAyarlari: appSettings?.vergiAyarlari, donemler, bugun }) : null);
+  // Spec 0178 R13, R23, C3: taksit durumu tek okuyucudan (App canlı kalemleri ve hareketleri verir); mahsup da onu okur.
+  const vergiOdeme = useMemo(() => taksitOdemeleri(giderler, hesapHareketleri), [giderler, hesapHareketleri]);
+  const hesap = (d) => (d ? donemHesabi(d, { kaynak: kaynaklar.get(String(d.id)), turler: giderTurleri, factory, vergiAyarlari: appSettings?.vergiAyarlari, donemler, bugun, vergiOdeme }) : null);
   const h = hesap(secili);
 
   const yaz = (id, f) => setVergiDonemleri(p => p.map(x => (String(x.id) === String(id) ? f(x) : x)));
@@ -90,6 +98,7 @@ export const KarVergi = ({
   };
   const yenidenAc = () => {
     if (kilitBak()) { setAcOnay(false); return; }
+    if (donemOdemeliMi(giderler, secili.id)) { setAcOnay(false); showToast(VERGI_METIN.yenidenAcmaYok, "err"); return; } // Karar 35
     yaz(secili.id, x => { const { kapanis: _k, ...r } = x; return r; });
     logAction({ serverPermissions, action: "acildi", entity: "vergi_donemi", entityId: secili.id, entityName: donemAdi(secili) });
     setAcOnay(false); showToast("Dönem yeniden açıldı; güncel ayar ve veriyle hesaplanıyor.");
@@ -101,15 +110,34 @@ export const KarVergi = ({
     logAction({ serverPermissions, action: "silindi", entity: "vergi_donemi", entityId: secili.id, entityName: donemAdi(secili) });
     setSilOnay(false); setSeciliId(null); showToast("Vergi dönemi çöp kutusuna taşındı.");
   };
-  const vergiTaksitIsaretle = (taksitId, odendi) => {
-    if (lockConflict || kilitBak()) return;
-    yaz(secili.id, x => {
-      const o = { ...(x.taksitOdemeleri || {}) };
-      if (odendi) o[taksitId] = bugun; else delete o[taksitId];
-      const { taksitOdemeleri: _t, ...r } = x;
-      return Object.keys(o).length ? { ...r, taksitOdemeleri: o } : r;
-    });
-    logAction({ serverPermissions, action: odendi ? "odendi" : "odeme_iptal", entity: "vergi_donemi", entityId: secili.id, entityName: `${donemAdi(secili)} · ${taksitId}` });
+  // ── Spec 0178: vergi taksidi ödemesi ──
+  // R13, C3: taksit durumu tek okuyucudan; App canlı kalemleri ve hareketleri verir.
+  const turMap = useMemo(() => turHaritasi(giderTurleri), [giderTurleri]);
+  const giderCanDo = makeCanDo(serverPermissions, "giderActions");
+  const [odemeTaksit, setOdemeTaksit] = useState(null);
+  const [sonTurId, setSonTurId] = useState(null); // R9/2: son kullanılan tür ekranın yerel durumunda
+  // C6, Karar 39: iki izin ve kasa hesabı; biri yoksa düğme pasif ve nedenli.
+  const odemePasifNeden = !(giderCanDo("gider_add") && giderCanDo("gider_odeme") && setGiderler && setHesapHareketleri) ? VERGI_METIN.izinYok
+    : !kasaHesaplari ? VERGI_METIN.kasaYok : null;
+  // R7/2: iki geçişli yazım. Geçici kimlikle doğrulanır; geçerse gerçek kimlikle yeniden doğrulanır ve kalem ile hareket tek
+  // işleyicide yazılır. Karar 42: dönem kilidi alınmaz; kayıt anında dönemin kapalı olduğu ve taksidin donmuş planda bulunduğu
+  // en son veriyle (plan içinde) yeniden sınanır.
+  const vergiOdemeKaydet = (form) => {
+    const d = donemler.find(x => String(x.id) === String(secili?.id));
+    const bag = { donem: d, taksitId: odemeTaksit?.id, turler: giderTurleri, turMap, hesaplar: kasaHesaplari || [], giderler, hareketler: hesapHareketleri,
+      yururlukAy: appSettings?.giderAyarlari?.yururlukAy || null };
+    const deneme = vergiOdemePlani(form, bag);
+    if (!deneme.kalem) return deneme.hatalar;
+    const p = vergiOdemePlani(form, { ...bag, kalemId: uid() });
+    if (!p.kalem) return p.hatalar;
+    setGiderler(x => [...x, p.kalem]);
+    const yazilan = odemeGirisiYaz({ hareketler: p.hareketler }, { setHesapHareketleri, setCekler: null, uid });
+    logAction({ serverPermissions, action: "olusturuldu", entity: "gider", entityId: p.kalem.id, entityName: p.kalem.aciklama });
+    for (const hr of yazilan) logAction({ serverPermissions, action: "odendi", entity: "gider", entityId: p.kalem.id, entityName: p.kalem.aciklama, detail: { tutar: hr.tutar, yontem: hr.yontem || null } });
+    setSonTurId(form.turId);
+    setOdemeTaksit(null);
+    showToast("Vergi ödemesi kaydedildi; gider kalemi ve kasa hareketi oluştu.");
+    return null;
   };
 
   const kap = kapanisOf(secili);
@@ -166,10 +194,11 @@ export const KarVergi = ({
             <KarVergiRaporuDugmesi donem={secili} hesap={h} factory={factory} bugun={bugun} />
             {yazabilir && !kap && <Btn small variant="ghost" onClick={() => { setForm({ id: secili.id, tur: secili.tur, baslangicAy: secili.baslangicAy, bitisAy: secili.bitisAy, ad: secili.ad || "", geciciYil: Number(String(secili.bitisAy).slice(0, 4)) || Number(String(bugun).slice(0, 4)) }); /* Karar 36: numara boş açılır */ setFormHata(null); }}><Icon name="edit" size={13} /> Düzenle</Btn>}
             {yazabilir && !kap && <Btn small testId="donem-kapat" disabled={!!kapatNedeni} title={kapatNedeni || ""} onClick={() => setKapatOnay(true)}><Icon name="lock" size={13} /> Dönemi Kapat</Btn>}
-            {yazabilir && kap && <Btn small variant="ghost" testId="donem-ac" onClick={() => setAcOnay(true)}>Yeniden Aç</Btn>}
+            {yazabilir && kap && <Btn small variant="ghost" testId="donem-ac" disabled={donemOdemeliMi(giderler, secili.id)} title={donemOdemeliMi(giderler, secili.id) ? VERGI_METIN.yenidenAcmaYok : undefined} onClick={() => setAcOnay(true)}>Yeniden Aç</Btn>}
             {yazabilir && <Btn small variant="danger" aria-label="Dönemi sil" onClick={() => setSilOnay(true)}><Icon name="trash" size={13} /></Btn>}
           </div>
           {kapatNedeni && yazabilir && <div data-testid="kapatma-nedeni"><Ipucu>{kapatNedeni}</Ipucu></div>}
+          {yazabilir && kap && donemOdemeliMi(giderler, secili.id) && <div data-testid="yeniden-acma-nedeni"><Ipucu>{VERGI_METIN.yenidenAcmaYok}</Ipucu></div>}
           {bag && <div data-testid="yillik-bagi"><Ipucu>{`Bu geçici dönem "${donemAdi(bag)}" yıllık dönemine aittir.`}</Ipucu></div>}
           {secili.tur === DONEM_TURU.GECICI && !bag && <div data-testid="yillik-bagi-yok"><Ipucu>Bu geçici dönemi kapsayan yıllık dönem yok.</Ipucu></div>}
           {h.kimlik.ikiKimlik && <UyariSeridi aile="uyari" testId="iki-kimlik">{KZ_METIN.ikiKimlik}</UyariSeridi>}
@@ -180,7 +209,7 @@ export const KarVergi = ({
               {kap && <UyariSeridi aile="bilgi" testId="donmus-serit">{`Dönem ${fmtTR(kap.kapanisGunu)} tarihinde kapandı; rakamlar donmuş.`}</UyariSeridi>}
               {kap && h.sapma.length > 0 && <UyariSeridi aile="uyari" testId="sapma-uyarisi">{KZ_METIN.sapma} {h.sapma.map(s => `${s.ad}: ${trKurus(s.donmusK)} → ${trKurus(s.canliK)}`).join(" · ")}</UyariSeridi>}
               <KarZararTablosu donem={secili} hesap={h} duzenlenebilir={duzenlenebilir} girdiYaz={girdiYaz} />
-              <VergiBlogu donem={secili} hesap={h} duzenlenebilir={duzenlenebilir} isaretlenebilir={yazabilir && !kilitli} girdiYaz={girdiYaz} vergiTaksitIsaretle={vergiTaksitIsaretle} />
+              <VergiBlogu donem={secili} hesap={h} duzenlenebilir={duzenlenebilir} girdiYaz={girdiYaz} odeme={vergiOdeme} odemePasifNeden={odemePasifNeden} onOde={setOdemeTaksit} />
             </>
           )}
         </div>
@@ -221,8 +250,12 @@ export const KarVergi = ({
       )}
       {kapatOnay && <ConfirmDialog title="Dönem kapatılsın mı?" icon="lock" confirmIcon="lock" confirmLabel="Evet, Kapat" confirmVariant="primary"
         message={KAPATMA_ONAYI(h?.tablo?.kapsam, vergisizKapatilabilirMi(h) ? h?.vergiNeden : null)} onConfirm={kapat} onCancel={() => setKapatOnay(false)} />}
+      {odemeTaksit && secili && kapanisOf(secili) && (
+        <VergiOdemePenceresi donem={secili} taksit={odemeTaksit} adet={kapanisOf(secili).taksitler.length} kalanK={taksitDurumu(vergiOdeme, secili.id, odemeTaksit).kalanK}
+          turler={giderTurleri} turMap={turMap} hesaplar={kasaHesaplari || []} hareketler={hesapHareketleri} giderler={giderler} sonTurId={sonTurId} bugun={bugun}
+          yururlukAy={appSettings?.giderAyarlari?.yururlukAy || null} onKaydet={vergiOdemeKaydet} onClose={() => setOdemeTaksit(null)} />)}
       {acOnay && <ConfirmDialog title="Dönem yeniden açılsın mı?" icon="lock" confirmIcon="check" confirmLabel="Evet, Aç" confirmVariant="primary"
-        message="Donmuş rakamlar düşer; dönem güncel ayar ve veriyle yeniden hesaplanır. Ödenmiş taksit işaretleri korunur." onConfirm={yenidenAc} onCancel={() => setAcOnay(false)} />}
+        message="Donmuş rakamlar düşer; dönem güncel ayar ve veriyle yeniden hesaplanır." onConfirm={yenidenAc} onCancel={() => setAcOnay(false)} />}
       {silOnay && <ConfirmDialog message={`"${donemAdi(secili)}" çöp kutusuna taşınacak.`} onConfirm={sil} onCancel={() => setSilOnay(false)} />}
     </div>
   );

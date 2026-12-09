@@ -3260,6 +3260,12 @@
         "rapor": "docs/evidence/0090-taban-piksel-raporu.json",
         "ekran": "giderler-0090-rapor",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "giderler-0178-rozet",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R18"
       }
     ],
     "src/components/Settings.jsx": [
@@ -4939,6 +4945,12 @@
         "rapor": "docs/evidence/0153-taban-piksel-raporu.json",
         "ekran": "giderler-0153-borc-ozeti",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "giderler-0178-rozet",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R18"
       }
     ],
     "src/components/gider/GiderAlanlari.jsx": [
@@ -15400,6 +15412,117 @@
         "rapor": "docs/evidence/0175-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-donmus",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-bos",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-donmus",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-kurum",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-oransiz",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-tursuz",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-yeni",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0169",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0170-gelir",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0175-ceyrek",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0175-dorduncu",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0175-form",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0175-gecici",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-acik",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-kismen",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-odenmedi",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-pencere",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-tam",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-uyari",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
       }
     ],
     "src/components/karvergi/KarZararTablosu.jsx": [
@@ -15481,6 +15604,117 @@
         "rapor": "docs/evidence/0175-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-donmus",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-bos",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-donmus",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-kurum",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-oransiz",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-tursuz",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0167-yeni",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0169",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0170-gelir",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0175-ceyrek",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0175-dorduncu",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0175-form",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0175-gecici",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-acik",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-kismen",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-odenmedi",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-pencere",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-tam",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-uyari",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1, R20"
       }
     ],
     "src/components/settings/SettingsVergi.jsx": [
@@ -15662,6 +15896,20 @@
       {
         "rapor": "docs/evidence/0173-taban-piksel-raporu.json",
         "ekran": "musteri-detay-0171-geri-odeme"
+      }
+    ],
+    "src/components/karvergi/VergiOdemePenceresi.jsx": [
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-pencere",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R1–R3"
+      },
+      {
+        "rapor": "docs/evidence/0178-piksel-raporu.json",
+        "ekran": "karvergi-0178-uyari",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0178 R10"
       }
     ]
   }

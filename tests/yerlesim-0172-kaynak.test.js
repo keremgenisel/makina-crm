@@ -3,6 +3,7 @@
 // C7 (Karar 37; AC-30, AC-41): dokunulan altı ekran dosyasına yeni `src/lib` içe alması, veri bölümü adı, ayar alanı ya da izin kimliği
 // eklenmedi; altın `tests/fixtures/0172-importlar-once.json` spec öncesi koddan (`YAZ_0172=1`).
 // AC-31: metni kaldırılan her düğme hem `title` hem `aria-label` taşır.
+import { ayikla0178 } from "./fixtures/0178-ayikla";
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -30,7 +31,8 @@ describe("Spec 0172 kaynak taramaları", () => {
     const simdi = Object.fromEntries(DOSYALAR.map(f => [f, kumeler(f)]));
     if (process.env.YAZ_0172) fs.writeFileSync(ALTIN, JSON.stringify(simdi, null, 1));
     const altin = JSON.parse(fs.readFileSync(ALTIN, "utf-8"));
-    for (const f of DOSYALAR) expect(simdi[f], f).toEqual(altin[f]);
+    const ayik = ayikla0178(simdi, altin); // spec 0178 ile: vergi ödemesinin bilinçli içe almaları ayıklanır
+    for (const f of DOSYALAR) expect(ayik[f], f).toEqual(altin[f]);
     expect(IZINLER.length).toBeGreaterThan(50);
     expect(BLOB_SECTIONS).toContain("customers");
   });
