@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0177-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `67f97a7a`; plan `specs/done/0177-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-09 plan turu, Karar 33–42) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -185,7 +185,7 @@ Bütün ölçümler `809e93e5` üzerinde, yani spec 0175 uygulandıktan sonraki 
 
 ### Plan turunda verilen kararlar (2026-12-09)
 
-Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/0177-uygulama-plani.md`). Ölçümler `8cc92bda` üzerinde.
+Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/done/0177-uygulama-plani.md`). Ölçümler `8cc92bda` üzerinde.
 
 33. **Geçici oran eksikken dönem kapatılmaz** (R14/2 düzeltildi) — `vergisizKapatilabilirMi` bugün yalnız oran tablosunun yokluğunu ve yürürlük öncesini kabul ediyor; `geciciOranYok` kapatmayı engelleyen nedenlerden kalır. *neden:* güncellemeden sonra alanı doldurmayı unutan kullanıcı geçici dönemi sessizce vergisiz dondururdu; kurum oranı eksikliği de bugün kapatmayı engelliyor (emsal).
 34. **Dilim satırı 0172'nin satır paylaşımıyla hizalanır** (R1/2'nin yöntemi değişti) — dilim satırı etiket, kutu ve hata için üç satırı paylaşan ızgaradır (`subgrid`), düğme kutunun satırında durur. *neden:* alt kenardan hizalamada bir alanda hata metni çıkınca kutu yukarıda kalır, düğme kayardı.

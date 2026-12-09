@@ -1,6 +1,6 @@
 # 0177 Uygulama Planı: Vergi Ayarları, dilim silme ve geçici vergi oranının kendi alanı
 
-Spec: `specs/0177-vergi-ayarlari-dilim-ve-gecici-oran.md` (revizyon 3). Takım Yöneticisi 2026-12-09'da planı ve bütün önerileri onayladı; plan turu kararları spec'te Karar 33–42. Taban: `8cc92bda`.
+Spec: `specs/done/0177-vergi-ayarlari-dilim-ve-gecici-oran.md` (revizyon 3). Takım Yöneticisi 2026-12-09'da planı ve bütün önerileri onayladı; plan turu kararları spec'te Karar 33–42. Taban: `8cc92bda`.
 
 ## 1. Dosyalar
 
