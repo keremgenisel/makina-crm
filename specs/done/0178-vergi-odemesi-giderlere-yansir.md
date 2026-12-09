@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0178-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `048c0a8e`; plan `specs/done/0178-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-09 plan turu, Karar 33–42) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |

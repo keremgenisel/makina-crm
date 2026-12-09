@@ -1,6 +1,6 @@
 # 0178 Uygulama Planı: Vergi ödemesi gerçek kayıttır
 
-Spec: `specs/0178-vergi-odemesi-giderlere-yansir.md` (revizyon 3). Takım Yöneticisi 2026-12-09'da planı ve bütün önerileri onayladı; plan turu kararları spec'te Karar 33–42. Taban: `809e93e5`.
+Spec: `specs/done/0178-vergi-odemesi-giderlere-yansir.md` (revizyon 3). Takım Yöneticisi 2026-12-09'da planı ve bütün önerileri onayladı; plan turu kararları spec'te Karar 33–42. Taban: `809e93e5`.
 
 ## 1. Dosyalar
 
