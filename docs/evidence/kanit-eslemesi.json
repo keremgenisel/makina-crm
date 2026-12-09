@@ -15949,52 +15949,47 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0180-piksel-raporu.json",
+        "rapor": "docs/evidence/0180-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0180-piksel-raporu.json",
+        "rapor": "docs/evidence/0180-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi-0168",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0180-piksel-raporu.json",
+        "rapor": "docs/evidence/0180-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi-0177-bos-tarife",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0180 R1, R9, R10"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0180-piksel-raporu.json",
+        "rapor": "docs/evidence/0180-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi-0177-dilimli",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0180 R1, R9, R10"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0180-piksel-raporu.json",
+        "rapor": "docs/evidence/0180-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi-0177-kaldirilmis",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0180 R1, R9, R10"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0180-piksel-raporu.json",
+        "rapor": "docs/evidence/0180-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi-0177-oransiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0180 R1, R9, R10"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0180-piksel-raporu.json",
+        "rapor": "docs/evidence/0180-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi-0177-uyari",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-09 · spec 0180 R1, R9, R10"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0180-piksel-raporu.json",
+        "rapor": "docs/evidence/0180-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi-dolu",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0180-piksel-raporu.json",
+        "rapor": "docs/evidence/0180-taban-piksel-raporu.json",
         "ekran": "ayarlar-vergi-form",
         "beklenen": "ayni"
       }

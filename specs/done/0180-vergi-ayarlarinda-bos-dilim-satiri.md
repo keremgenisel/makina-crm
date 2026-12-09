@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0180-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `b607d175`; plan `specs/done/0180-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-09 plan turu, Karar 17–23) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -135,7 +135,7 @@ Bütün ölçümler `cdd4a3fc` üzerinde, yani spec 0177 uygulandıktan sonraki 
 
 ### Plan turunda verilen kararlar (2026-12-09)
 
-Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/0180-uygulama-plani.md`). Ölçümler `cdd4a3fc` üzerinde.
+Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/done/0180-uygulama-plani.md`). Ölçümler `cdd4a3fc` üzerinde.
 
 17. **İpucunun metni** (R10) — `BOS_TARIFE_IPUCU` = "Şahıs tarifesi girilmedi; dilim eklemek için "Dilim Ekle" düğmesini kullanın.", sabit `SettingsVergi.jsx`'te (`VERGI_AYAR_IPUCU` emsali). *neden:* "aşağıdaki düğme" ekran okuyucuda yer bildirmez, düğmenin adı her durumda doğru kalır.
 18. **Test dosyası `tests/ui/vergi-ayarlari-0177.test.jsx`** (C5) — satır kaldırma ve sayısı orada sınanıyor, güncellenecek beklentiler de orada; `ui/kar-vergi-0167` yeni tablo formundan başladığı için etkilenmez.

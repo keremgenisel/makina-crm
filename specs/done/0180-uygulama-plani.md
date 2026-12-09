@@ -1,6 +1,6 @@
 # 0180 Uygulama Planı: Vergi Ayarlarında silinen boş dilim geri gelmez
 
-Spec: `specs/0180-vergi-ayarlarinda-bos-dilim-satiri.md` (revizyon 3). Takım Yöneticisi 2026-12-09'da planı ve bütün önerileri onayladı; plan turu kararları spec'te Karar 17–23. Taban: `cdd4a3fc`.
+Spec: `specs/done/0180-vergi-ayarlarinda-bos-dilim-satiri.md` (revizyon 3). Takım Yöneticisi 2026-12-09'da planı ve bütün önerileri onayladı; plan turu kararları spec'te Karar 17–23. Taban: `cdd4a3fc`.
 
 ## 1. Dosyalar
 

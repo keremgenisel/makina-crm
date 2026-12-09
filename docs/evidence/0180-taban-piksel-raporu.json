@@ -1,0 +1,98 @@
+[
+  {
+    "ad": "ayarlar-vergi-0168-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0168-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-dolu-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-dolu-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-form-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-form-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-dilimli-aydinlik.png",
+    "boyut": "2880x2246",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-dilimli-karanlik.png",
+    "boyut": "2880x2246",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-kaldirilmis-aydinlik.png",
+    "boyut": "2880x2112",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-kaldirilmis-karanlik.png",
+    "boyut": "2880x2112",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-bos-tarife-aydinlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-bos-tarife-karanlik.png",
+    "boyut": "2880x1800",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-oransiz-aydinlik.png",
+    "boyut": "2880x2246",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-oransiz-karanlik.png",
+    "boyut": "2880x2246",
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-uyari-aydinlik.png",
+    "boyut": "2880x2210",
+    "seritler": [
+      "Tarifede üst sınırı boş dilim yok: son dilimin üst sınırını aşan matra"
+    ],
+    "piksel": 0
+  },
+  {
+    "ad": "ayarlar-vergi-0177-uyari-karanlik.png",
+    "boyut": "2880x2210",
+    "seritler": [
+      "Tarifede üst sınırı boş dilim yok: son dilimin üst sınırını aşan matra"
+    ],
+    "piksel": 0
+  }
+]
