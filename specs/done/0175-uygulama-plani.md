@@ -1,6 +1,6 @@
 # 0175 Uygulama Planı: Geçici vergi dönemi
 
-Spec: `specs/0175-gecici-vergi-donemi.md` (revizyon 3). Takım Yöneticisi 2026-12-08'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 33–38. Taban: `83d8272b`.
+Spec: `specs/done/0175-gecici-vergi-donemi.md` (revizyon 3). Takım Yöneticisi 2026-12-08'de planı ve bütün önerileri onayladı. Plan turu kararları spec'te Karar 33–38. Taban: `83d8272b`.
 
 ## 1. Dosyalar
 
