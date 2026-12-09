@@ -1,0 +1,42 @@
+{
+ "src/components/settings/SettingsVergi.jsx": {
+  "lib": [
+   "../../lib/gecerlilik",
+   "../../lib/karVergi"
+  ],
+  "bolum": [
+   "appSettings"
+  ],
+  "ayar": [
+   "vergiAyarlari"
+  ],
+  "izin": []
+ },
+ "src/lib/karVergi.js": {
+  "lib": [
+   "./aylikRapor",
+   "./constants",
+   "./digerGelir",
+   "./firmaKimligi",
+   "./gecerlilik",
+   "./gider",
+   "./iade",
+   "./kasa",
+   "./kurFarki",
+   "./makinaStandartMaliyet",
+   "./satisTipi",
+   "./vergiTaksit"
+  ],
+  "bolum": [
+   "customers",
+   "factory",
+   "giderler",
+   "stock",
+   "tedarikciler"
+  ],
+  "ayar": [
+   "vergiAyarlari"
+  ],
+  "izin": []
+ }
+}

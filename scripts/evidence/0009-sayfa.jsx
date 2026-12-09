@@ -2074,7 +2074,7 @@ const EKRANLAR = {
   // Spec 0177: dilim kaldırma, geçici vergi oranı alanı, sınırsız dilim uyarısı, geçici oran girilmemiş dönem.
   "ayarlar-vergi-0177-dilimli": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle"]],
   "ayarlar-vergi-0177-kaldirilmis": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle", "baslik:Kaldır"]],
-  "ayarlar-vergi-0177-bos-tarife": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır"]],
+  "ayarlar-vergi-0177-bos-tarife": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır"]], // spec 0180 R9: dört dilim, boş satır yok
   "ayarlar-vergi-0177-oransiz": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA177_ORANSIZ } }), ["Düzenle"]],
   "ayarlar-vergi-0177-uyari": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA177_SINIRSIZSIZ } }), ["Düzenle"]],
   "karvergi-0177-oran-yok": [<KarVergi0167 donemler={donemler175()} vergiAyarlari={VA177_ORANSIZ} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],

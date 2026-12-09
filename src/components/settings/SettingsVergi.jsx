@@ -8,9 +8,13 @@ import { vergiTablolari, vergiAyariYaz, tabloDogrula, KURUM_ALANLARI, TEMETTU_ST
 // Spec 0167 R1–R7 (AC-1–AC-8): Ayarlar › Firma › Vergi Ayarları. Tarihli oran tabloları `appSettings.vergiAyarlari`'na yazılır;
 // boşalınca `undefined` (anahtar silinmez, 0091 ve 0161 dersi). Uygulama hazır oran getirmez (R5). Şahıs tarifesi dilim üst sınırı
 // ve oranı, kurum (Ltd ve A.Ş. aynı tablo, R3) kazanç türüne göre oranlar ve asgari vergi oranı. Eylem izni yok; kilit `ayar:vergi`.
+// Spec 0180 R10 (Karar 17): şahıs tarifesi boşken başlığın altındaki engellemeyen ipucu.
+export const BOS_TARIFE_IPUCU = "Şahıs tarifesi girilmedi; dilim eklemek için \"Dilim Ekle\" düğmesini kullanın.";
 export const VERGI_AYAR_IPUCU = "Oranlar muhasebeden alınır ve buraya girilir; uygulama hazır oran getirmez. Bir dönem, bitiş ayının son gününde geçerli tabloyu kullanır. Limited ve Anonim şirket aynı kurum oranlarını okur.";
 const bosForm = () => ({ haricFrom: null, from: "", sahis: [{ ustSinir: "", oran: "" }], kurum: { genel: "", ihracat: "", uretim: "", asgari: "" }, temettuStopaji: "", geciciOran: "" });
-const formOf = (t) => ({ haricFrom: t.from, from: t.from, sahis: [...t.sahis.map(d => ({ ustSinir: d.ustSinir ?? "", oran: d.oran ?? "" })), { ustSinir: "", oran: "" }],
+// Spec 0180 R1–R3/2: düzenleme formu yalnız kayıtlı dilimleri çizer (eskiden sona boş satır eklenirdi ve silinince geri geliyor
+// sanılırdı); boş satırın tek kaynağı "Dilim Ekle". Yeni tablo formu (`bosForm`) tek boş satırla başlar.
+const formOf = (t) => ({ haricFrom: t.from, from: t.from, sahis: t.sahis.map(d => ({ ustSinir: d.ustSinir ?? "", oran: d.oran ?? "" })),
   kurum: Object.fromEntries(KURUM_ALANLARI.map(a => [a.id, t.kurum?.[a.id] ?? ""])), temettuStopaji: t.temettuStopaji ?? "", geciciOran: t.geciciOran ?? "" });
 const yuzde = (v) => (v == null || v === "" ? "—" : `%${String(v).replace(".", ",")}`);
 const sayiMetni = (v) => (v == null ? "üstü" : new Intl.NumberFormat("tr-TR").format(v));
@@ -71,6 +75,7 @@ export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
             </Field>
           </div>
           <div style={{ fontSize: 12, fontWeight: 700, color: "var(--n500, #64748b)", margin: "10px 0 6px" }}>ŞAHIS TARİFESİ (gelir vergisi)</div>
+          {form.sahis.length === 0 && <div data-testid="vergi-bos-tarife-ipucu"><Ipucu>{BOS_TARIFE_IPUCU}</Ipucu></div>}
           {form.sahis.map((d, i) => (
             // Spec 0177 R1/2 (Karar 34): satır paylaşımı (spec 0172); etiket, kutu ve hata üç satırı paylaşır, kaldırma düğmesi kutunun
             // satırında durur, hata metni çıksa da kutuyla hizası bozulmaz. Düğme sözlüğün satır içi işlem kuralından (Karar 35).

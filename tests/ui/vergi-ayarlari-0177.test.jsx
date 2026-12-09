@@ -22,7 +22,7 @@ describe("Spec 0177 A: dilim kaldırma", () => {
   it("AC-1 / AC-8 / AC-29: her dilimin yanında yalnız simgeli kaldırma düğmesi; ipucu 'Kaldır', erişilebilir ad '<n>. dilimi kaldır'", () => {
     render(<Kap ayar={F.AYAR} />);
     duzenle();
-    expect(satirlar().length).toBe(4); // üç dilim + düzenlemenin eklediği boş satır
+    expect(satirlar().length).toBe(3); // spec 0180 ile: düzenleme formu boş satır eklemez
     satirlar().forEach((s, i) => {
       const b = within(s).getByRole("button", { name: `${i + 1}. dilimi kaldır` });
       expect(b.getAttribute("title")).toBe("Kaldır");
@@ -38,10 +38,11 @@ describe("Spec 0177 A: dilim kaldırma", () => {
   it("AC-2 / AC-3 / AC-4 / R4 / R6: kaldırma satırı düşürür, kalanların değeri ve formdaki sırası korunur, etiketler yeniden numaralanır; kayıt sıralar", () => {
     render(<Kap ayar={F.AYAR} />);
     duzenle();
-    expect(degerler()).toEqual([["300000", "20"], ["100000", "15"], ["", "27"], ["", ""]]); // kayıttaki sıra (veri bilerek sırasız)
+    expect(degerler()).toEqual([["300000", "20"], ["100000", "15"], ["", "27"]]); // kayıttaki sıra (veri bilerek sırasız); spec 0180 ile boş satır yok
     kaldir(2);
-    expect(degerler()).toEqual([["300000", "20"], ["", "27"], ["", ""]]);
+    expect(degerler()).toEqual([["300000", "20"], ["", "27"]]);
     expect(within(satirlar()[1]).getByText("2. dilim oranı (%)")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Dilim Ekle/ })); // spec 0180 ile: yeni satır düğmeden
     yaz(within(satirlar()[2]).getAllByRole("textbox")[0], "50000");
     yaz(within(satirlar()[2]).getAllByRole("textbox")[1], "10");
     kaydet();
@@ -55,12 +56,12 @@ describe("Spec 0177 A: dilim kaldırma", () => {
     fireEvent.click(screen.getByRole("button", { name: "Vazgeç" }));
     expect(JSON.stringify(son.ayar)).toBe(once);
     duzenle();
-    expect(degerler().length).toBe(4);
+    expect(degerler().length).toBe(3); // spec 0180 ile
   });
   it("AC-6: bütün dilimler kaldırılıp kaydedilebilir, tarife boş kalır", () => {
     render(<Kap ayar={F.AYAR} />);
     duzenle();
-    for (let i = 0; i < 4; i++) kaldir(1);
+    for (let i = 0; i < 3; i++) kaldir(1); // spec 0180 ile: üç kayıtlı dilim, boş satır yok
     expect(screen.queryAllByTestId("vergi-dilim")).toEqual([]);
     expect(screen.queryByTestId("vergi-sinirsiz-uyari")).toBeNull(); // boş tarifede uyarı yok (Karar 37)
     kaydet();
@@ -72,7 +73,7 @@ describe("Spec 0177 A: dilim kaldırma", () => {
     duzenle();
     fireEvent.click(screen.getByRole("button", { name: /Dilim Ekle/ }));
     expect(degerler().slice(-1)).toEqual([["", ""]]);
-    expect(degerler().length).toBe(5);
+    expect(degerler().length).toBe(4); // spec 0180 ile: üç kayıtlı dilim + eklenen
     kaydet();
     expect(son.ayar.tablolar[0].sahis.length).toBe(3);
   });
@@ -150,5 +151,145 @@ describe("Spec 0177 B: geçici vergi oranı alanı", () => {
     cleanup();
     render(<Kap ayar={F.AYAR} />);
     expect(screen.getByTestId("vergi-gecici-orani").textContent).toBe(`${GECICI_ORAN_ETIKETI}: —`);
+  });
+});
+
+// ── Spec 0180: düzenleme formu kayıtlı dilimlerin sonuna boş satır eklemez (bu dosyaya eklendi, C5 / Karar 18) ──
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import { tabloDogrula, sinirsizDilimYokMu } from "../../src/lib/karVergi";
+import { BOS_TARIFE_IPUCU } from "../../src/components/settings/SettingsVergi";
+
+const require0180 = createRequire(import.meta.url);
+const { BLOB_SECTIONS, AYAR_ALAN_SEKMELERI } = require0180("../../electron/serverAuth.cjs");
+const oku0180 = (f) => fs.readFileSync(f, "utf-8");
+const yorumsuz0180 = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
+const DOSYALAR_0180 = ["src/components/settings/SettingsVergi.jsx", "src/lib/karVergi.js"];
+const ALTIN_0180 = "tests/fixtures/0180-importlar-once.json";
+const IZINLER_0180 = [...new Set([...oku0180("src/components/settings/serverPermissionDefs.js").matchAll(/id:\s*"([a-z0-9]+_[a-z0-9_]+)"/g)].map(m => m[1]))];
+const AYARLAR_0180 = [...new Set([...Object.keys(AYAR_ALAN_SEKMELERI), ...[...oku0180("electron/db.cjs").matchAll(/appSettings\??\.(\w+)/g)].map(m => m[1])])];
+const kumeler0180 = (f) => {
+  const s = yorumsuz0180(oku0180(f));
+  const var_ = (ad) => new RegExp(`\\b${ad}\\b`).test(s);
+  return { lib: [...s.matchAll(/from\s+"([./]+(?:lib\/)?[^"]+)"/g)].map(m => m[1]).filter(x => /lib\//.test(x) || x.startsWith("./")).sort(),
+    bolum: BLOB_SECTIONS.filter(var_).sort(), ayar: AYARLAR_0180.filter(var_).sort(), izin: IZINLER_0180.filter(var_).sort() };
+};
+
+describe("Spec 0180: boş dilim satırı", () => {
+  // Kaydedilen tablo sıralıdır (doğrulayıcıdan); sınırsız dilim, geçici oran, kurum ve temettü dolu.
+  const KAYITLI = tabloDogrula({ ...F.FORMLAR[0], geciciOran: "18" }).tablo;
+  const AY = { tablolar: [KAYITLI] };
+  const BOS = { tablolar: [{ ...KAYITLI, sahis: [] }] };
+  const ipucu = () => screen.queryByTestId("vergi-bos-tarife-ipucu");
+  const yenidenAc = () => { kaydet(); duzenle(); };
+  it("AC-1: düzenlemede çizilen dilim satırı sayısı kayıttaki dilim sayısına eşit (satırın test kimliğiyle)", () => {
+    render(<Kap ayar={AY} />);
+    duzenle();
+    expect(screen.getAllByTestId("vergi-dilim").length).toBe(KAYITLI.sahis.length);
+  });
+  it("AC-2: açılışta iki alanı da boş satır yok", () => {
+    render(<Kap ayar={AY} />);
+    duzenle();
+    expect(degerler().filter(([u, o]) => u === "" && o === "")).toEqual([]);
+  });
+  it("AC-3 / AC-4: değerler ve sıra aynen; sınırsız dilim boş görünür ve dokunmadan kaydedilince sınırsız kalır", () => {
+    render(<Kap ayar={AY} />);
+    duzenle();
+    expect(degerler()).toEqual(KAYITLI.sahis.map(d => [d.ustSinir == null ? "" : String(d.ustSinir), String(d.oran)]));
+    kaydet();
+    expect(son.ayar.tablolar[0].sahis.at(-1)).toEqual({ ustSinir: null, oran: 27 });
+  });
+  it("AC-5: Dilim Ekle ile eklenip silinen boş satır kaydedip yeniden açınca yok", () => {
+    render(<Kap ayar={AY} />);
+    duzenle();
+    fireEvent.click(screen.getByRole("button", { name: /Dilim Ekle/ }));
+    expect(satirlar().length).toBe(4);
+    kaldir(4);
+    yenidenAc();
+    expect(satirlar().length).toBe(3);
+    expect(degerler().filter(([u, o]) => u === "" && o === "")).toEqual([]);
+  });
+  it("AC-6: silinen dolu dilim kaydedip yeniden açınca yok", () => {
+    render(<Kap ayar={AY} />);
+    duzenle();
+    kaldir(1);
+    yenidenAc();
+    expect(degerler()).toEqual([["300000", "20"], ["", "27"]]);
+  });
+  it("AC-7: Dilim Ekle iki alanı boş bir satır ekler", () => {
+    render(<Kap ayar={AY} />);
+    duzenle();
+    fireEvent.click(screen.getByRole("button", { name: /Dilim Ekle/ }));
+    expect(degerler()).toEqual([...KAYITLI.sahis.map(d => [d.ustSinir == null ? "" : String(d.ustSinir), String(d.oran)]), ["", ""]]);
+  });
+  it("AC-8: yeni oran tablosu formu tek boş dilimle açılır", () => {
+    render(<Kap ayar={AY} />);
+    fireEvent.click(screen.getByRole("button", { name: /Oran Tablosu Ekle/ }));
+    expect(degerler()).toEqual([["", ""]]);
+    expect(ipucu()).toBeNull();
+  });
+  it("AC-9 / AC-14: tarifesi boş tabloda dilim satırı çizilmez, başlığın altında ipucu görünür", () => {
+    render(<Kap ayar={BOS} />);
+    duzenle();
+    expect(screen.queryAllByTestId("vergi-dilim")).toEqual([]);
+    expect(ipucu().textContent).toBe(BOS_TARIFE_IPUCU);
+    expect(BOS_TARIFE_IPUCU).toBe("Şahıs tarifesi girilmedi; dilim eklemek için \"Dilim Ekle\" düğmesini kullanın.");
+    const baslik = screen.getByText("ŞAHIS TARİFESİ (gelir vergisi)");
+    expect(baslik.nextElementSibling).toBe(ipucu());
+  });
+  it("AC-15: dolu tarifede ipucu yok; son dilim de kaldırılınca görünür", () => {
+    render(<Kap ayar={AY} />);
+    duzenle();
+    expect(ipucu()).toBeNull();
+    kaldir(1); kaldir(1);
+    expect(ipucu()).toBeNull();
+    kaldir(1);
+    expect(ipucu().textContent).toBe(BOS_TARIFE_IPUCU);
+  });
+  it("AC-10: doğrulayıcı tamamen boş dilimleri bugünkü gibi eler (formun ortasındaki eklenen satır dahil)", () => {
+    expect(tabloDogrula(F.FORMLAR[0]).tablo.sahis.length).toBe(3);
+    render(<Kap ayar={AY} />);
+    duzenle();
+    fireEvent.click(screen.getByRole("button", { name: /Dilim Ekle/ }));
+    kaydet();
+    expect(son.ayar.tablolar[0].sahis).toEqual(KAYITLI.sahis);
+  });
+  // Triyaj: kaynak özeti (SHA) kaldırıldı, ilgisiz meşru değişiklikte kırılırdı; güvence davranıştır (gövde birebir aynı kalır).
+  it("AC-11: aç, dokunma, kaydet açılış kaydıyla birebir aynı gövdeyi yazar (doğrulayıcı ve kayıt yazıcısı davranışça değişmedi)", () => {
+    for (const ayar of [AY, BOS, { tablolar: [{ ...KAYITLI, sahis: KAYITLI.sahis.slice(0, 2) }] }]) {
+      render(<Kap ayar={ayar} />);
+      const once = JSON.stringify(son.ayar);
+      duzenle();
+      kaydet();
+      expect(JSON.stringify(son.ayar)).toBe(once);
+      cleanup();
+    }
+  });
+  it("AC-12: geçici vergi oranı, kurum alanları ve temettü stopajı açılışta dolu", () => {
+    render(<Kap ayar={AY} />);
+    duzenle();
+    expect(screen.getByLabelText("Geçici vergi oranı (%)").value).toBe("18");
+    expect(screen.getByLabelText("Genel oran (%)").value).toBe("25");
+    expect(screen.getByLabelText("Üretim kazancı oranı (%)").value).toBe("24");
+    expect(screen.getByLabelText("Temettü stopaj oranı (%)").value).toBe("10");
+  });
+  // Triyaj: 0172–0175'in "yeni eklenmez" yöntemi; değişen dosyada bölüm, ayar ve izin kimliği ile src/lib içe alma kümeleri spec öncesi
+  // altınla aynı (tests/fixtures/0180-importlar-once.json, `YAZ_0180=1` ile spec öncesi koddan). Bilinçli değişiklikte altın güncellenir.
+  it("AC-13: yeni alan, izin ya da sunucu kuralı yok (bölüm, ayar, izin ve içe alma kümeleri spec öncesiyle aynı)", () => {
+    const simdi = Object.fromEntries(DOSYALAR_0180.map(f => [f, kumeler0180(f)]));
+    if (process.env.YAZ_0180) fs.writeFileSync(ALTIN_0180, JSON.stringify(simdi, null, 1));
+    const altin = JSON.parse(fs.readFileSync(ALTIN_0180, "utf-8"));
+    for (const f of DOSYALAR_0180) expect(simdi[f], `${f} (koruma taraması: bilinçli değişiklikte altını güncelleyin)`).toEqual(altin[f]);
+  });
+  it("AC-16: sınırsız dilim uyarısı yalnız dolu ve sınırsız dilimi olmayan tarifede; boş tarifede uyarı yok, ipucu var", () => {
+    render(<Kap ayar={AY} />);
+    duzenle();
+    expect(screen.queryByTestId("vergi-sinirsiz-uyari")).toBeNull();
+    kaldir(3);
+    expect(screen.getByTestId("vergi-sinirsiz-uyari")).toBeTruthy();
+    kaldir(1); kaldir(1);
+    expect(screen.queryByTestId("vergi-sinirsiz-uyari")).toBeNull();
+    expect(ipucu()).toBeTruthy();
+    expect(sinirsizDilimYokMu([])).toBe(false);
   });
 });

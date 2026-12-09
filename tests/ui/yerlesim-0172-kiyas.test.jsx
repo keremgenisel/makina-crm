@@ -5,6 +5,8 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import fs from "node:fs";
 import { ayikla0177Metin } from "../fixtures/0177-ayikla";
+import { ayikla0180Metin } from "../fixtures/0180-ayikla";
+import * as V from "../fixtures/0172-veri";
 import { FirmaKap, GelirKap, VergiAyarKap, KarVergiKap, AnalizKap, AnasayfaKap, metinAyikla } from "./yerlesim-0172-ekranlar";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -30,7 +32,9 @@ describe("Spec 0172 kıyas", () => {
     expect(Object.keys(simdi)).toEqual(Object.keys(altin));
     // spec 0177 ile (Karar 41): kayıtlı tablo kartının yeni "Geçici vergi oranı" satırı ayıklanır.
     const ayik = (ad, x) => (ad.startsWith("vergiayar") && x?.metin != null ? { ...x, metin: ayikla0177Metin(x.metin) } : x);
-    for (const ad of Object.keys(altin)) expect(ayik(ad, simdi[ad]), ad).toEqual(altin[ad]);
+    // spec 0180 ile (Karar 19): düzenleme formunun eski boş satırı (veride iki dilim) altından çıkarılır.
+    const altin180 = (ad, x) => (ad === "vergiayarForm" ? { ...x, metin: ayikla0180Metin(x.metin, V.VERGI_AYAR.tablolar[0].sahis.length) } : x);
+    for (const ad of Object.keys(altin)) expect(ayik(ad, simdi[ad]), ad).toEqual(altin180(ad, altin[ad]));
     expect(altin.karvergi.oneri).toMatch(/^Öneri:/);
     expect(altin.anasayfa.metin).toContain("ÇOK UZUN ADLI GIDA");
     expect(altin.analiz.metin).toContain("AKF3703_DS180_UZUNMODEL");
