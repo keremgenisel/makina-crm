@@ -350,7 +350,7 @@ describe("Spec 0167 triyaj (bulgu 4, 5): Çöp Kutusu", () => {
   });
   it("bulgu 5: tür içi ay çakışması varken geri alınmaz; çakışma yoksa geri alınır", () => {
     const toast = vi.fn();
-    render(<Cop toast={toast} ilk={[{ id: 1, ad: "Ç1", tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03", deletedAt: z }, { id: 2, tur: "gecici", baslangicAy: "2026-02", bitisAy: "2026-04" }]} />);
+    render(<Cop toast={toast} ilk={[{ id: 1, ad: "Ç1", tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03", deletedAt: z }, { id: 2, tur: "gecici", baslangicAy: "2026-02", bitisAy: "2026-03" }]} />); // spec 0175 ile (R22): geçicide çakışma aynı bitiş ayıdır
     fireEvent.click(screen.getByRole("button", { name: /Geri Al/ }));
     expect(son.cop[0].deletedAt).toBe(z);
     expect(toast.mock.calls[0][0]).toMatch(/çakışıyor/);

@@ -363,7 +363,7 @@ yazılmaz; istisnalar yalnız çubuk içine gömülü iki girdidir (Giderler'in 
 **değer** verir ve boşu `null` yapar; form durumu boş dizge tutuyorsa çağıran `v || ""` ile çevirir. `Field` etiketi `AyInput`'u
 girdiye bağlar; `disabled` desteklenir ve tarih kutusuyla aynı görünür.
 
-**Örnek:** `src/components/karvergi/KarVergi.jsx:198` (dönem formunun başlangıç ayı, `AyInput`)
+**Örnek:** `src/components/karvergi/KarVergi.jsx:215` (dönem formunun başlangıç ayı, `AyInput`)
 
 ## Pencere boyutu (spec 0050)
 

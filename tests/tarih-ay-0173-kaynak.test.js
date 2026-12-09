@@ -81,7 +81,7 @@ describe("Spec 0173 taramalar", () => {
     const s = yorumsuz(oku("src/components/karvergi/KarVergi.jsx"));
     expect(s).toMatch(/<AyInput ariaLabel="Başlangıç ayı"[^>]*onChange=\{v => setForm\(p => \(\{ \.\.\.p, baslangicAy: v \|\| "" \}\)\)\}/);
     expect(s).toMatch(/<AyInput ariaLabel="Bitiş ayı"[^>]*onChange=\{v => setForm\(p => \(\{ \.\.\.p, bitisAy: v \|\| "" \}\)\)\}/);
-    expect(s).toMatch(/const bosForm = \(\) => \(\{[^}]*baslangicAy: "", bitisAy: ""/);
+    expect(s).toMatch(/const bosForm = \((bugun)?\) => \(\{[^}]*baslangicAy: "", bitisAy: ""/); // spec 0175 ile: bosForm geçici dönem yılı için bugünü alır
   });
   it("C8 (triyaj): denetim kaydı süzgeç satırının yerel biçimi bilinen borç olarak sözlükte; borç ödenene kadar iki ekranda metin kutuları yerel nesneyi kullanır", () => {
     const borc = oku("docs/tasarim-sozlugu.md");

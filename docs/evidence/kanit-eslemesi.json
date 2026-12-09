@@ -15365,6 +15365,47 @@
       {
         "rapor": "docs/evidence/0173-taban-piksel-raporu.json",
         "ekran": "karvergi-0167"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0167",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0175 R12"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0167-yeni",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0175 R12"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0175-gecici",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0175 R6, R12"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0175-form",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0175 R14–R16"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0175-dorduncu",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0175 R18"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0175-ceyrek",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0175 R17"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0167-donmus",
+        "beklenen": "ayni"
       }
     ],
     "src/components/karvergi/KarZararTablosu.jsx": [
@@ -15426,6 +15467,29 @@
       {
         "rapor": "docs/evidence/0172-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-oransiz"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0167",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0175 R12"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0167-kurum",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0175 R12"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0175-gecici",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-08 · spec 0175 R6, R12"
+      },
+      {
+        "rapor": "docs/evidence/0175-piksel-raporu.json",
+        "ekran": "karvergi-0167-donmus",
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/SettingsVergi.jsx": [

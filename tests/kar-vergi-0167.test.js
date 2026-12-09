@@ -111,7 +111,9 @@ describe("Spec 0167 B: dönem kaydı (R8–R12)", () => {
   it("AC-65: aynı türden iki dönem aynı ayı paylaşamaz; geçici ile yıllık çakışabilir ve bağ kurulur", () => {
     const l = [YILLIK, { id: 9, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03" }];
     expect(donemDogrula({ tur: "yillik", baslangicAy: "2026-06", bitisAy: "2027-05" }, l).hata.bitisAy).toMatch(/çakışıyor/);
-    expect(donemDogrula({ tur: "gecici", baslangicAy: "2026-03", bitisAy: "2026-05" }, l).hata.bitisAy).toMatch(/çakışıyor/);
+    // spec 0175 ile (R22): geçicide yalnız aynı bitiş ayı reddedilir; örtüşen farklı bitişli geçici dönem kaydedilir.
+    expect(donemDogrula({ tur: "gecici", baslangicAy: "2026-02", bitisAy: "2026-03" }, l).hata.bitisAy).toMatch(/çakışıyor/);
+    expect(donemDogrula({ tur: "gecici", baslangicAy: "2026-03", bitisAy: "2026-05" }, l).hata).toBeNull();
     expect(donemDogrula({ tur: "gecici", baslangicAy: "2026-04", bitisAy: "2026-06" }, l).hata).toBeNull();
     expect(yillikBagi(l[1], l)).toBe(YILLIK);
   });
@@ -261,12 +263,13 @@ describe("Spec 0167 D: matrah, vergi, mahsup, taksit (R21–R28)", () => {
     const g2 = { id: 12, tur: "gecici", baslangicAy: "2026-04", bitisAy: "2026-06", taksitOdemeleri: { t1: "2026-08-17" } }; // kapanmamış
     const l = [YILLIK, g1, g2];
     expect(geciciMahsupOnerisi(YILLIK, l)).toBe(50000);
-    expect(geciciMahsupOnerisi(g1, l)).toBe(0);
+    expect(geciciMahsupOnerisi(g1, l)).toBe(0); // spec 0175: kendini kimlikle saymaz
     const h = donemHesabi(YILLIK, { ...ctx(YILLIK), donemler: l });
-    expect(h.mahsup).toMatchObject({ oneriK: 50000, mahsupK: 50000, duzeltildi: false, otomatik: true });
+    expect(h.mahsup).toMatchObject({ oneriK: 50000, mahsupK: 50000, duzeltildi: false, oneriVar: true }); // spec 0175 R12/2: `otomatik` → `oneriVar`
     const d = { ...YILLIK, girdiler: { mahsup: "100" } };
     expect(donemHesabi(d, { ...ctx(d), donemler: l }).mahsup).toMatchObject({ mahsupK: 10000, duzeltildi: true });
-    expect(donemHesabi(g2, ctx(g2)).mahsup).toMatchObject({ oneriK: 0, otomatik: false });
+    // spec 0175 ile (R7, R12/2): geçicide de öneri hesaplanır; g2 (Nisan-Haziran) g1'i kapsamadığı için 0.
+    expect(donemHesabi(g2, { ...ctx(g2), donemler: l }).mahsup).toMatchObject({ oneriK: 0, oneriVar: true });
   });
   it("AC-35 / AC-36 / AC-77: taksit 1–24; eşit bölmede artık son taksite; elle tutar toplamı ödenecek vergiye eşit değilse fark", () => {
     expect(taksitDagit(1001, { sayi: 2 }).taksitler.map(t => t.tutarK)).toEqual([500, 501]);

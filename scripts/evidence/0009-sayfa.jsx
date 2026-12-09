@@ -492,6 +492,11 @@ const VA167 = { tablolar: [{ from: "2026-01-01", sahis: [{ ustSinir: 158000, ora
 const D167 = { id: 16701, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { elleSatirlar: { amortisman: "18.000" }, mali: { kkeg: "7.500" }, taksit: { sayi: "2", vadeler: ["2027-03-31", "2027-07-31"] } } };
 const VERI167 = { satisVeri: V167.satisVeri, satisSecenek: V167.satisSecenek, giderler: V167.GIDERLER, turler: T167, tedarikciler: V167.tedarikciler, yururlukAy: "2026-01", hareketler: V167.HAREKETLER };
 const donmus167 = () => { const h = dh167(D167, { kaynak: dk167(D167, VERI167), turler: T167, factory: F167, vergiAyarlari: VA167, donemler: [D167], bugun: "2027-01-10" }); return { ...D167, kapanis: kg167(D167, h, "2027-01-10"), taksitOdemeleri: { t1: "2027-03-30" } }; };
+// Spec 0175: kapanmış 1. dönem (Ocak-Mart) ve açık kümülatif 2. dönem (Ocak-Haziran), şahıs; açık dönem seçili gelir.
+const G175_1 = { id: 17501, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-03", girdiler: {} };
+const G175_2 = { id: 17502, tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-06", girdiler: { matrahElle: "80.000", taksit: { sayi: "1", vadeler: ["2026-08-17"] } } };
+const donemler175 = () => { const h = dh167(G175_1, { kaynak: dk167(G175_1, VERI167), turler: T167, factory: F167, vergiAyarlari: VA167, donemler: [G175_1], bugun: "2026-05-01" });
+  return [{ ...G175_1, kapanis: kg167(G175_1, h, "2026-05-01") }, G175_2]; };
 function KarVergi0167({ donemler = [D167], factory = F167, vergiAyarlari = VA167 }) {
   const [l, setL] = useState(donemler);
   return <KarVergi vergiDonemleri={l} setVergiDonemleri={setL} customers={V167.CUSTOMERS} services={V167.SERVICES} partSales={V167.PART_SALES} payments={[]} teklifler={[]} dealers={[]} yedekParcaSatislar={[]}
@@ -2024,6 +2029,10 @@ const EKRANLAR = {
   "karvergi-0167-kurum": [<KarVergi0167 donemler={[{ id: 16702, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { matrahElle: "400.000", kazanc: { genel: "300.000", uretim: "100.000" }, asgariMatrah: "1.500.000" } }]}
     factory={{ ...F167, kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş A.Ş.", tur: "as" }] }} />, []],
   "karvergi-0167-yeni": [<KarVergi0167 />, ["Yeni Dönem"]],
+  "karvergi-0175-gecici": [<KarVergi0167 donemler={donemler175()} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
+  "karvergi-0175-form": [<KarVergi0167 donemler={donemler175()} />, ["Yeni Dönem", "dugme:Geçici vergi dönemi", "sec:Dönem=2"]],
+  "karvergi-0175-dorduncu": [<KarVergi0167 donemler={donemler175()} />, ["Yeni Dönem", "dugme:Geçici vergi dönemi", "sec:Dönem=4"]],
+  "karvergi-0175-ceyrek": [<KarVergi0167 donemler={donemler175()} />, ["Yeni Dönem", "dugme:Geçici vergi dönemi", "sec:Dönem=1", "doldur:Bitiş ayı=2026-05"]],
   // Spec 0169: tahsilat kuru alanı (öneri, çek, kart, çevrimdışı, sapma), düzenleme, rozet, para birimi uyarısı, ilk ödeme, Kâr ve Vergi.
   "musteri-0169-tahsilat": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=10000", "dugme:+ Ödeme Ekle", "sec:Ödeme yöntemi 2=Çek", "doldur:Tahsilat tutarı 2=5000"]],
   "musteri-0169-tahsilat-kart": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "sec:Ödeme yöntemi 1=Kredi Kartı", "doldur:Tahsilat tutarı 1=10000"]],

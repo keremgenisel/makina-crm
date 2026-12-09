@@ -1,7 +1,7 @@
 import { Btn, Field, Input } from "../ui";
 import { KartBolum, HataMetni, Ipucu, UyariSeridi } from "../tasarim";
 import { fmtTR } from "../../lib/utils";
-import { MALI_ALANLAR, KAZANC_TURLERI, KZ_METIN, trKurus, tutarGecersizMi } from "../../lib/karVergi";
+import { MALI_ALANLAR, KAZANC_TURLERI, KZ_METIN, trKurus, tutarGecersizMi, mahsupIbaresi, tekOranIbaresi } from "../../lib/karVergi";
 import { VERGI_REJIMI } from "../../lib/firmaKimligi";
 
 // Spec 0167 R21–R30: vergi hesabı ve ödeme planı. Rakamlar motordan (C12); bileşen girdileri ham metin olarak yazar. Matrah elle
@@ -85,12 +85,13 @@ export const VergiBlogu = ({ donem, hesap: h, duzenlenebilir, isaretlenebilir, g
             ? satir("Asgari vergi", trKurus(kap ? kap.asgariK : h.vergi.asgariK), "vergi-asgari")
             : !kap && <div data-testid="asgari-nedeni"><Ipucu>{h.vergi.asgariNeden}</Ipucu></div>)}
           {satir("Uygulanan", (kap ? kap.uygulanan : h.vergi.uygulanan) === "asgari" ? "Asgari vergi" : "Hesaplanan vergi", "vergi-uygulanan")}
+          {!kap && h.vergi.tekOran != null && <div data-testid="tek-oran-ibaresi"><Ipucu>{tekOranIbaresi(h.vergi.tekOran)}</Ipucu></div>}
           {!kap && (
             <div style={{ maxWidth: 300, marginTop: 8 }} data-testid="mahsup">
               <Alan ad="Mahsup edilen geçici vergi" deger={g.mahsup} disabled={!duzenlenebilir} onChange={v => yaz("mahsup", v === "" ? undefined : v)}
                 placeholder={(h.mahsup.oneriK / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} />
               <div style={{ fontSize: 11.5, color: "var(--n500, #64748b)", marginTop: -8 }}>
-                {h.mahsup.otomatik ? `Öneri (aynı yılın kapanmış geçici dönemlerinin ödenmiş taksitleri): ${trKurus(h.mahsup.oneriK)}` : "Geçici dönemde mahsup elle girilir."}
+                {h.mahsup.oneriVar && <span data-testid="mahsup-ibaresi">{mahsupIbaresi(donem?.tur, h.mahsup.oneriK, h.mahsup.vergisizSayi)}</span>}
                 {h.mahsup.duzeltildi && <span data-testid="mahsup-duzeltildi" style={{ marginLeft: 6, color: "var(--amb700, #b45309)" }}>elle düzeltildi</span>}
               </div>
             </div>)}

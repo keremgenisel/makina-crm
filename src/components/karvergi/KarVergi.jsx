@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Btn, Icon, Field, Input, Modal, ConfirmDialog, AyInput } from "../ui";
+import { Btn, Icon, Field, Input, Modal, ConfirmDialog, AyInput, Select } from "../ui";
 import { KartBolum, Segment, HataMetni, Ipucu, BosDurum, UyariSeridi } from "../tasarim";
 import { useBugun } from "../../hooks/useBugun";
 import { useLock } from "../../hooks/useLock";
@@ -8,7 +8,7 @@ import { makeCanDo } from "../../lib/permissions";
 import { logAction } from "../../lib/audit";
 import { uid, fmtTR } from "../../lib/utils";
 import {
-  DONEM_TURU, DONEM_TURLERI, DONEM_TURU_ADLARI, KZ_METIN, donemAdi, donemDogrula, yillikBagi, donemKaynaklari, donemHesabi,
+  DONEM_TURU, DONEM_TURLERI, DONEM_TURU_ADLARI, KZ_METIN, donemAdi, GECICI_DONEM_ADLARI, DORDUNCU_DONEM_IPUCU, geciciYilSecenekleri, geciciCeyrekUyarisi, geciciSecimUygula, donemDogrula, yillikBagi, donemKaynaklari, donemHesabi,
   kapanisOf, kapanisGoruntusu, kapatmaNedeni, KAPATMA_ONAYI, vergisizKapatilabilirMi, ozetOf, karsilastirmaSec, trKurus,
 } from "../../lib/karVergi";
 import { KarZararTablosu } from "./KarZararTablosu";
@@ -19,7 +19,8 @@ import { KarVergiRaporuDugmesi } from "../rapor/KarVergiRaporuDugmesi";
 // başına motor çağrıları tek memoda (R39, Karar 43). Yazımlar `gider_tanim` ile (Karar 41), dönemin kilidi `vergi_donemi`.
 // Triyaj (bulgu 2): okumak kilit almaz. Kilit ilk girdi yazımında alınır (önce anlık liste, 0128 deseni); dönem formu, kapatma,
 // yeniden açma, silme ve taksit işareti tıklama anında listeye bakar. Başkası düzenliyorsa detay salt okunur çizilir.
-const bosForm = () => ({ tur: DONEM_TURU.YILLIK, baslangicAy: "", bitisAy: "", ad: "" });
+// Spec 0175 R14/3: geçici dönem önerisinin yılı (form içi, kayda yazılmaz; R14/2).
+const bosForm = (bugun) => ({ tur: DONEM_TURU.YILLIK, baslangicAy: "", bitisAy: "", ad: "", geciciYil: Number(String(bugun).slice(0, 4)) || "" });
 
 export const KarVergi = ({
   vergiDonemleri = [], setVergiDonemleri, aktifKullanici = null,
@@ -121,7 +122,7 @@ export const KarVergi = ({
     <div data-testid="kar-vergi">
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
         <h2 style={{ margin: 0, fontSize: 20, flex: 1 }}>{KZ_METIN.sekme}</h2>
-        {yazabilir && <Btn onClick={() => { setForm(bosForm()); setFormHata(null); }} testId="yeni-donem"><Icon name="plus" size={14} /> Yeni Dönem</Btn>}
+        {yazabilir && <Btn onClick={() => { setForm(bosForm(bugun)); setFormHata(null); }} testId="yeni-donem"><Icon name="plus" size={14} /> Yeni Dönem</Btn>}
       </div>
 
       <KartBolum varyant="kart" style={{ padding: 0, overflow: "auto", marginBottom: 14 }}>
@@ -163,7 +164,7 @@ export const KarVergi = ({
             <h3 style={{ margin: 0, fontSize: 16, flex: 1 }} data-testid="donem-basligi">{donemAdi(secili)} · {DONEM_TURU_ADLARI[secili.tur]}</h3>
             <span data-testid="donem-kimligi" style={{ fontSize: 12.5, color: "var(--n600, #475569)" }}>{h.kimlik.turAdi ? `Şirket türü: ${h.kimlik.turAdi}` : ""}</span>
             <KarVergiRaporuDugmesi donem={secili} hesap={h} factory={factory} bugun={bugun} />
-            {yazabilir && !kap && <Btn small variant="ghost" onClick={() => { setForm({ id: secili.id, tur: secili.tur, baslangicAy: secili.baslangicAy, bitisAy: secili.bitisAy, ad: secili.ad || "" }); setFormHata(null); }}><Icon name="edit" size={13} /> Düzenle</Btn>}
+            {yazabilir && !kap && <Btn small variant="ghost" onClick={() => { setForm({ id: secili.id, tur: secili.tur, baslangicAy: secili.baslangicAy, bitisAy: secili.bitisAy, ad: secili.ad || "", geciciYil: Number(String(secili.bitisAy).slice(0, 4)) || Number(String(bugun).slice(0, 4)) }); /* Karar 36: numara boş açılır */ setFormHata(null); }}><Icon name="edit" size={13} /> Düzenle</Btn>}
             {yazabilir && !kap && <Btn small testId="donem-kapat" disabled={!!kapatNedeni} title={kapatNedeni || ""} onClick={() => setKapatOnay(true)}><Icon name="lock" size={13} /> Dönemi Kapat</Btn>}
             {yazabilir && kap && <Btn small variant="ghost" testId="donem-ac" onClick={() => setAcOnay(true)}>Yeniden Aç</Btn>}
             {yazabilir && <Btn small variant="danger" aria-label="Dönemi sil" onClick={() => setSilOnay(true)}><Icon name="trash" size={13} /></Btn>}
@@ -189,14 +190,31 @@ export const KarVergi = ({
         <Modal title={form.id == null ? "Yeni Vergi Dönemi" : "Dönemi Düzenle"} onClose={() => setForm(null)}
           footer={<><Btn variant="ghost" onClick={() => setForm(null)}>Vazgeç</Btn><Btn onClick={formKaydet} testId="donem-kaydet"><Icon name="check" size={14} /> Kaydet</Btn></>}>
           <Field label="Dönem türü">
-            <Segment kip="radyo" ariaLabel="Dönem türü" value={form.tur} onChange={v => setForm(p => ({ ...p, tur: v }))}
+            <Segment kip="radyo" ariaLabel="Dönem türü" value={form.tur} onChange={v => setForm(p => geciciSecimUygula(p, { tur: v }))}
               options={DONEM_TURLERI.map(t => ({ value: t, label: DONEM_TURU_ADLARI[t] }))} />
             <HataMetni>{formHata?.tur}</HataMetni>
           </Field>
+          {form.tur === DONEM_TURU.GECICI && (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }} data-testid="gecici-oneri">
+              {/* Spec 0175 R14–R18: yıl ve dönem numarası aralığı önerir; ikisi de kayda yazılmaz (R14/2). */}
+              <Field label="Yıl">
+                <Select aria-label="Yıl" value={form.geciciYil ?? ""} onChange={e => { const y = Number(e.target.value); setForm(p => geciciSecimUygula(p, { geciciYil: y })); }}>
+                  {geciciYilSecenekleri(bugun).map(y => <option key={y} value={y}>{y}</option>)}
+                </Select>
+              </Field>
+              <Field label="Dönem">
+                <Select aria-label="Dönem" value={form.geciciNo ?? ""} onChange={e => { const n = e.target.value ? Number(e.target.value) : undefined; setForm(p => (n ? geciciSecimUygula(p, { geciciNo: n }) : (({ geciciNo: _n, ...r }) => r)(p))); }}>
+                  <option value="">Seçin…</option>
+                  {GECICI_DONEM_ADLARI.map((ad, i) => <option key={ad} value={i + 1}>{ad}</option>)}
+                </Select>
+                {form.geciciNo === 4 && <div data-testid="dorduncu-donem-ipucu"><Ipucu>{DORDUNCU_DONEM_IPUCU}</Ipucu></div>}
+              </Field>
+            </div>)}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             {/* Spec 0173 R10, R9/3, R9/6: ay seçiciyle; etiket bağlı ve erişilebilir ad; bileşenin `null`'u form durumunda "" (bosForm tipi). */}
             <Field label="Başlangıç ayı"><AyInput ariaLabel="Başlangıç ayı" value={form.baslangicAy} onChange={v => setForm(p => ({ ...p, baslangicAy: v || "" }))} /><HataMetni>{formHata?.baslangicAy}</HataMetni></Field>
-            <Field label="Bitiş ayı"><AyInput ariaLabel="Bitiş ayı" value={form.bitisAy} onChange={v => setForm(p => ({ ...p, bitisAy: v || "" }))} /><HataMetni>{formHata?.bitisAy}</HataMetni></Field>
+            <Field label="Bitiş ayı"><AyInput ariaLabel="Bitiş ayı" value={form.bitisAy} onChange={v => setForm(p => ({ ...p, bitisAy: v || "" }))} /><HataMetni>{formHata?.bitisAy}</HataMetni>
+              {geciciCeyrekUyarisi(form) && <div data-testid="ceyrek-uyarisi"><Ipucu>{geciciCeyrekUyarisi(form)}</Ipucu></div>}</Field>
           </div>
           <Field label="Dönem adı (isteğe bağlı)"><Input value={form.ad} onChange={e => setForm(p => ({ ...p, ad: e.target.value }))} placeholder={donemAdi({ ...form, ad: "" })} /><HataMetni>{formHata?.ad}</HataMetni></Field>
         </Modal>

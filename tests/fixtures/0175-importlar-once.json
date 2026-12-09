@@ -1,0 +1,89 @@
+{
+ "src/lib/karVergi.js": {
+  "lib": [
+   "./aylikRapor",
+   "./constants",
+   "./digerGelir",
+   "./firmaKimligi",
+   "./gecerlilik",
+   "./gider",
+   "./iade",
+   "./kasa",
+   "./kurFarki",
+   "./makinaStandartMaliyet",
+   "./satisTipi"
+  ],
+  "bolum": [
+   "customers",
+   "factory",
+   "giderler",
+   "stock",
+   "tedarikciler"
+  ],
+  "ayar": [
+   "vergiAyarlari"
+  ],
+  "izin": []
+ },
+ "src/components/karvergi/KarVergi.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/karVergi",
+   "../../lib/permissions",
+   "../../lib/utils",
+   "./KarZararTablosu",
+   "./VergiBlogu"
+  ],
+  "bolum": [
+   "appSettings",
+   "customers",
+   "dealers",
+   "digerGelirler",
+   "factory",
+   "gelirTurleri",
+   "giderTurleri",
+   "giderler",
+   "hesapHareketleri",
+   "iadeler",
+   "partSales",
+   "payments",
+   "services",
+   "stock",
+   "tedarikciler",
+   "teklifler",
+   "vergiDonemleri",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "giderAyarlari",
+   "kdvRates",
+   "vergiAyarlari"
+  ],
+  "izin": [
+   "gider_tanim"
+  ]
+ },
+ "src/components/karvergi/VergiBlogu.jsx": {
+  "lib": [
+   "../../lib/firmaKimligi",
+   "../../lib/karVergi",
+   "../../lib/utils"
+  ],
+  "bolum": [],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/settings/SettingsVergi.jsx": {
+  "lib": [
+   "../../lib/gecerlilik",
+   "../../lib/karVergi"
+  ],
+  "bolum": [
+   "appSettings"
+  ],
+  "ayar": [
+   "vergiAyarlari"
+  ],
+  "izin": []
+ }
+}

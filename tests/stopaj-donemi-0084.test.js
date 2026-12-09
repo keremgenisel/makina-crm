@@ -76,7 +76,10 @@ describe("Spec 0084: ayar ve dönem hesabı (R1–R6)", () => {
     const kod = oku("src/lib/stopajDonemi.js").split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
     expect(kod).not.toMatch(/getDate|new Date|gunSayisi/);
     const gez = (d) => fs.readdirSync(resolve(kok, d), { withFileTypes: true }).flatMap(e => (e.isDirectory() ? gez(`${d}/${e.name}`) : /\.jsx?$/.test(e.name) ? [`${d}/${e.name}`] : []));
+    // spec 0175 ile: karVergi.js geçici vergi dönemlerinin kümülatif adlarını taşır ("1. dönem (Ocak-Mart)"); stopaj beyan dönemi değil.
     for (const f of gez("src").filter(f => f !== "src/lib/stopajDonemi.js")) {
+      const t0 = oku(f);
+      if (f === "src/lib/karVergi.js") { expect(t0.replace(/export const GECICI_DONEM_ADLARI = [^\n]*/, "")).not.toMatch(/\. dönem|-Q\$\{|kira stopajı`|Math\.floor\(\(m - 1\) \/ 3\)/); continue; }
       const t = oku(f);
       expect(t, f).not.toMatch(/\. dönem|-Q\$\{|kira stopajı`|Math\.floor\(\(m - 1\) \/ 3\)/);
     }
