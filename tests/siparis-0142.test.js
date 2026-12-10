@@ -147,10 +147,11 @@ describe("Spec 0142 taramalar", () => {
   it("AC-24 / AC-47: `Ø` yalnız kesitMetni'nin iki dalında üretilir; olcuMetni kesitMetni'yi çağırır; sipariş dosyalarında başka Ø yok", () => {
     const sayim = {};
     for (const f of tumDosyalar(SRC)) { const n = (kodSatirlari(f).match(/Ø/g) || []).length; if (n) sayim[f] = n; }
-    // Gerekçeli istisnalar: sipariş zincirinin dışında, kendi alanlarının etiketleri (kalıp çapı, bant etiketi, aktarmanın ad grubu).
+    // Gerekçeli istisnalar: sipariş zincirinin dışında, kendi alanlarının etiketleri (kalıp çapı, bant etiketi).
+    // Spec 0179 ile: malzeme listesi aktarması kalktı, ad grubu anahtarı çıktı.
     expect(sayim).toEqual({
       "src/components/ModelsManager.jsx": 1, "src/components/MalzemeManager.jsx": 1, "src/components/customers/CustomerAddEditForm.jsx": 1,
-      "src/lib/siparisIhtiyaci.js": 2, "src/lib/malzemeListesiAktarma.js": 3, "src/lib/malzeme.js": 4,
+      "src/lib/siparisIhtiyaci.js": 2, "src/lib/malzeme.js": 4,
     });
     const motor = kodSatirlari("src/lib/siparisIhtiyaci.js");
     expect(motor.slice(motor.indexOf("export const olcuMetni"), motor.indexOf("export { kgMetni }"))).toMatch(/kesitMetni\(bicim, kesit\)/);

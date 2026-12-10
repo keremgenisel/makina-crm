@@ -3,7 +3,6 @@ import { Btn, Icon, ConfirmDialog, Modal, DateInput } from "../ui";
 import { logAction } from "../../lib/audit";
 
 const ENTITY_LABELS = {
-  parca_tanimi: "Parça Tanımı", // spec 0133 R4 (toplu fiyat kipi değişikliği)
   musteri: "Müşteri", bayi: "Bayi", servis: "Servis", kalip_satisi: "Kalıp Satışı",
   odeme: "Ödeme/Kapora", stok_makina: "Makina Stoğu", stok_parca: "Parça Stoğu",
   uretim_formu: "Üretim Formu", teklif: "Teklif", proforma: "Proforma", fatura: "Fatura", not: "Not",
@@ -17,7 +16,7 @@ const ENTITY_LABELS = {
 };
 const ACTION_LABELS = {
   fiyat_kipi_degisti: "Fiyat Kipi Değişti", // spec 0133 R4
-  ice_aktarildi: "İçe Aktarıldı", // spec 0139 B-R12/2 (malzeme listesinden toplu parça)
+  ice_aktarildi: "İçe Aktarıldı", // spec 0139 B-R12/2; spec 0179 ile yazanı kalmadı, eylem haritası tek yönlü olduğu için eski kayıtlar okunsun diye durur
   bakiye_duzeltildi: "Bakiye Düzeltildi", // spec 0151 R10/4
   olusturuldu: "Oluşturuldu", duzenlendi: "Düzenlendi", silindi: "Silindi", eposta_gonderildi: "E-posta Gönderildi",
   veri_kaydedildi: "Veri Kaydedildi", yuklendi: "Yüklendi", crm_kaydedildi: "CRM'e Kaydedildi",

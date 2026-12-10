@@ -84,8 +84,6 @@ import { buildAylikRaporHtml, buildServiceFormHtml } from "../../src/lib/printTe
 import App from "../../src/App";
 import { KayitPerdesi } from "../../src/components/KayitPerdesi";
 import { SettingsTrash } from "../../src/components/settings/SettingsTrash";
-import { SettingsMalzemeAktar } from "../../src/components/settings/SettingsMalzemeAktar";
-import * as K139 from "../../tests/fixtures/0139-kaynak.js";
 import * as V170 from "../../tests/fixtures/0170-veri.js";
 import { iadeGoruntusu } from "../../src/lib/iade.js"; // spec 0171
 import LOGO from "../../src/assets/logo.avif?inline";
@@ -257,20 +255,13 @@ const PARCA_0132 = [
   ...PARCA_0087,
 ];
 // Spec 0139: kilogram fire tablolu malzeme (Context'in paslanmaz tablosu) ve ona bağlı mil ile boy yöntemli kalem.
-const MALZEME_0139 = [{ ...MALZEME_0132[0], fireBantlari: K139.KG_TABLOSU }, { id: 504, ad: "Boy fiyatlı 304", boyFiyati: 1600, geldigiBoy: 6, fireBantlari: K139.KG_TABLOSU }, ...MALZEME_0132.slice(1)];
+// Spec 0179 ile: tablo, kaldırılan aktarma aracının çalışma kitabı fikstüründen buraya taşındı; değerleri aynı.
+const KG_TABLOSU_0139 = [{ alt: 0, kg: 0 }, { alt: 21, kg: 0.05 }, { alt: 36, kg: 0.3 }, { alt: 91, kg: 0.35 }, { alt: 101, kg: 1 }, { alt: 141, kg: 1.75 }];
+const MALZEME_0139 = [{ ...MALZEME_0132[0], fireBantlari: KG_TABLOSU_0139 }, { id: 504, ad: "Boy fiyatlı 304", boyFiyati: 1600, geldigiBoy: 6, fireBantlari: KG_TABLOSU_0139 }, ...MALZEME_0132.slice(1)];
 const PARCA_0139 = [
   { id: 61, ad: "Tablolu mil", kod: "TM-60", models: [], maliyetKalemleri: [{ tur: "malzeme", malzemeId: 501, bicim: "mil", yontem: "kilo", cap: 60, boy: 175, adet: 1 }] },
   { id: 62, ad: "Boy yöntemli mil", kod: "BM-30", models: [], maliyetKalemleri: [{ tur: "malzeme", malzemeId: 504, bicim: "mil", yontem: "boy", cap: 30, boy: 400, adet: 1 }] },
 ];
-// Spec 0139 B: içe aktarma paneli; görüntü aracında dosya seçilemediği için okunmuş kitapla açılır (`ilkSayfalar`).
-function AktarEkrani({ sayfalar = K139.kaynakSayfalar(), malzemeler = K139.KARTLAR }) {
-  const [parts, setParts] = useState([]);
-  const [standardModels, setStandardModels] = useState(K139.MODELLER);
-  const [customModels, setCustomModels] = useState([]);
-  return <div style={{ maxWidth: 760 }}><SettingsMalzemeAktar ilkSayfalar={sayfalar} parts={parts} setParts={setParts} malzemeler={malzemeler}
-    standardModels={standardModels} setStandardModels={setStandardModels} customModels={customModels} setCustomModels={setCustomModels} /></div>;
-}
-const SAYFALAR_EKSIK_0139 = (() => { const s = K139.kaynakSayfalar(); delete s[K139.SAYFA_ADLARI.P140]; return s; })();
 
 // Spec 0133: maliyete bağlı parçalar (malzemeden, kendi katlı, maliyetsiz), elle sabit ve fiyat ayarı.
 const PARCA_0133 = PARCA_0132.map(p => (p.id === 41 ? { ...p, fiyatKipi: "maliyet", fiyatUSD: 95 } : p.id === 7 ? { ...p, fiyatKipi: "maliyet", karKati: 3 }
@@ -1361,11 +1352,6 @@ const EKRANLAR = {
   "katalog-malzeme-0139-etki": [ayarlar("malzemeler", { malzemeler: MALZEME_0139.slice(0, 1), parts: PARCA_0139, rawParts: PARCA_0139 }), ["baslik:Düzenle", "doldur:Fire bandı 3 kilogramı=0,50", "Kaydet"]],
   "katalog-parca-0139-fire": [ayarlar("yedekparca", { parts: PARCA_0139.slice(0, 1), malzemeler: MALZEME_0139, standardModels: MODELLER_0087 }), ["baslik:Düzenle", "kaydir:Sipariş boydan verilir"]], // spec 0143 ile: 0141 sonrası kalmış "Pay dahil ağırlık" adımı bulunamıyordu
   "katalog-parca-0139-boy": [ayarlar("yedekparca", { parts: PARCA_0139.slice(1), malzemeler: MALZEME_0139, standardModels: MODELLER_0087 }), ["baslik:Düzenle", "kaydir:Sipariş boydan verilir"]], // spec 0143 ile: boy yöntemi ve "uygulanmadı" satırı kalktı
-  "veri-0139-aktar-bos": [ayarlar("malzemeaktar", { malzemeler: K139.KARTLAR }), []],
-  "veri-0139-aktar-onizleme": [<AktarEkrani />, ["kaydir:Önizleme (henüz"]],
-  "veri-0139-aktar-on-kosul": [<AktarEkrani malzemeler={K139.KARTLAR.filter(k => k.id !== 902 && k.id !== 906)} />, ["kaydir:Önizleme (henüz"]],
-  "veri-0139-aktar-hata": [<AktarEkrani sayfalar={SAYFALAR_EKSIK_0139} />, []],
-  "veri-0139-aktar-sonuc": [<AktarEkrani />, ["dugme:Parçaları ve Kitleri Yaz", "kaydir:Aktarma sonucu"]],
   // Spec 0148: fiyatı hiç girilmemiş malzeme (TL ve dövizli) rozet almaz; özgülsüz, kursuz, bantlı lama eksikli ve tanınmayan para
   // birimli kayıt uyarır. Veri tests/fixtures/0148-veri.js.
   "katalog-malzeme-0148": [ayarlar("malzemeler", { malzemeler: [V148.FIYATSIZ, V148.FIYATSIZ_OZGULSUZ, V148.DOVIZ_FIYATSIZ, V148.BANT_LAMASIZ, V148.KURSUZ, V148.GBP, V148.TAM], rawParts: [] }), []],

@@ -196,8 +196,8 @@ describe("Spec 0163: tek kaynak (taramalar)", () => {
   it("AC-29: Analiz, aylık rapor, Finans ve yazdırma çözücüyü kullanmaz", () => {
     for (const f of ["src/lib/analiz.js", "src/lib/aylikRapor.js", "src/lib/printTemplates.js", "src/components/Finance.jsx"]) expect(oku(f)).not.toMatch(/kitCozucuKur/);
   });
-  it("AC-27: parça kartı adedi ve malzeme listesinden aktarma çözücüyü kullanmaz", () => {
-    expect(oku("src/lib/malzemeListesiAktarma.js")).not.toMatch(/kitCozucuKur/);
+  // Spec 0179 ile: malzeme listesinden aktarma kalktı; iddianın o yarısı dosyayla birlikte çıktı.
+  it("AC-27: parça kartı adedi çözücüyü kullanmaz", () => {
     expect(kodsuz(oku("src/lib/urunAgaci.js")).match(/export const parcaKitAdetleri[\s\S]*?\n};/)[0]).not.toMatch(/kitCozucuKur/);
   });
   it("R1/6: sipariş motoru çözücüyü canlı katalogla kurar (hamParca değil)", () => {
