@@ -123,6 +123,26 @@ app.whenReady().then(async () => {
       check(`${w} AC-37: Kâr ve Vergi'de bir alanda (istisna) hata varken`, kh.hata.filter(Boolean).length === 1 && !kh.hata[0], JSON.stringify(kh.hata));
       check(`${w} AC-36 (Karar 42): öteki sütunda hata varken de öneri ile KKEG kutusu arası aynı`, !!kh.oneri && Math.abs(kh.oneri.bosluk - k.oneri.bosluk) < ESIK, `${kh.oneri?.bosluk} ≠ ${k.oneri?.bosluk}`);
       check(`${w} AC-37: hata varken dört kutunun üst kenarı aynı`, Math.max(...kh.ust) - Math.min(...kh.ust) < ESIK, JSON.stringify(kh.ust));
+      // Spec 0181 (2026-12-11): taksit satırında önerilen vadenin ibaresi satırın öteki hücrelerini kaydırmaz; vade kutusu, tutar
+      // kutusu, sıra metni ve Öde düğmesi aynı dikey merkezde; ibare vade kutusunun altında ve satırın içinde.
+      for (const ekr of ["karvergiOneri", "karvergiKarisik"]) {
+        await yukle(win, w, ekr);
+        const ts = await bekle(win, `(() => { const r = [...document.querySelectorAll('[data-testid="taksit-satiri"]')]; if (r.length < 2) return null;
+          const m = (e) => { const x = e.getBoundingClientRect(); return x.top + x.height / 2; };
+          return r.map(tr => { const td = [...tr.children]; const vade = td[1].querySelector("input"), tutar = td[2].querySelector("input"), ode = tr.querySelector("button");
+            const rg = document.createRange(); rg.selectNodeContents(td[0]); const sira = rg.getBoundingClientRect();
+            const ib = tr.querySelector('[data-testid="vade-onerisi"]'), ibr = ib && ib.getBoundingClientRect(), trr = tr.getBoundingClientRect();
+            return { oneri: !!ib, vade: m(vade), tutar: m(tutar), sira: sira.top + sira.height / 2, ode: ode ? m(ode) : null,
+              ibAltta: ib ? ibr.top >= vade.getBoundingClientRect().bottom - ${ESIK} && ibr.bottom <= trr.bottom + ${ESIK} : true };
+          }); })()`);
+        console.log(JSON.stringify({ w, ekr, ts }));
+        check(`${w} spec 0181 (${ekr}): öneri ibareli satır var`, !!ts && ts.some(x => x.oneri), JSON.stringify(ts));
+        for (const [i, x] of (ts || []).entries()) {
+          check(`${w} spec 0181 (${ekr}) ${i + 1}. satır: tutar kutusu vade kutusuyla aynı hizada (< 0,5 px)`, Math.abs(x.tutar - x.vade) < ESIK, `${x.vade} ${x.tutar}`);
+          check(`${w} spec 0181 (${ekr}) ${i + 1}. satır: sıra metni ve Öde düğmesi kutularla aynı hizada (< 1 px)`, Math.abs(x.sira - x.vade) < 1 && (x.ode == null || Math.abs(x.ode - x.vade) < 1), JSON.stringify(x));
+          check(`${w} spec 0181 (${ekr}) ${i + 1}. satır: ibare vade kutusunun altında, satırın içinde`, x.ibAltta, JSON.stringify(x));
+        }
+      }
       // Spec 0176 AC-18: Kâr ve Vergi'nin dönem başlığında düğmeler arası 6 px (yapı taşının eylem sınıfı).
       const ke = await bekle(win, `(() => { const k = document.querySelector('[data-testid="donem-eylemleri"]'); if (!k) return null;
         const b = [...k.querySelectorAll("button")].map(x => x.getBoundingClientRect()); return b.slice(1).map((x, i) => x.left - b[i].right); })()`);

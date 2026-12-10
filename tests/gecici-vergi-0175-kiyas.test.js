@@ -9,6 +9,7 @@ import { donemHesabi, vergiHesapla } from "../src/lib/karVergi";
 import { VERGI_REJIMI } from "../src/lib/firmaKimligi";
 import { kurus } from "../src/lib/gider";
 import * as F from "./fixtures/0175-veri";
+import { ayikla0181 } from "./fixtures/0181-ayikla"; // spec 0181 ile (C8): taksit sayısı ve vade önerisi iki taraftan düşülür
 
 const A1 = "tests/fixtures/0175-once.json", A2 = "tests/fixtures/0175-gecici-once.json";
 // spec 0177 ile (Karar 39): veriye geçici oran (15, bugünkü ilk dilim oranı) girdi; seçilen tablonun yeni anahtarı ayıklanır.
@@ -38,7 +39,7 @@ describe("Spec 0175 kıyas", () => {
   it("AC-6 / AC-7 / AC-40 / AC-48: geçici dönemsiz veride yıllık şahıs, yıllık kurum ve parametresiz vergi hesabı spec öncesiyle birebir (Karar 33)", () => {
     const s = gecicisiz();
     if (process.env.YAZ_0175) fs.writeFileSync(A1, JSON.stringify(s, null, 1));
-    expect(s).toEqual(JSON.parse(fs.readFileSync(A1, "utf-8")));
+    expect(ayikla0181(s)).toEqual(ayikla0181(JSON.parse(fs.readFileSync(A1, "utf-8"))));
     expect(s.vergiSahis.detay.length).toBeGreaterThan(1); // AC-40: yıllıkta dilim dilim (sırasız tabloda bugünkü yürüme sırası)
     expect(s.vergiKurum.asgariK).not.toBeNull(); // AC-48: asgari karşılaştırma yapılıyor
   });
@@ -46,8 +47,8 @@ describe("Spec 0175 kıyas", () => {
     const s = gecili();
     if (process.env.YAZ_0175) fs.writeFileSync(A2, JSON.stringify(s, null, 1));
     const a = JSON.parse(fs.readFileSync(A2, "utf-8"));
-    for (const ad of Object.keys(a)) expect(ayikla(ad, s[ad]), ad).toEqual(ayikla(ad, a[ad]));
-    expect(s.yillikSahis).toEqual(a.yillikSahis);
+    for (const ad of Object.keys(a)) expect(ayikla0181(ayikla(ad, s[ad])), ad).toEqual(ayikla0181(ayikla(ad, a[ad])));
+    expect(ayikla0181(s.yillikSahis)).toEqual(ayikla0181(a.yillikSahis));
     expect(s.kurumG2.vergi).toEqual(a.kurumG2.vergi); // AC-7: kurumda geçici dönemin vergi hesabı aynı
   });
 });

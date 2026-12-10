@@ -13,6 +13,7 @@ import { kurus } from "../../src/lib/gider";
 import { SettingsVergi } from "../../src/components/settings/SettingsVergi";
 import * as F from "../fixtures/0177-veri";
 import { ayikla0176Metin } from "../fixtures/0176-ayikla";
+import { ayikla0181 } from "../fixtures/0181-ayikla"; // spec 0181 ile (C8): taksit sayısı ve vade önerisi iki taraftan düşülür
 // spec 0176 Karar 35 ile: kartın düzenle ve sil düğmeleri simge; kart metni iki taraftan ayıklanır.
 const kartAyikla = (o) => JSON.parse(JSON.stringify(o), (k, v) => (k === "kart" && Array.isArray(v) ? v.map(ayikla0176Metin) : v));
 
@@ -54,11 +55,11 @@ describe("Spec 0177 kıyas", () => {
     if (process.env.YAZ_0177) fs.writeFileSync(A1, JSON.stringify(s, null, 1));
     const a = JSON.parse(fs.readFileSync(A1, "utf-8"));
     const { dogrulamaGecici: _y, ...sDiger } = s; const { dogrulamaGecici: _e, ...aDiger } = a; // geçici oranlı form ikinci ölçümde
-    expect(kartAyikla(sDiger)).toEqual(kartAyikla(aDiger));
+    expect(ayikla0181(kartAyikla(sDiger))).toEqual(ayikla0181(kartAyikla(aDiger)));
   });
   it("AC-21 (2): geçici oranlı veride yeni alan ayıklanınca eski alanlar birebir", () => {
     const s = olcum(F.AYAR_GECICI);
     if (process.env.YAZ_0177) fs.writeFileSync(A2, JSON.stringify(s, null, 1));
-    expect(kartAyikla(alanSiz(s))).toEqual(kartAyikla(alanSiz(JSON.parse(fs.readFileSync(A2, "utf-8")))));
+    expect(ayikla0181(kartAyikla(alanSiz(s)))).toEqual(ayikla0181(kartAyikla(alanSiz(JSON.parse(fs.readFileSync(A2, "utf-8"))))));
   });
 });

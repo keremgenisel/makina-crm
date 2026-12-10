@@ -2042,6 +2042,10 @@ const EKRANLAR = {
   "karvergi-0175-form": [<KarVergi0167 donemler={donemler175()} />, ["Yeni Dönem", "dugme:Geçici vergi dönemi", "sec:Dönem=2"]],
   "karvergi-0175-dorduncu": [<KarVergi0167 donemler={donemler175()} />, ["Yeni Dönem", "dugme:Geçici vergi dönemi", "sec:Dönem=4"]],
   "karvergi-0175-ceyrek": [<KarVergi0167 donemler={donemler175()} />, ["Yeni Dönem", "dugme:Geçici vergi dönemi", "sec:Dönem=1", "doldur:Bitiş ayı=2026-05"]],
+  // Spec 0181: taksit kutusuna dokunulmamış açık dönemlerde vade önerisi (ibare ve not); geçici çeyreklik, yıllık şahıs, yıllık kurum.
+  "karvergi-0181-gecici": [<KarVergi0167 donemler={[donemler175()[0], { id: 18101, tur: "gecici", baslangicAy: "2026-07", bitisAy: "2026-09", girdiler: {} }]} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
+  "karvergi-0181-yillik-sahis": [<KarVergi0167 donemler={[{ ...D167, id: 18102, girdiler: { ...D167.girdiler, taksit: undefined } }]} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
+  "karvergi-0181-yillik-kurum": [<KarVergi0167 donemler={[{ id: 18103, tur: "yillik", baslangicAy: "2026-01", bitisAy: "2026-12", girdiler: { matrahElle: "400.000", kazanc: { genel: "300.000", uretim: "100.000" }, asgariMatrah: "1.500.000" } }]} factory={{ ...F167, kimlikGecmisi: [{ from: "2020-01-01", unvan: "Altuntaş Makina Sanayi Ltd. Şti.", tur: "ltd" }] }} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
   // Spec 0169: tahsilat kuru alanı (öneri, çek, kart, çevrimdışı, sapma), düzenleme, rozet, para birimi uyarısı, ilk ödeme, Kâr ve Vergi.
   "musteri-0169-tahsilat": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=10000", "dugme:+ Ödeme Ekle", "sec:Ödeme yöntemi 2=Çek", "doldur:Tahsilat tutarı 2=5000"]],
   "musteri-0169-tahsilat-kart": [detay169(), ["dugme:Ödeme Ekle", "dugme:+ Ödeme Ekle", "sec:Ödeme yöntemi 1=Kredi Kartı", "doldur:Tahsilat tutarı 1=10000"]],

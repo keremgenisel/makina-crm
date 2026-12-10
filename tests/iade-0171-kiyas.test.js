@@ -18,6 +18,7 @@ import { partiUretimOzeti, stokDurumOzeti } from "../src/lib/stokDurumu";
 import { stokEtkisi, netDusumleri } from "../src/lib/stokHareketi";
 import * as V from "./fixtures/0171-veri";
 import { ayikla0171 } from "./fixtures/0171-ayikla";
+import { ayikla0181, ayikla0181Html } from "./fixtures/0181-ayikla"; // spec 0181 ile (C8): dönem hesabının taksit sayısı ve vade önerisi iki taraftan düşülür
 
 const DOSYA = "tests/fixtures/0171-once.json";
 beforeAll(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-10T10:00:00") }); });
@@ -75,10 +76,10 @@ describe("Spec 0171 kıyas", () => {
   it("AC-31 / C10: iade dizisi verilmeden bütün çıktılar spec öncesiyle birebir", () => {
     const s = uret();
     // R12 ile "Satıştan iade" satırı otomatik (kaynak ve öneri); yalnız bu biçim farkı ayıklanır.
-    for (const k of Object.keys(once)) expect(k === "hesap" ? ayikla0171(s[k]) : s[k], k).toEqual(once[k]);
+    for (const k of Object.keys(once)) expect(k === "hesap" ? ayikla0181(ayikla0171(s[k])) : k === "raporHtml" ? ayikla0181Html(s[k]) : s[k], k).toEqual(k === "hesap" ? ayikla0181(once[k]) : k === "raporHtml" ? ayikla0181Html(once[k]) : once[k]);
   });
   it("AC-31 / C10: boş iade dizisi verildiğinde de birebir", () => {
     const s = uret({ iadeler: [] });
-    for (const k of Object.keys(once)) expect(k === "hesap" ? ayikla0171(s[k]) : s[k], k).toEqual(once[k]);
+    for (const k of Object.keys(once)) expect(k === "hesap" ? ayikla0181(ayikla0171(s[k])) : k === "raporHtml" ? ayikla0181Html(s[k]) : s[k], k).toEqual(k === "hesap" ? ayikla0181(once[k]) : k === "raporHtml" ? ayikla0181Html(once[k]) : once[k]);
   });
 });

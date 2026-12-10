@@ -16,6 +16,7 @@ import { karVergiRaporuHtml } from "../src/lib/karVergiRaporu";
 import { ayikla0170, ayikla0170Html } from "./fixtures/0170-ayikla";
 import { ayikla0171 } from "./fixtures/0171-ayikla";
 import { satisVeri, satisSecenek, giderVeri, raporGirdisi, kzVeri, GIDERLER, HAREKETLER, turler, tedarikciler, HESAPLAR, KDV, CUSTOMERS } from "./fixtures/0170-veri";
+import { ayikla0181, ayikla0181Html } from "./fixtures/0181-ayikla"; // spec 0181 ile (C8): dönem hesabının taksit sayısı ve vade önerisi iki taraftan düşülür
 
 const DOSYA = "tests/fixtures/0170-once.json";
 beforeAll(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-10T10:00:00") }); });
@@ -64,7 +65,7 @@ describe("Spec 0170 kıyas", () => {
     const s = uret(false), g = a();
     expect(Object.keys(s)).toEqual(Object.keys(g));
     // Kâr ve Vergi'nin iki gelir satırı (R9/2) bilinçli biçim farkıdır; sıfır tutarlıdır ve ayıklanır (Karar 34).
-    for (const k of Object.keys(g)) expect(k === "hesap" ? ayikla0170(s[k]) : k === "raporHtml" ? ayikla0170Html(s[k]) : s[k], k).toEqual(g[k]);
+    for (const k of Object.keys(g)) expect(k === "hesap" ? ayikla0181(ayikla0170(s[k])) : k === "raporHtml" ? ayikla0181Html(ayikla0170Html(s[k])) : s[k], k).toEqual(k === "hesap" ? ayikla0181(g[k]) : k === "raporHtml" ? ayikla0181Html(g[k]) : g[k]);
     // Ayıklama yalnız iki satırın biçimidir: rakamlar ayıklamasız da aynı.
     for (const alan of ["gelirToplamK", "giderToplamK", "karK"]) expect(s.hesap.tablo[alan]).toBe(g.hesap.tablo[alan]);
     expect(s.hesap.matrah).toEqual(g.hesap.matrah);

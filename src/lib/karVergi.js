@@ -3,7 +3,7 @@
 // tamsayısıyla (C11). Uygulama vergi HESAPLAMAZ, oran uygular: matrahı kullanıcı verir ya da kârdan yalnız kullanıcının girdiği
 // düzeltme satırlarıyla türer (C1); oranlar ayardan okunur, kodda oran sabiti yoktur (C2).
 import { taksitDurumu } from "./vergiTaksit";
-import { kurus, esitBol, hesaplaGiderRaporu, turHaritasi, tutarCoz, DAVRANIS } from "./gider";
+import { kurus, esitBol, hesaplaGiderRaporu, turHaritasi, tutarCoz, DAVRANIS, ayEkleGun } from "./gider"; // ayEkleGun: spec 0181 R11/2
 import { kurFarkiToplami } from "./kasa";
 import { satisKurFarki } from "./kurFarki";
 import { gelirSatirToplamlari, eslemesizGelirMetni } from "./digerGelir"; // spec 0170 R9/2, C4
@@ -461,16 +461,18 @@ export const mahsupIbaresi = (tur, oneriK, vergisizSayi = 0) => `${MAHSUP_IBARES
 export const TEK_ORAN_KAYNAGI = "vergi ayarlarındaki geçici vergi oranı"; // spec 0177 R8/4
 export const tekOranIbaresi = (oran) => `Geçici dönemde tek oran: %${String(oran).replace(".", ",")} (${TEK_ORAN_KAYNAGI})`;
 
-// ── Geçici dönem önerisi (spec 0175 R14–R18) ──
-export const GECICI_DONEM_ADLARI = Object.freeze(["1. dönem (Ocak-Mart)", "2. dönem (Ocak-Haziran)", "3. dönem (Ocak-Eylül)", "4. dönem (Ocak-Aralık)"]);
+// ── Geçici dönem önerisi (spec 0175 R14–R18; spec 0181 ile çeyreklik, R1, R1/2) ──
+export const GECICI_DONEM_ADLARI = Object.freeze(["1. dönem (Ocak-Mart)", "2. dönem (Nisan-Haziran)", "3. dönem (Temmuz-Eylül)", "4. dönem (Ekim-Aralık)"]);
 export const GECICI_YIL_ARALIGI = 5;
 export const DORDUNCU_DONEM_IPUCU = "Dördüncü geçici vergi dönemi 2025 takvim yılından beri beyan edilir (7566 sayılı Kanun).";
 export const CEYREK_UYARISI = "Bitiş ayı takvim çeyreğiyle (Mart, Haziran, Eylül, Aralık) bitmiyor; geçici dönemler genelde çeyrek sonunda biter. Kayıt engellenmez.";
-// Kümülatif aralık: yılın başından n. çeyreğin sonuna.
+// Spec 0181 R1 (0175 R15 ters çevrildi): çeyreklik aralık; aritmetik dönem numarasından (C9: 0084 taraması ay bölmesini yasaklar).
+// Kümülatif aralık kullanıcının elle girişidir (R2).
+const ayMetni = (y, a) => `${y}-${String(a).padStart(2, "0")}`;
 export const geciciDonemOnerisi = (yil, no) => {
   const n = Number(no), y = Number(yil);
   if (!Number.isInteger(n) || n < 1 || n > 4 || !Number.isInteger(y)) return null;
-  return { baslangicAy: `${y}-01`, bitisAy: `${y}-${String(n * 3).padStart(2, "0")}` };
+  return { baslangicAy: ayMetni(y, (n - 1) * 3 + 1), bitisAy: ayMetni(y, n * 3) };
 };
 export const geciciYilSecenekleri = (bugun) => {
   const y = Number(String(bugun || "").slice(0, 4));
@@ -494,19 +496,46 @@ export const geciciCeyrekUyarisi = (form) => {
   return [3, 6, 9, 12].includes(Number(form.bitisAy.slice(5, 7))) ? null : CEYREK_UYARISI;
 };
 
+// ── Taksit ve vade önerisi (spec 0181 R6–R13, C1, C2, C2/2) ──
+// Öneri hesaba girmez (C1): yalnız hatırlatmadır, kullanıcı değiştirir. Hafta sonu ve tatil kaydırması yapılmaz (X2, R14).
+export const VADE_ONERI_NOTU = "Önerilen vadeler resmî takvime göre hesaplanır; hafta sonu ve resmî tatil kaydırması uygulanmaz, gerçek son gün bir iki gün sapabilir. Vadeyi değiştirebilirsiniz.";
+const ayinSonGunu = (ay, n) => donemSonuGunu(String(ayEkleGun(`${ay}-01`, n) || "").slice(0, 7)); // R11/2: bitiş ayına n ay ekle, ayın son günü
+// Saf tek öneri yolu: { sayi, vadeler } ya da null. Girdi dönemin BİTİŞ AYIDIR, dönem numarası değil (R6/2).
+// Geçici: bitiş ayını izleyen ikinci ayın 17'si, rejimden bağımsız (R6, R6/3; Aralık'ta yıl taşması ay aritmetiğinden, R7/2).
+// Yıllık şahıs: iki taksit, bitiş ayına 3 ve 7 ay eklenen ayların son günü (R10a, R11, R11/2). Yıllık kurum: tek taksit, 4 ay
+// eklenen ayın son günü (R11a). Yıllıkta rejim yoksa öneri yok (R11b).
+export const taksitOnerisi = ({ tur, rejim, bitisAy } = {}) => {
+  if (!gecerliAyMi(bitisAy)) return null;
+  if (tur === DONEM_TURU.GECICI) return { sayi: 1, vadeler: [ayEkleGun(`${bitisAy}-17`, 2)] };
+  if (tur !== DONEM_TURU.YILLIK) return null;
+  if (rejim === VERGI_REJIMI.SAHIS) return { sayi: 2, vadeler: [ayinSonGunu(bitisAy, 3), ayinSonGunu(bitisAy, 7)] };
+  if (rejim === VERGI_REJIMI.KURUM) return { sayi: 1, vadeler: [ayinSonGunu(bitisAy, 4)] };
+  return null;
+};
+
 // ── Taksitler (R27, R27/2, AC-35, AC-36, AC-77) ──
-export const taksitDagit = (odenecekK, plan = {}) => {
-  const sayi = plan?.sayi == null || plan.sayi === "" ? 1 : Number(plan.sayi);
+// Spec 0181 C2/2: üçüncü parametre `secenek` ({ tur, rejim, bitisAy }) verilmezse çıktı spec öncesiyle birebir (AC-46).
+// Verilirse öneri OKUMA ANINDA türetilir, kayda yazılmaz (R8/2): boş vade önerilen listenin aynı konumundaki günü alır (R9/2),
+// dolu vade okunmaz bile (C3). Sayı önerisi yalnız sayı boşken ve hiçbir tutar girilmemişken (R10a/2: elle tutarlı eski kayıt
+// sıfır tutarlı taksit kazanmasın). Öneri varken sonuç `oneriSayi` ve `vadeNotu` (R15/2), önerilen taksit `vadeOnerildi` taşır.
+export const taksitDagit = (odenecekK, plan = {}, secenek = null) => {
+  // Triyaj (bulgu 1): ödenecek vergi yoksa öneri yok; yoksa kapanışta donan vade 0 TL'lik taksiti hatırlatıcıya sokardı.
+  const oneri = secenek && odenecekK > 0 ? taksitOnerisi(secenek) : null;
+  const tutarVar = Array.isArray(plan?.tutarlar) && plan.tutarlar.some(v => v != null && v !== "");
+  const sayiBos = plan?.sayi == null || plan.sayi === "";
+  const sayi = sayiBos ? (oneri && !tutarVar ? oneri.sayi : 1) : Number(plan.sayi);
   const sayiHata = taksitSayisiDogrula(sayi);
   if (sayiHata) return { hata: sayiHata, taksitler: [] };
   const elle = Array.isArray(plan?.tutarlar) && plan.tutarlar.slice(0, sayi).some(v => v != null && v !== "");
   const tutarlar = elle ? Array.from({ length: sayi }, (_, i) => kurusOf(plan.tutarlar[i])) : esitBol(Math.max(0, odenecekK), sayi);
   const taksitler = tutarlar.map((tutarK, i) => {
-    const vade = plan?.vadeler?.[i] || "";
-    return { id: `t${i + 1}`, sira: i + 1, vade, tutarK, vadeHata: vade && !gecerliGunMu(vade) ? VADE_HATASI : null };
+    const girilen = plan?.vadeler?.[i] || "";
+    const onerilen = !girilen && oneri?.vadeler?.[i] ? oneri.vadeler[i] : "";
+    const vade = girilen || onerilen;
+    return { id: `t${i + 1}`, sira: i + 1, vade, tutarK, vadeHata: vade && !gecerliGunMu(vade) ? VADE_HATASI : null, ...(onerilen ? { vadeOnerildi: true } : {}) };
   });
   const fark = tutarlar.reduce((a, b) => a + b, 0) - Math.max(0, odenecekK);
-  return { hata: elle && fark !== 0 ? taksitToplamHatasi(fark) : null, taksitler, elle };
+  return { hata: elle && fark !== 0 ? taksitToplamHatasi(fark) : null, taksitler, elle, ...(oneri ? { oneriSayi: tutarVar ? 1 : oneri.sayi, vadeNotu: VADE_ONERI_NOTU } : {}) };
 };
 
 // ── Kimlik (R8/2, AC-13, AC-63) ──
@@ -553,7 +582,7 @@ export const donemHesabi = (d, ctx = {}) => {
   // spec 0175 R12/2: öneri iki türde de hesaplanır; ekran ibareyi bu işaretten çizer. `vergisizSayi` yalnız varken (triyaj bulgu 1).
   sonuc.mahsup = { oneriK, mahsupK, duzeltildi, oneriVar: true, ...(vergisizSayi ? { vergisizSayi } : {}) };
   sonuc.odenecekK = Math.max(0, v.odenecekVergiK - mahsupK);
-  sonuc.taksit = taksitDagit(sonuc.odenecekK, girdiler.taksit);
+  sonuc.taksit = taksitDagit(sonuc.odenecekK, girdiler.taksit, { tur: d?.tur, rejim: kimlik.rejim, bitisAy: d?.bitisAy }); // spec 0181 C2/2, R10/2: rejim bitiş ayının kimliğinden
   return sonuc;
 };
 export const kapanisGoruntusu = (d, h, bugun) => ({

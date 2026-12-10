@@ -35,21 +35,22 @@ describe("Spec 0175 ekran: dönem formu", () => {
     expect(y.value).toBe("2026");
     expect([...y.options].map(o => o.value)).toEqual(["2021", "2022", "2023", "2024", "2025", "2026", "2027", "2028", "2029", "2030", "2031"]);
   });
-  it("AC-25 / AC-26 / AC-43 / AC-35 / AC-41: dönem seçilince kümülatif aralık dolar, değiştirilebilir; gövde spec öncesi biçimde", () => {
+  // spec 0181 ile (R1; 0175 AC-25 ters çevrildi): seçilen dönem çeyreklik aralığı doldurur; kümülatif aralık elle girilir (R2).
+  it("AC-25 / AC-26 / AC-43 / AC-35 / AC-41: dönem seçilince çeyreklik aralık dolar (spec 0181 ile), değiştirilebilir; gövde spec öncesi biçimde", () => {
     render(<Kap />); yeni(); gecici();
     fireEvent.change(screen.getByLabelText("Bitiş ayı"), { target: { value: "2026-02" } });
     fireEvent.change(screen.getByLabelText("Yıl"), { target: { value: "2025" } });
     expect(ay("Bitiş ayı")).toBe("2026-02"); // numarasız yıl aylara dokunmaz
     dsec(2);
-    expect([ay("Başlangıç ayı"), ay("Bitiş ayı")]).toEqual(["2025-01", "2025-06"]);
+    expect([ay("Başlangıç ayı"), ay("Bitiş ayı")]).toEqual(["2025-04", "2025-06"]);
     fireEvent.change(screen.getByLabelText("Yıl"), { target: { value: "2026" } });
-    expect([ay("Başlangıç ayı"), ay("Bitiş ayı")]).toEqual(["2026-01", "2026-06"]);
-    fireEvent.change(screen.getByLabelText("Başlangıç ayı"), { target: { value: "2026-04" } });
-    expect(ay("Başlangıç ayı")).toBe("2026-04");
+    expect([ay("Başlangıç ayı"), ay("Bitiş ayı")]).toEqual(["2026-04", "2026-06"]);
+    fireEvent.change(screen.getByLabelText("Başlangıç ayı"), { target: { value: "2026-01" } }); // kümülatif elle (spec 0181 R2)
+    expect(ay("Başlangıç ayı")).toBe("2026-01");
     kaydet();
     expect(son.l).toHaveLength(1);
     expect(Object.keys(son.l[0]).sort()).toEqual(["baslangicAy", "bitisAy", "id", "tur"]);
-    expect(son.l[0]).toMatchObject({ tur: "gecici", baslangicAy: "2026-04", bitisAy: "2026-06" });
+    expect(son.l[0]).toMatchObject({ tur: "gecici", baslangicAy: "2026-01", bitisAy: "2026-06" });
   });
   it("AC-29 / AC-46: dördüncü dönem listede; ibare yalnız o seçiliyken", () => {
     render(<Kap />); yeni(); gecici();
@@ -73,7 +74,7 @@ describe("Spec 0175 ekran: dönem formu", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Yıllık" }));
     expect(screen.queryByLabelText("Dönem")).toBeNull();
     expect(screen.queryByTestId("ceyrek-uyarisi")).toBeNull();
-    expect([ay("Başlangıç ayı"), ay("Bitiş ayı")]).toEqual(["2026-01", "2026-09"]);
+    expect([ay("Başlangıç ayı"), ay("Bitiş ayı")]).toEqual(["2026-07", "2026-09"]); // spec 0181 ile: 3. dönem çeyreklik
     gecici();
     expect(screen.getByLabelText("Dönem").value).toBe("");
     expect(ay("Bitiş ayı")).toBe("2026-09");

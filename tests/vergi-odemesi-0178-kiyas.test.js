@@ -14,6 +14,7 @@ import { donemHesabi, geciciMahsupKapsami } from "../src/lib/karVergi";
 import { vergiTaksitHatirlatmalari } from "../src/lib/vergiHatirlatma";
 import { taksitOdemeleri } from "../src/lib/vergiTaksit";
 import * as D from "./fixtures/0178-veri";
+import { ayikla0181 } from "./fixtures/0181-ayikla"; // spec 0181 ile (C8): taksit sayısı ve vade önerisi iki taraftan düşülür
 
 const { V, F } = D;
 const A1 = "tests/fixtures/0178-once.json", A2 = "tests/fixtures/0178-odemeli-once.json";
@@ -42,12 +43,12 @@ describe("Spec 0178 kıyas", () => {
   it("AC-30: vergi ödemesi olmayan veride bütün çıktılar spec öncesiyle birebir (ayıklamasız)", () => {
     const s = uret(D.odemesiz());
     if (process.env.YAZ_0178) fs.writeFileSync(A1, JSON.stringify(s, null, 1));
-    expect(s).toEqual(JSON.parse(fs.readFileSync(A1, "utf-8")));
+    expect(ayikla0181(s)).toEqual(ayikla0181(JSON.parse(fs.readFileSync(A1, "utf-8"))));
   });
   it("AC-30: vergi ödemeli veride yeni alanlar ayıklanınca eski alanlar birebir", () => {
     const s = uret(D.odemeli());
     if (process.env.YAZ_0178) fs.writeFileSync(A2, JSON.stringify(s, null, 1));
     const a = JSON.parse(fs.readFileSync(A2, "utf-8"));
-    expect(ayikla(s)).toEqual(ayikla(a));
+    expect(ayikla0181(ayikla(s))).toEqual(ayikla0181(ayikla(a)));
   });
 });

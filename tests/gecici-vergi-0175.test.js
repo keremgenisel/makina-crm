@@ -170,11 +170,12 @@ describe("Spec 0175 B: mahsup", () => {
 });
 
 describe("Spec 0175 C: dönem önerisi ve çakışma", () => {
-  it("AC-24 / AC-25 / AC-29: dört kümülatif dönem ve adları", () => {
-    expect(GECICI_DONEM_ADLARI).toEqual(["1. dönem (Ocak-Mart)", "2. dönem (Ocak-Haziran)", "3. dönem (Ocak-Eylül)", "4. dönem (Ocak-Aralık)"]);
+  // spec 0181 ile (R1, R1/2; 0175 R15 ve AC-25 ters çevrildi): öneri ve adlar çeyreklik.
+  it("AC-24 / AC-25 / AC-29: dört dönem ve adları (spec 0181 ile çeyreklik)", () => {
+    expect(GECICI_DONEM_ADLARI).toEqual(["1. dönem (Ocak-Mart)", "2. dönem (Nisan-Haziran)", "3. dönem (Temmuz-Eylül)", "4. dönem (Ekim-Aralık)"]);
     expect([1, 2, 3, 4].map(n => geciciDonemOnerisi(2026, n))).toEqual([
-      { baslangicAy: "2026-01", bitisAy: "2026-03" }, { baslangicAy: "2026-01", bitisAy: "2026-06" },
-      { baslangicAy: "2026-01", bitisAy: "2026-09" }, { baslangicAy: "2026-01", bitisAy: "2026-12" }]);
+      { baslangicAy: "2026-01", bitisAy: "2026-03" }, { baslangicAy: "2026-04", bitisAy: "2026-06" },
+      { baslangicAy: "2026-07", bitisAy: "2026-09" }, { baslangicAy: "2026-10", bitisAy: "2026-12" }]);
     expect(geciciDonemOnerisi(2026, 5)).toBeNull();
   });
   it("AC-42: yıl seçenekleri bugünün yılı ±5", () => {
@@ -184,10 +185,11 @@ describe("Spec 0175 C: dönem önerisi ve çakışma", () => {
     const f = { tur: GECICI, baslangicAy: "2025-04", bitisAy: "2025-05", geciciYil: 2026 };
     expect(geciciSecimUygula(f, { geciciYil: 2025 })).toMatchObject({ baslangicAy: "2025-04", bitisAy: "2025-05" });
     const n = geciciSecimUygula(f, { geciciNo: 2 });
-    expect(n).toMatchObject({ baslangicAy: "2026-01", bitisAy: "2026-06" });
-    expect(geciciSecimUygula(n, { geciciYil: 2025 })).toMatchObject({ baslangicAy: "2025-01", bitisAy: "2025-06" });
+    // spec 0181 ile: 2. dönem çeyreklik (Nisan-Haziran).
+    expect(n).toMatchObject({ baslangicAy: "2026-04", bitisAy: "2026-06" });
+    expect(geciciSecimUygula(n, { geciciYil: 2025 })).toMatchObject({ baslangicAy: "2025-04", bitisAy: "2025-06" });
     const y = geciciSecimUygula(n, { tur: YILLIK });
-    expect(y).toMatchObject({ baslangicAy: "2026-01", bitisAy: "2026-06" });
+    expect(y).toMatchObject({ baslangicAy: "2026-04", bitisAy: "2026-06" });
     expect("geciciNo" in y).toBe(false);
   });
   it("AC-27 / AC-28 / AC-45: çeyrekle bitmeyen aralıkta uyarı; doğrulayıcının hata nesnesine girmez", () => {

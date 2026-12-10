@@ -18,7 +18,7 @@ export const vergiTaksitHatirlatmalari = (donemler = [], { esikGun = 7, odeme = 
     for (const t of k.taksitler || []) {
       if (!t.vade) continue;
       const kalanK = taksitDurumu(odeme, d.id, t).kalanK;
-      if (kalanK <= 0 && (Number(t.tutarK) || 0) > 0) continue;
+      if (kalanK <= 0) continue; // spec 0181 triyaj (bulgu 1): tutarı sıfır taksit de hatırlatılmaz (ödenecek bir şey yok)
       const fark = gunFarki(bugun, t.vade);
       const satir = { donemId: d.id, donemAd: donemAdi(d), taksitId: t.id, sira: t.sira, adet: n, vade: t.vade, tutarK: kalanK, gunFarki: fark };
       if (fark < 0) gecmis.push(satir);
