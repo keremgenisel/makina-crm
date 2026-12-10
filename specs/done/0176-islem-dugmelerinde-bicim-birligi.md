@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0176-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `75caeef8`; plan `specs/done/0176-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-09 plan turu, Karar 25–33; uygulama turu Karar 34–35) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -205,7 +205,7 @@ Bütün ölçümler `cdd4a3fc` üzerinde, yani spec 0177 uygulandıktan sonraki 
 
 ### Plan turunda verilen kararlar (2026-12-09)
 
-Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/0176-uygulama-plani.md`). Ölçümler `b667d976` üzerinde.
+Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/done/0176-uygulama-plani.md`). Ölçümler `b667d976` üzerinde.
 
 25. **Yapı taşının adı `IslemDugmeleri`** (R19) — `sinif` değeriyle: `eylem` = blok `flex`, ortalı, sarma açık (bugünkü `KartBolum` yuvasının birebir aynısı, `div`; yuva artık onu çizer, tek tanım); `tablo` = `inline-flex` (hizalamasız, eski tablo kapları gibi; uygulamada ölçüldü: ortalamak düğmeleri 1 piksel kaydırıyordu); `form` = `inline-flex`, ortalı. Boşluk her sınıfta 6, yalnız yapı taşında. Sağa yaslanması gereken hücreler `hiza="sag"` değeri verir (C4: değer, sayı değil). Kap `data-islem-sinif` taşır.
 26. **Kâr ve Vergi'nin başlığı** (R6) — başlık kabı (başlık, şirket türü, aralık 8) yerinde kalır; düğme kümesi (Yazdır dahil) yapı taşına girer, düğmeler arası 8'den 6'ya iner (R14'ün bilinçli sonucu). Silmenin görünen metni "Sil", simgesi kalır, erişilebilir adı "Dönemi sil" aynen.

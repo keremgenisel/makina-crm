@@ -1,6 +1,6 @@
 # 0176 Uygulama Planı: İşlem düğmelerinde biçim birliği
 
-Spec: `specs/0176-islem-dugmelerinde-bicim-birligi.md` (revizyon 3). Takım Yöneticisi 2026-12-09'da planı ve bütün önerileri onayladı; plan turu kararları spec'te Karar 25–33. Taban: `b667d976`.
+Spec: `specs/done/0176-islem-dugmelerinde-bicim-birligi.md` (revizyon 3). Takım Yöneticisi 2026-12-09'da planı ve bütün önerileri onayladı; plan turu kararları spec'te Karar 25–33. Taban: `b667d976`.
 
 ## 1. Dosyalar
 
