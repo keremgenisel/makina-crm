@@ -1,6 +1,6 @@
 # 0181 — Uygulama planı: geçici dönem aralığı çeyreklik, vade ve taksit önerisi
 
-Spec: `specs/0181-donem-araligi-ve-vade-onerisi.md` (revizyon 2, plan turu Karar 20–26, uygulama Karar 27–29). Ölçüm tabanı `40db96d1` (v3.67.0).
+Spec: `specs/done/0181-donem-araligi-ve-vade-onerisi.md`; Tamamlandı: commit `8d67a773` (revizyon 2, plan turu Karar 20–26, uygulama Karar 27–29). Ölçüm tabanı `40db96d1` (v3.67.0).
 
 `docs/` altında `architecture`, `conventions`, `testing` dosyaları yok; kural kaynağı `CLAUDE.md` (0167, 0175, 0177, 0178 bölümleri) ve `docs/tasarim-sozlugu.md`.
 

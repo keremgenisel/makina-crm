@@ -236,6 +236,7 @@ kalıcı kaydıdır.
 | **0178** | Vergi ödemesi gerçek kayıttır: Kâr ve Vergi'den ödenir, Giderler'de görünür (Tamamlandı: commit `048c0a8e`, plan `specs/done/0178-uygulama-plani.md`) | Takım Yöneticisi 2026-12-09: taksit işaret kutusu kalktı; ödeme bir gider kalemi ve kasa hareketi üretir, taksit durumu, vergi hatırlatıcısı ve yıllık mahsup bağlı kalemin ödemesinden okunur; kalem Giderler'de dönem rozetiyle görünür, orada düzenlenmez. |
 | **0179** | Malzeme Listesinden Aktar kalkar (Tamamlandı: commit `96c03d95`, plan `specs/done/0179-uygulama-plani.md`) | Takım Yöneticisi 2026-12-10: 0139'un B parçası (malzeme listesinden parça ve kit aktarma aracı) kaldırıldı; üretilen veri duruyor, kilogram fire (A) yerinde. |
 | **0180** | Vergi Ayarlarında silinen boş dilim geri gelmez (Tamamlandı: commit `b607d175`, plan `specs/done/0180-uygulama-plani.md`) | Takım Yöneticisi 2026-12-09: düzenleme formu kayıtlı dilimlerin sonuna boş satır eklemiyor; boş satırın tek kaynağı "Dilim Ekle", tarife boşken ipucu. |
+| **0181** | Geçici dönem aralığı çeyreklik olur, vadeler önerilir (Tamamlandı: commit `8d67a773`, plan `specs/done/0181-uygulama-plani.md`) | Takım Yöneticisi 2026-12-10: geçici dönem önerisi ve adları çeyreklik; taksit vadesi okuma anında önerilir (geçicide izleyen ikinci ayın 17'si, yıllık şahısta 31 Mart ve 31 Temmuz iki taksit, kurumda 30 Nisan), kayda yazılmaz; ödenecek vergi sıfırsa öneri yok, hatırlatıcı sıfır tutarlı taksidi atlar. |
 
 ## Açık bulgular (spec'i yok, karar bekliyor)
 

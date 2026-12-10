@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulandı (commit bekliyor); plan `specs/0181-uygulama-plani.md` |
+| **Durum** | Tamamlandı: commit `8d67a773`; plan `specs/done/0181-uygulama-plani.md`; kanıt `0181-piksel-raporu.json`, taban `0181-taban-piksel-raporu.json` |
 | **Revizyon** | 2 (2026-12-10 QA turu) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -354,10 +354,10 @@ Test tarafında `tests/gecici-vergi-0175.test.js`'in ad listesi ile öneri iddia
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 2 | QA turu (19 bulgu) |
+| **Düzeltme turu sayısı** | 2 | triyaj (3 bulgu) ve kullanıcı bulgusu (satır hizası) |
+| **Bulgu gerçek/gürültü oranı** | 4 / 0 | triyajın üç bulgusu ve hiza bulgusu gerçek |
+| **Regresyon sayısı** | 0 | |
+| **Kaçan hata** | 1 | "önerilen" ibaresi satır hizasını bozuyordu; jsdom ölçemedi, Electron ölçümü eklendi |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** Tablo hücresinin altına eklenen ikinci satır, satırın öteki hücrelerinin ortalamasını kaydırır; bir hücreye ek metin konduğunda yerleşim Electron'da ölçülmeli. Öneri gibi türetilen bir değer kapanışta donuyorsa sıfır tutarlı durumu (zararlı dönem) ayrıca sınanmalı.

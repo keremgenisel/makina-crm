@@ -16585,137 +16585,119 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-bos",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-donmus",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-kurum",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-oransiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-tursuz",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-yeni",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0169",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0170-gelir",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0175-ceyrek",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0175-dorduncu",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-4"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0175-form",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0175-gecici",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0177-oran-yok",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-acik",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-kismen",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-odenmedi",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-pencere",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-tam",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-uyari",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0181-gecici",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-12"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0181-yillik-kurum",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-23"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0181-yillik-sahis",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-18"
+        "beklenen": "ayni"
       }
     ],
     "src/components/karvergi/KarZararTablosu.jsx": [
@@ -17094,137 +17076,119 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-bos",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-donmus",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-kurum",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-oransiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-tursuz",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0167-yeni",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0169",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0170-gelir",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0175-ceyrek",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0175-dorduncu",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-4"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0175-form",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0175-gecici",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0177-oran-yok",
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-acik",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-kismen",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-odenmedi",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-pencere",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-tam",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0178-uyari",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-26 R14 R16/2"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0181-gecici",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-12"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0181-yillik-kurum",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-23"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0181-piksel-raporu.json",
+        "rapor": "docs/evidence/0181-taban-piksel-raporu.json",
         "ekran": "karvergi-0181-yillik-sahis",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0181 AC-18"
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/SettingsVergi.jsx": [
