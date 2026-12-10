@@ -3519,100 +3519,84 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-0068-export-cek",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-0068-trash",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-backup",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-backup-paketler",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-backup-paketler-gidersiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-backup-paketler-kasasiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-export",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-import",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-optimize",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-sahipsiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-trash",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-trash-0123",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-trash-0132",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-trash-0140",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "kilit-cop-kutusu",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "kilit-geri-yukleme",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       }
     ],
     "src/components/gider/DonemRaporu.jsx": [
@@ -6066,34 +6050,29 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-backup",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-backup-paketler",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-backup-paketler-gidersiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-backup-paketler-kasasiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "kilit-geri-yukleme",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/SettingsCompany.jsx": [
@@ -6216,16 +6195,14 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-0068-export-cek",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-export",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/SettingsGider.jsx": [
@@ -6401,10 +6378,9 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-import",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/SettingsKdv.jsx": [
@@ -6457,10 +6433,9 @@
         "ekran": "ayarlar-optimize"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-optimize",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/SettingsSahipsiz.jsx": [
@@ -6474,10 +6449,9 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-sahipsiz",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/SettingsSecurity.jsx": [
@@ -6661,40 +6635,34 @@
         "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-0068-trash",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-trash",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-trash-0123",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-trash-0132",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "ayarlar-trash-0140",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       },
       {
-        "rapor": "docs/evidence/0179-piksel-raporu.json",
+        "rapor": "docs/evidence/0179-taban-piksel-raporu.json",
         "ekran": "kilit-cop-kutusu",
-        "beklenen": "degisti",
-        "onay": "Takım Yöneticisi · 2026-12-10 · spec 0179 R1, R13 (Karar 16, 19)"
+        "beklenen": "ayni"
       }
     ],
     "src/components/settings/SettingsTwoFactor.jsx": [

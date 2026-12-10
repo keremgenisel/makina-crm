@@ -1,6 +1,6 @@
 # 0179 uygulama planı — Malzeme Listesinden Aktar kalkar
 
-Spec: `specs/0179-malzeme-listesinden-aktar-kalkar.md` (revizyon 3, plan turu Karar 16–21). Ölçümler `a450e419` üzerinde.
+Spec: `specs/done/0179-malzeme-listesinden-aktar-kalkar.md` (revizyon 3, plan turu Karar 16–21). Ölçümler `a450e419` üzerinde.
 
 ## 1. Dosyalar
 

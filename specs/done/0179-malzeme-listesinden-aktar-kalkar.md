@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulanıyor (plan `specs/0179-uygulama-plani.md`) |
+| **Durum** | Tamamlandı (commit `96c03d95`; plan `specs/done/0179-uygulama-plani.md`) |
 | **Revizyon** | 3 (2026-12-10 plan turu, Karar 16–21; uygulama turu 22–24) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -186,7 +186,7 @@ Bütün ölçümler `75caeef8` üzerinde, yani spec 0176 ve 0180 uygulandıktan 
 
 ### Plan turunda verilen kararlar (2026-12-10)
 
-Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/0179-uygulama-plani.md`). Ölçümler `a450e419` üzerinde.
+Takım Yöneticisi planın bütün önerilerini kabul etti (plan `specs/done/0179-uygulama-plani.md`). Ölçümler `a450e419` üzerinde.
 
 16. **Eski kanıt kayıtlarına dokunulmaz, yeni kayıt eklenir** (R13, AC-23) — eşleme denetimi her kaydı kendi rapor dosyasıyla doğruluyor ve eski raporlar statik, yani menüden satır kalkınca eski kayıtlar kırılmaz; eşleme dosyasına yalnız ekleme yapılır. Veri Yönetimi grubunu açan ekranlar için 0179 raporuna yeni kayıtlar `degisti` + onay satırıyla eklenir, kapanışta taban raporuna `ayni` olarak bağlanır. Tek silme R4/2'nin iki kaydıdır (silinen dosyanın anahtarı ve `Settings.jsx`'teki `veri-0139-aktar-bos`), çünkü tam küme eşitliği bunu ister.
 17. **Veri korunumu taramayla ve var olan kıyaslarla** (AC-11, AC-12, AC-13) — tarama `src`, `tests` ve `scripts`'i kapsar; beş kıyas (0132, 0135, 0157, 0158, 0163) dokunulmadan koşulur; AC-13 gerçek Ayarlar'da parça kartı ve model kartı kaydıyla, gövdedeki dizilerin beklenen değişiklik dışında aynı kaldığıyla ölçülür.
