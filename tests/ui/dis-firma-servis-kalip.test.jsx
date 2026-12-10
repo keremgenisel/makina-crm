@@ -192,7 +192,7 @@ describe("MachineTimeline — dış firma bilgisi makina geçmişinde görünür
     expect(onEditYedekParca).toHaveBeenCalledWith(yp);
     fireEvent.click(screen.getByRole("button", { name: /işaretle: Ödendi/ }));
     expect(onToggleYedekParcaOdendi).toHaveBeenCalledWith(yp);
-    fireEvent.click(screen.getByRole("button", { name: /Sil/ }));
+    fireEvent.click(screen.getByRole("button", { name: /satışını sil/ }));
     expect(onDeleteYedekParca).toHaveBeenCalledWith(yp);
   });
 
@@ -201,7 +201,7 @@ describe("MachineTimeline — dış firma bilgisi makina geçmişinde görünür
     const ev = [{ kind: "part", date: "2026-07-11", color: "#0891b2", title: "Yedek Parça (Kargo)", desc: "5 adet Dişli", yp }];
     render(<MachineTimeline {...base} canDo={() => false} detailTimelineEvents={ev} onEditYedekParca={vi.fn()} onDeleteYedekParca={vi.fn()} />);
     expect(screen.getByText("Yedek Parça (Kargo)")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Sil/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /satışını sil/ })).toBeNull();
   });
 
   it("Yedek Parça (Kargo) olayı: yalnız 'delete' izniyle Sil çıkar, düzenle/ödeme çıkmaz", () => {
@@ -209,7 +209,7 @@ describe("MachineTimeline — dış firma bilgisi makina geçmişinde görünür
     const onEditYedekParca = vi.fn();
     const ev = [{ kind: "part", date: "2026-07-11", color: "#0891b2", title: "Yedek Parça (Kargo)", desc: "5 adet Dişli", yp }];
     render(<MachineTimeline {...base} canDo={(p) => p === "cust_yedek_parca_delete"} detailTimelineEvents={ev} onEditYedekParca={onEditYedekParca} onDeleteYedekParca={vi.fn()} onToggleYedekParcaOdendi={vi.fn()} />);
-    expect(screen.getByRole("button", { name: /Sil/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /satışını sil/ })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /işaretle: Ödendi/ })).toBeNull(); // ödeme izni yok
     fireEvent.click(screen.getByText("Yedek Parça (Kargo)"));
     expect(onEditYedekParca).not.toHaveBeenCalled(); // düzenle izni yok → tıklama etkisiz

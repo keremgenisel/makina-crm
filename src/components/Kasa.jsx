@@ -665,6 +665,7 @@ export const Kasa = ({
                     <span>{HESAP_TUR_AD[h.tur] || h.tur}</span>
                     <span>{h.paraBirimi}</span>
                     <span style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{b && bakiyeMetni(b)}</span>
+                    {/* Spec 0176 Karar 34 (TY): metinli düğmeler bakiye sütununa taşıyordu; satır spec öncesi hâlinde, R21'in istisnası. */}
                     <span style={{ display: "flex", gap: 6, justifyContent: "flex-end" }} onClick={e => e.stopPropagation()}>
                       {canDo("kasa_hesap") && <Btn small variant="ghost" onClick={() => setHesapFormu({ hesap: h })} title="Düzenle"><Icon name="edit" size={12} /></Btn>}
                       {canDo("kasa_hesap") && <Btn small variant="ghost" onClick={() => kapatAc(h)}>{h.kapali ? "Aç" : "Kapat"}</Btn>}
@@ -685,10 +686,10 @@ export const Kasa = ({
           {seciliHesap && seciliBakiye && (
             <KartBolum varyant="kart" baslikStili="baslik" title={`${seciliHesap.ad} · hareketler`}
               eylemler={setHesapHareketleri && canDo("kasa_hesap") ? (
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <>
                   {seciliHesap.kapali && <span data-testid="duzelt-kapali-nedeni" style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>{DUZELTME_KAPALI_NEDENI}</span>}
                   <Btn small variant="ghost" disabled={!!seciliHesap.kapali} onClick={() => setDuzeltHesap(seciliHesap)} testId="bakiye-duzelt-dugmesi">Bakiyeyi Düzelt</Btn>
-                </span>) : null}
+                </>) : null}
               altBaslik={`Açılış ${para(tl(seciliBakiye.acilisK), seciliHesap.paraBirimi)}${seciliHesap.acilisTarihi ? ` (${fmtTR(seciliHesap.acilisTarihi)})` : ""} · giren ${para(seciliBakiye.giren, seciliHesap.paraBirimi)} · çıkan ${para(seciliBakiye.cikan, seciliHesap.paraBirimi)}${
                 seciliDuzeltmeSayisi ? ` · ${duzeltmeIbaresi(seciliDuzeltmeSayisi)}` : ""}`}
               style={{ overflow: "auto" }} testId="hesap-hareketleri">

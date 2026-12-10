@@ -9,6 +9,8 @@ import { SettingsVergi } from "../../../src/components/settings/SettingsVergi";
 import { KarVergi } from "../../../src/components/karvergi/KarVergi";
 import { Analiz } from "../../../src/components/Analiz";
 import { Dashboard } from "../../../src/components/Dashboard";
+import { DigerGelirler } from "../../../src/components/gider/DigerGelirler";
+import * as G from "../../../tests/fixtures/0170-veri.js";
 import * as V7 from "../../../tests/fixtures/0167-veri.js";
 import * as V from "../../../tests/fixtures/0172-veri.js";
 
@@ -28,6 +30,8 @@ const EKRANLAR = {
   vergiayar: [true, <Vergi />],
   karvergi: [false, <KV />],
   karvergiHata: [false, <KV mali={{ istisna: "abc" }} />],
+  // Spec 0176: Diğer Gelirler listesi (tablo satırı: düğme arası 6 px, işlem sütunu 90 px).
+  digergelir: [false, <DigerGelirler digerGelirler={G.GELIRLER} setDigerGelirler={bos} gelirTurleri={G.GELIR_TURLERI} baslangic="2026-01-01" bitis="2026-12-31" canDo={() => true} bugun="2027-01-10" />],
   analiz: [false, <Analiz customers={V.ANALIZ_MUSTERI} services={V.ANALIZ_SERVIS} parts={[]} dealers={[]} appSettings={{}} />],
   anasayfa: [false, <Dashboard customers={V.ANASAYFA_MUSTERI} services={V.ANASAYFA_SERVIS} dealers={[]} payments={[]} rates={null} teklifler={[]} onGoCustomerDetail={bos} />],
 };

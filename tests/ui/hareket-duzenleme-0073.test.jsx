@@ -53,6 +53,9 @@ const kilitKur = (kilitli = {}) => {
   return cagrilar;
 };
 
+// spec 0176 ile: Kasa'nın hesap satırı da metinli "Sil" taşıyor; onay penceresinin düğmesi DOM'da en sondadır.
+const onaySil = () => screen.getAllByText("Sil", { selector: "button" }).at(-1);
+
 describe("Spec 0073 A: iki liste, düzenleme ve hesap değişimi", () => {
   it("AC-1 / AC-6 / AC-23 / AC-28 / AC-19: hesabın listesindeki ödeme düzenlenir; kimlik ve sayı aynı, hesabı değişen satır listeden çıkar, bildirim hesabı söyler, işlem geçmişi önceki değerle", () => {
     let st;
@@ -189,7 +192,7 @@ describe("Spec 0073 C: dokunulmayanlar ve ibareler", () => {
     expect(within(r).queryByTitle("Düzenle")).toBeNull();
     expect(within(r).getByTestId("hareket-duzenlenemez").textContent).toBe(SILINMIS_KALEM_NEDENI);
     fireEvent.click(within(r).getByTitle("Sil"));
-    fireEvent.click(screen.getByText("Sil", { selector: "button" }));
+    fireEvent.click(onaySil());
     expect(st.hesapHareketleri.filter(h => !h.deletedAt)).toEqual([]); // spec 0078 R2 ile güncellendi: çöp kutusuna gider
     expect(st.hesapHareketleri.every(h => h.deletedAt)).toBe(true);
   });
@@ -232,7 +235,7 @@ describe("Spec 0073 C: dokunulmayanlar ve ibareler", () => {
     expect(st.hesapHareketleri[0].tutar).toBe(600);
     fireEvent.click(screen.getByText("Vazgeç"));
     fireEvent.click(within(satir("Eylül faturası")).getByTitle("Sil"));
-    fireEvent.click(screen.getByText("Sil", { selector: "button" }));
+    fireEvent.click(onaySil());
     expect(st.hesapHareketleri.filter(h => !h.deletedAt)).toEqual([]); // spec 0078 R2 ile güncellendi: çöp kutusuna gider
     expect(st.hesapHareketleri.every(h => h.deletedAt)).toBe(true);
   });
@@ -267,7 +270,7 @@ describe("Spec 0073 D: yetki ve kilit", () => {
     expect(screen.queryByTestId("odeme-kayit-penceresi")).toBeNull();
     fireEvent.click(screen.getByText("Geri Dön"));
     fireEvent.click(within(satir("Eylül faturası")).getByTitle("Sil"));
-    fireEvent.click(screen.getByText("Sil", { selector: "button" }));
+    fireEvent.click(onaySil());
     expect(st.hesapHareketleri).toHaveLength(1);
     expect(toastlar.at(-1)).toMatch(/ayse/);
   });

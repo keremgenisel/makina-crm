@@ -36,11 +36,10 @@ export const SettingsKdv = ({ appSettings, setAppSettings }) => {
               onChange={e => updateRow(i, "rate", e.target.value === "" ? "" : Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)))}
               style={{ padding: "8px 10px", border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, fontSize: 13, width: "100%", boxSizing: "border-box", background: "var(--n100, #f8fafc)" }} />
           </div>
-          <button onClick={() => removeRow(i)} disabled={sorted.length <= 1}
-            title={sorted.length <= 1 ? "En az bir dönem olmalı" : "Bu dönemi sil"}
-            style={{ padding: 8, background: "none", border: "none", cursor: sorted.length <= 1 ? "not-allowed" : "pointer", color: sorted.length <= 1 ? "var(--n300, #cbd5e1)" : "var(--red600, #dc2626)" }}>
-            <Icon name="trash" size={16} />
-          </button>
+          <Btn small variant="danger" onClick={() => removeRow(i)} disabled={sorted.length <= 1}
+            title={sorted.length <= 1 ? "En az bir dönem olmalı" : "Bu dönemi sil"} aria-label="Bu dönemi sil">
+            <Icon name="trash" size={12} />
+          </Btn>
         </div>
       ))}
       <Btn small variant="ghost" onClick={addRow}><Icon name="plus" size={12} /> Dönem Ekle</Btn>

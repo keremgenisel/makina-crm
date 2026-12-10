@@ -189,8 +189,8 @@ describe("Spec 0169 rozet ve para birimi uyarısı", () => {
   });
   it("AC-31 / R17: tahsilatı olan makinanın para birimi değişir, uyarı çıkar ve kayıt engellenmez", async () => {
     const d = kur({ detay: 1, payments: [{ id: 901, customerId: 1, tarih: "2027-02-01", tutar: 1000, currency: "USD", yontem: "Nakit" }] });
-    await waitFor(() => expect(screen.getAllByText("Düzenle").length).toBeGreaterThan(0));
-    fireEvent.click(screen.getAllByText("Düzenle")[0]);
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Makina kaydını düzenle" }).length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByRole("button", { name: "Makina kaydını düzenle" })[0]);
     await waitFor(() => expect(screen.getByText("₺ Türk Lirası")).toBeTruthy());
     const pb = screen.getByText("₺ Türk Lirası").closest("select");
     expect(screen.queryByTestId("para-birimi-uyarisi")).toBeNull();
@@ -201,8 +201,8 @@ describe("Spec 0169 rozet ve para birimi uyarısı", () => {
     // Triyaj bulgu 2: tahsilatı olmayan makinada para birimi değişse de uyarı çıkmaz.
     cleanup();
     kur({ detay: 1, payments: [] });
-    await waitFor(() => expect(screen.getAllByText("Düzenle").length).toBeGreaterThan(0));
-    fireEvent.click(screen.getAllByText("Düzenle")[0]);
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Makina kaydını düzenle" }).length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByRole("button", { name: "Makina kaydını düzenle" })[0]);
     await waitFor(() => expect(screen.getByText("₺ Türk Lirası")).toBeTruthy());
     fireEvent.change(screen.getByText("₺ Türk Lirası").closest("select"), { target: { value: "EUR" } });
     expect(screen.queryByTestId("para-birimi-uyarisi")).toBeNull();

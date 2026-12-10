@@ -90,6 +90,23 @@ export const katlanirBaslik = (acikMi, degis) => ({
   onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); degis(); } },
 });
 
+// Spec 0176 (Karar 25): işlem düğmesi kümesinin tek kabı. Üç yerleşim sınıfı: "tablo" (liste satırının işlem hücresi), "eylem"
+// (kartın, bölümün ya da başlığın üstündeki düğme kümesi; KartBolum'un eylemler yuvası da bunu çizer) ve "form" (giriş kutusunun
+// yanındaki düğme). Boşluk her sınıfta 6 piksel ve yalnız burada yazılı; ekran sınıfı ve gerekirse hiza="sag" değerini verir,
+// boşluk ya da hizalama sayısı yazmaz (C4). Satırdaki bütün düğmeler tek biçimdedir (R4: hepsi metinli ya da hepsi simge).
+const ISLEM_SINIF_STIL = Object.freeze({
+  eylem: { display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" },
+  tablo: { display: "inline-flex", gap: 6 }, // eski tablo kapları hizalama taşımıyordu; görüntü birebir kalsın
+  form: { display: "inline-flex", alignItems: "center", gap: 6 },
+});
+export const IslemDugmeleri = ({ sinif = "tablo", hiza, testId, onClick, children }) => {
+  const stil = ISLEM_SINIF_STIL[sinif] || ISLEM_SINIF_STIL.tablo;
+  const sag = hiza === "sag" ? { display: "flex", justifyContent: "flex-end" } : null;
+  // Eylem satırı blok kaptır (KartBolum'un eski kabı `div`'di, görüntü birebir kalsın); tablo ve form satır içi `span`.
+  const Kap = sinif === "eylem" ? "div" : "span";
+  return <Kap data-islem-sinif={sinif} data-testid={testId} onClick={onClick} style={sag ? { ...stil, ...sag } : stil}>{children}</Kap>;
+};
+
 export const KartBolum = ({
   varyant = "ayar", title, icon, children, collapsible = false, defaultOpen = false, wide = false,
   baslikStili = "etiket", altBaslik, baslikBosluk, baslikRengi = "var(--n900, #0f172a)", style, testId,
@@ -116,7 +133,7 @@ export const KartBolum = ({
               {altBaslik && baslikStili === "baslik" && <div style={{ fontSize: 12, color: "var(--n500, #64748b)", marginTop: 2 }}>{altBaslik}</div>}
             </div>
           </div>
-          {eylemler && <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>{eylemler}</div>}
+          {eylemler && <IslemDugmeleri sinif="eylem">{eylemler}</IslemDugmeleri>}
         </div>
       );
       if (!acikMi) govde = null;

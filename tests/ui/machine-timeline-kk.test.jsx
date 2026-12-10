@@ -62,12 +62,14 @@ describe("MachineTimeline — kredi kartı yansıt üçlü kırılım", () => {
     expect(getByRole("button", { name: /Etiket/ })).toBeTruthy();
   });
 
-  it("toplu kalıp satışında her satırın sil butonu 'Sil' metniyle gösterilir (diğerleriyle tutarlı)", () => {
+  // spec 0176 Karar 35 (TY) ile: silme düğmeleri yalnız simge, adı title'dan.
+  it("toplu kalıp satışında her satırın sil butonu simgeyle ve adıyla gösterilir (diğerleriyle tutarlı)", () => {
     const ps2 = { ...yansitPs, id: 2 };
     const batchEv = { kind: "part", psList: [yansitPs, ps2], title: "Kalıp Verildi", date: "2026-08-12", color: "#db2777" };
     const { getAllByRole } = render(<MachineTimeline {...base} detailTimelineEvents={[batchEv]} onDeletePartSale={vi.fn()} onPrintKalipEtiket={vi.fn()} />);
-    const silButonlari = getAllByRole("button", { name: /^Sil$/ });
-    expect(silButonlari.length).toBe(2); // her satır için ikon+metin sil butonu
+    const silButonlari = getAllByRole("button", { name: "Bu kalıp kaydını sil" });
+    expect(silButonlari.length).toBe(2); // her satır için simge sil butonu
+    expect(silButonlari.every(b => b.textContent.trim() === "")).toBe(true);
   });
 
   it("serviste ödeme yöntemi PİL olarak gösterilir", () => {

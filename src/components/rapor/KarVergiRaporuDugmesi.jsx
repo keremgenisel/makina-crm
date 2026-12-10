@@ -11,5 +11,5 @@ export const KarVergiRaporuDugmesi = ({ donem, hesap, factory = null, bugun = ""
     const ad = donemAdi(donem).replace(/[^\p{L}\p{N}]+/gu, "-");
     if (window.appPrint?.printHtml) window.appPrint.printHtml(html, null, `Kar-ve-Vergi-${ad}.pdf`);
   };
-  return <Btn variant="ghost" onClick={yazdir} disabled={!donem || !hesap || hesap.turYok} testId="kar-vergi-yazdir"><Icon name="print" size={13} /> {KAR_VERGI_YAZDIR}</Btn>;
+  return <Btn small variant="ghost" onClick={yazdir} disabled={!donem || !hesap || hesap.turYok} testId="kar-vergi-yazdir"><Icon name="print" size={13} /> {KAR_VERGI_YAZDIR}</Btn>;
 };

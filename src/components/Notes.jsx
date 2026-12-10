@@ -161,8 +161,7 @@ export const Notes = forwardRef(({ notes = [], setNotes, showToast = () => {}, s
                     </div>
                   </div>
                   {canDoNot("not_delete") && (
-                    <button onClick={e => { e.stopPropagation(); setConfirmDelete(n); }} title="Notu sil"
-                      style={{ width: 28, height: 28, borderRadius: 8, border: "1px solid var(--redBr, #fecaca)", background: "var(--redBg, #fef2f2)", color: "var(--red600, #dc2626)", cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><Icon name="trash" size={14} /></button>
+                    <span style={{ flexShrink: 0 }}><Btn small variant="danger" onClick={e => { e.stopPropagation(); setConfirmDelete(n); }} title="Notu sil" aria-label="Notu sil"><Icon name="trash" size={12} /></Btn></span>
                   )}
                 </div>
               );

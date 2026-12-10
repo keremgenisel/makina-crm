@@ -245,7 +245,7 @@ describe("Spec 0146 B: makina teslimiyle toplu teslim", () => {
   it("AC-33: müşteri formundan teslim yapılınca onay açılmaz, kalıplar değişmez", async () => {
     const { durum } = kur({ customers: [HAZIRLI], partSales: [EXTRA_HAZIR] });
     detayAc("Hazır AŞ");
-    fireEvent.click(screen.getByRole("button", { name: /Düzenle/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Makina kaydını düzenle" }));
     fireEvent.change(screen.getByRole("combobox", { name: "Makina durumu" }), { target: { value: M.TESLIM } });
     expect(screen.queryByText(TESLIM_ONAYI.baslik)).toBeNull();
     fireEvent.click(screen.getByText("Kaydet"));

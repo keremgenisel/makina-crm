@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Icon, Field, Input, Btn, Select, ImageUpload, ConfirmDialog } from "../ui";
 import { COUNTRIES, staticCities, CALISMA_SAATLERI_VARSAYILAN, HAFTA_GUNLERI } from "../../lib/constants";
 import { ILCELER } from "../../lib/map/ilceler";
-import { KartBolum, HataMetni, Ipucu } from "../tasarim";
+import { KartBolum, HataMetni, Ipucu, IslemDugmeleri } from "../tasarim";
 import { useBugun } from "../../hooks/useBugun";
 import { gunMetni } from "../../lib/gecerlilik";
 import {
@@ -33,7 +33,6 @@ const migrateBankalar = (factory) => {
 // ── Spec 0166: tarihli firma kimliği (R6–R10/3). Liste Firma Bilgileri'nin "Kaydet"inden bağımsız, anında yazılır (Karar 38). ──
 // Spec 0172 R4/2, R7: işlem sütunu sabit genişlik (iki simge düğme), düğmeler arası 6 px (gap; boşluk karakteri ya da kenar boşluğu değil).
 const ISLEM_SUTUNU = 90;
-const ISLEM_DUGMELERI = { display: "inline-flex", gap: 6 };
 export const FirmaKimligiBolumu = ({ factory, setFactory, flash }) => {
   const bugun = useBugun();
   const [duzen, setDuzen] = useState(null); // null | { haricFrom, from, unvan, tur }
@@ -81,11 +80,11 @@ export const FirmaKimligiBolumu = ({ factory, setFactory, flash }) => {
                 <td style={td}>{sirketTuruAdi(s.tur) || KIMLIK_TUR_YOK}</td>
                 {/* Spec 0172 R1–R7: satır içi işlem düğmeleri simge (12), `title` kısa, erişilebilir ad uzun; silme danger; aralık 6 px gap. */}
                 <td style={{ ...td, textAlign: "right", whiteSpace: "nowrap" }}>
-                  <span data-testid="kimlik-islemleri" style={ISLEM_DUGMELERI}>
+                  <IslemDugmeleri sinif="tablo" testId="kimlik-islemleri">
                     <Btn small variant="ghost" title="Düzenle" aria-label={`${gunMetni(s.from)} kimlik satırını düzenle`}
                       onClick={() => ac({ haricFrom: s.from, from: s.from, unvan: s.unvan, tur: s.tur })}><Icon name="edit" size={12} /></Btn>
                     <Btn small variant="danger" title="Sil" aria-label={`${gunMetni(s.from)} kimlik satırını sil`} onClick={() => setSilinecek(s)}><Icon name="trash" size={12} /></Btn>
-                  </span>
+                  </IslemDugmeleri>
                 </td>
               </tr>
             ))}
@@ -311,7 +310,7 @@ export const SettingsCompany = ({ factory, setFactory, appSettings, setAppSettin
                 <div style={{ width: 130 }}><Input type="time" value={m.baslangic || ""} onChange={e => setMola(i, "baslangic", e.target.value)} /></div>
                 <span style={{ color: "var(--n400, #94a3b8)" }}>–</span>
                 <div style={{ width: 130 }}><Input type="time" value={m.bitis || ""} onChange={e => setMola(i, "bitis", e.target.value)} /></div>
-                <Btn small variant="danger" onClick={() => removeMola(i)}><Icon name="trash" size={11} /> Sil</Btn>
+                <Btn small variant="danger" onClick={() => removeMola(i)} title="Sil" aria-label={`${i + 1}. molayı sil`}><Icon name="trash" size={11} /></Btn>
               </div>
             ))}
           </div>
@@ -334,8 +333,8 @@ export const SettingsCompany = ({ factory, setFactory, appSettings, setAppSettin
                 Banka {idx + 1}
               </span>
               {form.bankalar.length > 1 && (
-                <Btn small variant="danger" onClick={() => setConfirmRemoveBankId(bank.id)}>
-                  <Icon name="trash" size={11} /> Sil
+                <Btn small variant="danger" onClick={() => setConfirmRemoveBankId(bank.id)} title="Sil" aria-label={`Banka ${idx + 1} sil`}>
+                  <Icon name="trash" size={11} />
                 </Btn>
               )}
             </div>

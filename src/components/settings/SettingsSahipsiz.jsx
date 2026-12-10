@@ -5,7 +5,7 @@ import { yedekParcaGeriAl } from "../../lib/yedekParcaStok";
 import { servisParcaGeriAl } from "../../lib/servisStok";
 import { logAction } from "../../lib/audit";
 import { Icon, Btn, ConfirmDialog, Modal } from "../ui";
-import { KartBolum } from "../tasarim";
+import { KartBolum, IslemDugmeleri } from "../tasarim";
 
 // Ayarlar > Veri Yönetimi > Sahipsiz Kayıtlar — müşterisi artık hiçbir kayıtla (çöptekiler dahil)
 // eşleşmeyen servis / Extra Kalıp / yedek parça (alıcı=müşteri) / ödeme kayıtlarını listeler.
@@ -107,10 +107,10 @@ export const SettingsSahipsiz = ({
                   <td style={{ padding: "10px" }}>{ozet(item)}</td>
                   <td style={{ padding: "10px", fontFamily: "monospace", color: "var(--n500, #64748b)" }}>{String(bayiTuru(item.tur) ? item.bayiId : item.musteriId)}</td>
                   <td style={{ padding: "10px", textAlign: "right", whiteSpace: "nowrap" }}>
-                    <span style={{ display: "inline-flex", gap: 6 }}>
+                    <IslemDugmeleri sinif="tablo">
                       <Btn small variant="ghost" onClick={() => { setBagla(item); setAra(""); }}><Icon name="edit" size={12} /> {bayiTuru(item.tur) ? "Bayiye Bağla" : "Müşteriye Bağla"}</Btn>
-                      <Btn small variant="danger" onClick={() => setSil(item)}><Icon name="trash" size={12} /> Sil</Btn>
-                    </span>
+                      <Btn small variant="danger" onClick={() => setSil(item)} title="Sil" aria-label="Sahipsiz kaydı sil"><Icon name="trash" size={12} /></Btn>
+                    </IslemDugmeleri>
                   </td>
                 </tr>
               ))}

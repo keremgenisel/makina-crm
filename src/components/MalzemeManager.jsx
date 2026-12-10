@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { uid } from "../lib/utils";
 import { logAction } from "../lib/audit";
 import { Field, Input, Select, Btn, Modal, ConfirmDialog, Icon } from "./ui";
-import { BosDurum, HataMetni, Ipucu, BolumBasligi, KartBolum } from "./tasarim";
+import { BosDurum, HataMetni, Ipucu, BolumBasligi, KartBolum, IslemDugmeleri } from "./tasarim";
 import {
   PARA_BIRIMLERI, PARA_ADI, dovizMi, malzemeDogrula, malzemeFormu, malzemeEksikleri, eksikMalzemeSayisi, malzemeKullanimi, kullanimMetni,
   fiyatMetni, bantlarOf, bantMetni, fiyatGecmisiSatirlari, kurOnerisi, PANEL_IPUCU, BOS_BASLIK, BOS_METNI, eksikSayiMetni, EKSIK_ROZETI,
@@ -210,11 +210,12 @@ export const MalzemeManager = ({ malzemeler = [], setMalzemeler, parts = [], ted
                     <td style={{ padding: "10px 14px" }} data-testid="malzeme-fiyat">{kumeOzeti(fiyatKumesi(m))}</td>
                     <td style={{ padding: "10px 14px", color: "var(--n600, #475569)" }}>{kullanimMetni(k)}</td>
                     <td style={{ padding: "10px 14px", whiteSpace: "nowrap" }}>
-                      <div data-testid="satir-eylemleri" style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
+                      {/* Spec 0176 R21: "Fiyatı Güncelle" metin ister, satır bütünüyle metinli (R4); title ve aria-label aynen. */}
+                      <IslemDugmeleri sinif="tablo" hiza="sag" testId="satir-eylemleri">
                         <Btn small variant="ghost" title={FIYAT_GUNCELLE} onClick={() => setFiyat(m)}>{FIYAT_GUNCELLE}</Btn>
                         <Btn small variant="ghost" title="Düzenle" aria-label={`${m.ad} düzenle`} onClick={() => ac(m)}><Icon name="edit" size={12} /></Btn>
                         <Btn small variant="danger" title="Sil" aria-label={`${m.ad} sil`} onClick={() => setSil(m)}><Icon name="trash" size={12} /></Btn>
-                      </div>
+                      </IslemDugmeleri>
                     </td>
                   </tr>
                 );

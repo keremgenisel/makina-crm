@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Btn, Icon, Field, Input } from "../ui";
-import { KartBolum, Segment, HataMetni, Ipucu, UyariSeridi } from "../tasarim";
+import { KartBolum, Segment, HataMetni, Ipucu, UyariSeridi, IslemDugmeleri } from "../tasarim";
 import { KZ_SATIRLARI, KZ_SATIR, KZ_METIN, ELLEDEN_OTOYA, TARAF, trKurus, serbestSatirDogrula, tutarGecersizMi } from "../../lib/karVergi";
 import { uid } from "../../lib/utils";
 import { kurFarkiEksikMetni } from "../../lib/kurFarki";
@@ -64,11 +64,12 @@ export const KarZararTablosu = ({ donem, hesap: h, duzenlenebilir, girdiYaz }) =
         <td style={sag}>{oto ? trKurus(s.oneriK) : ""}</td>
         <td style={sag}>
           {duzenlenebilir ? (
-            <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+            // Spec 0176 R1/2 (Karar 27): form satırı; "Öneriye dön" metin ister, tek düğmeli satır metinli kalır (R4).
+            <IslemDugmeleri sinif="form">
               <Input aria-label={`${s.ad} tutarı`} value={deger} placeholder={oto ? (s.oneriK / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2 }) : "0,00"}
                 onChange={e => (oto ? duzeltme(s.id, e.target.value === "" ? undefined : e.target.value) : elle(s.id, e.target.value))} />
               {oto && s.duzeltildi && <Btn small variant="ghost" aria-label={`${s.ad} öneriye dön`} onClick={() => duzeltme(s.id, undefined)}>Öneriye dön</Btn>}
-            </span>
+            </IslemDugmeleri>
           ) : trKurus(s.tutarK)}
           {duzenlenebilir && tutarGecersizMi(deger) && <HataMetni>Tutar sayı olmalı.</HataMetni>}
         </td>
@@ -83,10 +84,10 @@ export const KarZararTablosu = ({ donem, hesap: h, duzenlenebilir, girdiYaz }) =
         <tr key={s.id} data-testid="kz-serbest-satir">
           <td style={hucre}>{s.ad}</td><td style={sag} />
           <td style={sag}>{duzenlenebilir ? (
-            <span style={{ display: "inline-flex", gap: 6 }}>
+            <IslemDugmeleri sinif="form">
               <Input aria-label={`${s.ad} tutarı`} value={(g.serbestSatirlar || []).find(x => x.id === s.id)?.tutar ?? ""} onChange={e => serbestYaz(l => l.map(x => (x.id === s.id ? { ...x, tutar: e.target.value } : x)))} />
-              <Btn small variant="ghost" aria-label={`${s.ad} satırını kaldır`} onClick={() => serbestYaz(l => l.filter(x => x.id !== s.id))}><Icon name="trash" size={12} /></Btn>
-            </span>) : trKurus(s.tutarK)}
+              <Btn small variant="danger" aria-label={`${s.ad} satırını kaldır`} onClick={() => serbestYaz(l => l.filter(x => x.id !== s.id))}><Icon name="trash" size={12} /></Btn>
+            </IslemDugmeleri>) : trKurus(s.tutarK)}
             {duzenlenebilir && tutarGecersizMi((g.serbestSatirlar || []).find(x => x.id === s.id)?.tutar) && <HataMetni>Tutar sayı olmalı.</HataMetni>}</td>
         </tr>))}
     </>

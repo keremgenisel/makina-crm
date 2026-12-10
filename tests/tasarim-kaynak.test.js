@@ -14,7 +14,8 @@ const tumDosyalar = (dir) => readdirSync(dir).flatMap(ad => {
 });
 const SRC = tumDosyalar(path.join(kok, "src")).filter(f => /\.(js|jsx)$/.test(f)).map(f => path.relative(kok, f).split(path.sep).join("/"));
 const TASARIM = "src/components/tasarim.jsx";
-const ALTI = ["Segment", "KartBolum", "BosDurum", "UyariSeridi", "HataMetni", "Ipucu"];
+// spec 0176 ile: yedinci yapı taşı IslemDugmeleri (ad tarihsel olarak ALTI kaldı).
+const ALTI = ["Segment", "KartBolum", "BosDurum", "UyariSeridi", "HataMetni", "Ipucu", "IslemDugmeleri"];
 
 // Kapsam içi dosyalar (AC-10): Giderler ve alt görünümleri, gider formları ve ayarları, Evrak (alıcı bölümü), Ayarlar bölüm bileşeni.
 const KAPSAM = [
@@ -74,7 +75,7 @@ describe("tasarim.jsx kuralları", () => {
   });
   it("AC-17: bileşenlerin içinde sabit data-testid yok", () => {
     expect(s).not.toMatch(/data-testid="/);
-    expect(s.match(/data-testid=\{testId\}/g)?.length).toBe(5); // KartBolum (iki varyant), BosDurum, UyariSeridi; spec 0140 ile CokluSecim
+    expect(s.match(/data-testid=\{testId\}/g)?.length).toBe(6); // KartBolum (iki varyant), BosDurum, UyariSeridi; spec 0140 ile CokluSecim; spec 0176 ile IslemDugmeleri
   });
   it("AC-14: yeni stil sistemi yok (CSS module, styled-components, Tailwind, Emotion)", () => {
     const pkg = JSON.parse(oku("package.json"));

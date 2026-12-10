@@ -115,7 +115,7 @@ export const SettingsSentMail = () => {
                       <td style={{ padding: "10px 16px", whiteSpace: "nowrap" }}>
                         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
                           <Btn small variant="ghost" onClick={() => setViewing(e)}><Icon name="eye" size={12} /> İçerik</Btn>
-                          <Btn small variant="danger" onClick={() => deleteEntry(e.id)}><Icon name="trash" size={12} /> Sil</Btn>
+                          <Btn small variant="danger" onClick={() => deleteEntry(e.id)} title="Sil" aria-label="E-posta kaydını sil"><Icon name="trash" size={12} /></Btn>
                         </div>
                       </td>
                     </tr>

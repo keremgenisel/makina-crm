@@ -78,7 +78,7 @@ describe("Müşteri detayı bölümleri", () => {
     for (const ad of [/Yeni Görüşme/, /Dosya Ekle/, /^Yazdır$/, /^E-posta Gönder$/]) expect(screen.getAllByRole("button").some(b => ad.test(b.textContent.trim())), String(ad)).toBe(true);
     expect(once("Ödeme Ekle", "Yeni Servis Talebi")).toBe(true);
     expect(once("Yeni Servis Talebi", "Extra Kalıp Satışı")).toBe(true);
-    expect(once("Yeni Sahip", "Düzenle")).toBe(true);
+    expect(!!(screen.getAllByText("Yeni Sahip")[0].compareDocumentPosition(screen.getByRole("button", { name: "Makina kaydını düzenle" })) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true); // spec 0176 Karar 35 ile: düğme yalnız simge, adıyla bulunur
     // Yeni Görüşme görüşmeleri açar ve formu gösterir.
     tikla(/Yeni Görüşme/);
     expect(var_(/fiyat sordu/)).toBe(true);

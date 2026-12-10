@@ -352,7 +352,7 @@ export const CekPortfoyu = ({
                       : <Btn small onClick={() => setCiroSatiri(s)}>Ciro Et</Btn>)}
                     {(satirIzni(s).durum || izin.ciro) && <Btn small variant="ghost" onClick={() => setDurumSatiri(s)}>Durum</Btn>}
                     <Btn small variant="ghost" onClick={() => setGecmisSatiri(s)}>Geçmiş</Btn>
-                    {!s.bilgi.bagli && izin.bagsiz && <Btn small variant="ghost" onClick={() => setSilinecek(s)}>Sil</Btn>}
+                    {!s.bilgi.bagli && izin.bagsiz && <Btn small variant="danger" onClick={() => setSilinecek(s)} title="Sil" aria-label={`Çeki sil: ${s.bilgi.no || ""}`}><Icon name="trash" size={12} /></Btn>}
                   </span>
                 </div>
               );

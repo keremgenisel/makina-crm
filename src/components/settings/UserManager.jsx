@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Modal, PasswordInput, Btn, ConfirmDialog } from "../ui";
+import { Modal, PasswordInput, Btn, ConfirmDialog, Icon } from "../ui";
 import {
   ALL_TABS, DEFAULT_USER_TABS, DANGER_SECTION, VARSAYILAN_KAPALI_SEKMELER, KASA_ETKISIZ_IPUCU,
   GIDER_AKORDEON_GRUPLARI, GELIR_AKORDEON_GRUPLARI, GELIR_VARSAYILAN_METNI, KASA_AKORDEON_GRUPLARI, kasaEtkisizGrupMu, GIDER_KASA_ORTAK_NOT, GIDER_VARSAYILAN_METNI, KASA_VARSAYILAN_METNI,
@@ -400,8 +400,8 @@ export function UserManager({ flash, settingsGroups = [], onKullaniciDegisti = n
                             2FA ✓ Sıfırla
                           </button>
                         ) : null}
-                        <button onClick={() => del(u)} style={{ padding: "3px 9px", fontSize: 11, fontWeight: 600, borderRadius: 6, cursor: "pointer", background: "var(--surface, #ffffff)", border: "1px solid var(--redBr, #fecaca)", color: "var(--red600, #dc2626)" }}>
-                          Sil
+                        <button onClick={() => del(u)} title="Sil" aria-label={`Kullanıcıyı sil: ${u.username}`} style={{ padding: "3px 9px", fontSize: 11, fontWeight: 600, borderRadius: 6, cursor: "pointer", background: "var(--surface, #ffffff)", border: "1px solid var(--redBr, #fecaca)", color: "var(--red600, #dc2626)", display: "inline-flex", alignItems: "center" }}>
+                          <Icon name="trash" size={12} />
                         </button>
                       </div>
                     </td>

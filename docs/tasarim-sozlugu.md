@@ -141,7 +141,7 @@ Spec 0016 ile:
 - Form içindeki bölümler: kartla çevrelenmez, başlık `BolumBasligi` ile (spec 0015 R4).
 - Tablo satırı ya da liste öğesi.
 
-**Örnek:** `src/components/settings/SettingsCompany.jsx:221` (ayar, katlanabilir)
+**Örnek:** `src/components/settings/SettingsCompany.jsx:220` (ayar, katlanabilir)
 **Örnek:** `src/components/settings/SettingsKKKomisyon.jsx:54` (ayar, geniş)
 **Örnek:** `src/components/Documents.jsx:1134` (kart, etiket başlık)
 **Örnek:** `src/components/gider/DonemRaporu.jsx:62` (kart, başlık + alt satır)
@@ -220,7 +220,7 @@ sırası korunur ve şeridin metni yerine göre yeniden yazılmaz. Örnek: Kasa 
 notu, hesabı belirtilmemiş kayıtlar bloğuyla birlikte Çalışan avanslarının altında durur; kullanıcı Kasa'ya bakiyeler için gelir.
 
 **Örnek:** `src/components/Giderler.jsx:357`
-**Örnek:** `src/components/Kasa.jsx:737` (sayfa sonundaki şerit, spec 0083)
+**Örnek:** `src/components/Kasa.jsx:738` (sayfa sonundaki şerit, spec 0083)
 **Örnek:** `src/components/stock/PartStokTab.jsx:159` (hata ailesi)
 
 ### Serbest içerik (spec 0011)
@@ -271,6 +271,40 @@ Alanın altında küçük gri açıklama. Boş içerikte çizilmez.
 
 ---
 
+## IslemDugmeleri
+
+Spec 0176. İşlem düğmesi kümesinin tek kabı (`src/components/tasarim.jsx`). Boşluk her sınıfta **6 piksel** ve yalnız burada
+yazılı; ekran yalnız sınıfı (`sinif`) ve gerekirse `hiza="sag"` değerini verir, boşluk ya da hizalama sayısı yazmaz. Kap
+`data-islem-sinif` taşır.
+
+Üç yerleşim sınıfı, yere göre (işin adına göre değil):
+
+- **`tablo`**: liste satırının işlem hücresi. Varsayılan biçim **yalnız simge** (aşağıdaki "Satır içi işlem düğmesi" kuralı).
+- **`eylem`**: bir kartın, bölümün ya da başlığın üstündeki düğme kümesi. Varsayılan biçim **metinli** ("Dönemi Kapat",
+  "Yazdır" simgeyle anlatılamaz). `KartBolum`'un `eylemler` yuvası da bu sınıfı çizer.
+- **`form`**: bir giriş kutusunun yanındaki işlem düğmesi. Varsayılan biçim **yalnız simge**; hizası kutunun dikey merkezi.
+
+**Düzenle ve sil her yerde yalnız simgedir (spec 0176 Karar 35, Takım Yöneticisi):** `edit` ve `trash` simgesi, `title`
+("Düzenle" / "Sil") ve kaydın adını taşıyan `aria-label`; metinli "Düzenle" ya da "Sil" yazılmaz (`tests/islem-dugmeleri-0176.test.js`
+tarar). Tek istisna onay penceresinin kendi onay düğmesidir; "Kalıcı Sil", "Hesabı Sil" gibi farklı adlı düğmeler kapsam dışıdır.
+Satırdaki öteki işlemler metin gerektiriyorsa ("Geri Al", "Dönemi Kapat", "Fiyatı Güncelle", "Aç", "Kapat", "Öneriye dön",
+"Müşteriye Bağla") metinli kalır, yani düzenle ve sil bu satırlarda simge olarak yanlarında durur (Karar 35 ilk hâldeki "satır
+bazlı tek biçim" kuralının yerini aldı). Ortak biçim: aynı boyut (`small`) ve silmenin `danger` varyantı. Düğmeler `Btn` ile
+çizilir; çıplak `<button>` yazılmaz.
+
+**Ne zaman kullanılır:** iki ya da daha çok işlem düğmesi yan yana durduğunda (tablo hücresi, kart ya da dönem başlığı, kart
+altı eylem satırı) ve bir giriş kutusunun yanındaki işlem düğmesinde.
+
+**Ne zaman kullanılmaz:** `KartBolum`'un `eylemler` yuvası varken (yuva zaten bu kabı çizer); pencere alt düğme satırında
+(`Modal` `footer`'ı kendi aralığını verir); düğme kümesi olmayan açıklama, rozet ya da etiket kaplarında; müşteri detayının
+zaman çizelgesindeki `SoftBtn` / `DangerBtn` ailesinde.
+
+**Örnek:** `src/components/settings/SettingsCompany.jsx:83` (tablo: kimlik satırı, yalnız simge)
+**Örnek:** `src/components/karvergi/KarVergi.jsx:195` (eylem: dönem başlığı; "Dönemi Kapat" metinli, düzenle ve sil simge)
+**Örnek:** `src/components/MalzemeManager.jsx:214` (tablo: liste satırı; "Fiyatı Güncelle" metinli, düzenle ve sil simge, `hiza="sag"`)
+**Örnek:** `src/components/settings/SettingsVergi.jsx:95` (form: dilim kaldırma)
+**Örnek:** `src/components/karvergi/KarZararTablosu.jsx:68` (form: "Öneriye dön" metin ister, tek düğme metinli)
+
 ## Menü grubu (spec 0043)
 
 Kenar çubuğunda bir **grup, aynı soruyu cevaplayan en az üç ekran biriktiğinde açılır.** İki ekranlık grup
@@ -303,13 +337,13 @@ Tablo satırındaki "düzenle" ve "sil" gibi işlem düğmeleri **yalnız simged
 `ghost`, silme `danger`. Metin taşımazlar; iki ayrı ad taşırlar: `title` kısa fare ipucusudur ("Düzenle", "Sil"),
 `aria-label` ekran okuyucunun adıdır ve satırı tanıtır ("01.06.2026 kimlik satırını düzenle"). İkisi aynı metne indirilmez.
 
-- Düğmeler arasında **6 piksel** boşluk vardır ve bir sarmalayıcıdan gelir: `{ display: "inline-flex", gap: 6 }`. Boşluk
-  karakteri ya da sol kenar boşluğu kullanılmaz (punto değişince kayar). Düzenleme kipindeki metinli düğme çiftleri de aynı
-  sarmalayıcıyı kullanır.
+- Düğmeler arasında **6 piksel** boşluk vardır ve bir sarmalayıcıdan gelir: spec 0176'dan beri `IslemDugmeleri`'nin `tablo`
+  sınıfı (aşağıda). Boşluk karakteri ya da sol kenar boşluğu kullanılmaz (punto değişince kayar). Düzenleme kipindeki metinli
+  düğme çiftleri de aynı sarmalayıcıyı kullanır.
 - İşlem sütunu metin kalkınca daralmasın diye başlık hücresine sabit genişlik verilir (iki simge düğme için 90 piksel).
 - Müşteri detayının zaman çizelgesindeki `SoftBtn` / `DangerBtn` ailesi oraya özgüdür; tablolarda kullanılmaz.
 
-**Örnek:** `src/components/settings/SettingsCompany.jsx:85` (kimlik satırı, `title=` ve `aria-label`)
+**Örnek:** `src/components/settings/SettingsCompany.jsx:84` (kimlik satırı, `title=` ve `aria-label`)
 
 ## Izgarada alan hizalama (spec 0172)
 
@@ -363,7 +397,7 @@ yazılmaz; istisnalar yalnız çubuk içine gömülü iki girdidir (Giderler'in 
 **değer** verir ve boşu `null` yapar; form durumu boş dizge tutuyorsa çağıran `v || ""` ile çevirir. `Field` etiketi `AyInput`'u
 girdiye bağlar; `disabled` desteklenir ve tarih kutusuyla aynı görünür.
 
-**Örnek:** `src/components/karvergi/KarVergi.jsx:244` (dönem formunun başlangıç ayı, `AyInput`)
+**Örnek:** `src/components/karvergi/KarVergi.jsx:247` (dönem formunun başlangıç ayı, `AyInput`)
 
 ## Pencere boyutu (spec 0050)
 
@@ -466,6 +500,7 @@ her biri ilgili ekranın dönüşüm işinde karara bağlanır.
 - **Tamir rozeti, spec 0115 (Karar 55):** `src/components/TamirRozeti.jsx` ("KALIP ATÖLYEDE bitmemiş/toplam", amber `amb700`/`ambBg`/`ambBr`) tek bileşendir; Servis ve Kargo Panosu kartı ile Makina Geçmişi'nin servis satırı onu çağırır. Ölçüsü yukarıdaki durum pili kopyalarıyla değil panonun kart pilleriyle aynı ailedendir (servis türü pili: 7 köşe, "3px 8px" dolgu) ve bilinçli olarak sözlüğe taşınmadı (plan turu kararı). Rozet sözlüğe taşınırken bu bileşen de kapsama alınır.
 - **Kayıt işareti rozeti (tevkifat ve ihraç kayıtlı), spec 0114:** durum pilinden ayrı bir aile (10,5 punto, 700 kalınlık, 5 köşe, "2px 7px" dolgu). Tevkifat rozeti iki yerde satır içi yazılı (`src/components/customers/detail/MachineTimeline.jsx` `TevkifatRozeti`, `src/components/stock/YedekParcaSatisTab.jsx`); ihraç kayıtlı rozeti tek bileşendir (`src/components/IhracKayitliOzet.jsx` `IhracKayitliRozeti`, teal) ve iki ekranda o kullanılır (plan Ö-7). İki aile sözlüğe taşınırken birlikte ele alınır; bu işte taşınmadı.
 - **Form içi katalog daraltma, spec 0120:** aynı soru (formdaki parça kataloğunu daraltmak ve tek tıkla bütününe dönmek) iki biçimde çözülü. `src/components/ServiceForm.jsx` "Değişen Parçalar" alanı `Segment` (düğme kipi, "Kalıp işi (n)" / "Tüm parçalar (m)" rozetli) ve ayrı `Ipucu` ibaresi kullanır; `src/components/stock/MakinaStokTab.jsx` ise tek onay kutusuyla (`showAllParts`, `availableParts`) ibareyi, sayıyı ve kaçış kapısını aynı cümlede taşır. İkisi de kümeyi boşaltmaz (daraltılmış küme boşsa tam liste). Bu iş Segment'i seçti çünkü sözlüğün süzgeç biçimi odur ve rozet ister; onay kutusu yakın kopyadır. **Üçüncü kopya yazılmadan önce bu desen sözlüğe ortak bileşen olarak taşınır** ve iki kopya ona geçer.
+- **Kasa'nın hesap satırı, spec 0176 (Karar 34):** `src/components/Kasa.jsx` hesap listesinin işlem hücresi yalnız simgeli düzenle ve sil ile metinli "Aç"/"Kapat"ı aynı satırda taşır (`IslemDugmeleri`'nin satır bazlı tek biçim kuralına aykırı). Metinli biçim dar ekranda bakiye sütununa taştığı için Takım Yöneticisi kararıyla spec öncesi hâlinde bırakıldı; düzeltme sütun genişlikleriyle birlikte ayrı iştir.
 - **Denetim kaydı süzgeç satırı, spec 0173 (C8):** `src/components/settings/SettingsSecurityLog.jsx` ve `src/components/settings/SettingsAuditLog.jsx` süzgeç satırlarının iki metin kutusu ve açılır listesi birebir aynı yerel `inp` nesnesini kopyalıyor (yazı 13, köşe 7); aynı satırdaki tarih kutuları spec 0173'ten beri paylaşılan `.input` biçimindedir (yazı 14, köşe 8). Satır kendi içinde tutarsızdır. Birleştirme (metin kutuları `Input`/`className="input"`, liste `Select`) C8 ile kapsam dışı bırakıldı; iki ekranın dönüşüm işinde birlikte yapılır ve yerel nesne kalkar.
 
 ### Ödenen borç (spec 0014)

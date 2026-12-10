@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Btn, Icon, Input, Modal, ConfirmDialog, LockConflict } from "../ui";
-import { KartBolum, BosDurum, UyariSeridi, Ipucu } from "../tasarim";
+import { KartBolum, BosDurum, UyariSeridi, Ipucu, IslemDugmeleri } from "../tasarim";
 import { useLock } from "../../hooks/useLock";
 import { useKilitListesi } from "../../hooks/useKilitListesi";
 import { logAction } from "../../lib/audit";
@@ -81,7 +81,7 @@ export const DigerGelirler = ({ digerGelirler = [], setDigerGelirler = null, gel
               <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                 <thead><tr style={{ textAlign: "left", color: "var(--n500, #64748b)", fontSize: 12 }}>
                   <th style={{ padding: "6px 8px" }}>Tarih</th><th style={{ padding: "6px 8px" }}>Tür</th><th style={{ padding: "6px 8px" }}>Açıklama</th>
-                  <th style={{ padding: "6px 8px", textAlign: "right" }}>Tutar</th><th />
+                  <th style={{ padding: "6px 8px", textAlign: "right" }}>Tutar</th><th style={{ padding: "6px 8px", width: 90 }} />
                 </tr></thead>
                 <tbody>
                   {liste.map(k => {
@@ -93,8 +93,11 @@ export const DigerGelirler = ({ digerGelirler = [], setDigerGelirler = null, gel
                         <td style={{ padding: "6px 8px", color: "var(--n600, #475569)" }}>{k.aciklama || ""}</td>
                         <td style={{ padding: "6px 8px", textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{gelirKurusMetni(kurus(k.tutar))}</td>
                         <td style={{ padding: "6px 8px", textAlign: "right", whiteSpace: "nowrap" }}>
+                          {/* Spec 0176 R9: tablo satırı, düğmeler arası 6 px yapı taşından. */}
+                          <IslemDugmeleri sinif="tablo" testId="gelir-islemleri">
                           {yazabilir && canDo("gelir_edit") && <Btn small variant="ghost" title="Düzenle" aria-label={`${kayitAdi(k)}: düzenle`} onClick={() => setForm({ kayit: k })}><Icon name="edit" size={12} /></Btn>}
                           {yazabilir && canDo("gelir_delete") && <Btn small variant="danger" title="Sil" aria-label={`${kayitAdi(k)}: sil`} onClick={() => setSilinecek(k)}><Icon name="trash" size={12} /></Btn>}
+                          </IslemDugmeleri>
                         </td>
                       </tr>
                     );

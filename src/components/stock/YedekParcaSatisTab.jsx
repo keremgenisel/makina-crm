@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { grupKimlikleri, today, yerelBugun, fmtTR, fmtCur, parseMoney, parcaAdi, totalMiktar, aramaKelimeleri, kelimelerEslesir, yedekParcaBedeli, isYedekParcaBorcluMu, satisUcretsizMi, UCRETSIZ_IBARESI, tahsilEdilecekKdv, satisKdvBolumu } from "../../lib/utils";
 import { DEFAULT_KDV_RATES } from "../../lib/constants";
 import { Icon, Btn, Input, Pagination, ConfirmDialog, Modal, LockConflict, AramaAltSatir } from "../ui";
-import { Segment, BosDurum } from "../tasarim";
+import { Segment, BosDurum, IslemDugmeleri } from "../tasarim";
 import { useLock } from "../../hooks/useLock";
 import { useKilitListesi } from "../../hooks/useKilitListesi";
 import { YedekParcaSatisForm } from "../YedekParcaSatisForm";
@@ -294,20 +294,19 @@ export const YedekParcaSatisTab = ({ fiyatBaglami = null,
           </div>
         )}
 
-        <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        {/* Spec 0176 R21 (Karar 29): kartın eylem satırı; "Makinaya tahsis et" metin ister, satır bütünüyle metinli (R4) ve tek boyutta. */}
+        <div style={{ marginTop: 10 }}><IslemDugmeleri sinif="eylem" testId="yedek-parca-eylemleri">
           {canDoStock("yedek_parca_edit") && kalan > 0 && (
-            <button onClick={() => setTahsisSv(s)} style={{ fontSize: 12, fontWeight: 600, color: "var(--brand, #e85d1a)", background: "none", border: "1px solid var(--ambBr, #fde68a)", borderRadius: 8, cursor: "pointer", padding: "5px 11px" }}>
-              🔗 Makinaya tahsis et ({kalan} kaldı)
-            </button>
+            <Btn small variant="ghost" onClick={() => setTahsisSv(s)}>🔗 Makinaya tahsis et ({kalan} kaldı)</Btn>
           )}
           <Btn small variant="ghost" title="Kargo Etiketi Yazdır" onClick={() => {
             // Aynı batch'teki (toplu satış) tüm satırlar tek etikette (tek sevkiyat).
             const grup = s.batchId != null ? yedekParcaSatislar.filter(x => x.batchId === s.batchId && !x.deletedAt) : [s];
             yedekParcaEtiketYazdir(grup, { parts, dealers, customers, factory });
-          }}><Icon name="print" size={14} /></Btn>
-          {canDoStock("yedek_parca_edit") && <Btn small variant="ghost" title="Düzenle" onClick={() => openEdit(s)}><Icon name="edit" size={14} /></Btn>}
-          {canDoStock("yedek_parca_delete") && <Btn small variant="danger" title="Sil" onClick={() => setSilOnay(s)}><Icon name="trash" size={14} /></Btn>}
-        </div>
+          }}><Icon name="print" size={14} /> Kargo Etiketi</Btn>
+          {canDoStock("yedek_parca_edit") && <Btn small variant="ghost" title="Düzenle" aria-label="Satışı düzenle" onClick={() => openEdit(s)}><Icon name="edit" size={14} /></Btn>}
+          {canDoStock("yedek_parca_delete") && <Btn small variant="danger" title="Sil" aria-label="Satışı sil" onClick={() => setSilOnay(s)}><Icon name="trash" size={14} /></Btn>}
+        </IslemDugmeleri></div>
       </div>
     );
   };

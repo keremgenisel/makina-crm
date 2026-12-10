@@ -88,11 +88,11 @@ describe("Spec 0049 A: portföye elle çek ekleme", () => {
     render(<H c0={[BAGSIZ, { ...BAGSIZ, id: 401, no: "666", durum: "ciro" }]} onState={s => { st = s; }} />);
     portfoy();
     fireEvent.click(screen.getByRole("button", { name: "Tümü" }));
-    fireEvent.click(within(satir("666")).getByText("Sil"));
+    fireEvent.click(within(satir("666")).getByTitle("Sil"));
     expect(screen.getByText(/önce ciroyu iptal edin/)).toBeTruthy();
     fireEvent.click(screen.getAllByText("Sil").filter(e => e.closest("button")).pop());
     expect(st.cekler.map(c => c.id)).toEqual([400, 401]);
-    fireEvent.click(within(satir("555")).getByText("Sil"));
+    fireEvent.click(within(satir("555")).getByTitle("Sil"));
     fireEvent.click(screen.getAllByText("Sil").filter(e => e.closest("button")).pop());
     expect(st.cekler.filter(c => !c.deletedAt).map(c => c.id)).toEqual([401]); // spec 0078 R2 ile güncellendi: silinen kayıt çöp kutusuna gider
   });
@@ -110,13 +110,13 @@ describe("Spec 0049 A: portföye elle çek ekleme", () => {
     render(<H c0={[BAGSIZ]} perms={ODEMESIZ} />);
     portfoy();
     expect(screen.queryByText("Çek Ekle")).toBeNull();
-    expect(within(satir("555")).queryByText("Sil")).toBeNull();
+    expect(within(satir("555")).queryByTitle("Sil")).toBeNull();
     expect(within(satir("555")).queryByText("Durum")).toBeNull();
     cleanup();
     render(<H c0={[BAGSIZ]} perms={KASACI} />);
     portfoy();
     expect(screen.getByText("Çek Ekle")).toBeTruthy();
-    expect(within(satir("555")).getByText("Sil")).toBeTruthy();
+    expect(within(satir("555")).getByTitle("Sil")).toBeTruthy();
   });
 });
 

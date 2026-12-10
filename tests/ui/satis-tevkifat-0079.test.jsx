@@ -173,7 +173,7 @@ describe("Spec 0079 A: makina formunun iki kolu (AC-1, AC-4)", () => {
   it("AC-4: düzenleme kolunda tip faturasıza dönünce kayıtlı tevkifat silinir (false/null yazılmaz)", () => {
     const tevkifatli = [{ ...M[0], ...T(5) }];
     const spy = ac({ customers: tevkifatli, initialDetailId: 1 });
-    fireEvent.click(screen.getAllByText("Düzenle").pop());
+    fireEvent.click(screen.getByRole("button", { name: "Makina kaydını düzenle" }));
     expect(kutu().checked).toBe(true);
     fireEvent.change(screen.getAllByRole("combobox").find(s => s.value === FY), { target: { value: "Faturasız Yurtiçi" } });
     fireEvent.click(screen.getByText("Kaydet"));

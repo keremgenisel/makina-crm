@@ -35,6 +35,9 @@ const bolum = () => screen.getByTestId("ortak-carileri");
 const satir = (ad) => within(bolum()).getAllByTestId("ortak-cari-satiri").find(s => s.textContent.includes(ad));
 const izin = (ids) => ({ role: "user", permissions: JSON.stringify({ tabs: ["gider", "finance", "kasa"], giderActions: ids, customerActions: [] }) });
 
+// spec 0176 ile: Kasa'nın hesap satırı da metinli "Sil" taşıyor; onay penceresinin düğmesi DOM'da en sondadır.
+const onaySil = () => screen.getAllByText("Sil", { selector: "button" }).at(-1);
+
 describe("Spec 0168: Kasa › Ortak carileri", () => {
   it("AC-18 / AC-53 / AC-35 / R22: bütün ortaklar listelenir; bakiye iki yönlü; hareketsiz ortak 'bakiye yok'; avans bölümlerinden sonra", () => {
     render(<KasaH h0={[oc(1, { tutar: 3000 }), oc(2, { ortakCariId: 72, yon: "cikan", tutar: 500 })]} />);
@@ -89,7 +92,7 @@ describe("Spec 0168: Kasa › Ortak carileri", () => {
     expect(satir("Ali Ortak").textContent).toContain(M.bakiyeYok);
     expect(satir("Veli Ortak").textContent).toContain(`${M.alacak} ₺3.000,00`);
     fireEvent.click(within(screen.getAllByTestId("hareket-satiri").find(x => x.textContent.includes("Veli Ortak"))).getByLabelText("Hareketi sil: Veli Ortak"));
-    fireEvent.click(screen.getByText("Sil"));
+    fireEvent.click(onaySil());
     expect(h[0].deletedAt).toBeTruthy();
     expect(loglar.at(-1)).toMatchObject({ action: "silindi", entity: "ortak_cari" });
   });
@@ -198,7 +201,7 @@ describe("Spec 0168: Ayarlar › Ortaklar", () => {
     fireEvent.click(screen.getByLabelText("Ali Ortak sil"));
     expect(toast).toHaveBeenCalledWith(ORTAK_HAREKETLI_SILINMEZ, "err");
     fireEvent.click(screen.getByLabelText("Hareketsiz Ortak sil"));
-    fireEvent.click(screen.getByText("Sil"));
+    fireEvent.click(onaySil());
     expect(o.map(x => x.id)).toEqual([71, 72]);
   });
   it("AC-50 / AC-46: boş ad ve hatalı oran nedeniyle reddedilir", () => {
@@ -256,7 +259,7 @@ describe("Spec 0168 triyaj: temettü işlemi", () => {
     render(<KasaH h0={[net, st]} onState={s => { h = s; }} />);
     fireEvent.click(within(screen.getAllByTestId("hareket-satiri").find(x => x.textContent.includes("Veli Ortak"))).getByLabelText("Hareketi sil: Veli Ortak"));
     expect(document.body.textContent).toContain("net ödeme ve stopaj birlikte");
-    fireEvent.click(screen.getByText("Sil"));
+    fireEvent.click(onaySil());
     expect(h.every(x => x.deletedAt)).toBe(true);
     expect(h[0].deletedAt).toBe(h[1].deletedAt);
   });
@@ -264,7 +267,7 @@ describe("Spec 0168 triyaj: temettü işlemi", () => {
     let h;
     render(<KasaH h0={[net, st]} onState={s => { h = s; }} />);
     fireEvent.click(screen.getByLabelText("Veli Ortak temettü işlemini sil"));
-    fireEvent.click(screen.getByText("Sil"));
+    fireEvent.click(onaySil());
     expect(h.every(x => x.deletedAt)).toBe(true);
     expect(screen.queryByTestId("temettu-stopaj-satiri")).toBeNull();
   });

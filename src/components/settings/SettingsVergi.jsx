@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Btn, Field, Input, Icon, ConfirmDialog } from "../ui";
-import { KartBolum, HataMetni, Ipucu, BosDurum, UyariSeridi } from "../tasarim";
+import { KartBolum, HataMetni, Ipucu, BosDurum, UyariSeridi, IslemDugmeleri } from "../tasarim";
 import { gunMetni } from "../../lib/gecerlilik";
 import { vergiTablolari, vergiAyariYaz, tabloDogrula, KURUM_ALANLARI, TEMETTU_STOPAJ_ETIKETI, GECICI_ORAN_ETIKETI, GECICI_ORAN_IPUCU,
   SINIRSIZ_DILIM_UYARISI, sinirsizDilimYokMu } from "../../lib/karVergi";
@@ -53,8 +53,11 @@ export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
         <div key={t.from} data-testid="vergi-tablosu" style={{ border: "1px solid var(--n200, #e2e8f0)", borderRadius: 8, padding: 12, marginTop: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <strong style={{ flex: 1 }}>{gunMetni(t.from)} tarihinden itibaren</strong>
-            <Btn small variant="ghost" aria-label={`${gunMetni(t.from)} tablosunu düzenle`} onClick={() => { setForm(formOf(t)); setHata(null); }}><Icon name="edit" size={13} /> Düzenle</Btn>
-            <Btn small variant="ghost" aria-label={`${gunMetni(t.from)} tablosunu sil`} onClick={() => setSilinecek(t)}><Icon name="trash" size={13} /> Sil</Btn>
+            {/* Spec 0176 R11, R4/2: kart başlığı eylem satırıdır, metinli kalır; silme tehlike varyantında. */}
+            <IslemDugmeleri sinif="eylem">
+            <Btn small variant="ghost" aria-label={`${gunMetni(t.from)} tablosunu düzenle`} onClick={() => { setForm(formOf(t)); setHata(null); }} title="Düzenle"><Icon name="edit" size={13} /></Btn>
+            <Btn small variant="danger" aria-label={`${gunMetni(t.from)} tablosunu sil`} onClick={() => setSilinecek(t)} title="Sil"><Icon name="trash" size={13} /></Btn>
+            </IslemDugmeleri>
           </div>
           <div style={{ fontSize: 12.5, marginTop: 6, color: "var(--n600, #475569)" }}>
             Şahıs tarifesi: {t.sahis.length ? t.sahis.map(d => `${sayiMetni(d.ustSinir)} → ${yuzde(d.oran)}`).join(" · ") : "girilmedi"}
@@ -88,8 +91,8 @@ export const SettingsVergi = ({ appSettings, setAppSettings, flash }) => {
                 <Input value={d.oran} onChange={e => dilim(i, "oran", e.target.value)} />
                 <HataMetni>{hata?.[`sahis.${i}.oran`]}</HataMetni>
               </Field>
-              <div data-testid="vergi-dilim-kaldir" style={{ gridColumn: 3, gridRow: 2, alignSelf: "center", display: "inline-flex", gap: 6 }}>
-                <Btn small variant="danger" title="Kaldır" aria-label={`${i + 1}. dilimi kaldır`} onClick={() => dilimKaldir(i)}><Icon name="trash" size={12} /></Btn>
+              <div data-testid="vergi-dilim-kaldir" style={{ gridColumn: 3, gridRow: 2, alignSelf: "center" }}>
+                <IslemDugmeleri sinif="form"><Btn small variant="danger" title="Kaldır" aria-label={`${i + 1}. dilimi kaldır`} onClick={() => dilimKaldir(i)}><Icon name="trash" size={12} /></Btn></IslemDugmeleri>
               </div>
             </div>
           ))}

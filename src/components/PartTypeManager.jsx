@@ -130,9 +130,6 @@ export const PartTypeManager = ({ partTypeDefs = [], setPartTypeDefs, parts = []
 
       {/* İkon buton hover stilleri (bir kez) */}
       <style>{`
-        .ptm-iconbtn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--n200, #e2e8f0); background: var(--surface, #ffffff); color: var(--n500, #64748b); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s ease; }
-        .ptm-iconbtn:hover { background: var(--n100, #f8fafc); color: var(--n700, #334155); }
-        .ptm-iconbtn.danger:hover { background: var(--redBg2, #fee2e2); color: var(--red600, #dc2626); border-color: var(--redBr, #fecaca); }
       `}</style>
 
       {/* Tip listesi */}
@@ -176,8 +173,8 @@ export const PartTypeManager = ({ partTypeDefs = [], setPartTypeDefs, parts = []
                   </>
                 ) : !t.sistem ? (
                   <>
-                    <button type="button" className="ptm-iconbtn" title="Adı düzenle" onClick={() => startEdit(t)}><Icon name="edit" size={14} /></button>
-                    <button type="button" className="ptm-iconbtn danger" title="Parça tipini sil" onClick={() => requestDelete(t)}><Icon name="trash" size={14} /></button>
+                    <Btn small variant="ghost" title="Adı düzenle" aria-label={`${t.ad} adını düzenle`} onClick={() => startEdit(t)}><Icon name="edit" size={12} /></Btn>
+                    <Btn small variant="danger" title="Parça tipini sil" aria-label={`${t.ad} parça tipini sil`} onClick={() => requestDelete(t)}><Icon name="trash" size={12} /></Btn>
                   </>
                 ) : null}
               </div>

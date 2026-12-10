@@ -123,6 +123,19 @@ app.whenReady().then(async () => {
       check(`${w} AC-37: Kâr ve Vergi'de bir alanda (istisna) hata varken`, kh.hata.filter(Boolean).length === 1 && !kh.hata[0], JSON.stringify(kh.hata));
       check(`${w} AC-36 (Karar 42): öteki sütunda hata varken de öneri ile KKEG kutusu arası aynı`, !!kh.oneri && Math.abs(kh.oneri.bosluk - k.oneri.bosluk) < ESIK, `${kh.oneri?.bosluk} ≠ ${k.oneri?.bosluk}`);
       check(`${w} AC-37: hata varken dört kutunun üst kenarı aynı`, Math.max(...kh.ust) - Math.min(...kh.ust) < ESIK, JSON.stringify(kh.ust));
+      // Spec 0176 AC-18: Kâr ve Vergi'nin dönem başlığında düğmeler arası 6 px (yapı taşının eylem sınıfı).
+      const ke = await bekle(win, `(() => { const k = document.querySelector('[data-testid="donem-eylemleri"]'); if (!k) return null;
+        const b = [...k.querySelectorAll("button")].map(x => x.getBoundingClientRect()); return b.slice(1).map((x, i) => x.left - b[i].right); })()`);
+      check(`${w} spec 0176 AC-18: Kâr ve Vergi dönem başlığında düğme arası 6 px`, !!ke && ke.length >= 2 && ke.every(x => Math.abs(x - 6) < ESIK), JSON.stringify(ke));
+      // Spec 0176 AC-11, AC-27: Diğer Gelirler listesinde düzenle ile sil arası 6 px, işlem sütunu 90 px.
+      await yukle(win, w, "digergelir");
+      const dg = await bekle(win, `(() => { const k = document.querySelector('[data-testid="gelir-islemleri"]'); if (!k) return null;
+        const [b1, b2] = [...k.querySelectorAll("button")].map(x => x.getBoundingClientRect()); const th = [...document.querySelectorAll("thead th")].at(-1).getBoundingClientRect();
+        const thEl = [...document.querySelectorAll("thead th")].at(-1);
+        return { aralik: b2.left - b1.right, sutun: th.width, sutunStil: getComputedStyle(thEl).width, icinde: b1.left >= th.left - ${ESIK} && b2.right <= th.right + ${ESIK} }; })()`);
+      console.log(JSON.stringify({ w, dg }));
+      check(`${w} spec 0176 AC-11: Diğer Gelirler düğme arası 6 px`, !!dg && Math.abs(dg.aralik - 6) < ESIK, JSON.stringify(dg));
+      check(`${w} spec 0176 AC-27: Diğer Gelirler işlem sütunu 90 px (Firma Kimliği ölçütü: içerik genişliği) ve düğmeler sütunun içinde`, !!dg && (dg.sutunStil === "90px" || Math.abs(dg.sutun - 90) < 1) && dg.icinde, JSON.stringify(dg));
       // Analiz (AC-17, AC-18, AC-21, AC-22, AC-39)
       await yukle(win, w, "analiz");
       const a = await bekle(win, OLC.yogunluk(`[...document.querySelectorAll("section")].find(s => s.textContent.includes("Model Servis Yoğunluğu"))`));

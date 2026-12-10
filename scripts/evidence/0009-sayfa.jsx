@@ -2015,7 +2015,7 @@ const EKRANLAR = {
   "musteri-detay-0171-geri-odeme": [iadeDetay({ iadeler: iade0171(), iadeHareketleri: IADE_GERI }), ["dugme:Geri ödeme ekle"]],
   // Spec 0173: tarih ve ay kutuları; görüşme formu, ödeme planı (ödenmiş satır devre dışı), KDV paneli, rapor ayı, Finans'ın özel aralığı (istisna).
   "musteri-detay-0173-gorusme": [detay(601), ["*Görüşmeler (", "~Yeni Görüşme"]],
-  "musteri-formu-0173-odeme-plani": [<Customers customers={MUSTERI_0173} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["~Düzenle", "kaydir:Ödeme Planı"]],
+  "musteri-formu-0173-odeme-plani": [<Customers customers={MUSTERI_0173} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["etiket:Makina kaydını düzenle", "kaydir:Ödeme Planı"]],
   "ayarlar-kdv-0173": [ayarlar("kdv"), []],
   "rapor-dugmesi-0173": [<div style={{ width: 600 }}><GiderKasaRaporuDugmesi veri={RAPOR_VERI} kasaYetki /></div>, []],
   "finans-0173-ozel": [<FINANS />, ["Özel Tarih"]],
@@ -2064,7 +2064,7 @@ const EKRANLAR = {
   "musteri-0169-duzenle": [detay169({ payments: [P169[0]] }), ["tikla:Kapora/Ödeme"]],
   "musteri-0169-duzenle-kursuz": [detay169({ payments: [P169[1]] }), ["tikla:Kapora/Ödeme"]],
   "musteri-0169-rozet": [detay169(), ["kaydir:Makina Geçmişi"]],
-  "musteri-0169-para-birimi": [detay169(), ["~Düzenle", "secenek:€ Euro", "kaydir:Para Birimi"]],
+  "musteri-0169-para-birimi": [detay169(), ["etiket:Makina kaydını düzenle", "secenek:€ Euro", "kaydir:Para Birimi"]],
   "musteri-formu-0169-ilk-odeme": [<Customers customers={[]} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} rates={{ usd: 41.123456, eur: 47.5 }} />,
     ["~Yeni Müşteri", "doldur:Satın alan firma / kişi=Döviz Kafe", "secenek:$ Dolar", "dugme:+ Ödeme Ekle", "doldur:Tahsilat tutarı 1=30000", "kaydir:İlk Ödeme (Kapora/Ödeme)"]],
   "karvergi-0169": [<KarVergi0169 />, []],
@@ -2072,11 +2072,11 @@ const EKRANLAR = {
   "ayarlar-vergi-dolu": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), []],
   "ayarlar-vergi-form": [ayarlar("vergi"), ["Oran Tablosu Ekle"]],
   // Spec 0177: dilim kaldırma, geçici vergi oranı alanı, sınırsız dilim uyarısı, geçici oran girilmemiş dönem.
-  "ayarlar-vergi-0177-dilimli": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle"]],
-  "ayarlar-vergi-0177-kaldirilmis": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle", "baslik:Kaldır"]],
-  "ayarlar-vergi-0177-bos-tarife": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["Düzenle", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır"]], // spec 0180 R9: dört dilim, boş satır yok
-  "ayarlar-vergi-0177-oransiz": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA177_ORANSIZ } }), ["Düzenle"]],
-  "ayarlar-vergi-0177-uyari": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA177_SINIRSIZSIZ } }), ["Düzenle"]],
+  "ayarlar-vergi-0177-dilimli": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["baslik:Düzenle"]],
+  "ayarlar-vergi-0177-kaldirilmis": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["baslik:Düzenle", "baslik:Kaldır"]],
+  "ayarlar-vergi-0177-bos-tarife": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA167 } }), ["baslik:Düzenle", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır", "baslik:Kaldır"]], // spec 0180 R9: dört dilim, boş satır yok
+  "ayarlar-vergi-0177-oransiz": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA177_ORANSIZ } }), ["baslik:Düzenle"]],
+  "ayarlar-vergi-0177-uyari": [ayarlar("vergi", { appSettings: { ...AYAR, vergiAyarlari: VA177_SINIRSIZSIZ } }), ["baslik:Düzenle"]],
   "karvergi-0177-oran-yok": [<KarVergi0167 donemler={donemler175()} vergiAyarlari={VA177_ORANSIZ} />, ["kaydir:Vergi Hesabı ve Ödeme Planı"]],
   "ayarlar-gidertur-0167": [ayarlar("gidertur", { giderTurleri: [...TURLER.map(t => (t.davranis === "normal" ? { ...t, karZararSatiri: "genelYonetim" } : t)), { id: 77, ad: "Hammadde alımı", davranis: "normal", maliyetRolu: "urunAgaci" }] }), []],
   "ayarlar-cinssira-bos": [ayarlar("cinssira"), []],
@@ -2167,7 +2167,7 @@ const EKRANLAR = {
       kaliplar: [], odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kartKomisyonu: { taksit: 1, oran: 3.15, toplamKesinti: 312, blokajGun: 0, yansitildi: false }, ...T79(5) }} />, ["kaydir:Bu fatura tevkifatlı"]],
   "yedek-parca-formu-0079": [<FormEkrani Bilesen={YedekParcaSatisForm} title="Yeni Yedek Parça Satışı"
     ilk={{ aliciTipi: "bayi", dealerId: 3, currency: "TRY", tarih: "2026-09-20", faturaTipi: "Faturalı Yurtiçi", fabrikaTeslim: false, satirlar: [{ partId: 7, miktar: 1, birimFiyat: 100000 }], ...T79(5) }} />, ["kaydir:Fatura toplamı (tahsil edilecek)"]],
-  "musteri-formu-0079": [<Customers customers={MUSTERI_0079} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["~Düzenle", "kaydir:Bu fatura tevkifatlı"]],
+  "musteri-formu-0079": [<Customers customers={MUSTERI_0079} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["etiket:Makina kaydını düzenle", "kaydir:Bu fatura tevkifatlı"]],
   "musteri-detay-0079": [<Customers customers={MUSTERI_0079} setCustomers={bos} partSales={KALIP_0079} services={SERVIS_0079} payments={[]} yedekParcaSatislar={YP_0079} dealers={DEALERS}
     parts={[{ id: 7, ad: "Rulman" }]} setServices={bos} setPartSales={bos} setYedekParcaSatislar={bos} calisanlar={CAL} initialDetailId={500} />, ["kaydir:Makina Geçmişi"]],
   "stok-yedek-0079": [<Stock factory={{ name: "Altuntaş Makina" }} stock={[]} setStock={bos} customers={MUSTERI_0079} setCustomers={bos} parts={[{ id: 7, ad: "Rulman" }]}
@@ -2192,7 +2192,7 @@ const EKRANLAR = {
     ilk={{ aliciTipi: "musteri", musteriId: 500, currency: "TRY", tarih: "2026-09-20", faturaTipi: "Faturalı Yurtiçi", fabrikaTeslim: false, satirlar: [{ partId: 7, miktar: 1, birimFiyat: 100000 }], ...IK14 }} />, ["kaydir:Bu fatura tevkifatlı"]],
   "yedek-parca-formu-0114-ozet": [<FormEkrani Bilesen={YedekParcaSatisForm} title="Yeni Yedek Parça Satışı"
     ilk={{ aliciTipi: "musteri", musteriId: 500, currency: "TRY", tarih: "2026-09-20", faturaTipi: "Faturalı Yurtiçi", fabrikaTeslim: false, satirlar: [{ partId: 7, miktar: 1, birimFiyat: 100000 }], ...IK14 }} />, ["kaydir:Tahsil edilecek fatura toplamı"]],
-  "musteri-formu-0114": [<Customers customers={MUSTERI_0114} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["~Düzenle", "kaydir:Bu fatura tevkifatlı"]],
+  "musteri-formu-0114": [<Customers customers={MUSTERI_0114} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["etiket:Makina kaydını düzenle", "kaydir:Bu fatura tevkifatlı"]],
   "musteri-detay-0114": [<Customers customers={MUSTERI_0114} setCustomers={bos} partSales={KALIP_0114} services={SERVIS_0079} payments={[]} yedekParcaSatislar={YP_0114} dealers={DEALERS}
     parts={[{ id: 7, ad: "Rulman" }]} setServices={bos} setPartSales={bos} setYedekParcaSatislar={bos} calisanlar={CAL} initialDetailId={500} />, ["kaydir:Makina Geçmişi"]],
   "musteri-detay-0114-borc": [<Customers customers={MUSTERI_0114} setCustomers={bos} partSales={KALIP_0114} services={[]} payments={[]} yedekParcaSatislar={YP_0114} dealers={DEALERS}
@@ -2218,7 +2218,7 @@ const EKRANLAR = {
     ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kkYansit: true, ...KI64 }} />, ["kaydir:Müşteriden çekilecek kart tutarı"]],
   "kalip-formu-0164-kart-ihrac": [<FormEkrani Bilesen={PartSaleForm} title="Extra Kalıp Satışı" krediKartiKomisyonlari={KK_0079}
     ilk={{ customerId: 500, tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", fabrikaTeslim: false, kaliplar: [{ ad: "Hamburger", olcu: "100", fiyat: 100000 }], odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kkYansit: true, ...IK14 }} />, ["kaydir:Müşteriden çekilecek kart tutarı"]],
-  "musteri-formu-0164": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["~Düzenle", "kaydir:Teşvik belgesi numarası"]],
+  "musteri-formu-0164": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={500} />, ["etiket:Makina kaydını düzenle", "kaydir:Teşvik belgesi numarası"]],
   "musteri-detay-0164": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={KALIP_0164} services={[]} payments={[]} yedekParcaSatislar={[]} dealers={DEALERS}
     parts={[{ id: 7, ad: "Rulman" }]} setServices={bos} setPartSales={bos} setYedekParcaSatislar={bos} calisanlar={CAL} initialDetailId={500} />, ["kaydir:Makina Geçmişi"]],
   "musteri-detay-0164-borc": [<Customers customers={MUSTERI_0164} setCustomers={bos} partSales={KALIP_0164} services={[]} payments={[]} yedekParcaSatislar={[]} dealers={DEALERS}
@@ -2304,9 +2304,9 @@ const EKRANLAR = {
   // R5/2: listede karşılığı olmayan ilçe yazımı ("Kusadasi") boyanmaz, pin almaz, panelde sayılır.
   "harita-0094-eslesmeyen": [<div style={{ height: 820 }}><Harita customers={[...HARITA_0094_IL, { id: 9419, name: "Excel Kaydı", country: "Türkiye", city: "Aydın", ilce: "Kusadasi" }]} dealers={[]} factory={null} baslangicUlke="Türkiye" baslangicIl="Aydın" /></div>, ['bekle:[data-ad="Kuşadası"]']],
   // R6: müşteri formunda Sakarya seçiliyken İlçe alanı.
-  "musteri-formu-0094-ilce": [<Customers customers={[{ ...MUSTERI_LISTE[0], country: "Türkiye", city: "Sakarya", ilce: "Sapanca" }]} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={MUSTERI_LISTE[0].id} />, ["~Düzenle", "kaydir:İlçe"]],
+  "musteri-formu-0094-ilce": [<Customers customers={[{ ...MUSTERI_LISTE[0], country: "Türkiye", city: "Sakarya", ilce: "Sapanca" }]} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS} initialDetailId={MUSTERI_LISTE[0].id} />, ["etiket:Makina kaydını düzenle", "kaydir:İlçe"]],
   "musteri-formu-0103-parti": [<Customers customers={MUSTERI_0103} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={[]} setStock={bos} dealers={DEALERS}
-    giderYetki uretimPartileri={[P_KAPALI, P_ACIK]} initialDetailId={500} />, ["~Düzenle", "kaydir:Üretim partisi"]],
+    giderYetki uretimPartileri={[P_KAPALI, P_ACIK]} initialDetailId={500} />, ["etiket:Makina kaydını düzenle", "kaydir:Üretim partisi"]],
   "musteri-formu-0104-stok": [<Customers customers={MUSTERI_LISTE} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={STOK_0104} setStock={bos} dealers={DEALERS}
     uretimPartileri={[P_KAPALI, P_ACIK]} />, ["~Yeni Müşteri", "tikla:Model seçin...", "tikla:AK100_DS", "secenek:Seri no'suz stoktan düş", "doldur:Seri numarası=AK100-2026-045", "kaydir:Seri Numarası"]],
   // Spec 0109: stok satırı seçilince makina durumu ön doldurulur (montajda serili → Montajda, satışa hazır serili → Hazır);
@@ -2331,13 +2331,13 @@ const EKRANLAR = {
   "musteriler-0165-birlikte": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Garantisi Bitenler (5)", "etiket:KDV İstisnalı (3)"]],
   "musteriler-0165-bos": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Faturasız Yurtdışı (0)"]],
   "musteriler-0165-gruplu": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["Firmaya Göre Grupla", "etiket:Faturalı Yurtiçi (5)"]],
-  "musteri-formu-0106-durum": [musteri0106({ initialDetailId: 867 }), ["~Düzenle", "kaydir:Kalıp Ölçüleri"]],
+  "musteri-formu-0106-durum": [musteri0106({ initialDetailId: 867 }), ["etiket:Makina kaydını düzenle", "kaydir:Kalıp Ölçüleri"]],
   "musteri-detay-0106-kalip": [musteri0106({ initialDetailId: 862 }), ["kaydir:Kalıp Verildi"]],
   // Spec 0110: detay penceresinin kalıp kartı kaydırılmadan (0106 ekranı zaman çizelgesine kayıyor); OX CO'nun dört kalıbı.
   "musteri-detay-0110-kalip": [musteri0106({ initialDetailId: 867 }), ["kaydir:Kalıplar (4)"]],
   // Spec 0110 R18 (triyaj bulgu 1): türetilen etiket metni. FLORYA UN'un Y50, Y55 ve K40'ı elle değersiz, işaretsiz ve
   // damgasız: seçiciler "Otomatik (Teslim edildi)". Çizelge için ANKARA DÖNER'in Extra Kalıp'ı damgasız ve işaretsiz.
-  "musteri-formu-0110-teslim": [musteri0106({ initialDetailId: 863 }), ["~Düzenle", "kaydir:Kalıp Ölçüleri"]],
+  "musteri-formu-0110-teslim": [musteri0106({ initialDetailId: 863 }), ["etiket:Makina kaydını düzenle", "kaydir:Kalıp Ölçüleri"]],
   "musteri-detay-0110-cizelge": [musteri0106({ initialDetailId: 862, partSales: [{ ...PS_0106[0], uretimFormId: undefined }] }), ["kaydir:Kalıp Verildi"]],
   // Spec 0146: makina durumunun altındaki kalıp durumu satırı, pencere (beş ve on beş kalıp) ve makina teslim onayı.
   "musteri-detay-0146-satir": [musteri0146({ initialDetailId: 891 }), ["kaydir:Kalıplar (5)"]],
@@ -2355,8 +2355,8 @@ const EKRANLAR = {
     setCustomModels={bos} setTeklifler={bos} setFaturalar={bos} setUretimFormlari={bos} setGorusmeler={bos} setDosyalar={bos} appSettings={{}} showToast={bos} />, []],
   // Spec 0107: müşteri formunda ayna satırın salt okunur ibaresi (satış 872 bağlı, işaretsiz: AC-27) ve dar kap (AC-36);
   // transform taşıyan kap sabit konumlu pencerenin kapsayıcısı olur, pencere 760 px'e sığar. Düzenleme formu işaretli kayıtla.
-  "musteri-formu-0107-ayna": [musteri0106({ initialDetailId: 862 }), ["~Düzenle", "kaydir:Kalıp Ölçüleri"]],
-  "musteri-formu-0107-ayna-dar": [<div style={{ width: 760, height: "100vh", transform: "translateZ(0)", overflow: "hidden" }}>{musteri0106({ initialDetailId: 862 })}</div>, ["~Düzenle", "kaydir:Kalıp Ölçüleri"]],
+  "musteri-formu-0107-ayna": [musteri0106({ initialDetailId: 862 }), ["etiket:Makina kaydını düzenle", "kaydir:Kalıp Ölçüleri"]],
+  "musteri-formu-0107-ayna-dar": [<div style={{ width: 760, height: "100vh", transform: "translateZ(0)", overflow: "hidden" }}>{musteri0106({ initialDetailId: 862 })}</div>, ["etiket:Makina kaydını düzenle", "kaydir:Kalıp Ölçüleri"]],
   "kalip-formu-0107-duzenle": [musteri0106({ initialDetailId: 862, partSales: [{ ...PS_0106[0], uretimFormGonder: true }] }), ["tikla:Kalıp Verildi"]],
   "musteri-formu-0105-model": [<Customers customers={MUSTERI_LISTE} setCustomers={bos} partSales={[]} services={[]} payments={[]} stock={STOK_0105} setStock={bos} dealers={DEALERS}
     appSettings={AYAR_0105} />, ["~Yeni Müşteri", "tikla:Model seçin...", "kaydir:AK120_DSC"]],

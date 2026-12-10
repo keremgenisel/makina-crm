@@ -658,9 +658,9 @@ export const ImageUpload = ({ value, onChange, maxPx = 250, label = "Resim", pre
           {value ? "Değiştir" : "Resim Seç"}
         </button>
         {value && (
-          <button type="button" onClick={() => onChange("")}
-            style={{ padding: "5px 12px", fontSize: 12, fontWeight: 600, borderRadius: 8, border: "1px solid var(--redBr, #fecaca)", background: "var(--redBg, #fef2f2)", cursor: "pointer", color: "var(--red600, #dc2626)" }}>
-            Sil
+          <button type="button" onClick={() => onChange("")} title="Sil" aria-label="Resmi sil"
+            style={{ padding: "5px 12px", fontSize: 12, fontWeight: 600, borderRadius: 8, border: "1px solid var(--redBr, #fecaca)", background: "var(--redBg, #fef2f2)", cursor: "pointer", color: "var(--red600, #dc2626)", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+            <Icon name="trash" size={12} />
           </button>
         )}
       </div>

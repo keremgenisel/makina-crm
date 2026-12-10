@@ -87,7 +87,7 @@ describe("YedekParcaSatisTab — liste + durum", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ödenmedi" }));
     expect(log).toHaveBeenCalledWith(expect.objectContaining({ action: "odendi", entity: "yedek_parca_satis" }));
     // sil → onay → "silindi"
-    fireEvent.click(screen.getByRole("button", { name: "Sil" }));
+    fireEvent.click(screen.getByRole("button", { name: "Satışı sil" })); // spec 0176 Karar 35 ile: düğme yalnız simge, adıyla bulunur
     fireEvent.click(screen.getByText("Evet, Sil"));
     expect(log).toHaveBeenCalledWith(expect.objectContaining({ action: "silindi", entity: "yedek_parca_satis" }));
     delete window.auditLog;

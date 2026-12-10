@@ -91,7 +91,7 @@ describe("Spec 0175 ekran: dönem formu", () => {
   });
   it("Karar 36: düzenlemede numara boş, yıl kaydın bitiş yılı", () => {
     render(<Kap ilk={[{ id: 5, tur: "gecici", baslangicAy: "2025-04", bitisAy: "2025-06" }]} />);
-    fireEvent.click(screen.getByRole("button", { name: /Düzenle/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Dönemi düzenle" }));
     expect(screen.getByLabelText("Dönem").value).toBe("");
     expect(screen.getByLabelText("Yıl").value).toBe("2025");
     expect([ay("Başlangıç ayı"), ay("Bitiş ayı")]).toEqual(["2025-04", "2025-06"]);

@@ -7,6 +7,7 @@ import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from "vitest
 import { render, screen, cleanup, fireEvent, within, act } from "@testing-library/react";
 import fs from "node:fs";
 import { tipCubuguAyikla, ayiklanan0165 } from "../fixtures/0165-ayikla";
+import { ayikla0176Metin } from "../fixtures/0176-ayikla"; // spec 0176 Karar 35 ile: düğme metni "Düzenle"/"Sil" iki taraftan
 
 const yakalanan = vi.hoisted(() => ({ satirlar: {} }));
 vi.mock("../../src/components/settings/csvUtils", async (orijinal) => {
@@ -82,7 +83,8 @@ describe("Spec 0164 AC-50 / AC-60: istisnasız veride bütün çıktılar spec �
     if (process.env.YAZ_0164 === "1") { fs.writeFileSync(DOSYA, JSON.stringify(simdi, null, 1) + "\n"); return; }
     const once = JSON.parse(fs.readFileSync(DOSYA, "utf8"));
     expect(Object.keys(simdi).sort()).toEqual(Object.keys(once).sort());
-    for (const k of Object.keys(once)) if (k !== "disaAktarma") expect(simdi[k], k).toEqual(once[k]);
+    const a76 = (x) => (typeof x === "string" ? ayikla0176Metin(x) : x);
+    for (const k of Object.keys(once)) if (k !== "disaAktarma") expect(a76(simdi[k]), k).toEqual(a76(once[k]));
     expect(once.finans).toContain("KDV Karşılaştırması");
     expect(once["raporHtml:2026-09"]).toContain("İHRAÇ KAYITLI TESLİMLER"); // komşu kavramlar veride gerçekten var
     expect(once["detay:1"]).toContain("İHRAÇ KAYITLI");

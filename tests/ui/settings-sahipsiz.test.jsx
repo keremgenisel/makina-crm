@@ -88,7 +88,7 @@ describe("Sahipsiz Kayıtlar aracı", () => {
 
   it("'Sil': yedek parça satışı çöpe taşınır ve parçası stoğa iade edilir", () => {
     const { durum } = kur();
-    fireEvent.click(within(screen.getByText(/KONVEYÖR BANTI/).closest("tr")).getByText("Sil"));
+    fireEvent.click(within(screen.getByText(/KONVEYÖR BANTI/).closest("tr")).getByTitle("Sil"));
     expect(screen.getByText(/stoğa iade edilecek/)).toBeTruthy();
     fireEvent.click(screen.getByText("Evet, Sil"));
     expect(durum.yedekParcaSatislar.find(x => x.id === 30).deletedAt).toBeTruthy();

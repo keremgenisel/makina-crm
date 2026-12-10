@@ -1,0 +1,250 @@
+{
+ "src/components/karvergi/KarVergi.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/formOdemesi",
+   "../../lib/gider",
+   "../../lib/karVergi",
+   "../../lib/permissions",
+   "../../lib/utils",
+   "../../lib/vergiOdemesi"
+  ],
+  "bolum": [
+   "appSettings",
+   "customers",
+   "dealers",
+   "digerGelirler",
+   "factory",
+   "gelirTurleri",
+   "giderTurleri",
+   "giderler",
+   "hesapHareketleri",
+   "iadeler",
+   "kasaHesaplari",
+   "partSales",
+   "payments",
+   "services",
+   "stock",
+   "tedarikciler",
+   "teklifler",
+   "vergiDonemleri",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "giderAyarlari",
+   "kdvRates",
+   "vergiAyarlari"
+  ],
+  "izin": [
+   "gider_add",
+   "gider_odeme",
+   "gider_tanim"
+  ]
+ },
+ "src/components/gider/DigerGelirler.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/digerGelir",
+   "../../lib/gider",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "digerGelirler",
+   "gelirTurleri"
+  ],
+  "ayar": [],
+  "izin": [
+   "gelir_add",
+   "gelir_delete",
+   "gelir_edit"
+  ]
+ },
+ "src/components/settings/SettingsCompany.jsx": {
+  "lib": [
+   "../../lib/constants",
+   "../../lib/firmaKimligi",
+   "../../lib/gecerlilik",
+   "../../lib/map/ilceler"
+  ],
+  "bolum": [
+   "appSettings",
+   "factory"
+  ],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/settings/GelirTurManager.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/digerGelir",
+   "../../lib/utils"
+  ],
+  "bolum": [
+   "digerGelirler",
+   "gelirTurleri"
+  ],
+  "ayar": [],
+  "izin": [
+   "gider_tanim"
+  ]
+ },
+ "src/components/settings/SettingsSahipsiz.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/sahipsiz",
+   "../../lib/servisStok",
+   "../../lib/utils",
+   "../../lib/yedekParcaStok"
+  ],
+  "bolum": [
+   "customers",
+   "dealers",
+   "partSales",
+   "payments",
+   "services",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/settings/SettingsVergi.jsx": {
+  "lib": [
+   "../../lib/gecerlilik",
+   "../../lib/karVergi"
+  ],
+  "bolum": [
+   "appSettings"
+  ],
+  "ayar": [
+   "vergiAyarlari"
+  ],
+  "izin": []
+ },
+ "src/components/karvergi/KarZararTablosu.jsx": {
+  "lib": [
+   "../../lib/karVergi",
+   "../../lib/kurFarki",
+   "../../lib/utils"
+  ],
+  "bolum": [],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/Kasa.jsx": {
+  "lib": [
+   "../lib/audit",
+   "../lib/doviz",
+   "../lib/formOdemesi",
+   "../lib/gider",
+   "../lib/iade",
+   "../lib/kasa",
+   "../lib/kilitAlanlari",
+   "../lib/odemeYontemi",
+   "../lib/ortakCari",
+   "../lib/permissions",
+   "../lib/satisTahsilat",
+   "../lib/utils"
+  ],
+  "bolum": [
+   "calisanlar",
+   "cekler",
+   "customers",
+   "dealers",
+   "factory",
+   "giderTurleri",
+   "giderler",
+   "hesapHareketleri",
+   "iadeler",
+   "kasaHesaplari",
+   "kasaKapsamDisi",
+   "ortaklar",
+   "partSales",
+   "payments",
+   "services",
+   "tedarikciler",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "giderAyarlari",
+   "kdvRates",
+   "vergiAyarlari"
+  ],
+  "izin": [
+   "gider_odeme",
+   "iade_odemesi",
+   "kasa_hesap",
+   "ortak_cari"
+  ]
+ },
+ "src/components/MalzemeManager.jsx": {
+  "lib": [
+   "../lib/audit",
+   "../lib/malzeme",
+   "../lib/ornekKatalog",
+   "../lib/utils"
+  ],
+  "bolum": [
+   "malzemeler",
+   "parts",
+   "tedarikciler"
+  ],
+  "ayar": [
+   "fiyatAyarlari"
+  ],
+  "izin": []
+ },
+ "src/components/stock/YedekParcaSatisTab.jsx": {
+  "lib": [
+   "../../lib/audit",
+   "../../lib/constants",
+   "../../lib/ihracKayitli",
+   "../../lib/krediKarti",
+   "../../lib/parcaBilgi",
+   "../../lib/printTemplates",
+   "../../lib/satisTahsilat",
+   "../../lib/satisTevkifat",
+   "../../lib/stokHareketi",
+   "../../lib/utils",
+   "../../lib/yedekParcaSatis",
+   "../../lib/yedekParcaStok"
+  ],
+  "bolum": [
+   "calisanlar",
+   "customers",
+   "dealers",
+   "factory",
+   "kasaHesaplari",
+   "partStock",
+   "partStockLog",
+   "parts",
+   "yedekParcaSatislar"
+  ],
+  "ayar": [
+   "kdvRates"
+  ],
+  "izin": [
+   "yedek_parca_add",
+   "yedek_parca_delete",
+   "yedek_parca_edit"
+  ]
+ },
+ "src/components/rapor/KarVergiRaporuDugmesi.jsx": {
+  "lib": [
+   "../../lib/karVergi",
+   "../../lib/karVergiRaporu"
+  ],
+  "bolum": [
+   "factory"
+  ],
+  "ayar": [],
+  "izin": []
+ },
+ "src/components/tasarim.jsx": {
+  "lib": [
+   "../lib/utils"
+  ],
+  "bolum": [],
+  "ayar": [],
+  "izin": []
+ }
+}

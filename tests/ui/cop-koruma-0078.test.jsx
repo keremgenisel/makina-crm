@@ -67,7 +67,7 @@ describe("Spec 0078 AC-12, AC-21, AC-22, AC-23: çöp kutusu silme engellerini g
   it("AC-23: tahsilatı duran (bağlı) çek yine silinemez; Sil düğmesi yok", () => {
     render(<KasaH c0={[cek(200, 100, "123456")]} h0={[]} />);
     portfoy();
-    expect(within(cekSatiri("123456")).queryByText("Sil")).toBeNull();
+    expect(within(cekSatiri("123456")).queryByTitle("Sil")).toBeNull();
   });
 });
 
@@ -89,7 +89,7 @@ describe("Spec 0078 AC-15: çöpteki kayıtlar ekran yazımında korunur", () =>
     let st;
     render(<KasaH c0={[cek(201, null, "777", { yon: "alinan", tutar: 5, currency: "TRY", vadeTarihi: "2026-10-01" }), COPTE_CEK]} h0={[]} onState={s => { st = s; }} />);
     portfoy();
-    fireEvent.click(within(cekSatiri("777")).getByText("Sil"));
+    fireEvent.click(within(cekSatiri("777")).getByTitle("Sil"));
     fireEvent.click(screen.getAllByText("Sil").filter(e => e.closest("button")).pop());
     expect(st.cekler.map(c => [c.id, !!c.deletedAt])).toEqual([[201, true], [299, true]]);
     expect(st.cekler.find(c => c.id === 299)).toEqual(COPTE_CEK);

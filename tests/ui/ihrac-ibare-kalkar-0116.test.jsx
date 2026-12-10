@@ -29,7 +29,7 @@ const yp = (ek = {}) => render(<Kab Bilesen={YedekParcaSatisForm} ilk={{ aliciTi
 const musteri = () => {
   render(<Customers customers={M} setCustomers={vi.fn()} services={[]} partSales={[]} payments={[]} dealers={[]} parts={PARTS} kdvRates={KDV}
     setPayments={vi.fn()} gorusmeler={[]} dosyalar={[]} initialDetailId={1} />);
-  fireEvent.click(screen.getAllByRole("button").find(b => b.textContent.trim() === "Düzenle"));
+  fireEvent.click(screen.getByRole("button", { name: "Makina kaydını düzenle" })); // spec 0176 Karar 35 ile: düğme yalnız simge, adıyla bulunur
 };
 const FORMLAR = [["müşteri", musteri], ["Extra Kalıp", () => kalip(IK)], ["yedek parça", () => yp(IK)]];
 const secici = () => screen.getAllByRole("combobox").find(s => s.options && [...s.options].some(o => o.value === "Faturasız Yurtdışı"));

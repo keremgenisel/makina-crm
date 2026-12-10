@@ -132,7 +132,7 @@ describe("Spec 0173 C: Kâr ve Vergi dönem formu", () => {
   });
   it("AC-18: düzenleme kipinde kayıtlı aylar seçicide dolu", () => {
     render(<Kap ilk={[D]} />);
-    fireEvent.click(screen.getByRole("button", { name: /^Düzenle$/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Dönemi düzenle" }));
     expect(ay("Başlangıç ayı").value).toBe("2026-01");
     expect(ay("Bitiş ayı").value).toBe("2026-12");
   });
@@ -147,7 +147,7 @@ describe("Spec 0173 C: Kâr ve Vergi dönem formu", () => {
   });
   it("AC-22: kapanmış dönemde düzenleme formu açılmaz (düğme yok)", () => {
     render(<Kap ilk={[D]} kapanis />);
-    expect(screen.queryByRole("button", { name: /^Düzenle$/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Dönemi düzenle" })).toBeNull();
     expect(screen.queryByLabelText("Başlangıç ayı")).toBeNull();
   });
 });

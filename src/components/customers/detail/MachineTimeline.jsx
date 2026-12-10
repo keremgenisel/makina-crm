@@ -165,7 +165,7 @@ export const MachineTimeline = ({
                     {canDo("cust_service_delete") && (
                       <button onClick={() => onDeleteService(sv.id)} title="Servis kaydını sil"
                         style={SIL_BTN}>
-                        <Icon name="trash" size={11} /> Sil
+                        <Icon name="trash" size={11} />
                       </button>
                     )}
                   </>
@@ -180,7 +180,7 @@ export const MachineTimeline = ({
                       {canDo("cust_kalip_delete") && (
                         <button onClick={() => onDeletePartSale(psList[0].id)} title="Extra Kalıp kaydını sil"
                           style={SIL_BTN}>
-                          <Icon name="trash" size={11} /> Sil
+                          <Icon name="trash" size={11} />
                         </button>
                       )}
                     </>
@@ -207,7 +207,7 @@ export const MachineTimeline = ({
                     {canDo("cust_yedek_parca_delete") && onDeleteYedekParca && (
                       <button onClick={() => onDeleteYedekParca(ev.yp)} title={tekli ? "Yedek parça (kargo) satışını sil" : "Toplu satışın tümünü sil"}
                         style={SIL_BTN}>
-                        <Icon name="trash" size={11} /> Sil
+                        <Icon name="trash" size={11} />
                       </button>
                     )}
                   </>
@@ -253,7 +253,7 @@ export const MachineTimeline = ({
                     {canDo("cust_payment_edit") && (
                       <button onClick={() => onDeletePayment(payment.id)} title="Ödemeyi sil"
                         style={SIL_BTN}>
-                        <Icon name="trash" size={11} /> Sil
+                        <Icon name="trash" size={11} />
                       </button>
                     )}
                   </>
@@ -405,7 +405,7 @@ export const MachineTimeline = ({
                         )}
                         {psList.length > 1 && canDo("cust_kalip_delete") && (
                           <button onClick={() => onDeletePartSale(p.id)} title="Bu kalıp kaydını sil" style={SIL_BTN}>
-                            <Icon name="trash" size={11} /> Sil
+                            <Icon name="trash" size={11} />
                           </button>
                         )}
                       </div>

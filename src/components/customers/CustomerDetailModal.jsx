@@ -1312,7 +1312,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
                     </Btn>
                   )}
                   {canDo("cust_detail_print") && <Btn small variant="ghost" onClick={openSandikEtiket}><Icon name="print" size={12} /> Sandık Etiketi</Btn>}
-                  {canDo("cust_detail_edit") && <Btn small onClick={() => onOpenEdit(detailView)}><Icon name="edit" size={12} /> Düzenle</Btn>}
+                  {canDo("cust_detail_edit") && <Btn small onClick={() => onOpenEdit(detailView)} title="Düzenle" aria-label="Makina kaydını düzenle"><Icon name="edit" size={12} /></Btn>}
                 </div>
               </div>
             </KartBolum>

@@ -22,6 +22,7 @@ import { CUSTOMERS, PAYMENTS, SERVICES, PART_SALES, YEDEK, DEALERS, PARTS, KDV, 
 import { metin0131, ayiklanan0131 } from "../fixtures/0131-ayikla";
 import { tipCubuguAyikla, ayiklanan0165 } from "../fixtures/0165-ayikla";
 import { ayikla0113 } from "../fixtures/0113-ayikla";
+import { ayikla0176Metin } from "../fixtures/0176-ayikla"; // spec 0176 Karar 35 ile: düğme metni "Düzenle"/"Sil" iki taraftan
 
 
 const DOSYA = "tests/fixtures/0079-ekran-once.json";
@@ -104,7 +105,7 @@ describe("Spec 0079 AC-31: tevkifatsız veride ekranlar birebir aynı", () => {
     // iki taraftan da ayıklanır (tests/fixtures/0106-ayikla.js), testin asıl iddiası korunur.
     // Spec 0113 C8: Finans'ın dört tahsil kutusu ve "Toplam Bedel" kartı iki taraftan da ayıklanır (tests/fixtures/0113-ayikla.js).
     const finansAyikla = (k, t) => (k === "finans" ? ayikla0113(t) : t);
-    for (const k of Object.keys(once)) if (k !== "disaAktarma") expect(ayikla0106(stokKutusuAyikla(k, finansAyikla(k, simdi[k]))), k).toBe(ayikla0106(stokKutusuAyikla(k, finansAyikla(k, once[k]))));
+    for (const k of Object.keys(once)) if (k !== "disaAktarma") expect(ayikla0176Metin(ayikla0106(stokKutusuAyikla(k, finansAyikla(k, simdi[k])))), k).toBe(ayikla0176Metin(ayikla0106(stokKutusuAyikla(k, finansAyikla(k, once[k])))));
     expect(ayikla0113(once.finans)).not.toBe(once.finans); // ayıklama eski altında gerçekten iş yapıyor
     expect(ayiklanan0131()).toBeGreaterThan(0); // spec 0131: gün metni ayıklaması bugünkü çıktıda iş yapıyor
     expect(ayiklanan0165()).toBeGreaterThan(0); // spec 0165: satış tipi çubuğu ayıklaması iş yapıyor

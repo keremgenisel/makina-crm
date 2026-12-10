@@ -150,8 +150,8 @@ describe("Spec 0112: Kullanıcı Yönetimi'nden silme ve tazeleme (R11)", () => 
     const kart = await kartAc();
     await waitFor(() => expect(satirAdlari(kart)).toEqual(["ayse", "mehmet", "servis"]));
     const okumaOnce = window.securityLog.get.mock.calls.length;
-    const satir = (await screen.findAllByText("mehmet")).map(el => el.closest("tr")).find(tr => tr && within(tr).queryByText("Sil"));
-    fireEvent.click(within(satir).getByText("Sil"));
+    const satir = (await screen.findAllByText("mehmet")).map(el => el.closest("tr")).find(tr => tr && within(tr).queryByTitle("Sil"));
+    fireEvent.click(within(satir).getByTitle("Sil")); // spec 0176 Karar 35 ile: düğme yalnız simge, adıyla bulunur
     fireEvent.click(await screen.findByText("Evet, Sil"));
     await waitFor(() => expect(satirAdlari(kart)).toEqual(["ayse", "servis"]));
     expect(apiRequest.mock.calls.some(c => c[0]?.method === "DELETE" && c[0]?.path === "/api/users/3")).toBe(true);
@@ -166,8 +166,8 @@ describe("Spec 0112: Kullanıcı Yönetimi'nden silme ve tazeleme (R11)", () => 
     await waitFor(() => expect(kullaniciGetSayisi(apiRequest)).toBe(3));
     await new Promise(r => setTimeout(r, 80));
     expect(kullaniciGetSayisi(apiRequest)).toBe(3);
-    const satir = (await screen.findAllByText("servis")).map(el => el.closest("tr")).find(tr => tr && within(tr).queryByText("Sil"));
-    fireEvent.click(within(satir).getByText("Sil"));
+    const satir = (await screen.findAllByText("servis")).map(el => el.closest("tr")).find(tr => tr && within(tr).queryByTitle("Sil"));
+    fireEvent.click(within(satir).getByTitle("Sil")); // spec 0176 Karar 35 ile: düğme yalnız simge, adıyla bulunur
     fireEvent.click(await screen.findByText("Evet, Sil"));
     await waitFor(() => expect(satirAdlari(kart)).toEqual(["ayse", "mehmet"]));
     expect(kullaniciGetSayisi(apiRequest)).toBe(5); // silmeden sonra yükleme + kart okuması

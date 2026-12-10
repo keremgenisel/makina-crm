@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Btn, Icon, Field, Input, Modal, ConfirmDialog, AyInput, Select } from "../ui";
-import { KartBolum, Segment, HataMetni, Ipucu, BosDurum, UyariSeridi } from "../tasarim";
+import { KartBolum, Segment, HataMetni, Ipucu, BosDurum, UyariSeridi, IslemDugmeleri } from "../tasarim";
 import { useBugun } from "../../hooks/useBugun";
 import { useLock } from "../../hooks/useLock";
 import { useKilitListesi } from "../../hooks/useKilitListesi";
@@ -191,11 +191,14 @@ export const KarVergi = ({
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
             <h3 style={{ margin: 0, fontSize: 16, flex: 1 }} data-testid="donem-basligi">{donemAdi(secili)} · {DONEM_TURU_ADLARI[secili.tur]}</h3>
             <span data-testid="donem-kimligi" style={{ fontSize: 12.5, color: "var(--n600, #475569)" }}>{h.kimlik.turAdi ? `Şirket türü: ${h.kimlik.turAdi}` : ""}</span>
+            {/* Spec 0176 R6, R14 (Karar 26): başlık kabı yerinde; düğme kümesi eylem satırıdır; düzenle ve sil simge (Karar 35, TY). */}
+            <IslemDugmeleri sinif="eylem" testId="donem-eylemleri">
             <KarVergiRaporuDugmesi donem={secili} hesap={h} factory={factory} bugun={bugun} />
-            {yazabilir && !kap && <Btn small variant="ghost" onClick={() => { setForm({ id: secili.id, tur: secili.tur, baslangicAy: secili.baslangicAy, bitisAy: secili.bitisAy, ad: secili.ad || "", geciciYil: Number(String(secili.bitisAy).slice(0, 4)) || Number(String(bugun).slice(0, 4)) }); /* Karar 36: numara boş açılır */ setFormHata(null); }}><Icon name="edit" size={13} /> Düzenle</Btn>}
+            {yazabilir && !kap && <Btn small variant="ghost" title="Düzenle" aria-label="Dönemi düzenle" onClick={() => { setForm({ id: secili.id, tur: secili.tur, baslangicAy: secili.baslangicAy, bitisAy: secili.bitisAy, ad: secili.ad || "", geciciYil: Number(String(secili.bitisAy).slice(0, 4)) || Number(String(bugun).slice(0, 4)) }); /* Karar 36: numara boş açılır */ setFormHata(null); }}><Icon name="edit" size={13} /></Btn>}
             {yazabilir && !kap && <Btn small testId="donem-kapat" disabled={!!kapatNedeni} title={kapatNedeni || ""} onClick={() => setKapatOnay(true)}><Icon name="lock" size={13} /> Dönemi Kapat</Btn>}
             {yazabilir && kap && <Btn small variant="ghost" testId="donem-ac" disabled={donemOdemeliMi(giderler, secili.id)} title={donemOdemeliMi(giderler, secili.id) ? VERGI_METIN.yenidenAcmaYok : undefined} onClick={() => setAcOnay(true)}>Yeniden Aç</Btn>}
-            {yazabilir && <Btn small variant="danger" aria-label="Dönemi sil" onClick={() => setSilOnay(true)}><Icon name="trash" size={13} /></Btn>}
+            {yazabilir && <Btn small variant="danger" aria-label="Dönemi sil" title="Sil" onClick={() => setSilOnay(true)}><Icon name="trash" size={13} /></Btn>}
+            </IslemDugmeleri>
           </div>
           {kapatNedeni && yazabilir && <div data-testid="kapatma-nedeni"><Ipucu>{kapatNedeni}</Ipucu></div>}
           {yazabilir && kap && donemOdemeliMi(giderler, secili.id) && <div data-testid="yeniden-acma-nedeni"><Ipucu>{VERGI_METIN.yenidenAcmaYok}</Ipucu></div>}

@@ -130,7 +130,7 @@ describe("Spec 0110: detay penceresinin kalıp kartı (R13–R17, R19)", () => {
   it("AC-29: yalnız cust_detail_edit taşıyan kullanıcı detayın Düzenle düğmesiyle formu açıp kalıp durumunu yazar", async () => {
     const { durum } = kur({ customers: [ESKI], serverPermissions: izin(["cust_detail_edit"]) });
     detayAc("Eski AŞ");
-    fireEvent.click(screen.getByRole("button", { name: /Düzenle/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Makina kaydını düzenle" }));
     fireEvent.change(screen.getByRole("combobox", { name: "2. kalıp durumu" }), { target: { value: K.HAZIR } });
     fireEvent.click(screen.getByText("Kaydet"));
     await bekle();
