@@ -29,8 +29,7 @@ import { Tedarikciler } from "./gider/Tedarikciler";
 import { OdemePlaniPenceresi } from "./gider/OdemePlaniPenceresi";
 import { OdemeKayitPenceresi } from "./gider/OdemeKayitPenceresi";
 import { dovizIzAyrintisi } from "../lib/doviz"; // spec 0152 R14/4
-import { dovizKalemMi, dovizKalemIzAyrintisi, DOVIZ_KALEM_ALANLARI } from "../lib/gider"; // spec 0153
-const dovizAlanlariSiz = (k) => { const r = { ...k }; for (const a of DOVIZ_KALEM_ALANLARI) delete r[a]; return r; };
+import { dovizKalemMi, dovizKalemIzAyrintisi, eskiKaydiArindir } from "../lib/gider"; // spec 0153, 0183 R4
 import { StopajDonemleri } from "./gider/StopajDonemleri";
 import { stopajBeyanAyari, stopajOdemeTarihi, stopajDonemleri } from "../lib/stopajDonemi";
 import { useKilitListesi } from "../hooks/useKilitListesi";
@@ -189,7 +188,9 @@ export const Giderler = ({
     }
     return yazilan;
   };
-  const kaydet = (kayit, odemePlani = null) => {
+  // Spec 0183 R5, R5/2: `silinenAlanlar` doğrulayıcının dönüşünden gelir (varsayılan boş dizi, boş listede
+  // hiçbir alan arındırılmaz); tek çağıran gider formudur.
+  const kaydet = (kayit, odemePlani = null, silinenAlanlar = []) => {
     // Spec 0178 triyaj (bulgu 1): vergi bağlı kalem gider formundan yazılmaz (taksit sınırı ve eşleme uyarısı atlanırdı).
     if (kayit.id != null && giderler.find(k => k.id === kayit.id)?.vergiDonemId != null) { showToast(VERGI_KALEM_KILIDI, "err"); setForm(null); return; }
     const plan = odemePlani && setHesapHareketleri ? odemePlani : null;
@@ -206,8 +207,9 @@ export const Giderler = ({
       const eski = giderler.find(k => k.id === kayit.id);
       const od = plan ? odemeHazirla(kayit, plan) : null;
       if (od && (!od.hareketler || (od.cek && !setCekler))) { showToast("Ödeme doğrulanamadı; gider kaydedilmedi.", "err"); return; }
-      // Spec 0153 R1/3 (Karar 14): `{ ...eski, ...yeni }` döviz alanlarını taşımasın; TL'ye çevrilen kalemde üç alan düşer.
-      setGiderler(p => p.map(k => (k.id === kayit.id ? { ...dovizAlanlariSiz(k), ...kayit } : k)));
+      // Spec 0183 R4, R4/2: `{ ...eski, ...yeni }` doğrulayıcının sildiği anahtarı geri getirmesin; arındırma tek
+      // yardımcıdan ve eski kaydın kopyası üzerinden. 0153 R1/3'ün döviz yaması bu listenin içinde (R11/2).
+      setGiderler(p => p.map(k => (k.id === kayit.id ? { ...eskiKaydiArindir(k, silinenAlanlar), ...kayit } : k)));
       logAction({ serverPermissions, action: "duzenlendi", entity: "gider", entityId: kayit.id, entityName: kayit.aciklama || kayit.calisanAd || "", detail: { onceki: snapshotOnceki(eski) } });
       const yazilan = od ? odemeleriYaz(kayit, od, plan.silinenler || []) : [];
       showToast(yazilan.length || plan?.silinenler?.length ? "Gider ve ödemeleri güncellendi." : "Gider güncellendi.");

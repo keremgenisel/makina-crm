@@ -4,6 +4,7 @@
 process.env.TZ = "Europe/Istanbul";
 import { describe, it, expect } from "vitest";
 import { ayiklaEkstre0156 } from "./fixtures/0156-ayikla.js";
+import { ayikla0183 } from "./fixtures/0183-ayikla.js";
 import fs from "node:fs";
 import * as K from "../src/lib/kasa";
 import { giderKasaRaporu, buildGiderKasaRaporuHtml } from "../src/lib/giderRaporu";
@@ -32,7 +33,9 @@ const uret = () => {
   const o = { turler, tedarikciler, yururlukAy: "2026-01" };
   const sorgu = (q) => { const s = aramaSorgusu(q); const tedMap = new Map(tedarikciler.map(t => [String(t.id), t])); return zengin.map(k => [k.id, kalemEslesmesi(k, s, { turMap, tedMap, yururlukAy: "2026-01" }), kalemMeta(k, { turMap, tedMap })]); };
   return {
-    formlar: json(FORMLAR.map(f => giderKalemDogrula(f, { turMap, tedarikciler, uid: (() => { let n = 5000; return () => ++n; })() }))),
+    // Spec 0183 ile (R1): doğrulayıcının yeni `silinenAlanlar` alanı ayıklanır (tests/fixtures/0183-ayikla.js);
+    // altın yenilenmedi. Gerçek kaydetme yolu 0183 ile ölçülür.
+    formlar: json(FORMLAR.map(f => ayikla0183(giderKalemDogrula(f, { turMap, tedarikciler, uid: (() => { let n = 5000; return () => ++n; })() })))),
     borc: json(borcOzeti(zengin, o, "2026-09-30")),
     acik: json(acikKalemler(zengin, o, "2026-09-30")),
     hatirlatma: json(odemeHatirlatmalari(zengin, o, "2026-09-30")),

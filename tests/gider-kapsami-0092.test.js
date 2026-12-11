@@ -70,6 +70,8 @@ describe("Spec 0092: kapsam alanının motoru (R1–R8/2)", () => {
     expect(kapsamRozetMetni({ tarih: "2026-01-02", dagitimAy: 12 }, DAVRANIS.PERSONEL)).toBe("");
     expect(kapsamAyOf({ dagitimAy: 99 })).toBe(1); // saklı geçersiz değer 1 sayılır (R4/2)
   });
+  // Spec 0183 ile: kapsam anahtarı kapısı KAPALI davranışta kaydetme yolunda da korunur (0183 R13); kapı açıkken
+  // boş dönen koruyucunun anahtarı eski kayıttan geri gelmez (0183 R9, gerçek kaydetme yolu 0183 ile ölçülür).
   it("R8/2, AC-11/2: kapsam anahtarı atama listesinden çıktı; koruyucunun iki bağımsız kapısı var", () => {
     expect(ATAMA_ANAHTARLARI).not.toContain("dagitimAy");
     expect(kapsamVerisiKoru({ dagitimAy: "12" }, true)).toEqual({ dagitimAy: 12 });

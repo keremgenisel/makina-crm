@@ -952,7 +952,27 @@ export const giderKalemDogrula = (form, { turMap, tedarikciler = [], uid = varsa
     if (c.hata) hata(KAPSAM_ANAHTARI, c.hata);
     else Object.assign(kayit, kapsamVerisiKoru(form, true));
   }
-  return { hatalar, uyarilar, kayit: hatalar.length ? null : kayit };
+  // Spec 0183 R1, R2: kaydetme yolunun arındıracağı anahtarlar. Ölçüt kaydın KENDİSİDİR: bu çağrıda silinmiş
+  // ve geri yazılmamış (kayıt nesnesinde olmayan) anahtar listeye girer, yani "sil, sonra geri yaz" yolları
+  // ikinci bir muhasebe gerektirmez. Kutu kümeleri kapıya BAĞLANMAZ (R2, R11/2): kapalı kapıda kalan bayrak tür
+  // değişiminde sessizce canlanır (R2/2) ve döviz alanları 0153 R1/3'ün koşulsuz silmesini kaybederdi. İki
+  // istisna: atama yalnız kapı KAPALIYKEN girer (R3, R12/2; 0090 R5/3 "kira ve SGK'da atama düşer", açık kapıda
+  // formdan geri yazılır), kapsam yalnız kapı AÇIKKEN girer (R13; 0092 R8/2 saklı değeri korur). Liste hatalı
+  // çağrıda da döner, çağıran yalnız başarılı kayıtta kullanır (R1/4). Ad tuzağı (C6): `silinenler` bu kod
+  // tabanında silinen ÖDEME hareketlerinin kimlikleridir, bu liste değil.
+  const silinenAlanlar = ["faturasiz", ...DOVIZ_KALEM_ALANLARI, ...TEVKIFAT_ALANLARI, ...KISIT_ALANLARI,
+    ...(atanabilirMi(dav) ? [] : ATAMA_ANAHTARLARI), ...(kapsamSecilebilirMi(dav) ? [KAPSAM_ANAHTARI] : [])]
+    .filter(a => !(a in kayit));
+  return { hatalar, uyarilar, kayit: hatalar.length ? null : kayit, silinenAlanlar };
+};
+
+// Spec 0183 R4, R4/2: eski kaydı doğrulayıcının silinen alanlarından arındıran TEK yardımcı; kopya döner, yani
+// durumdaki nesne değişmez. Düzenlemede gövde `{ ...eskiKaydiArindir(eski, silinenAlanlar), ...kayit }` olur:
+// doğrulayıcının sildiği anahtar eski kayıttan geri gelmez (C2: ikinci bir arındırıcı bileşende yazılmaz).
+export const eskiKaydiArindir = (eski, silinenAlanlar = []) => {
+  const r = { ...eski };
+  for (const a of silinenAlanlar) delete r[a];
+  return r;
 };
 
 // ── Makina ve model çözümü (K3, K26, K35) ─────────────────────────────────────

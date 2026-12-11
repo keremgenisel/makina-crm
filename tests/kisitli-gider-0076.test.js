@@ -67,6 +67,7 @@ describe("Spec 0076 kapı, oran ve doğrulama (R1–R9)", () => {
     expect(kalemGiderTutari(kira, DAVRANIS.KIRA)).toBe(kalemTutari(kira, DAVRANIS.KIRA));
     const r = giderKalemDogrula(kira, { turMap, tedarikciler: TED });
     expect(r.hatalar).toEqual([]);
+    // Spec 0183 ile: bu iddia doğrulayıcıyı izole ölçer; gerçek kaydetme yolu (eski kaydın arındırılması) 0183 ile ölçülür.
     expect("kisitliGider" in r.kayit || "indirilebilirOran" in r.kayit).toBe(false);
   });
   it("AC-4: oran 0–100 dışı ve tam sayı olmayan değer reddedilir, nedeni yazılır; kalemde boş oran reddedilir", () => {

@@ -37,6 +37,7 @@ describe("Spec 0182 A: alan, kapı ve tek yollar", () => {
     const k = kayit({ tutar: "1.000", kdvOrani: "20", faturasiz: true });
     expect(k).toMatchObject({ faturasiz: true, kdvOrani: 0, kdvYonu: null, tutar: 1000 });
   });
+  // Spec 0183 ile: bu kriter doğrulayıcıyı izole ölçer; gerçek kaydetme yolu (eski kaydın arındırılması) 0183 ile ölçülür.
   it("AC-5: kutu işaretsiz kaydedilen kalemde faturasiz anahtarı hiç yok (false da değil); kira kaleminde de yazılmaz", () => {
     expect("faturasiz" in kayit({ tutar: "1.000", kdvOrani: "20", faturasiz: false })).toBe(false);
     expect("faturasiz" in kayit({ tutar: "1.000", kdvOrani: "20" })).toBe(false);

@@ -36,6 +36,8 @@ describe("Spec 0090: giriş kapıları, motor (R4–R6)", () => {
       expect(k, `${turId} dagitimAy`).not.toHaveProperty("dagitimAy");
     }
   });
+  // Spec 0183 ile: R5/3'ün "atanamayan davranışta (kira, SGK) atama düşer" yarısı kaydetme yolunda da uygulanır
+  // (0183 R12/2); eskiden birleştirme anahtarları eski kayıttan geri getirdiği için kural kayıtta işlemiyordu.
   it("R5/3 (K1; spec 0092 R7 ile ters çevrildi): atama taşıyan kalemde hata ve uyarı yok; biçim çözülür; atanamayan davranışta atama düşer, kapsam atamaya bakmaz", () => {
     // Bugün aşım hatası verecek model dağılımı: kullanıcının düzeltecek alanı yok, kayıt kilitlenmez.
     const asim = dogrula({ turId: 1, tutar: 100, atamaTur: ATAMA.MODEL, modelSatirlari: [{ modelAd: " AK100 ", birimMaliyet: "1.000", adet: "3" }] });

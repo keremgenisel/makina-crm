@@ -98,6 +98,7 @@ describe("Spec 0075 B: hesap", () => {
     expect(kalemTevkifat(k, N)).toBe(2000);
     expect(odenecekTutar(k, N)).toBe(22000);
   });
+  // Spec 0183 ile: bu kriter doğrulayıcıyı izole ölçer; gerçek kaydetme yolu (eski kaydın arındırılması) 0183 ile ölçülür.
   it("AC-5 (motor), R10 (S6): kutu kapalıyken üç alan kayıttan SİLİNİR (null yazılmaz)", () => {
     const k = kayit(tv({ tevkifatli: false }));
     for (const a of TEVKIFAT_ALANLARI) expect(a in k, a).toBe(false);

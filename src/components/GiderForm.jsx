@@ -300,7 +300,9 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
       sonOdemeTarihi: form.sonOdemeTarihi || null, odemeTarihi: form.odemeTarihi || null,
     };
     const kilit = dovizKilitli ? { paraBirimi: kalemParaBirimi(kalem), kur: kalem.kur } : null; // spec 0153 R7
-    const { hatalar: h, kayit } = giderKalemDogrula(ham, { turMap, tedarikciler, kilit });
+    // Spec 0183 R1, R5: `silinenAlanlar` doğrulayıcının bu çağrıda silip geri yazmadığı anahtarlardır ve
+    // `onSave`'in üçüncü parametresiyle taşınır (yereldeki `silinenler` ÖDEME hareketleridir, R1/2).
+    const { hatalar: h, kayit, silinenAlanlar } = giderKalemDogrula(ham, { turMap, tedarikciler, kilit });
     setHatalar(h);
     if (!kayit) return;
     delete kayit._kdvElle;
@@ -317,7 +319,7 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
       setOdemeHatalari(r.hatalar);
       if (!r.hareketler) return;
     }
-    onSave(kayit, odemeVar ? odemePlani : null);
+    onSave(kayit, odemeVar ? odemePlani : null, silinenAlanlar);
   };
 
   const taksitli = Number(form.taksitSayisi) >= 2;
