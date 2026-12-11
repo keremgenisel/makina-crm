@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Geliştiriliyor (plan `specs/0183-uygulama-plani.md`) |
+| **Durum** | Tamamlandı: commit `2f1ac4f5`; plan `specs/done/0183-uygulama-plani.md`; kanıt `0183-piksel-raporu.json` (0 piksel, eşleme kaydı yok) |
 | **Revizyon** | 2 (2026-12-11 QA turu) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -282,16 +282,16 @@ Kriterler **gerçek kaydetme yolunu** ölçer: form doldurulur, kaydedilir, yaz�
 
 ## Definition of Done
 
-- [x] Tüm kabul kriterleri karşılandı; kriter → test eşlemesi tabloyla gösterildi ve tabloda **hangi koşucu** sütunu var (`specs/0183-uygulama-plani.md` §5).
+- [x] Tüm kabul kriterleri karşılandı; kriter → test eşlemesi tabloyla gösterildi ve tabloda **hangi koşucu** sütunu var (`specs/done/0183-uygulama-plani.md` §5).
 - [x] Her kriterin testi var ve test adı `AC-<n>: <metin>` taşıyor.
 - [x] Motor ve tarama testleri `tests/kapatilan-kutu-0183.test.js`'te (27 test); kaydetme yolunun kriterleri `tests/ui/kapatilan-kutu-0183.test.jsx`'te (18 test, gerçek `Giderler` ile, yazılan gövde ölçülür); kıyas `tests/kapatilan-kutu-0183-kiyas.test.js`'te (9 test, altın spec öncesi koddan üretildi).
 - [x] `CLAUDE.md`'ye 0183 bölümü ve 0182'nin "tek yazma yolu" satırına düzeltme yazıldı: silinen alanların listesi doğrulayıcının dönüşünden gelir, kaydetme yolu eski kaydı onunla arındırır, kutu kümeleri kapısızdır, kapsam kapalı kapıda ve atama açık kapıda korunur, ad tuzağı yazılı.
 - [x] 0075, 0076, 0092 ve 0182'nin ilgili kriterlerine "gerçek kaydetme yolu 0183 ile ölçülür" notu, 0090'ın R5/3 kriterine "kira ve SGK yarısı kaydetme yolunda da uygulanır" notu, 0153'ün kıyasına yeni alanın ayıklaması (`tests/fixtures/0183-ayikla.js`) düşüldü.
 - [x] **Görsel kanıt** eklendi (`docs/evidence/0183-piksel-raporu.json`): etkilenen altı gider ekranı iki temada, taban spec öncesi kodla aynı dizinde üretildi, 12 görüntüde **sıfır piksel fark**; ekran çizimi değişmediği için `kanit-eslemesi.json`'a yeni kayıt eklenmedi.
-- [x] Sürüm notu yazıldı (metin `specs/0183-uygulama-plani.md` §6): güncellemeden sonra yanlış bayrak taşıyan kalemler açılıp kaydedilerek düzeltilir (göç yok, X2); bugüne kadar faturasız görünen kalemlerin KDV'si dönemin indirilecek KDV toplamına girmemiştir; tam ödenmiş bir kalem düzeltilince taksitli kalemde KDV tutarında yeni bir taksit doğar, satırsız kalemde kalan açılır ve kalem kısmen ödenmiş görünür (R15/3); faturasız ve tevkifatlı bayrağı birlikte taşıyan kalem bir kutu kaldırılana kadar kaydedilemez (R10/2); türü kutusu olmayan bir davranışa çevrilmiş kalemlerin bayrak kalıntısı ilk kayıtta düşer (R2/2).
+- [x] Sürüm notu yazıldı (metin `specs/done/0183-uygulama-plani.md` §6): güncellemeden sonra yanlış bayrak taşıyan kalemler açılıp kaydedilerek düzeltilir (göç yok, X2); bugüne kadar faturasız görünen kalemlerin KDV'si dönemin indirilecek KDV toplamına girmemiştir; tam ödenmiş bir kalem düzeltilince taksitli kalemde KDV tutarında yeni bir taksit doğar, satırsız kalemde kalan açılır ve kalem kısmen ödenmiş görünür (R15/3); faturasız ve tevkifatlı bayrağı birlikte taşıyan kalem bir kutu kaldırılana kadar kaydedilemez (R10/2); türü kutusu olmayan bir davranışa çevrilmiş kalemlerin bayrak kalıntısı ilk kayıtta düşer (R2/2).
 - [x] `npm test` yeşil: `VITEST_ELECTRON=skip` 657 dosya / 9341 test, `VITEST_ELECTRON=only` 18 dosya / 29 test; `npm run lint` 0 hata (64 uyarı, tabanla aynı).
 - [ ] Takım Yöneticisi onayladı. **Commit ve sürüm yayını yalnız açık talimatla yapılır.**
-- [ ] **SCORECARD dolduruldu** ve spec `specs/done/` klasörüne taşındı.
+- [x] **SCORECARD dolduruldu** ve spec `specs/done/` klasörüne taşındı.
 
 ---
 
@@ -299,10 +299,10 @@ Kriterler **gerçek kaydetme yolunu** ölçer: form doldurulur, kaydedilir, yaz�
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 2 | QA turu (16 bulgu) |
+| **Düzeltme turu sayısı** | 1 | triyaj (2 test bulgusu) |
+| **Bulgu gerçek/gürültü oranı** | 2 / 0 | AC-23'ün adlı testi yoktu; R12'nin kardeş anahtar kalıntısı davranışla sınanmıyordu |
+| **Regresyon sayısı** | 0 | |
+| **Kaçan hata** | 0 | |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** Bir kuralın "neden" cümlesinde anılan hâl (burada makina atamalı kalemde duran eski model satırları) fikstürde yoksa, yalnız listenin şeklini ölçen test mutasyonu yakalar ama davranışı yakalamaz; spec'in açıkça yazdığı her kalıntı hâli fikstüre girmeli ve gövdede iddia edilmeli.

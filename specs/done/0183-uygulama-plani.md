@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Spec** | `specs/0183-kapatilan-kutu-kaydedilir.md` (revizyon 2, QA turu işlendi) |
+| **Spec** | `specs/done/0183-kapatilan-kutu-kaydedilir.md` (Tamamlandı: commit `2f1ac4f5`) (revizyon 2, QA turu işlendi) |
 | **Taban** | `96ee03fb` (v3.68.0) |
 | **Dal** | `main` üzerinde çalışılır; commit ve sürüm yalnız açık talimatla |
 

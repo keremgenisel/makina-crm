@@ -238,6 +238,7 @@ kalıcı kaydıdır.
 | **0180** | Vergi Ayarlarında silinen boş dilim geri gelmez (Tamamlandı: commit `b607d175`, plan `specs/done/0180-uygulama-plani.md`) | Takım Yöneticisi 2026-12-09: düzenleme formu kayıtlı dilimlerin sonuna boş satır eklemiyor; boş satırın tek kaynağı "Dilim Ekle", tarife boşken ipucu. |
 | **0181** | Geçici dönem aralığı çeyreklik olur, vadeler önerilir (Tamamlandı: commit `8d67a773`, plan `specs/done/0181-uygulama-plani.md`) | Takım Yöneticisi 2026-12-10: geçici dönem önerisi ve adları çeyreklik; taksit vadesi okuma anında önerilir (geçicide izleyen ikinci ayın 17'si, yıllık şahısta 31 Mart ve 31 Temmuz iki taksit, kurumda 30 Nisan), kayda yazılmaz; ödenecek vergi sıfırsa öneri yok, hatırlatıcı sıfır tutarlı taksidi atlar. |
 | **0182** | Faturasız gider kaleminde KDV hesaplanmaz (Tamamlandı: commit `f4d042af`, plan `specs/done/0182-uygulama-plani.md`) | Takım Yöneticisi 2026-12-11: gider kaleminin ve tekrarlayan tanımın "Faturasız alım (KDV yok)" bayrağı; KDV hesaplanmaz, indirilecek KDV'ye girmez, tevkifatla birlikte olamaz; faturasız olmak KKEG üretmez. |
+| **0183** | Gider kaleminde kapatılan kutu kaydedilir (Tamamlandı: commit `2f1ac4f5`, plan `specs/done/0183-uygulama-plani.md`) | Takım Yöneticisi 2026-12-11: düzenlemede kapatılan faturasız, kısıt, tevkifat ve kapsam kutuları eski kayıttan geri gelmez; doğrulayıcı silinen alanların listesini verir, kaydetme yolu eski kaydı onunla arındırır. |
 
 ## Açık bulgular (spec'i yok, karar bekliyor)
 
