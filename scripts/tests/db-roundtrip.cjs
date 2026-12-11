@@ -139,6 +139,8 @@ dbmod.writeBlobToDb({
       atamaTur: "model", modelSatirlari: [{ modelAd: "AK100_DS", birimMaliyet: 600, adet: 20 }], uretilenAylar: ["2026-06", "2026-07"], kapatildi: false, tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10,
       kisitliGider: true }, // spec 0075 AC-34; spec 0076 AC-32: tanımda oran boş ("ayardaki oran")
     { id: 62, turId: 42, ad: "Murat", calisanId: 72, baslangicAy: "2026-06", bitisAy: "2026-08", uretilenAylar: ["2026-06"], kapatildi: true },
+    // Spec 0182 AC-24: faturasız tanım (oran sıfır, yön null).
+    { id: 63, turId: 43, ad: "Nakliye", tutar: 800, kdvOrani: 0, kdvYonu: null, baslangicAy: "2026-06", bitisAy: null, uretilenAylar: [], kapatildi: false, faturasiz: true },
   ],
   giderler: [
     { id: 81, tarih: "2026-07-10", turId: 43, aciklama: "Bant 70 adet", tedarikciId: 51, tutar: 140000, kdvOrani: 20, kdvYonu: "dahil", dagitimAy: 12, odemeYontemi: "Çek", sonOdemeTarihi: "2026-08-15", odendi: false, odemeTarihi: null,
@@ -166,6 +168,8 @@ dbmod.writeBlobToDb({
     { id: 86, tarih: "2026-09-01", turId: 42, calisanId: 71, calisanAd: "Ahmet Yılmaz", resmiTutar: 30000, eldenTutar: null, sgkTutar: 9000.5, yolParasi: 1500, tutar: null, kdvOrani: 0, odendi: false, atamaTur: "", modelSatirlari: [],
       taksitler: [{ id: 9031, hedef: "ana", sira: 1, vade: "2026-09-30", tutar: 31500, odendi: false, odemeTarihi: null },
         { id: 9025, hedef: "sgk", sira: 1, vade: "2026-09-15", tutar: 9000.5, odendi: false, odemeTarihi: null }] },
+    // Spec 0182 AC-24, AC-30/2: faturasız kalem; oran sıfır, yön null (okunan gövdede anahtar yok).
+    { id: 88, tarih: "2026-09-12", turId: 43, aciklama: "Pazar alımı", tutar: 1000, kdvOrani: 0, kdvYonu: null, odendi: false, atamaTur: "", modelSatirlari: [], faturasiz: true },
     // Spec 0074 AC-33: SGK davranışlı kalem tek tutar, KDV'siz, tedarikçisiz; bugünkü sütunlarla roundtrip eder.
     { id: 87, tarih: "2026-09-30", turId: 44, aciklama: "Eylül SGK", tutar: 9333.25, kdvOrani: 0, kdvYonu: null, tedarikciId: null, odendi: false, atamaTur: "", modelSatirlari: [], sonOdemeTarihi: "2026-10-31" },
     // Spec 0075 AC-34, AC-35: tevkifatlı kalem (üç sütun) ve hedefi "tevkifat" olan taksit satırı.
@@ -530,6 +534,22 @@ check("spec 0117 AC-39: teslim şekli sütunu Fabrika Teslim'de 1, Kargo'da NULL
   dbmod.migrateFromJsonIfNeeded();
   return r.find(x => x.id === 3)?.kalipFabrikaTeslim === 1 && r.find(x => x.id === 2)?.kalipFabrikaTeslim === null && r.find(x => x.id === 3)?.kalipKargoFirma === null;
 })());
+// Spec 0182 AC-24, AC-30/2 (R21, R21/2): faturasız bayrağı iki tabloda roundtrip eder; kapalı değer sütuna NULL, okunan gövdede
+// anahtar hiç yok; faturasız kalemin kdvYonu (null) gövdeye girmez.
+check("spec 0182 AC-24 / AC-30/2: faturasiz iki tabloda roundtrip; kapalıda gövdede yok; sütun kapalıda NULL", (() => {
+  const g = (blob.giderler || []).find(x => x.id === 88), t = (blob.giderTanimlari || []).find(x => x.id === 63);
+  const kapali = [(blob.giderler || []).find(x => x.id === 84), (blob.giderTanimlari || []).find(x => x.id === 61)];
+  const dbPath = dbmod.getDbPath();
+  dbmod.close();
+  const c = new Database(dbPath);
+  const rg = c.prepare(`SELECT id, faturasiz FROM giderler ORDER BY id`).all(), rt = c.prepare(`SELECT id, faturasiz FROM gider_tanimlari ORDER BY id`).all();
+  c.close();
+  dbmod.migrateFromJsonIfNeeded();
+  return g?.faturasiz === true && g.kdvOrani === 0 && !("kdvYonu" in g) && t?.faturasiz === true && t.kdvOrani === 0
+    && kapali.every(x => !!x && !("faturasiz" in x))
+    && rg.find(x => x.id === 88)?.faturasiz === 1 && rg.find(x => x.id === 84)?.faturasiz === null
+    && rt.find(x => x.id === 63)?.faturasiz === 1 && rt.find(x => x.id === 61)?.faturasiz === null;
+})());
 // Spec 0114 AC-49, AC-50, C5: ihraç kayıtlı işaret üç tabloda roundtrip eder; kapalı kayıtta anahtar HİÇ yok (false da değil);
 // servis kaydında sütun olmadığı için işaret tutunamaz (plan Ö-11); alanı bilmeyen istemcinin gövdesi bölümü değişmiş göstermez.
 check("spec 0114 AC-49 / AC-50: ihracKayitli customers/part_sales/yedek_parca_satis'ta roundtrip; kapalıda alan yok; serviste yok", (() => {
@@ -632,11 +652,11 @@ const reopen = dbmod.readBlobFromDb();
 check("reopen: yedek parça satışları KAYBOLMADI", (reopen.yedekParcaSatislar || []).length === 3);
 check("reopen: yedek parça alanları + tahsis korundu", (() => { const s = (reopen.yedekParcaSatislar || []).find(x => x.id === 650); return s?.miktar === 5 && s?.kargoSorumlusu === "Ahmet Yılmaz" && s?.olusturmaZamani === "2026-07-15T10:20:30" && (s?.tahsisler || []).length === 2; })());
 check("reopen: servisler korundu", (reopen.services || []).find(x => x.id === 2)?.durum === "Yapılıyor");
-check("reopen: gider kalemleri ve model satırları korundu", (() => { const g = reopen.giderler || []; return g.length === 7 && /* spec 0054 kalemi 85 ile 5, spec 0070 kalemi 86 ile 6, spec 0074 kalemi 87 ile 7 */  (g.find(x => x.id === 81)?.modelSatirlari || []).length === 2; })());
+check("reopen: gider kalemleri ve model satırları korundu", (() => { const g = reopen.giderler || []; return g.length === 8 && /* spec 0054 kalemi 85 ile 5, spec 0070 kalemi 86 ile 6, spec 0074 kalemi 87 ile 7, spec 0182 kalemi 88 ile 8 */  (g.find(x => x.id === 81)?.modelSatirlari || []).length === 2; })());
 check("reopen: ek ödeme satırları kalıcı (spec 0023 AC-13)", ((reopen.giderler || []).find(x => x.id === 83)?.ekOdemeler || []).length === 3);
 check("reopen: gider ödeme satırlarının kimlikleri kalıcı (spec 0021 C8)", ((reopen.giderler || []).find(x => x.id === 82)?.taksitler || []).map(x => x.id).join() === "9001,9002,9003");
 check("spec 0068 AC-21: yeniden açılışta çöpteki tedarikçi ve parti çöpte kalır", (reopen.tedarikciler || [])[0]?.deletedAt === "2026-10-01T09:00:00.000Z" && (reopen.uretimPartileri || []).find(x => x.id === 96)?.deletedAt === "2026-10-01T09:00:00.000Z");
-check("reopen: tedarikçi, tanım, tür korundu (spec 0082: standart gider bölümü okunmaz)", (reopen.tedarikciler || []).length === 1 && (reopen.giderTanimlari || []).length === 2 && (reopen.giderTurleri || []).length === 4 && !("standartGiderler" in reopen));
+check("reopen: tedarikçi, tanım, tür korundu (spec 0082: standart gider bölümü okunmaz)", (reopen.tedarikciler || []).length === 1 && (reopen.giderTanimlari || []).length === 3 /* spec 0182 tanımı 63 ile 3 */ && (reopen.giderTurleri || []).length === 4 && !("standartGiderler" in reopen));
 check("reopen: müşteriler korundu", (reopen.customers || []).find(c => c.id === 500)?.name === "Müşteri");
 
 // ── REGRESYON: tahsis id çakışması TÜM save'i patlatıyordu ──

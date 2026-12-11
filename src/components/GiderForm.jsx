@@ -5,7 +5,8 @@ import { turHaritasi, giderKalemDogrula, kiraHesapla, tutarCoz, personelMukerrer
   kdvAyir, kdvYonuOf, kdvYonuSecilebilirMi, girilenHaric, kalemKdv, KDV_YONU, kurus, tl, kdvliMi, tedarikciSecilirMi, sgkDavranisiMi, calisanSgkToplami, SGK_TOPLAM_YOK_NEDENI,
   tevkifatliMi, TEVKIFAT_ORANLARI, tevkifatOranEtiketi, kalemTevkifat, odenecekTutar,
   kisitliGiderMi, kisitHesabi, kisitOranCoz, varsayilanIndirilebilirOran, KKEG_ETIKETI, kapsamSecilebilirMi, kapsamAySayisiCoz,
-  dovizSecilebilirMi, dovizKalemMi, kalemParaBirimi, dovizdenLiraK, kalemOdemeAlmisMi, DOVIZ_KILIT_NEDENI } from "../lib/gider";
+  dovizSecilebilirMi, dovizKalemMi, kalemParaBirimi, dovizdenLiraK, kalemOdemeAlmisMi, DOVIZ_KILIT_NEDENI,
+  faturasizSecilebilirMi, FATURASIZ_OZET_IBARESI, FATURASIZ_TEVKIFAT_NEDENI } from "../lib/gider";
 import { kurCoz, kurGirdisi, kurOnerisi, kurSapmaUyarisi, KUR_KAYNAK, ONERI_BUGUN_IBARESI, paraMetni, dovizMi } from "../lib/doviz";
 import { CUR_SYM } from "../lib/constants";
 import { Icon, Field, Input, Select, Btn, Modal, TutarInput } from "./ui";
@@ -13,7 +14,7 @@ import { acikHesaplar, sonKullanilanHesap, sonKullanilanYontem, avansBorcuK, mah
 import { formOdemeHedefleri, odemeGirisiHazirla, ciroCekleri, ciroAlacaklisi, duzenlemeOdemeDurumu } from "../lib/formOdemesi";
 import { CIRO_YONTEMI } from "../lib/cek";
 import { OdemeGirisi, mahsupKilitliHatasi } from "./gider/OdemeGirisi";
-import { DavranisRozeti, tl2, OdemeSatirlari, STOPAJ_KDV_NOTU, STOPAJ_AYRI_KALEM_NOTU, TEVKIFAT_AYRI_KALEM_NOTU, TEVKIFAT_KDV_DAHIL_NOTU, TEVKIFAT_ALT_SINIR_NOTU, KisitAlani, KapsamAlani, EkOdemeSatirlari, hedefAdi, hedefBasligi, cokHedefliMi, tutarMetni } from "./gider/GiderAlanlari";
+import { DavranisRozeti, tl2, OdemeSatirlari, STOPAJ_KDV_NOTU, STOPAJ_AYRI_KALEM_NOTU, TEVKIFAT_AYRI_KALEM_NOTU, TEVKIFAT_KDV_DAHIL_NOTU, TEVKIFAT_ALT_SINIR_NOTU, KisitAlani, KapsamAlani, FaturasizAlani, EkOdemeSatirlari, hedefAdi, hedefBasligi, cokHedefliMi, tutarMetni } from "./gider/GiderAlanlari";
 import { Segment, HataMetni, Ipucu, KartBolum, UyariSeridi } from "./tasarim";
 import { ORTAK_CARI_METIN } from "../lib/ortakCari";
 
@@ -39,6 +40,7 @@ const formdanKalem = (k, { giderAyarlari, kdvRates }) => {
       taksitSayisi: "1", stopajTaksitSayisi: "1", stopajVade: "", eldenVade: "", taksitler: [], ekOdemeler: [],
       tevkifatli: false, tevkifatPay: "", tevkifatPayda: "", tevkifatTaksitSayisi: "1", tevkifatVade: "", // spec 0075 R1
       kisitliGider: false, indirilebilirOran: "", // spec 0076 R1
+      faturasiz: false, // spec 0182 R7: varsayılan faturalı
       paraBirimi: "TRY", kur: "", kurKaynak: null }; // spec 0153 R1
   }
   // Spec 0021: plan alanları satırlardan geri kurulur. Satırı olan kalemde vade alanı ilk taksitin vadesidir.
@@ -68,13 +70,17 @@ const formdanKalem = (k, { giderAyarlari, kdvRates }) => {
     tevkifatTaksitSayisi: String(tvs.length || 1), tevkifatVade: tvs[0]?.vade || "",
     // Spec 0076 R6: kayıtlı oran olduğu gibi açılır (bozuk dış veride boş açılır, kayıt doğrulaması yeniden ister).
     kisitliGider: !!k.kisitliGider, indirilebilirOran: k.kisitliGider && k.indirilebilirOran != null ? String(k.indirilebilirOran) : "",
-    ...dovizAlanlari };
+    ...dovizAlanlari,
+    // Spec 0182 R15 (plan Karar 21): faturasız kalem gider tarihinin oranıyla ve "elle değil" açılır; kayıtta oran sıfırdır ama
+    // alan kutu açıkken çizilmez, kutu kaldırılınca tarih oranı görünür (yeni kalemle aynı davranış).
+    ...(k.faturasiz === true ? { faturasiz: true, kdvOrani: tutarMetni(getKdvRateForDate(k.tarih, kdvRates)), _kdvElle: false } : { faturasiz: false }) };
 };
 
 // Spec 0076 R29: kısıtlamanın dört özet satırı; iki blok (normal ve tevkifat) aynı parçayı çizer, rakamlar motordan (kisitHesabi).
-const KisitOzetSatirlari = ({ kh, cizgi = null }) => (
+// Spec 0182 R14/2: faturasız kalemde iki KDV satırı çizilmez; gider tutarı ve KKEG matrahtan türediği için kalır.
+const KisitOzetSatirlari = ({ kh, cizgi = null, kdvsiz = false }) => (
   <div data-testid="kisit-ozet">
-    {[[`İndirilebilir KDV (%${kh.oran})`, kh.indirilebilirK, "ozet-indirilebilir-kdv"], ["İndirilemeyen KDV", kh.indirilemeyenK, "ozet-indirilemeyen-kdv"],
+    {[...(kdvsiz ? [] : [[`İndirilebilir KDV (%${kh.oran})`, kh.indirilebilirK, "ozet-indirilebilir-kdv"], ["İndirilemeyen KDV", kh.indirilemeyenK, "ozet-indirilemeyen-kdv"]]),
       ["Gider tutarı (maliyete giren)", kh.giderK, "ozet-gider-tutari"], [KKEG_ETIKETI, kh.kkegToplamK, "ozet-kkeg"]].map(([a, k, id]) => (
       <div key={id} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "4px 0", ...(cizgi ? { fontSize: 13, borderBottom: `1px solid ${cizgi}` } : {}) }}><span>{a}</span><b data-testid={id}>{tl2(tl(k))}</b></div>
     ))}
@@ -140,8 +146,12 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
   // Hesap özeti (kira: R6; normal: AC-3). Ham metinden anlık hesaplanır.
   // Spec 0071 R1, R3, R6, R23: tutar alanı tektir; "KDV dâhil" seçiliyse girilen rakam önce kdvAyir ile ayrılır (motorun aynı
   // fonksiyonu). Kirada seçim yalnız brüt girişte (Q1). KDV ileri yönde de motordan (kalemKdv, C8); yerel formül yok.
-  const kdvOran = tutarCoz(form.kdvOrani).deger || 0;
-  const yonSecilebilir = kdvYonuSecilebilirMi(dav, form.girisYonu);
+  // Spec 0182 R4/3, R12/2 (plan Karar 20): faturasız kipte formun KDV oranı türevi sıfırdır ve yön seçilemez (tek türev: etiket,
+  // yön seçicisi, oran ipucusu ve "dâhil ile hariç aynı" ipucusu birlikte kalkar). Form durumundaki oran silinmez (R15).
+  const faturasiz = faturasizSecilebilirMi(dav) && form.faturasiz === true;
+  const kdvOran = faturasiz ? 0 : tutarCoz(form.kdvOrani).deger || 0;
+  const sentetikOran = faturasiz ? 0 : tutarCoz(form.kdvOrani).deger; // sentetik nesneler; faturalıda spec öncesiyle birebir
+  const yonSecilebilir = kdvYonuSecilebilirMi(dav, form.girisYonu) && !faturasiz;
   const kdvYonu = yonSecilebilir ? kdvYonuOf(form) : KDV_YONU.HARIC;
   const girilenTutar = tutarCoz(form.tutar).deger;
   const ayrim = kdvYonu === KDV_YONU.DAHIL ? kdvAyir(girilenTutar, kdvOran) : null;
@@ -189,20 +199,22 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
   const kisitAcik = kisitliGiderMi(dav) && !!form.kisitliGider;
   const kisitAlanlari = useMemo(() => (kisitAcik ? { kisitliGider: true, indirilebilirOran: kisitOranCoz(form.indirilebilirOran).deger ?? null } : {}),
     [kisitAcik, form.indirilebilirOran]);
+  // Spec 0182 R4/3 (b): iki sentetik nesne bayrağı taşır (tevkifat ve kısıt bayraklarının yayılım emsali).
+  const faturasizAlanlari = useMemo(() => (faturasiz ? { faturasiz: true } : {}), [faturasiz]);
   // Ödeme planı önizlemesi (spec 0021): kayıttakiyle AYNI motor (odemeSatirlariKur); geçici kimliklerle çizilir.
   const onizleme = useMemo(() => {
     const kalemBenzeri = {
-      tutar: dav === DAVRANIS.KIRA ? kira?.brut : normalTutar, kdvOrani: tutarCoz(form.kdvOrani).deger, stopajOrani: tutarCoz(form.stopajOrani).deger,
+      tutar: dav === DAVRANIS.KIRA ? kira?.brut : normalTutar, kdvOrani: sentetikOran, stopajOrani: tutarCoz(form.stopajOrani).deger,
       resmiTutar: tutarCoz(form.resmiTutar).deger, eldenTutar: tutarCoz(form.eldenTutar).deger, yolParasi: yolForm,
       ekOdemeler: (form.ekOdemeler || []).map(e => ({ resmiTutar: tutarCoz(e.resmiTutar).deger || 0, eldenTutar: tutarCoz(e.eldenTutar).deger || 0 })),
-      ...tevkifatAlanlari,
+      ...tevkifatAlanlari, ...faturasizAlanlari,
     };
     let n = 0;
     const eski = form.taksitler || [];
     return odemeSatirlariKur(kalemBenzeri, dav, { taksitSayisi: form.taksitSayisi, ilkVade: form.sonOdemeTarihi || null, stopajTaksitSayisi: form.stopajTaksitSayisi, stopajVade: form.stopajVade || null, eldenVade: form.eldenVade || null,
       tevkifatTaksitSayisi: form.tevkifatTaksitSayisi, tevkifatVade: form.tevkifatVade || null },
       { uid: () => `onizleme-${++n}`, eskiSatirlar: eski, eskiOdendi: !eski.length && !!form.odendi, eskiOdemeTarihi: form.odemeTarihi || null });
-  }, [dav, kira?.brut, normalTutar, form.kdvOrani, form.stopajOrani, form.resmiTutar, form.eldenTutar, form.ekOdemeler, form.taksitSayisi, form.sonOdemeTarihi, form.stopajTaksitSayisi, form.stopajVade, form.eldenVade, form.taksitler, form.odendi, form.odemeTarihi, yolForm, tevkifatAlanlari, form.tevkifatTaksitSayisi, form.tevkifatVade]);
+  }, [dav, kira?.brut, normalTutar, form.kdvOrani, form.stopajOrani, form.resmiTutar, form.eldenTutar, form.ekOdemeler, form.taksitSayisi, form.sonOdemeTarihi, form.stopajTaksitSayisi, form.stopajVade, form.eldenVade, form.taksitler, form.odendi, form.odemeTarihi, yolForm, tevkifatAlanlari, form.tevkifatTaksitSayisi, form.tevkifatVade, sentetikOran, faturasizAlanlari]);
   const planli = !!onizleme.hata || (onizleme.satirlar || []).length > 0;
   const stopajVar = dav === DAVRANIS.KIRA && (kira?.stopaj || 0) > 0;
   // Spec 0084 R7/1, R8, P8 (AC-10, AC-11): yeni kira kaleminde stopaj vadesi beyan döneminin ödeme tarihiyle ön dolar ve
@@ -229,14 +241,14 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
   // Spec 0046: ödeme satırları kayıttakiyle aynı motorun önizleme kaleminden (R1, R5, R6, R26); düzenlemede canlı kalemden.
   const onizlemeKalem = useMemo(() => ({
     id: "__onizleme__", turId: numId(form.turId), tedarikciId: tedarikciSecilirMi(dav) ? numId(form.tedarikciId) : null, calisanId: numId(form.calisanId),
-    tutar: dav === DAVRANIS.KIRA ? kira?.brut : normalTutar, kdvOrani: tutarCoz(form.kdvOrani).deger, stopajOrani: tutarCoz(form.stopajOrani).deger,
+    tutar: dav === DAVRANIS.KIRA ? kira?.brut : normalTutar, kdvOrani: sentetikOran, stopajOrani: tutarCoz(form.stopajOrani).deger,
     resmiTutar: tutarCoz(form.resmiTutar).deger, eldenTutar: tutarCoz(form.eldenTutar).deger, yolParasi: yolForm, girisYonu: form.girisYonu, netTutar: tutarCoz(form.netTutar).deger,
     ekOdemeler: (form.ekOdemeler || []).map(e => ({ resmiTutar: tutarCoz(e.resmiTutar).deger || 0, eldenTutar: tutarCoz(e.eldenTutar).deger || 0 })),
     taksitler: onizleme.hata ? [] : (onizleme.satirlar || []),
-    ...tevkifatAlanlari, ...kisitAlanlari,
+    ...tevkifatAlanlari, ...kisitAlanlari, ...faturasizAlanlari,
     // Spec 0153: önizleme kalemi döviz alanlarını taşır; ödeme bölümü (formOdemeHedefleri) kalemin para biriminde çizer.
     ...(dovizKip && kurC.deger && dovizHaric > 0 ? { dovizTutar: dovizHaric, kur: kurC.deger, paraBirimi: form.paraBirimi } : {}),
-  }), [dovizKip, kurC.deger, dovizHaric, form.paraBirimi, tevkifatAlanlari, kisitAlanlari, form.turId, form.tedarikciId, form.calisanId, form.kdvOrani, form.stopajOrani, form.resmiTutar, form.eldenTutar, form.girisYonu, form.netTutar, form.ekOdemeler, dav, kira?.brut, normalTutar, onizleme, yolForm]);
+  }), [dovizKip, kurC.deger, dovizHaric, form.paraBirimi, tevkifatAlanlari, kisitAlanlari, faturasizAlanlari, sentetikOran, form.turId, form.tedarikciId, form.calisanId, form.kdvOrani, form.stopajOrani, form.resmiTutar, form.eldenTutar, form.girisYonu, form.netTutar, form.ekOdemeler, dav, kira?.brut, normalTutar, onizleme, yolForm]);
   const yeniKalem = form.id == null;
   // Spec 0076 R10, R29: özet satırları kaydedilecek motorun kendisinden (önizleme = kayıt); etkisiz kısıtlamada satır yok (R6).
   const kh = kisitHesabi(onizlemeKalem, dav);
@@ -419,6 +431,8 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
               </div>
             </>
           )}
+          {/* Spec 0182 R11: faturasız kutusu tutar ve KDV satırının hemen üstünde (yalnız normal davranış). */}
+          {faturasizSecilebilirMi(dav) && <FaturasizAlani acik={faturasiz} onChange={set} />}
           {dav === DAVRANIS.NORMAL && kdvYonuAlani}
           {/* Spec 0074 R6, R33: normal ve SGK tek tutarlıdır; KDV oranı yalnız KDV'li davranışta (kdvliMi). */}
           {dav !== DAVRANIS.PERSONEL && dav !== DAVRANIS.KIRA && (
@@ -428,8 +442,8 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
                 <Select aria-label="Para birimi" value={form.paraBirimi || "TRY"} disabled={dovizKilitli} onChange={e => paraBirimiDegis(e.target.value)}>
                   <option value="TRY">TL</option><option value="USD">USD</option><option value="EUR">EUR</option>
                 </Select><HataMetni>{hata("paraBirimi")}</HataMetni></Field></div>}
-              <div style={{ flex: 1 }}><Field label={!kdvliMi(dav) ? "Tutar *" : kdvYonu === KDV_YONU.DAHIL ? "Tutar (KDV dâhil) *" : "Tutar (KDV hariç) *"}><TutarInput ariaLabel="Tutar" sym={dovizKip ? CUR_SYM[form.paraBirimi] : undefined} value={form.tutar} onChange={v => set({ tutar: v })} invalid={!!hata("tutar")} /><HataMetni>{hata("tutar")}</HataMetni></Field></div>
-              {kdvliMi(dav) && <div style={{ width: 130 }}><Field label="KDV oranı"><TutarInput sym="%" ariaLabel="KDV oranı" value={form.kdvOrani} onChange={v => set({ kdvOrani: v, _kdvElle: true })} /><HataMetni>{hata("kdvOrani")}</HataMetni></Field></div>}
+              <div style={{ flex: 1 }}><Field label={!kdvliMi(dav) || faturasiz ? "Tutar *" : kdvYonu === KDV_YONU.DAHIL ? "Tutar (KDV dâhil) *" : "Tutar (KDV hariç) *"}><TutarInput ariaLabel="Tutar" sym={dovizKip ? CUR_SYM[form.paraBirimi] : undefined} value={form.tutar} onChange={v => set({ tutar: v })} invalid={!!hata("tutar")} /><HataMetni>{hata("tutar")}</HataMetni></Field></div>
+              {kdvliMi(dav) && !faturasiz && <div style={{ width: 130 }}><Field label="KDV oranı"><TutarInput sym="%" ariaLabel="KDV oranı" value={form.kdvOrani} onChange={v => set({ kdvOrani: v, _kdvElle: true })} /><HataMetni>{hata("kdvOrani")}</HataMetni></Field></div>}
             </div>
           )}
           {dovizKip && (
@@ -453,16 +467,18 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
               <Ipucu>{sgkOnerisi.kisi ? `${sgkOnerisi.kisi} çalışanın kartındaki SGK toplamı: ${tl2(sgkOnerisi.toplam)}. Bildirgeye göre düzeltebilirsiniz.` : SGK_TOPLAM_YOK_NEDENI}</Ipucu>
             </div>
           )}
-          {kdvliMi(dav) && <Ipucu>KDV oranı gider tarihine göre ön doldurulur, değiştirilebilir.</Ipucu>}
+          {kdvliMi(dav) && !faturasiz && <Ipucu>KDV oranı gider tarihine göre ön doldurulur, değiştirilebilir.</Ipucu>}
           {/* Spec 0075 R1–R4, R13: nadir olduğu için alanlar onay kutusunun arkasında (teslimatFarkli deseni); kapalıyken form aynı. */}
           {tevkifatliMi(dav) && (
             <div data-testid="tevkifat-alani" style={{ borderTop: "1px dashed var(--n300, #cbd5e1)", paddingTop: 10, marginBottom: 10 }}>
               <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
-                <input type="checkbox" aria-label="Bu fatura tevkifatlı" checked={!!form.tevkifatli}
+                <input type="checkbox" aria-label="Bu fatura tevkifatlı" checked={!!form.tevkifatli} disabled={faturasiz}
                   onChange={e => set(e.target.checked ? { tevkifatli: true } : { tevkifatli: false, tevkifatPay: "", tevkifatPayda: "", tevkifatTaksitSayisi: "1", tevkifatVade: "" })}
                   style={{ width: 16, height: 16, cursor: "pointer", accentColor: "var(--brand, #e85d1a)" }} />
                 <span style={{ fontSize: 13, fontWeight: 700 }}>Bu fatura tevkifatlı</span>
               </label>
+              {/* Spec 0182 R13: faturasız kipte kutu pasif ve nedenli. */}
+              {faturasiz && <div data-testid="tevkifat-faturasiz-nedeni"><Ipucu>{FATURASIZ_TEVKIFAT_NEDENI}</Ipucu></div>}
               <HataMetni>{hata("tevkifatli")}</HataMetni>
               {tevkifatAcik && (
                 <div style={{ marginTop: 8 }}>
@@ -522,8 +538,10 @@ export const GiderForm = ({ kalem, giderTurleri = [], tedarikciler = [], calisan
             {/* Spec 0076 R29 (AC-29): tek blok; kısıtlama etkiliyse yedi satır (matrah, toplam KDV, indirilebilir, indirilemeyen,
                 gider tutarı, KKEG, tedarikçiye ödenecek). Kapalıyken bugünkü üç satır aynen. */}
             {(ayrim || kh.etkili) && <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}><span>{kh.etkili ? "Matrah" : "KDV hariç"}</span><b data-testid="ozet-kdv-haric">{tl2(normalTutar)}</b></div>}
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}><span>{kh.etkili ? "Toplam KDV" : "KDV"}</span><b data-testid="ozet-kdv">{tl2(kdvOnizleme)}</b></div>
-            {kh.etkili && <KisitOzetSatirlari kh={kh} />}
+            {/* Spec 0182 R14, R14/2: faturasız kalemde KDV satırı yerine ibare; kısıt özetinin iki KDV satırı çizilmez. */}
+            {faturasiz ? <div data-testid="ozet-faturasiz" style={{ padding: "4px 0", color: "var(--n600, #475569)" }}>{FATURASIZ_OZET_IBARESI}</div>
+              : <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}><span>{kh.etkili ? "Toplam KDV" : "KDV"}</span><b data-testid="ozet-kdv">{tl2(kdvOnizleme)}</b></div>}
+            {kh.etkili && <KisitOzetSatirlari kh={kh} kdvsiz={faturasiz} />}
             <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}><span>{kh.etkili ? `${hedefAdi(HEDEF.ANA, dav)} ödenecek` : "Ödenecek"}</span><b data-testid="ozet-odenecek">{tl2(normalOdenecek)}</b></div>
             {ayrim && farkSatiri(ayrim.farkK)}
             <div style={{ fontSize: 11.5, color: "var(--n500, #64748b)", marginTop: 4 }}>Gider toplamına {tl2(tl(kh.giderK))} girer.</div>

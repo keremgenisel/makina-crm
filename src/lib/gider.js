@@ -209,7 +209,9 @@ export const personelIkiHedef = (k, dav) => {
   const p = personelHedefKurus(k);
   return p.resmiK > 0 && p.eldenK > 0;
 };
-const kdvKurus = (k, dav) => (!kdvliMi(dav) ? 0 : Math.round(kurus(k.tutar) * (Number(k.kdvOrani) || 0) / 100)); // spec 0074 R6
+// Spec 0182 R4: faturasız kalemde KDV sıfırdır; tek hesap yeri olduğu için ödenecek, kısıt, kırılım, indirilecek KDV, borç ve
+// ekstre tek noktadan düzelir (ikinci emniyet: oranı kalmış bayraklı kayıt da sıfır okunur, AC-9).
+const kdvKurus = (k, dav) => (!kdvliMi(dav) || faturasizMi(k, dav) ? 0 : Math.round(kurus(k.tutar) * (Number(k.kdvOrani) || 0) / 100)); // spec 0074 R6
 // Spec 0071 R3, C1: kdvKurus'un TERSİ (KDV dâhil tutardan hariç tutar ve KDV). Tek ayırma yeri; utils.extractKDV
 // gider yolunda kullanılmaz (oranı satış tablosundan okur, float döner). KDV ileri formülle hesaplanır, yani ekranda
 // gösterilen KDV motorun kaydedeceğinin aynısıdır; yuvarlama sapması farkK'dır (R2: gizlenmez, yazılır).
@@ -235,8 +237,11 @@ export const kalemTevkifat = (k, dav = DAVRANIS.NORMAL) => tl(tevkifatKurus(k, d
 // "tarihe göre"dir, reddedilmez; yalnız açıkça sıfır yazılmış oran reddedilir.
 export const TEVKIFAT_ALANLARI = ["tevkifatli", "tevkifatPay", "tevkifatPayda"];
 export const TEVKIFAT_KDV_SIFIR_HATASI = "KDV'si olmayan faturada tevkifat olmaz; KDV oranını girin ya da tevkifat kutusunu kapatın.";
-export const tevkifatDogrula = (form, dav, { kdvBosSerbest = false } = {}) => {
+export const tevkifatDogrula = (form, dav, { kdvBosSerbest = false, faturasiz = false } = {}) => {
   if (!tevkifatliMi(dav) || !form?.tevkifatli) return { hatalar: [], alanlar: null };
+  // Spec 0182 R5/2, R13/2: faturasız artı tevkifatlı kayıt sessizce temizlenmez, reddedilir; hata görünen alana (tevkifatli)
+  // yazılır, KDV oranı alanı faturasız kipte çizilmediği için TEVKIFAT_KDV_SIFIR_HATASI üretilmez.
+  if (faturasiz) return { hatalar: [{ alan: "tevkifatli", mesaj: FATURASIZ_TEVKIFAT_HATASI }], alanlar: null };
   const hatalar = [];
   const pay = Number(form.tevkifatPay), payda = Number(form.tevkifatPayda);
   const sayi = (v) => v !== "" && v != null && Number.isInteger(Number(v));
@@ -288,7 +293,9 @@ const tr2 = (k) => (k / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2,
 // R19: kalem listesinin rozeti (0072 dagitimRozetMetni emsali); etkisiz kısıtlamada boş.
 export const kisitliRozetMetni = (k, dav = DAVRANIS.NORMAL) => {
   const h = kisitHesabi(k, dav);
-  return h.etkili ? `%${h.oran} indirilebilir · indirilemeyen KDV ${tr2(h.indirilemeyenK)}` : "";
+  if (!h.etkili) return "";
+  // Spec 0182 R16/2: faturasız kalemde sıfır tutarlı "indirilemeyen KDV" eki yazılmaz, yalnız oran.
+  return faturasizMi(k, dav) ? `%${h.oran} indirilebilir` : `%${h.oran} indirilebilir · indirilemeyen KDV ${tr2(h.indirilemeyenK)}`;
 };
 // R6, R35: kalem ve tanım formunun ortak doğrulaması (0075 tevkifatDogrula şekli). alanlar null ise kutu kapalıdır (ya da
 // davranış uymaz) ve çağıran iki alanı kayıttan SİLER. oranBosSerbest: tanımda boş oran "ayardaki oran"dır (R8/3).
@@ -306,6 +313,21 @@ export const kisitDogrula = (form, dav, { oranBosSerbest = false } = {}) => {
   if (o.hata) return { hatalar: [{ alan: "indirilebilirOran", mesaj: o.hata }], alanlar: { kisitliGider: true } };
   return { hatalar: [], alanlar: { kisitliGider: true, indirilebilirOran: o.deger } };
 };
+// ── Faturasız gider kalemi (spec 0182) ──────────────────────────────────────
+// R1–R3: kalemin bayrağıdır, tür davranışı değil (0076 kısıt bayrağının ikizi); tek kapı yalnız normal davranış, tek okuma
+// yolu faturasizMi. C1: faturasız olmak KKEG üretmez; Kâr ve Vergi bu alanı okumaz. C2: satış tarafının "Faturasız Yurtiçi"
+// satış tipiyle (FATURASIZ_TIPLER) ilgisi yoktur.
+export const FATURASIZ_KUTU_ETIKETI = "Faturasız alım (KDV yok)";
+export const FATURASIZ_OZET_IBARESI = "Faturasız alım, KDV hesaplanmaz";
+export const FATURASIZ_LISTE_IBARESI = "faturasız";
+export const FATURASIZ_TANIM_IBARESI = "Faturasız";
+export const FATURASIZ_TEVKIFAT_NEDENI = "Faturasız alımda KDV olmadığı için tevkifat da olmaz.";
+export const FATURASIZ_TEVKIFAT_HATASI = "Faturasız alımda tevkifat olmaz; faturasız kutusunu ya da tevkifat kutusunu kapatın.";
+export const faturasizSecilebilirMi = (dav) => dav === DAVRANIS.NORMAL;
+export const faturasizMi = (k, dav) => faturasizSecilebilirMi(dav) && k?.faturasiz === true;
+// R5, R18/3 (plan Karar 22): kalem ve tanım kaydının ortak çözümü (kisitDogrula şekli). alanlar null ise kutu kapalıdır ya da
+// davranış uymaz ve çağıran `faturasiz` anahtarını hiç yazmaz; açıkken oran sıfır, yön null aynı çağrıda yazılır.
+export const faturasizDogrula = (form, dav) => (faturasizMi(form, dav) ? { hatalar: [], alanlar: { faturasiz: true, kdvOrani: 0, kdvYonu: null } } : { hatalar: [], alanlar: null });
 // R17, R27: giriş yönü; alanı olmayan eski kayıt hariç sayılır.
 export const KDV_YONU = { HARIC: "haric", DAHIL: "dahil" };
 export const kdvYonuOf = (k) => (k?.kdvYonu === KDV_YONU.DAHIL ? KDV_YONU.DAHIL : KDV_YONU.HARIC);
@@ -339,7 +361,7 @@ export const kalemVergiKirilimi = (k, dav = DAVRANIS.NORMAL) => {
   const tevkifatK = tevkifatKurus(k, dav), stopajK = stopajKurus(k, dav);
   return {
     kira: dav === DAVRANIS.KIRA,
-    matrahK: kalemKurus(k, dav), kdvK: kdvKurus(k, dav), kdvOrani: kdvliMi(dav) ? Number(k?.kdvOrani) || 0 : 0,
+    matrahK: kalemKurus(k, dav), kdvK: kdvKurus(k, dav), kdvOrani: kdvliMi(dav) && !faturasizMi(k, dav) ? Number(k?.kdvOrani) || 0 : 0, // spec 0182 R4/4
     tevkifatK, tevkifatPay: tevkifatK > 0 ? Number(k.tevkifatPay) : null, tevkifatPayda: tevkifatK > 0 ? Number(k.tevkifatPayda) : null,
     stopajK, stopajOrani: stopajK > 0 ? Number(k.stopajOrani) || 0 : null, netK: kalemKurus(k, dav) - stopajK, // kira köprüsünün "Net" ara satırı
     indirilemeyenK: kisitHesabi(k, dav).indirilemeyenK, odenecekK: odenecekKurus(k, dav),
@@ -750,6 +772,9 @@ export const giderKalemDogrula = (form, { turMap, tedarikciler = [], uid = varsa
   const dav = tur?.davranis || DAVRANIS.NORMAL;
   const kayit = { ...form };
   delete kayit._manual;
+  // Spec 0182 R5: bayrak her çağrıda silinir, yalnız kapı açık ve kutu işaretliyken yazılır (kapalıda anahtar hiç yok).
+  delete kayit.faturasiz;
+  const fz = faturasizDogrula(form, dav);
   // Spec 0153 R1/3 (Karar 14): döviz alanlarının TEK yazıcısı; üç alan her çağrıda silinir, yalnız döviz kipinde geçerli değerle
   // yazılır (form yayılımı `{ ...form }` eski değeri taşımasın). Formun geçici alanları kayda girmez.
   for (const a of DOVIZ_KALEM_ALANLARI) delete kayit[a];
@@ -763,7 +788,8 @@ export const giderKalemDogrula = (form, { turMap, tedarikciler = [], uid = varsa
   }
   // Spec 0071 R1, R17, R18: giriş yönü. Personelde null; kirada net girişte hariç (R6 Q1). Dâhil tutar ayrılır (R3, R4);
   // oran geçersizse ayırma yapılmaz (hata zaten kdvOrani alanında).
-  const kdvYonu = !kdvliMi(dav) ? null : (kdvYonuSecilebilirMi(dav, form.girisYonu) ? kdvYonuOf(form) : KDV_YONU.HARIC); // spec 0074 R6
+  // Spec 0182 R6: faturasız kipte yön kavramı yok; yön null, girilen tutar doğrudan matrah (ayırma yapılmaz).
+  const kdvYonu = !kdvliMi(dav) || fz.alanlar ? null : (kdvYonuSecilebilirMi(dav, form.girisYonu) ? kdvYonuOf(form) : KDV_YONU.HARIC); // spec 0074 R6
   kayit.kdvYonu = kdvYonu;
   const oranCoz = tutarCoz(form.kdvOrani);
   const haricOf = (deger) => (kdvYonu === KDV_YONU.DAHIL && !oranCoz.gecersiz ? girilenHaric(deger, kdvYonu, oranCoz.deger) : deger);
@@ -854,7 +880,9 @@ export const giderKalemDogrula = (form, { turMap, tedarikciler = [], uid = varsa
 
   // Spec 0074 R6, R8, R33: KDV ve tedarikçi kendi kapılarından; SGK'da KDV oranı sıfır, tedarikçi yok (formda tarih bazlı ön
   // doldurulan oran kalemde kalmasın).
-  if (kdvliMi(dav)) {
+  // Spec 0182 R5/3: faturasız kipte oran doğrulaması çalışmaz (alan çizilmez), oran sıfır yazılır.
+  if (fz.alanlar) Object.assign(kayit, fz.alanlar);
+  else if (kdvliMi(dav)) {
     const k = tutarCoz(form.kdvOrani);
     if (k.gecersiz || k.deger < 0 || k.deger > 100) hata("kdvOrani", "KDV oranı 0 ile 100 arasında olmalı.");
     else kayit.kdvOrani = k.deger;
@@ -863,7 +891,7 @@ export const giderKalemDogrula = (form, { turMap, tedarikciler = [], uid = varsa
     if (form.tedarikciId && !tedarikciler.some(t => String(t.id) === String(form.tedarikciId))) hata("tedarikciId", "Seçilen tedarikçi bulunamadı.");
   } else kayit.tedarikciId = null;
   // Spec 0075 R10, R39 (S5, S6): tevkifat alanları tek doğrulayıcıdan; kutu kapalıyken (ya da davranış tevkifatsızken) silinir.
-  const tv = tevkifatDogrula(form, dav);
+  const tv = tevkifatDogrula(form, dav, { faturasiz: !!fz.alanlar }); // spec 0182 R5/2
   hatalar.push(...tv.hatalar);
   if (tv.alanlar) Object.assign(kayit, tv.alanlar);
   else for (const a of TEVKIFAT_ALANLARI) delete kayit[a];
@@ -1091,12 +1119,15 @@ export const tekrarlayanUret = (tanimlar = [], giderler = [], ay, { turMap, cali
     } else {
       // Spec 0071 R7, R10: tanım dâhil tutarı saklar, ayırma burada (oran "tarihe göre" olabilir); sıfır tanım 0 tutarla doğar.
       // Spec 0074 R6, R34: KDV'siz davranışta (SGK) oran sıfır, yön null; tarih oranı alınmaz.
-      const kdvli = kdvliMi(dav);
+      // Spec 0182 R19: faturasız tanımın kalemi bayrağı taşır; oran sıfır, yön null, tarih oranı alınmaz, tevkifat taşınmaz.
+      const fatsiz = faturasizMi(t, dav);
+      const kdvli = kdvliMi(dav) && !fatsiz;
       const oran = kdvli ? (t.kdvOrani ?? getKdvRateForDate(tarih, kdvRates)) : 0;
       const kdvYonu = kdvli ? kdvYonuOf(t) : null;
       Object.assign(kalem, { tutar: girilenHaric(Number(t.tutar) || 0, kdvYonu, oran), kdvOrani: oran, kdvYonu });
+      if (fatsiz) kalem.faturasiz = true;
       // Spec 0075 R26 (Ö-14): tevkifat yalnız normal dalda ve kapıdan kopyalanır; başka davranışın tanımında kalmış değer taşınmaz.
-      if (tevkifatliMi(dav) && t.tevkifatli) Object.assign(kalem, { tevkifatli: true, tevkifatPay: Number(t.tevkifatPay), tevkifatPayda: Number(t.tevkifatPayda) });
+      if (tevkifatliMi(dav) && t.tevkifatli && !fatsiz) Object.assign(kalem, { tevkifatli: true, tevkifatPay: Number(t.tevkifatPay), tevkifatPayda: Number(t.tevkifatPayda) });
       // Spec 0076 R8/3, R35: üretilen kalem SOMUT oran taşır (tanımın oranı, yoksa o anki ayar oranı).
       if (kisitliGiderMi(dav) && t.kisitliGider) Object.assign(kalem, { kisitliGider: true, indirilebilirOran: kisitOranGecerli(t.indirilebilirOran) ? Number(t.indirilebilirOran) : varsayilanIndirilebilirOran(giderAyarlari) });
       // Spec 0074 R8: atanamayan davranışın (SGK) tanımındaki eski atama kaleme taşınmaz.

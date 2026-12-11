@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { Icon, Btn } from "../ui";
 import { tutarGirilmediMi, davranisOf, kalemTutari, kalemKdv, kalemStopaj, kalemTevkifat, odenecekTutar, vadesiGectiMi, DAVRANIS, satirliMi, odemeDurumu, odemeHedefleri, HEDEF, HEDEF_SIRASI, EK_ODEME_TUR_AD, ekOdemeKurus, ekOdemeTurToplamlari, kurumTarafAdi, vergiRozetleri,
-  kalemGiderTutari, kalemIndirilebilirKdv, kisitEtkiliMi, kisitliRozetMetni, kapsamliMi, kapsamRozetMetni, dovizKalemMi, kalemDovizTutarMetni } from "../../lib/gider";
+  kalemGiderTutari, kalemIndirilebilirKdv, kisitEtkiliMi, kisitliRozetMetni, faturasizMi, FATURASIZ_LISTE_IBARESI, kapsamliMi, kapsamRozetMetni, dovizKalemMi, kalemDovizTutarMetni } from "../../lib/gider";
 import { fmtTR, trLower, aramaKelimeleri, kelimelerEslesir } from "../../lib/utils";
 import { tl2, DavranisRozeti, hedefAdi, hedefBasligi, cokHedefliMi } from "./GiderAlanlari";
 import { KartBolum, BosDurum } from "../tasarim";
@@ -396,7 +396,11 @@ export const KalemListesi = ({ kalemler, giderTurleri, tedarikciler, bugun, canD
           {kisitEtkiliMi(k, d) && <div data-testid="kisitli-rozeti" style={{ marginTop: 4, fontWeight: 400 }}><Rozet renk="turuncu">{kisitliRozetMetni(k, d)}</Rozet></div>}
           {/* Spec 0092 R19, R19/2 (AC-33/3): kapsam rozeti kısıtlı rozetin altında; kaçıncı ay yazılmaz. */}
           {kapsamliMi(k, d) && <div data-testid="kapsam-rozeti" style={{ marginTop: 4, fontWeight: 400 }}><Rozet renk="mavi">{kapsamRozetMetni(k, d)}</Rozet></div>}</td>
-        <td style={tdR}>{d === DAVRANIS.PERSONEL ? <span style={{ color: "var(--n500, #64748b)" }}>—</span> : <>{tl2(kalemKdv(k, d))}<div style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>%{k.kdvOrani ?? 0}</div>
+        <td style={tdR}>{d === DAVRANIS.PERSONEL ? <span style={{ color: "var(--n500, #64748b)" }}>—</span>
+          // Spec 0182 R16, R16/2: faturasız kalemde tutar ve oran yazılmaz ("faturasız" ile "oranı sıfır" ayırt edilsin); kısıtlı
+          // olsa da "indirilebilir" satırı çizilmez. Bayrak tek okuma yolundan (faturasizMi).
+          : faturasizMi(k, d) ? <><span style={{ color: "var(--n500, #64748b)" }}>—</span><div data-testid="kdv-faturasiz" style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>{FATURASIZ_LISTE_IBARESI}</div></>
+          : <>{tl2(kalemKdv(k, d))}<div style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>%{k.kdvOrani ?? 0}</div>
           {/* Spec 0076 R20 (AC-43): tam KDV faturada yazandır; kısıtlı satırda altında indirilebilir tutar (0075 tevkifat hücresi deseni). */}
           {kisitEtkiliMi(k, d) && <div data-testid="kdv-indirilebilir" style={{ fontSize: 11, color: "var(--n500, #64748b)" }}>indirilebilir {tl2(kalemIndirilebilirKdv(k, d))}</div>}</>}</td>
         <td style={tdR}>{tl2(odenecekTutar(k, d))}

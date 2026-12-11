@@ -1,6 +1,6 @@
 import { Icon, Select, Field, TutarInput, Input, AyInput } from "../ui";
 import { HataMetni, Ipucu } from "../tasarim";
-import { HEDEF, HEDEF_SIRASI, EK_ODEME_TURLERI, KISIT_KUTU_ETIKETI, KISIT_FORM_NOTU, KAPSAM_ETIKETI, KAPSAM_IPUCU, KAPSAM_ANAHTARI, kalemDovizMetni, kurus as kurusGider } from "../../lib/gider";
+import { HEDEF, HEDEF_SIRASI, EK_ODEME_TURLERI, KISIT_KUTU_ETIKETI, FATURASIZ_KUTU_ETIKETI, KDV_YONU, KISIT_FORM_NOTU, KAPSAM_ETIKETI, KAPSAM_IPUCU, KAPSAM_ANAHTARI, kalemDovizMetni, kurus as kurusGider } from "../../lib/gider";
 import { fmtCur, fmtTR } from "../../lib/utils";
 // Spec 0059 R20, R31: hedef ad zinciri ve tutar biçimi saf kitaplıkta (rapor React almadan kullanır); burada aynı adlarla
 // yeniden dışa verilir, çağıranlar değişmez. TEK tanım odemeYontemi.js'tedir.
@@ -45,6 +45,22 @@ export const KisitAlani = ({ acik, oran, onChange, varsayilanOran, hata = null, 
         <Ipucu>{KISIT_FORM_NOTU}</Ipucu>
       </div>
     )}
+  </div>
+);
+
+// Spec 0182 R11, R11/2, R13, R15/2: faturasız alım kutusu (KisitAlani emsali; kalem formu ve tanım formu aynı bileşen). Kutu
+// tutar ve KDV satırının üstünde çizilir. İşaretlenirken formda duran tevkifat seçimi temizlenir ve yön "hariç"e döner (yön
+// kavramı faturasız kipte yoktur, saklanmaz); kaldırılınca yön yine "hariç". Tutar alanındaki rakama dokunulmaz (R6/2).
+// Kapı (faturasizSecilebilirMi) çağıranda.
+export const FATURASIZ_TEMIZLIK = { tevkifatli: false, tevkifatPay: "", tevkifatPayda: "", tevkifatTaksitSayisi: "1", tevkifatVade: "" };
+export const FaturasizAlani = ({ acik, onChange }) => (
+  <div data-testid="faturasiz-alani" style={{ marginBottom: 10 }}>
+    <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+      <input type="checkbox" aria-label={FATURASIZ_KUTU_ETIKETI} checked={!!acik}
+        onChange={e => onChange(e.target.checked ? { faturasiz: true, kdvYonu: KDV_YONU.HARIC, ...FATURASIZ_TEMIZLIK } : { faturasiz: false, kdvYonu: KDV_YONU.HARIC })}
+        style={{ width: 16, height: 16, cursor: "pointer", accentColor: "var(--brand, #e85d1a)" }} />
+      <span style={{ fontSize: 13, fontWeight: 700 }}>{FATURASIZ_KUTU_ETIKETI}</span>
+    </label>
   </div>
 );
 

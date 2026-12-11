@@ -1158,6 +1158,10 @@ const G_0072 = [...GIDERLER,
   k(42, { turId: 1, tutar: 60000, kdvOrani: 0, tedarikciId: 11, aciklama: "Depo kirası (yıllık peşin)", tarih: "2026-08-01", dagitimAy: 12 })];
 // Spec 0092: aracın sabit bugünü 2026-09-23; Haziran'da (yürürlük ayı) peşin ödenen dört aylık bakım sözleşmesinin kapsamı
 // 2026-09-30'da biter (Anasayfa'nın üçüncü sayısında). Maliyet ekranı için 0088 verisine Ocak tarihli yıllık sigorta eklenir.
+// Spec 0182: faturasız kalem (oran sıfır, yön null) ve faturasız tanım; faturasız artı kısıtlı kalem.
+const FAT_0182 = { id: 1821, tarih: "2026-09-14", turId: 4, tutar: 1500, kdvOrani: 0, kdvYonu: null, tedarikciId: 12, aciklama: "Pazar alımı (faturasız)", sonOdemeTarihi: "2026-09-30", odendi: false, faturasiz: true };
+const FATKIS_0182 = { ...FAT_0182, id: 1822, aciklama: "Binek yakıt (faturasız)", kisitliGider: true, indirilebilirOran: 70 };
+const TANIM_0182 = { id: 182, ad: "Pazar alımı", turId: 4, tutar: 800, kdvOrani: 0, kdvYonu: null, tedarikciId: 12, baslangicAy: "2026-06", uretilenAylar: [], faturasiz: true };
 const K_0092 = k(43, { tedarikciId: 12, aciklama: "Bakım sözleşmesi (peşin)", tutar: 8000, tarih: "2026-06-05", dagitimAy: 4, odendi: true });
 const TANIM_0092 = { id: 92, ad: "Yazılım aboneliği (yıllık)", turId: 4, tutar: 6000, kdvOrani: 20, kdvYonu: "haric", tedarikciId: 12, baslangicAy: "2026-06", uretilenAylar: [], dagitimAy: 12 };
 const M88_KAPSAM = { id: 92, tarih: "2026-01-10", turId: 1, tutar: 12000, kdvOrani: 20, aciklama: "Yıllık sigorta", dagitimAy: 12 };
@@ -1724,6 +1728,12 @@ const EKRANLAR = {
   // satırı, Anasayfa kartının üç sayısı ve pencerenin üçüncü bölümü, Gider Ayarları'nın eşik alanı.
   "gider-formu-0092-dolu": [<GiderForm kalem={{ ...K_0092 }} giderTurleri={TURLER} tedarikciler={TED} calisanlar={CAL} giderAyarlari={AYAR.giderAyarlari} onSave={bos} onCancel={bos} />, ["kaydir:Kapsadığı ay sayısı"]],
   "gider-formu-0092-hata": [<GiderForm kalem={{ ...K_0092, id: null, dagitimAy: "61", taksitler: [] }} giderTurleri={TURLER} tedarikciler={TED} calisanlar={CAL} giderAyarlari={AYAR.giderAyarlari} onSave={bos} onCancel={bos} />, ["dugme:Kaydet", "kaydir:Kapsadığı ay sayısı"]],
+  // Spec 0182: faturasız kipte gider formu (kutu, ibareli özet, pasif tevkifat), kısıtlı faturasız özet, tanım listesi ve formu, kalem listesi.
+  "gider-formu-0182-faturasiz": [<GiderForm kalem={{ turId: 5, tutar: "1000", kdvOrani: "20", tedarikciId: 12, tarih: "2026-09-20", aciklama: "Pazar", faturasiz: true }} giderTurleri={TURLER} tedarikciler={TED} calisanlar={CAL} giderAyarlari={AYAR.giderAyarlari} onSave={bos} onCancel={bos} />, ["kaydir:Bu fatura tevkifatlı"]],
+  "gider-formu-0182-kisitli": [<GiderForm kalem={{ ...FATKIS_0182, id: null, taksitler: [] }} giderTurleri={TURLER} tedarikciler={TED} calisanlar={CAL} giderAyarlari={AYAR.giderAyarlari} onSave={bos} onCancel={bos} />, ["kaydir:Bu fatura tevkifatlı"]],
+  "ayarlar-gidertanim-0182": [ayarlar("gidertanim", { giderTanimlari: [TANIM_0182, ...TANIMLAR] }), []],
+  "ayarlar-gidertanim-0182-form": [ayarlar("gidertanim", { giderTanimlari: [TANIM_0182, ...TANIMLAR] }), ["baslik:Düzenle"]],
+  "giderler-0182-liste": [<GiderEkrani g0={[...GIDERLER, FAT_0182, FATKIS_0182]} h0={[]} />, []],
   "ayarlar-gidertanim-0092": [ayarlar("gidertanim", { giderTanimlari: [TANIM_0092, ...TANIMLAR] }), []],
   "ayarlar-gidertanim-0092-form": [ayarlar("gidertanim", { giderTanimlari: [TANIM_0092, ...TANIMLAR] }), ["baslik:Düzenle", "kaydir:Kapsadığı ay sayısı"]],
   "maliyet-0092-pay": maliyetEkrani({ giderler: [...M88.GIDERLER, M88_KAPSAM] }),
