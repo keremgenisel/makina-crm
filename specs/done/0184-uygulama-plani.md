@@ -1,6 +1,6 @@
 # 0184 — Uygulama planı: faturalı satışta fatura tarihi
 
-Spec: `specs/0184-faturali-satista-fatura-tarihi.md` (revizyon 2, plan turu Karar 17–25, uygulama Karar 26–33). Ölçüm tabanı `96ee03fb`.
+Spec: `specs/done/0184-faturali-satista-fatura-tarihi.md` (revizyon 2, plan turu Karar 17–25, uygulama Karar 26–33). Ölçüm tabanı `96ee03fb`.
 
 `docs/` altında `architecture`, `conventions`, `testing` dosyaları yok; kural kaynağı `CLAUDE.md` (0044, 0061, 0079, 0111, 0113, 0114, 0164, 0167, 0171 bölümleri).
 

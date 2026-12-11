@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulandı (commit bekliyor); plan `specs/0184-uygulama-plani.md` |
+| **Durum** | Tamamlandı: commit `9a4d4e07`; plan `specs/done/0184-uygulama-plani.md` |
 | **Revizyon** | 2 (2026-12-11 QA turu) |
 | **QA turu** | 2026-12-11: 16 bulgu (4 Bloklayıcı / 7 Önemli / 5 Küçük), hepsi onaylandı |
 | **Düzeltilen iddialar** | 3 (mali zincirin dar olduğu, tahsilat ve kasa tarafının hiç etkilenmediği, tek okuma yolunun adının serbest olduğu) |
@@ -315,16 +315,16 @@ Bütün ölçümler yine `96ee03fb` üzerinde yapıldı.
 
 ## Definition of Done
 
-- [ ] Tüm kabul kriterleri karşılandı; kriter → test eşlemesi tabloyla gösterildi ve tabloda **hangi koşucu** sütunu var.
-- [ ] Her kriterin testi var ve test adı `AC-<n>: <metin>` taşıyor.
-- [ ] Motor ve tarama testleri `tests/fatura-tarihi-0184.test.js`'te; ekran kriterleri `tests/ui/fatura-tarihi-0184.test.jsx`'te; gerçek App gövdesi `tests/ui/fatura-tarihi-0184-app.test.jsx`'te; kıyas `tests/fatura-tarihi-0184-kiyas.test.js`'te (altın spec öncesi koddan üretildi).
-- [ ] Kullanıcıya görünen bütün metinler Türkçe ve adlı sabitlerden geliyor.
-- [ ] `CLAUDE.md`'ye bu spec'in bölümü eklendi: mali tarihin tek okuma yolu, fatura tarihine taşınanlar ve olay tarihinde kalanlar, mevzuat notu ve kullanıcının kararı.
-- [ ] **Görsel kanıt** eklendi (`docs/evidence/0184-piksel-raporu.json`) ve kapanışta taban raporu (`docs/evidence/0184-taban-piksel-raporu.json`) bugünkü kodla üretildi; dört formun yeni alanı ve raporun değişen kutuları `beklenen: "degisti"` + onay satırıyla kaydedildi, kapanışta `ayni`ye çevrildi; fatura tarihi girilmemiş ekranlar sıfır piksel fark verdi.
-- [ ] Sürüm notu yazıldı: **önce sunucu bilgisayarı**, sonra bütün istemciler. Güncellenmemiş bir bilgisayar alanı düşürür ve bunun ölçülmüş sonucu şudur: alan düşen kaydın **parası olay tarihine döner**, yani o kaydın ayı ve KDV'si sessizce değişir (yalnız bir işaretin kaybı değildir). Geçmiş kayıtların fatura tarihi boş kalır ve raporları değişmez; geçmiş bir kayda sonradan fatura tarihi girilirse o ayların raporu ve **kapanmamış** vergi dönemleri değişir, kapanmış dönemler donmuş olduğu için etkilenmez. Fatura tarihi önceki aya girilirse geçmiş ayın raporu da değişir (R23/2).
-- [ ] `npm test` yeşil (çıktısıyla), `npm run lint` hata sayısı sıfır.
+- [x] Tüm kabul kriterleri karşılandı; kriter → test eşlemesi tabloyla gösterildi ve tabloda **hangi koşucu** sütunu var (`specs/done/0184-uygulama-plani.md` §3).
+- [x] Her kriterin testi var ve test adı `AC-<n>: <metin>` taşıyor.
+- [x] Motor ve tarama testleri `tests/fatura-tarihi-0184.test.js`'te (28 test); ekran kriterleri `tests/ui/fatura-tarihi-0184.test.jsx`'te; gerçek kayıt yolları `tests/ui/fatura-tarihi-0184-app.test.jsx`'te (6 test); ekran kıyası `tests/ui/fatura-tarihi-0184-ekran-kiyas.test.jsx`'te; kıyas `tests/fatura-tarihi-0184-kiyas.test.js`'te (altın spec öncesi koddan üretildi).
+- [x] Kullanıcıya görünen bütün metinler Türkçe ve adlı sabitlerden geliyor.
+- [x] `CLAUDE.md`'ye bu spec'in bölümü eklendi: mali tarihin tek okuma yolu, fatura tarihine taşınanlar ve olay tarihinde kalanlar, mevzuat notu ve kullanıcının kararı.
+- [x] **Görsel kanıt** eklendi (`docs/evidence/0184-piksel-raporu.json`: 132 ekran iki temada, değişen 58 ekranın hepsi form) ve kapanışta taban raporu (`docs/evidence/0184-taban-piksel-raporu.json`) bugünkü kodla üretildi; dört formun yeni alanı ve raporun değişen kutuları `beklenen: "degisti"` + onay satırıyla kaydedildi, kapanışta `ayni`ye çevrildi; fatura tarihi girilmemiş ekranlar sıfır piksel fark verdi; taban 116 görüntüde 0 fark.
+- [x] Sürüm notu yazıldı (`specs/done/0184-uygulama-plani.md` §4): **önce sunucu bilgisayarı**, sonra bütün istemciler. Güncellenmemiş bir bilgisayar alanı düşürür ve bunun ölçülmüş sonucu şudur: alan düşen kaydın **parası olay tarihine döner**, yani o kaydın ayı ve KDV'si sessizce değişir (yalnız bir işaretin kaybı değildir). Geçmiş kayıtların fatura tarihi boş kalır ve raporları değişmez; geçmiş bir kayda sonradan fatura tarihi girilirse o ayların raporu ve **kapanmamış** vergi dönemleri değişir, kapanmış dönemler donmuş olduğu için etkilenmez. Fatura tarihi önceki aya girilirse geçmiş ayın raporu da değişir (R23/2).
+- [x] `npm test` yeşil: `VITEST_ELECTRON=skip` 662 dosya / 9389 test, `VITEST_ELECTRON=only` 18 dosya / 29 test; `npm run lint` 0 hata (64 uyarı, tabanla aynı).
 - [ ] Takım Yöneticisi onayladı. **Commit ve sürüm yayını yalnız açık talimatla yapılır.**
-- [ ] **SCORECARD dolduruldu** ve spec `specs/done/` klasörüne taşındı.
+- [x] **SCORECARD dolduruldu** ve spec `specs/done/` klasörüne taşındı.
 
 ---
 
@@ -332,10 +332,10 @@ Bütün ölçümler yine `96ee03fb` üzerinde yapıldı.
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 2 | QA turu |
+| **Düzeltme turu sayısı** | 1 | triyaj (3 bulgu) |
+| **Bulgu gerçek/gürültü oranı** | 3 / 0 | içe aktarma yazıcıdan geçmiyordu; beş çağrı yeri testsizdi; kanıt fikstürü ödeme bölümünü çizmiyordu |
+| **Regresyon sayısı** | 0 | |
+| **Kaçan hata** | 0 | |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** Bir alanın "tek yazıcısı" tanımlanırken çağrı yerlerinin listesi bütün yazma yollarından (içe aktarma dahil) türetilmeli ve testte sayılmalı; 0164'te aynı ders yazılmıştı, buna rağmen içe aktarma listeden düştü. Saf yazıcıyı ölçen test, çağrı yerinin kaldırılmasını yakalamaz.
