@@ -9,7 +9,7 @@
 //   ciro (calcCiro: borcun tabanı, R14/2).
 // KDV tek kapıdan (C5): `satisKdvBolumu`; ikinci bir KDV hesabı yazılmaz (AC-33 taraması).
 import {
-  satisKdvBolumu, calcCiro, gercekSatisBedeli, faturaBedeliOf, sumPayments,
+  satisKdvBolumu, calcCiro, gercekSatisBedeli, faturaBedeliOf, sumPayments, satisGelirTarihi,
   IADE_SATIS_MAKINA, iadeBorcPayi, iadeliMusteriIdleri, iadeEdildiMi,
 } from "./utils";
 import { gecerliGunMu } from "./gecerlilik";
@@ -67,7 +67,8 @@ const metinOf = (v) => String(v ?? "").trim();
 
 // ── Dondurma (R6/2, Karar 34) ─────────────────────────────────────────────────────────────────────────
 export const iadeGoruntusu = (c, { kdvRates, payments = [] } = {}) => {
-  const b = satisKdvBolumu(c.faturali, c.faturaBedeli, c.installDate, kdvRates, c);
+  // Spec 0184 R11/3: iade faturayı ters çevirir; KDV oranı faturanın tarihinden. İadenin kendi ayı (`iade.tarih`) değişmez.
+  const b = satisKdvBolumu(c.faturali, c.faturaBedeli, satisGelirTarihi(c, c.installDate), kdvRates, c);
   const yuvarla = (x) => tl(kurus(x));
   return {
     faturaTipi: c.faturali || "",
@@ -86,7 +87,7 @@ export const iadeGoruntusu = (c, { kdvRates, payments = [] } = {}) => {
 export const iadeTipUyarisi = (iade, c, kdvRates) => {
   if (!iade?.donmus || !c) return null;
   const d = iade.donmus;
-  const b = satisKdvBolumu(c.faturali, c.faturaBedeli, c.installDate, kdvRates, c);
+  const b = satisKdvBolumu(c.faturali, c.faturaBedeli, satisGelirTarihi(c, c.installDate), kdvRates, c); // spec 0184 R11/3
   const degisti = (c.faturali || "") !== d.faturaTipi || !!b.ihracKayitli !== !!d.ihrac || !!b.kdvIstisnali !== !!d.istisna
     || (b.tevkifatli ? b.pay : null) !== (d.tevkifatPay ?? null) || (b.tevkifatli ? b.payda : null) !== (d.tevkifatPayda ?? null);
   return degisti ? IADE_METIN.tipDegisti : null;

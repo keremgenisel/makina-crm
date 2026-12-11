@@ -2,6 +2,7 @@ import { CUR_SYM, DEFAULT_KDV_RATE, DEFAULT_KDV_RATES, BACKUP_APP_TAG, SALE_TYPE
 // kartTahsilEdildiMi: kredi kartı blokaj süresi dolana kadar ödemeyi "tahsil edilmemiş" sayar.
 // (Döngüsel import güvenli: her iki modül de birbirinin fonksiyonlarını yalnız çalışma anında çağırır.)
 import { kartTahsilEdildiMi } from "./krediKarti";
+import { gecerliGunMu } from "./gecerlilik";
 
 export const today = () => new Date().toISOString().split("T")[0];
 // gg/aa/yyyy formatı (yyyy-mm-dd → dd/mm/yyyy)
@@ -335,6 +336,13 @@ export const faturaBedeliOf = (c) => isFaturali(c?.faturali) ? parseMoney(c?.fat
 // gelir her zaman bu bedelden okunur. Finans, aylık rapor ve makina kârlılığı (spec 0002 C2) aynı fonksiyonu
 // kullanır; aynı makina için iki ekran farklı bedel gösteremez.
 export const gercekSatisBedeli = (c) => { const f = parseMoney(c?.fabrikaSatisBedeli); return f > 0 ? f : faturaBedeliOf(c); };
+// Spec 0184 R2, R2/2, C2, C8: satışın para ve KDV tarafının TEK okuma yolu. Kaydın fatura tarihi takvimde geçerli bir günse o,
+// değilse olay tarihi (makina `installDate`, servis `date`, Extra Kalıp ve yedek parça `tarih`; çağıran verir, fonksiyon kayıt
+// türünü bilmez). Biçimsiz değer sessizce olay tarihine düşer. Ad bilinçli: `odemeGelirTarihi` ailesi; "mali" kökü Kâr ve Vergi'nin
+// mali düzeltmeleri ve maliyet ailesiyle çakışır.
+export const satisGelirTarihi = (kayit, olayTarihi) => (gecerliGunMu(kayit?.faturaTarihi) ? kayit.faturaTarihi : olayTarihi);
+// Kayıt türünün olay tarihi (çağıranların kısayolu). Makina kaydı `installDate`, servis `date`, ötekiler `tarih` taşır.
+export const satisOlayTarihi = (kayit) => kayit?.installDate ?? kayit?.date ?? kayit?.tarih;
 // KDV oranı zaman içinde değiştiği için (bkz. DEFAULT_KDV_RATES) tek bir sayı yerine dönemli bir
 // liste tutulur — bu fonksiyon verilen tarihte geçerli olan oranı bulur. Tarihler bu projenin var
 // olan konvansiyonuyla (Finance.jsx) düz string karşılaştırmasıyla işlenir, Date'e çevrilmez.
@@ -843,14 +851,15 @@ export const customerHasAnyDebt = (customer, services = [], partSales = [], fact
 // payments verilirse, kredi kartıyla müşteriye YANSITILAN komisyonun KDV'si de matraha eklenir (option B: komisyon
 // da vergili → üstteki Fatura Bedeli KDV kutusu ile alttaki kart kutusu aynı olsun; faturalı yurtiçide geçerli).
 export const calcCiro = (customer, kdvRates = DEFAULT_KDV_RATES, payments = []) => {
-  const kdv = tahsilEdilecekKdv(customer.faturali, customer.faturaBedeli, customer.installDate, kdvRates, customer);
+  const gelirTarihi = satisGelirTarihi(customer, customer.installDate); // spec 0184 R11: borcun KDV oranı faturanın tarihinden
+  const kdv = tahsilEdilecekKdv(customer.faturali, customer.faturaBedeli, gelirTarihi, kdvRates, customer);
   let komisyonKdv = 0;
   if (isFaturali(customer.faturali) && isYurtIci(customer.faturali) && payments && payments.length) {
     const komToplam = payments.reduce((s, p) =>
       s + (p && p.customerId === customer.id && p.yontem === "Kredi Kartı" && p.kartKomisyonu && p.kartKomisyonu.yansitildi ? Number(p.kartKomisyonu.toplamKesinti) || 0 : 0), 0);
     // Spec 0079 R12 (AC-38): yansıtılan komisyonun KDV'si aynı faturanın parçasıdır, aynı oranda tevkifata tabidir. Eskiden
     // satır içi `komToplam * oran / 100` idi (kapının görmediği ikinci yol); artık tek kapıdan geçer.
-    komisyonKdv = tahsilEdilecekKdv(customer.faturali, komToplam, customer.installDate, kdvRates, customer);
+    komisyonKdv = tahsilEdilecekKdv(customer.faturali, komToplam, gelirTarihi, kdvRates, customer);
   }
   return parseMoney(customer.fabrikaSatisBedeli) + kdv + komisyonKdv + parseMoney(customer.komisyon);
 };

@@ -1,6 +1,7 @@
 // Yedek parça (kargo) satışı ortak kayıt mantığı. Stok > Yedek Parça Satışı sekmesi, müşteri detay
 // modalı ve bayi detay modalı aynı doğrulama + kayıt yolunu kullanır (ayrışmasın diye tek kaynak).
 import { uid, today, yerelBugun, fmtTR, parseMoney, simdiYerel, totalMiktar, tahsilEdilecekKdv, tahsilKdvOrani } from "./utils";
+import { faturaTarihiUygula, faturaTarihiFormHatasi } from "./faturaTarihi"; // spec 0184 R22/2: tek yazıcı
 import { satisTevkifatUygula, satisTevkifatDogrula, kartTabanKaydi, kartTabanIsaretle } from "./satisTevkifat";
 import { ihracKayitliUygula, ihracKayitliDogrula } from "./ihracKayitli";
 import { yedekParcaDus } from "./yedekParcaStok";
@@ -62,7 +63,8 @@ export function yedekParcaRec(form, ayar = null, kdvRates = undefined) {
   const kkTarih = form.kartTarihi || form.tarih || today();   // blokaj KART İŞLEM tarihinden (boşsa satış tarihi)
   const kkFatura = form.faturaTipi || "Faturalı Yurtiçi";
   const ucretsiz = !!form.ucretsizMi; // spec 0095 R7/4: ücretsizde tevkifat doğrulanmaz, kart dalı çalışmaz
-  const tevkifatHata = ucretsiz ? null : (satisTevkifatDogrula(form, kkFatura) || ihracKayitliDogrula(form, kkFatura)); // spec 0079 R6, spec 0114 R12
+  const tevkifatHata = (ucretsiz ? null : (satisTevkifatDogrula(form, kkFatura) || ihracKayitliDogrula(form, kkFatura))) // spec 0079 R6, spec 0114 R12
+    || faturaTarihiFormHatasi({ ...form, faturaTipi: kkFatura }, yerelBugun()); // spec 0184 R4
   if (tevkifatHata) return { ok: false, hata: tevkifatHata };
   // Spec 0131 R3, Karar 19: geçersiz tahsilat günü kaydedilmez (form da engeller; bu güvenlik ağıdır).
   const gunHata = tahsilatGunuFormHatasi(form, yerelBugun());
@@ -83,7 +85,7 @@ export function yedekParcaRec(form, ayar = null, kdvRates = undefined) {
     kartKomisyonu = kartTabanIsaretle(kartKomisyonu, taban);
   }
   // Spec 0131 R1, R8: yeni kayıtta tahsilat günü tek yazıcıdan (yerel gün, C3); ücretsiz işaret ardından temizler.
-  return { ok: true, rec: ucretsizUygula(tahsilatGunuYaz(ihracKayitliUygula(satisTevkifatUygula({
+  return { ok: true, rec: ucretsizUygula(tahsilatGunuYaz(faturaTarihiUygula(ihracKayitliUygula(satisTevkifatUygula({
     aliciTipi, dealerId, musteriId, partId, miktar,
     // Anlaşmasız dış firma alıcı bilgileri (yalnız bu kayda; bayi/müşteri kaydı oluşturulmaz).
     disFirma,
@@ -115,13 +117,13 @@ export function yedekParcaRec(form, ayar = null, kdvRates = undefined) {
     teklifId: form.teklifId ?? null, teklifKalemId: form.teklifKalemId ?? null,
     // Spec 0044 R1: tahsilatın girdiği hesap; formda alan hiç yoksa kayda dokunulmaz (düzenleme ...rec ile birleşir).
     ...(form.hesapId !== undefined ? { hesapId: form.hesapId ?? null } : {}),
-  }, form, kkFatura), form, kkFatura), { bugun: yerelBugun(), gun: form.tahsilatTarihi }), form) }; // spec 0079 R5, R7: toplu satışta her satıra aynı tevkifat; spec 0095 R13: aynı işaret; spec 0114 R6/2: ihraç işareti ucretsizUygula'dan önce
+  }, form, kkFatura), form, kkFatura), form), { bugun: yerelBugun(), gun: form.tahsilatTarihi }), form) }; // spec 0079 R5, R7: toplu satışta her satıra aynı tevkifat; spec 0095 R13: aynı işaret; spec 0114 R6/2: ihraç işareti ucretsizUygula'dan önce
 }
 // Düzenleme kolu (spec 0079 R5/1): `{ ...eski, ...rec }` birleştirmesi eski tevkifat alanlarını silmez; buradan geçer.
 // Spec 0095 R14/2: aynı tuzak işaret için de geçerli; `ucretsizUygula` alanı siler ya da yazar (son adım).
 // Spec 0114 R6/2: ihraç işareti de buradan (ucretsizUygula'dan önce); 0111'in toplu düzenlemesi de bu yoldan geçer.
 // Spec 0131 R7, R8/4: tahsilat günü eski kayda göre tek yazıcıdan (işaret duruyorsa ve gün değişmediyse dokunulmaz).
-export const yedekParcaGuncelle = (eski, rec, form, bugun = yerelBugun()) => ucretsizUygula(tahsilatGunuYaz(ihracKayitliUygula(satisTevkifatUygula({ ...eski, ...rec }, form, rec.faturaTipi), form, rec.faturaTipi), { eski, bugun, gun: form?.tahsilatTarihi }), form);
+export const yedekParcaGuncelle = (eski, rec, form, bugun = yerelBugun()) => ucretsizUygula(tahsilatGunuYaz(faturaTarihiUygula(ihracKayitliUygula(satisTevkifatUygula({ ...eski, ...rec }, form, rec.faturaTipi), form, rec.faturaTipi), form), { eski, bugun, gun: form?.tahsilatTarihi }), form); // spec 0184 R22/2
 
 // Yedek parça satışı "planlanmış" mı? = panoya düşme zamanı ileride → o zamana kadar panoda gizli.
 // Servisteki servisPlanlandiMi'nin kargo karşılığı. Damgalar yerel duvar-saati string'i (new Date yerel).

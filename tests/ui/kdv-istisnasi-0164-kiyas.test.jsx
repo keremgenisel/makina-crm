@@ -3,6 +3,7 @@
 // HTML'i, KDV karşılaştırması, kapının dönüşleri ve dışa aktarma satırları spec öncesi kodla birebir aynıdır. "Önce" çıktıları
 // spec 0164'ten ÖNCEKİ kodla üretildi (YAZ_0164=1), tests/fixtures/0164-once.json. Üç bilinçli istisna (altıncı seçenek, iki boş
 // dışa aktarma sütunu, nötr kart etiketi) bu çıktılarda yalnız dışa aktarma kuyruğu olarak görünür ve öyle ayıklanır.
+import { sayfaAyikla } from "../fixtures/0184-ayikla"; // spec 0184 R24
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from "vitest";
 import { render, screen, cleanup, fireEvent, within, act } from "@testing-library/react";
 import fs from "node:fs";
@@ -92,7 +93,7 @@ describe("Spec 0164 AC-50 / AC-60: istisnasız veride bütün çıktılar spec �
     expect(Object.keys(simdi.disaAktarma).sort()).toEqual(Object.keys(once.disaAktarma).sort());
     let ekli = 0;
     for (const [ad, satirlar] of Object.entries(once.disaAktarma)) {
-      const yeni = simdi.disaAktarma[ad];
+      const yeni = sayfaAyikla(simdi.disaAktarma[ad]); // spec 0184 R24 ile: en sondaki "Fatura Tarihi" iki taraftan düşülür
       expect(yeni.length, ad).toBe(satirlar.length);
       if (yeni[0].length > satirlar[0].length) ekli++;
       satirlar.forEach((s, i) => {

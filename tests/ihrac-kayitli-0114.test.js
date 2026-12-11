@@ -1,6 +1,7 @@
 // Spec 0114: ihraç kayıtlı teslim. Saf motor (tek kapı, dönüş şekli, kart tabanı, yazıcı, doğrulama), rapor motoru ve çıktısı,
 // KDV karşılaştırması, dışa aktarma hücreleri, birleştirme ve kaynak taramaları. Ekranlar tests/ui/ihrac-kayitli-0114*.
 import { describe, it, expect } from "vitest";
+import { sonSutunsuz } from "./fixtures/0184-ayikla"; // spec 0184 R24
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { SALE_TYPES, SALE_TYPE_STYLE } from "../src/lib/constants";
@@ -367,11 +368,12 @@ describe("Spec 0114 D: metinler ve dışa aktarma", () => {
     expect(IHRAC_KART_ETIKETI).not.toBe("Tevkifatlı satışta alıcının beyan edeceği KDV");
   });
   it("AC-65 (yedek parça): satırın sonunda iki sütun; işaretlide 'Evet' ve tutar, işaretsizde boş", () => {
-    expect(YEDEK_PARCA_EXPORT_HEAD.slice(-2)).toEqual(IHRAC_EXPORT_HEAD);
+    // Spec 0184 R24 ile: sonuna "Fatura Tarihi" eklendi; ihraç sütunları ondan hemen önce (tests/fixtures/0184-ayikla.js).
+    expect(sonSutunsuz(YEDEK_PARCA_EXPORT_HEAD).slice(-2)).toEqual(IHRAC_EXPORT_HEAD);
     expect(IHRAC_EXPORT_HEAD).toEqual(["İhraç Kayıtlı", "Ertelenen KDV"]);
     const ctx = { kdvRates: KDV, parts: [{ id: 81, ad: "Rulman" }], customers: CUSTOMERS, dealers: [] };
-    expect(yedekParcaExportRow(YEDEK[0], ctx).slice(-2)).toEqual(["Evet", 2000]);
-    expect(yedekParcaExportRow(YEDEK[4], ctx).slice(-2)).toEqual(["", ""]);
+    expect(sonSutunsuz(yedekParcaExportRow(YEDEK[0], ctx)).slice(-2)).toEqual(["Evet", 2000]);
+    expect(sonSutunsuz(yedekParcaExportRow(YEDEK[4], ctx)).slice(-2)).toEqual(["", ""]);
     expect(ihracKayitliExportHucreleri(FY, 100, "2026-09-10", KDV, { faturaTipi: FY })).toEqual(["", ""]);
   });
   it("rozet: tevkifat rozeti metni değişmedi (işaretli kayıtta tevkifat rozeti çizilmez çünkü tevkifatli false)", () => {

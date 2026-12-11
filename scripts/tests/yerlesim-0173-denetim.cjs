@@ -6,8 +6,13 @@ module.exports = (sonuc, altin, EKRANLAR, check, ESIK) => {
   const ayni = (a, b) => STIL.filter(p => a[p] !== b[p]);
   for (const [ekran, rol] of Object.entries(EKRANLAR)) {
     const l = sonuc[ekran] || [], o = altin[ekran] || [];
-    check(`${ekran}: kutular ölçüldü`, l.length > 0 && (rol === "alan" || l.length === o.length), `${l.length} / ${o.length}`);
-    l.forEach((x, i) => {
+    // Spec 0184 ile (R21): faturalı satış formlarına "Fatura Tarihi" kutusu geldi. Altında olmayan bu kutu sayıdan ve konum
+    // eşlemesinden ayrılır (genişlik kıyası yalnız spec öncesi kutulara); yükseklik ve biçim denetimi ona da uygulanır.
+    const YENI_KUTU = new Set(["Fatura Tarihi"]);
+    const eski = l.filter(x => !YENI_KUTU.has(x.ad));
+    check(`${ekran}: kutular ölçüldü`, l.length > 0 && (rol === "alan" || eski.length === o.length), `${eski.length} / ${o.length}`);
+    l.forEach((x) => {
+      const i = eski.indexOf(x);
       const ad = `${ekran} ${x.ad}`;
       const istisna = rol === "istisna" || ISTISNA_AD.has(x.ad);
       if (istisna) { // AC-9: bugünkü görünüm aynen. Hesaplanmış biçim altınla birebir ve sınıfsız; genişlik ve yükseklik karşılaştırılmaz:
@@ -22,7 +27,7 @@ module.exports = (sonuc, altin, EKRANLAR, check, ESIK) => {
       check(`AC-2 ${ad}: kenarlık, köşe, yazı, dolgu, zemin${x.disabled ? ", saydamlık (AC-6)" : ""} eşit`, !ayni(x.stil, x.ref.stil).length, JSON.stringify(ayni(x.stil, x.ref.stil)));
       check(`AC-1 ${ad}: paylaşılan sınıf`, x.sinif === "input", x.sinif);
       if (x.disabled) check(`AC-6 ${ad}: devre dışı saydamlık 0,6 kuraldan`, x.stil.opacity === "0.6", x.stil.opacity);
-      if (rol === "satir") { // AC-28, Karar 35: genişlik spec öncesiyle aynı (saran kaptan), satır taşması kötüleşmedi
+      if (rol === "satir" && i >= 0) { // AC-28, Karar 35: genişlik spec öncesiyle aynı (saran kaptan), satır taşması kötüleşmedi
         const e = o[i];
         check(`AC-28 ${ad}: genişlik spec öncesiyle aynı`, !!e && Math.abs(x.genislik - e.genislik) < 1, `${x.genislik} ≠ ${e?.genislik}`);
         check(`AC-28 ${ad}: satır taşması kötüleşmedi`, !x.tasma || !!e?.tasma);

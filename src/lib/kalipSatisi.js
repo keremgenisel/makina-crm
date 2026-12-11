@@ -1,5 +1,6 @@
 import { parseMoney, tahsilEdilecekKdv, tahsilKdvOrani, yerelBugun } from "./utils";
 import { tahsilatGunuYaz, tahsilatGunuFormHatasi } from "./satisTahsilat";
+import { faturaTarihiUygula } from "./faturaTarihi"; // spec 0184 R22/2: tek yazıcı
 import { satisTevkifatUygula, satisTevkifatDogrula, kartTabanKaydi, kartTabanIsaretle } from "./satisTevkifat";
 import { kartKomisyonuSnapshot, kartYansitmaAyrim } from "./krediKarti";
 import { ihracKayitliUygula, ihracKayitliDogrula } from "./ihracKayitli";
@@ -13,7 +14,7 @@ import { kdvIstisnasiUygula, kdvIstisnasiDogrula } from "./kdvIstisnasi";
 // Spec 0131 R1, R8: tahsilat günü tek yazıcıdan (yeni kayıt; düzenlemede kalipGuncelle eski kayda göre yeniden yazar).
 // Spec 0164 C3, R19/2: KDV istisnası ve teşvik belgesi numarası tek yazıcıdan, ihracın arkasından; parti tek faturadır, bütün
 // kalıp satırları aynı işareti ve numarayı alır.
-export const kalipSatisOrtak = (f, customerId, bugun) => tahsilatGunuYaz(kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula(kalipSatisOrtakAlanlar(f, customerId, bugun), f, f.faturaTipi), f, f.faturaTipi), f, f.faturaTipi),
+export const kalipSatisOrtak = (f, customerId, bugun) => tahsilatGunuYaz(faturaTarihiUygula(kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula(kalipSatisOrtakAlanlar(f, customerId, bugun), f, f.faturaTipi), f, f.faturaTipi), f, f.faturaTipi), f), // spec 0184 R22/2
   { bugun: yerelBugun(), gun: f.tahsilatTarihi });
 // Spec 0131 R3, Karar 19: formdaki gün geçersizse kayıt yapılmaz (güvenlik ağı; form da engeller).
 export const kalipTahsilatGunuHatasi = (f) => tahsilatGunuFormHatasi(f, yerelBugun());
@@ -89,7 +90,7 @@ export const kalipKartHesabi = (f, tarih, kkAyar, kdvRates) => {
   };
 };
 // Düzenleme kolu (R5/1): birleştirilen kayıttan tevkifat alanları formun durumuna göre yazılır ya da silinir.
-export const kalipGuncelle = (eski, alanlar, f) => tahsilatGunuYaz(kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula({ ...eski, ...alanlar }, f, f.faturaTipi), f, f.faturaTipi), f, f.faturaTipi),
+export const kalipGuncelle = (eski, alanlar, f) => tahsilatGunuYaz(faturaTarihiUygula(kdvIstisnasiUygula(ihracKayitliUygula(satisTevkifatUygula({ ...eski, ...alanlar }, f, f.faturaTipi), f, f.faturaTipi), f, f.faturaTipi), f), // spec 0184 R22/2
   { eski, bugun: yerelBugun(), gun: f.tahsilatTarihi });
 
 export const KALIP_MUSTERI_SECILMEDI = "Kalıbın gideceği müşteriyi ve makinayı seçin.";

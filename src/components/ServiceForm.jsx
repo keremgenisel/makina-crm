@@ -7,6 +7,8 @@ import { HataMetni, Ipucu, Segment } from "./tasarim";
 import { KartTaksitAlani, KartYansitmaOzeti } from "./KartTaksitAlani";
 import { SatisTevkifatAlani, SatisTevkifatOzetSatirlari } from "./SatisTevkifatAlani";
 import { SatisTipiSecici } from "./SatisTipiSecici";
+import { FaturaTarihiAlani } from "./FaturaTarihiAlani"; // spec 0184 R21
+import { faturaTarihiFormHatasi } from "../lib/faturaTarihi";
 import { satisTevkifatDogrula, satisTevkifatFormOzeti, kartTabanKaydi, kartTabaniEskiMi } from "../lib/satisTevkifat";
 import { TahsilatHesapAlani, tahsilatOnSecim, FormTahsilatGunu } from "./kasa/TahsilatHesap";
 import { tahsilatHesapDurumu, SATIS_KAYNAK, tahsilatGunuFormHatasi, tahsilatGunuIsareti } from "../lib/satisTahsilat";
@@ -102,6 +104,7 @@ export const ServiceForm = ({ title, form, setForm, customers, parts = [], fiyat
           if (tevkifatHata) { showToast([tevkifatHata].join(" · "), "err"); return; }
           // Spec 0131 R3, Karar 19: geçersiz tahsilat günü kaydedilmez; neden alanın altında yazılıdır.
           if (ucretliVarMi && tahsilatGunuFormHatasi(form, yerelBugun())) return;
+          if (faturaTarihiFormHatasi(form, yerelBugun())) return; // spec 0184 R4: neden alanın altında
           onSave(parcaUcretsizMi, dosyaTaslaklari);
         }}><Icon name="check" size={14} /> Kaydet</Btn>
       </div>}>
@@ -292,6 +295,7 @@ export const ServiceForm = ({ title, form, setForm, customers, parts = [], fiyat
         <Field label="Fatura Tipi">
           {/* Spec 0114 R4, X5: servis ihraç kayıtlı olamaz; seçici dört seçenekle. */}
           <SatisTipiSecici kayit={form} ihracDahil={false} onSec={a => setForm(p => ({ ...p, faturaTipi: a.faturaTipi }))} />
+          <FaturaTarihiAlani form={form} setForm={setForm} olayTarihi={form.date} />
         </Field>
       </div>
       {/* Spec 0079 R1, R2: tevkifat kutusu (yalnız faturalı yurtiçi); hata kayıtta bildirimle (R6/2). */}

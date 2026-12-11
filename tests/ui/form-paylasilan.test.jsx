@@ -27,7 +27,11 @@ const UCRETSIZ_ETIKETI = "Garanti içi, ücretsiz verildi";
 // iki servis açılış noktasında birer kez bulunur (aşağıda), diğer formlarda hiç yoktur. Geri kalan etiketler öncesiyle birebir aynıdır.
 const KALIP_KUTU_ETIKETI = "Kalıp atölyeye girecek";
 const kalipKutuSayisi = () => tumEtiketler().filter(e => e === KALIP_KUTU_ETIKETI).length;
-const etiketler = () => { const t = tumEtiketler(); expect(t.filter(e => e === TEVKIFAT_ETIKETI)).toHaveLength(1); return t.filter(e => e !== TEVKIFAT_ETIKETI && e !== UCRETSIZ_ETIKETI && e !== KALIP_KUTU_ETIKETI); };
+// Spec 0184 R21 ile güncellendi: faturalı satış tipinde "Fatura Tarihi" alanı yeni alandır; paylaşılan her formda bir kez bulunur
+// (aşağıda ayrıca sayılır). Geri kalan etiketler öncesiyle birebir aynıdır.
+const FATURA_TARIHI_ETIKETI = "Fatura Tarihi";
+const etiketler = () => { const t = tumEtiketler(); expect(t.filter(e => e === TEVKIFAT_ETIKETI)).toHaveLength(1); expect(t.filter(e => e === FATURA_TARIHI_ETIKETI)).toHaveLength(1);
+  return t.filter(e => e !== TEVKIFAT_ETIKETI && e !== UCRETSIZ_ETIKETI && e !== KALIP_KUTU_ETIKETI && e !== FATURA_TARIHI_ETIKETI); };
 const ucretsizEtiketSayisi = () => tumEtiketler().filter(e => e === UCRETSIZ_ETIKETI).length;
 const tikla = (re) => fireEvent.click(screen.getAllByRole("button").filter(b => re.test(b.textContent.trim())).pop());
 const musteri = () => render(<Customers customers={M} setCustomers={vi.fn()} partSales={[]} services={[]} payments={[]} dealers={D} parts={P}

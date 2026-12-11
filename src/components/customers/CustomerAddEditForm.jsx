@@ -16,6 +16,7 @@ import { PARA_BIRIMI_UYARISI } from "../../lib/kurFarki";
 import { kartYansitmaAyrim, makinaKartOdemesi, kartTahsilEdildiMi } from "../../lib/krediKarti";
 import { SatisTevkifatAlani, SatisTevkifatOzetSatirlari } from "../SatisTevkifatAlani";
 import { SatisTipiSecici } from "../SatisTipiSecici";
+import { FaturaTarihiAlani } from "../FaturaTarihiAlani"; // spec 0184 R21
 import { IhracKayitliOzetSatirlari } from "../IhracKayitliOzet";
 import { KdvIstisnasiAlani, KdvIstisnasiOzetSatirlari } from "../KdvIstisnasiAlani";
 import { satisTevkifatOzeti, makinaKartTabaniEskiMi } from "../../lib/satisTevkifat";
@@ -450,6 +451,8 @@ export const CustomerAddEditForm = ({
           <Input type="date" value={form.warrantyEnd || ""} onChange={e => setForm(p => ({ ...p, warrantyEnd: e.target.value }))} />
         </Field>
       </div>
+      {/* Spec 0184 R21: Garanti Başlangıç'ın yanında; ipucu iki tarihin farkını anlatır (yalnız faturalı satış tipinde). */}
+      <FaturaTarihiAlani form={form} setForm={setForm} olayTarihi={form.installDate} />
       {/* Spec 0106 R4, R4/2, Karar 19: makina durumu Garanti Bitiş ile gider yetkisi bloğu arasında, hiçbir yetki perdesinde değil. */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <Field label={MAKINA_DURUMU_ETIKETI}>

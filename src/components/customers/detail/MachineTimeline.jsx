@@ -3,11 +3,12 @@ import { topluTahsilatGunu, TAHSILAT_GUNU_ETIKETI } from "../../../lib/satisTahs
 import { CEK_DURUM_AD } from "../../../lib/cek";
 import {
   fmtTR, fmtCur, parseMoney, normalizeSaleType, parcaAdi, parcaGruplari, isAltuntasServisi,
-  disServisMi, islemFirmaGoster, partSaleDisFirmaMi, satisFirmaGoster, sureBicim, yedekParcaBedeli, tahsilEdilecekKdv, satisKdvBolumu, satisUcretsizMi, UCRETSIZ_IBARESI,
+  disServisMi, islemFirmaGoster, partSaleDisFirmaMi, satisFirmaGoster, sureBicim, yedekParcaBedeli, tahsilEdilecekKdv, satisKdvBolumu, satisUcretsizMi, UCRETSIZ_IBARESI, satisGelirTarihi,
 } from "../../../lib/utils";
 import { servisSureleri } from "../../../lib/servisAnaliz";
 import { yansitilanKomisyon } from "../../../lib/krediKarti";
 import { satisTevkifatRozeti } from "../../../lib/satisTevkifat";
+import { faturaIbaresi } from "../../../lib/faturaTarihi"; // spec 0184 R25
 import { ihracRozetGosterilirMi, satisTipiPilStili } from "../../../lib/ihracKayitli";
 import { IhracKayitliRozeti } from "../../IhracKayitliOzet";
 import { KdvIstisnasiRozeti } from "../../KdvIstisnasiAlani";
@@ -304,6 +305,10 @@ export const MachineTimeline = ({
                 </div>
               )}
               {ev.desc && <div style={{ fontSize: 12, color: "var(--n500, #64748b)", marginTop: 3, lineHeight: 1.5 }}>{ev.desc}</div>}
+              {/* Spec 0184 R25, R19/2: fatura tarihi farklıysa satış olayında kısa ibare (raporla tek üretici). */}
+              {ev.kind === "sale" && faturaIbaresi(detailView?.installDate, detailView?.faturaTarihi, { kisa: true }) && (
+                <div data-testid="zaman-fatura-ibaresi" style={{ fontSize: 11.5, color: "var(--n500, #64748b)", marginTop: 3 }}>{faturaIbaresi(detailView.installDate, detailView.faturaTarihi, { kisa: true })}</div>
+              )}
               {ev.kind === "sale" && <TevkifatRozeti blok kayit={detailView} tip={detailView?.faturali} bedel={detailView?.faturaBedeli} tarih={detailView?.installDate} kdvRates={kdvRates} currency={detailView?.currency} />}
               {/* Spec 0171 R30 (AC-54): makina iadesi satışın kendi yerinden, zaman çizelgesinden girilir. */}
               {ev.kind === "sale" && onIade && (
@@ -316,7 +321,7 @@ export const MachineTimeline = ({
                 const grup = ev.ypGrup && ev.ypGrup.length ? ev.ypGrup : [ev.yp];
                 const bedel = grup.reduce((t, s) => t + yedekParcaBedeli(s), 0);
                 const kom = grup.reduce((t, s) => t + yansitilanKomisyon(s), 0);
-                const kdv = grup.reduce((t, s) => t + tahsilEdilecekKdv(s.faturaTipi, yedekParcaBedeli(s), s.tarih, kdvRates, s), 0);
+                const kdv = grup.reduce((t, s) => t + tahsilEdilecekKdv(s.faturaTipi, yedekParcaBedeli(s), satisGelirTarihi(s, s.tarih), kdvRates, s), 0);
                 // Spec 0095 R10, R11, R23: bütün satırları ücretsiz partide tutar ve ödeme düğmeleri yerine ibare; karışık partide
                 // düğmeler partinin ücretli satırını temsilci alır (ödeme yalnız ücretli satırlara yazılır).
                 if (grup.every(satisUcretsizMi)) return (
@@ -361,7 +366,7 @@ export const MachineTimeline = ({
                     </div>
                   )}
                   {psList.map(p => {
-                    const kdv = p.ucretsizMi ? 0 : tahsilEdilecekKdv(p.faturaTipi || normalizeSaleType(detailView.faturali), p.ucret, p.tarih, kdvRates, p);
+                    const kdv = p.ucretsizMi ? 0 : tahsilEdilecekKdv(p.faturaTipi || normalizeSaleType(detailView.faturali), p.ucret, satisGelirTarihi(p, p.tarih), kdvRates, p);
                     return (
                       <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 8, marginTop: psList.length > 1 ? 3 : 5, flexWrap: "wrap" }}>
                         {psList.length > 1 && (
@@ -414,7 +419,7 @@ export const MachineTimeline = ({
                   {psList.length > 1 && (() => {
                     const toplam = psList.reduce((s, p) => s + (p.ucretsizMi ? 0 : parseMoney(p.ucret)), 0);
                     const komToplam = psList.reduce((s, p) => s + (p.ucretsizMi ? 0 : yansitilanKomisyon(p)), 0);
-                    const kdvToplam = psList.reduce((s, p) => s + (p.ucretsizMi ? 0 : tahsilEdilecekKdv(p.faturaTipi || normalizeSaleType(detailView.faturali), p.ucret, p.tarih, kdvRates, p)), 0);
+                    const kdvToplam = psList.reduce((s, p) => s + (p.ucretsizMi ? 0 : tahsilEdilecekKdv(p.faturaTipi || normalizeSaleType(detailView.faturali), p.ucret, satisGelirTarihi(p, p.tarih), kdvRates, p)), 0);
                     return (
                       <div style={{ fontSize: 12, fontWeight: 700, color: "var(--blu700, #1d4ed8)", marginTop: 5 }}>
                         {kkUcgenMetin(toplam, komToplam, kdvToplam, psList[0].currency, "Ürün toplam")
@@ -468,7 +473,7 @@ export const MachineTimeline = ({
                     const sameCurrency = !servisVar || !parcaVar || sv.currency === (sv.parcaCurrency || sv.currency);
                     if (sameCurrency) {
                       const toplam = (servisVar ? parseMoney(sv.servisUcreti) : 0) + (parcaVar ? parseMoney(sv.parcaUcreti) : 0);
-                      const kdv = tahsilEdilecekKdv(sv.faturaTipi, toplam, sv.date, kdvRates, sv);
+                      const kdv = tahsilEdilecekKdv(sv.faturaTipi, toplam, satisGelirTarihi(sv, sv.date), kdvRates, sv);
                       const label = servisVar && parcaVar ? "Servis ve Yedek Parça Ücreti" : servisVar ? "Servis Ücreti" : "Yedek Parça Ücreti";
                       const ucgen = kkUcgenMetin(toplam, yansitilanKomisyon(sv), kdv, sv.currency, label);
                       return (

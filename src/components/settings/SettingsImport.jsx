@@ -6,6 +6,7 @@ import { KartBolum } from "../tasarim";
 import { downloadCSV, IMPORT_HEADERS } from "./csvUtils";
 import { PARCA_AKTARMA_BASLIKLARI, PARCA_SABLON_ORNEGI, parcaSatirlariniCoz, parcaIceAktarmaUygula } from "../../lib/parcaAktarma";
 import { kdvIstisnasiUygula } from "../../lib/kdvIstisnasi";
+import { faturaTarihiUygula } from "../../lib/faturaTarihi"; // spec 0184 R22/2
 import { SET_ICERIGI_BASLIGI, SET_ICERIGI_BICIMI, icerikYazilacakMetni, icerikYazildiMetni } from "../../lib/urunAgaci";
 
 
@@ -14,7 +15,9 @@ import { SET_ICERIGI_BASLIGI, SET_ICERIGI_BICIMI, icerikYazilacakMetni, icerikYa
 // sonraki bir içe aktarma tipi geri çevirdiğinde istisna kimse seçmeden geri gelmez. Tip faturalı yurtiçi kalırsa ikisi korunur.
 export const iceAktarmaBirlestir = (mevcut, yeni) => {
   const k = { ...mevcut, ...yeni };
-  return kdvIstisnasiUygula(k, k, k.faturali);
+  // Spec 0184 R22, R24/3 (triyaj bulgu 1): içe aktarma fatura tarihini okumaz ama tek yazıcıdan geçer; tip faturasıza dönerse
+  // kalan tarih silinir (yoksa faturasız satışın cirosu görünmeyen bir tarihe göre başka aya kayardı).
+  return faturaTarihiUygula(kdvIstisnasiUygula(k, k, k.faturali), k);
 };
 
 export const SettingsImport = ({ customers, setCustomers, setServices, flash, parts = [], setParts, partTypeDefs = [], setPartTypeDefs = null, malzemeler = [], fiyatAyarlari = null }) => {

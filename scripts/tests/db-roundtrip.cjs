@@ -95,7 +95,7 @@ check("security_log: temizlik sonrası boş", dbmod.getSecurityLog({}).total ===
 
 // ── Tam tur: kritik alanlar ──────────────────────────────────────────────────
 dbmod.writeBlobToDb({
-  customers: [{ id: 500, name: "Müşteri", model: "AK100_DS", fromTeklifId: 101, brutKg: 850, currency: "USD", satisKuru: 41.2345, uretimTarihi: "2026-03-14", partiId: 95,
+  customers: [{ id: 500, faturaTarihi: "2026-07-25" /* spec 0184 AC-26 */, name: "Müşteri", model: "AK100_DS", fromTeklifId: 101, brutKg: 850, currency: "USD", satisKuru: 41.2345, uretimTarihi: "2026-03-14", partiId: 95,
     faturali: "Faturalı Yurtiçi", faturaBedeli: 600000,
     tevkifatli: true, tevkifatPay: 5, tevkifatPayda: 10, // spec 0079 AC-29
     ihracKayitli: true, // spec 0114 AC-49 (veritabanı katmanı tip ve tevkifatla birlikteliği denetlemez; kural motorda)
@@ -116,7 +116,7 @@ dbmod.writeBlobToDb({
     // bayrağını yazar (Karar 49), liste uzamaz.
     { id: "tip_kalip", ad: "Kalıp Revize", renk: "pur", makinaSecici: false, stokDus: false, raporGoster: false, kalipIsi: true, sistem: false },
   ],
-  services: [{ id: 2, customerId: 500, type: "Garanti İçi", odendi: false, hesapId: 97, tevkifatli: true, tevkifatPay: 7, tevkifatPayda: 10, // spec 0079 AC-29
+  services: [{ id: 2, faturaTarihi: "2026-07-26" /* spec 0184 */, customerId: 500, type: "Garanti İçi", odendi: false, hesapId: 97, tevkifatli: true, tevkifatPay: 7, tevkifatPayda: 10, // spec 0079 AC-29
     ihracKayitli: true, // spec 0114 Ö-11: servis tablosunda sütun yok, işaret tutunamaz
     atolyeKaliplari: [{ id: 91, ad: "100_ERKEK KALIPLAR REVİZE", olcu: "" }, { id: 92, ad: "HAMBURGER", olcu: "Ø98" }], // spec 0115 AC-67
     kalipFabrikaTeslim: false, kalipKargoFirma: "Aras", kalipKargoTakipNo: "TK-7788", kalipKargoTarih: "2026-07-21", kalipKargoSorumlusu: "Ayşe", // spec 0117 AC-9
@@ -210,7 +210,7 @@ dbmod.writeBlobToDb({
   uretimPartileri: [{ id: 95, ad: "2026-1", baslangicAy: "2026-01", bitisAy: "2026-03", aciklama: "70 makina", kapanmaZamani: "2026-04-01T10:00:00", kapanisOrtaklari: { "2026-01": 100000, "2026-02": 150050 } },
     { id: 96, ad: "Açık", baslangicAy: "2026-08", bitisAy: null, aciklama: "", deletedAt: "2026-10-01T09:00:00.000Z" }], // spec 0068 R9b: çöpteki parti
   standartGiderler: [{ id: 91, grupId: 91, ad: "Kira", tutar: 20000, baslangicAy: "2026-01", bitisAy: "2026-06" }, { id: 92, grupId: 91, ad: "Kira", tutar: 25000, baslangicAy: "2026-07", bitisAy: null }],
-  partSales: [{ id: 600, customerId: 500, tur: "Kalıp", ad: "Adana", olcu: "55x125", ucret: 100, odendi: false, tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, // spec 0079 AC-29, spec 0114 AC-49, spec 0164 AC-51 (numarasız)
+  partSales: [{ id: 600, faturaTarihi: "2026-07-27" /* spec 0184 */, customerId: 500, tur: "Kalıp", ad: "Adana", olcu: "55x125", ucret: 100, odendi: false, tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, // spec 0079 AC-29, spec 0114 AC-49, spec 0164 AC-51 (numarasız)
     hesapId: 98, teklifId: 101, teklifKalemId: "k-kalip-1", uretimFormGonder: true, uretimFormId: 88,
     satisFirma: "Diğer", satisFirmaAd: "Aracı Firma", satisFirmaYetkili: "Mehmet Demir", satisFirmaTel: "05559876543", satisFirmaUlke: "Türkiye", satisFirmaSehir: "İzmir",
     kargoDurum: "Kargoya Verildi", kargoFirma: "Yurtiçi", kargoTakipNo: "KL-1", kargoTarih: "2026-07-20", kargoSorumlusu: "Ahmet", panoDusmeZamani: "2026-07-25T08:00", panoGizli: true, olusturmaZamani: "2026-07-20T14:35:10", fabrikaTeslim: true, teslimSekli: "fabrika",
@@ -234,7 +234,7 @@ dbmod.writeBlobToDb({
       tahsisler: [ { miktar: 2, customerId: 500, serialNo: "S-1", makinaSerbest: "", tarih: "2026-07-20" },
                    { miktar: 1, customerId: null, serialNo: "", makinaSerbest: "Bayi X kendi müşterisi", tarih: "2026-07-21" } ] },
     // Alıcı müşteri (bayiye değil son müşteriye satış) — musteriId dolu, dealerId boş; panoGizli (arşiv) true; fabrika teslim
-    { id: 651, aliciTipi: "musteri", musteriId: 500, partId: "8", miktar: 3, birimFiyat: 50, currency: "TRY", tarih: "2026-07-18", odendi: true, yontem: "Çek", vadeTarihi: "2026-10-01", tahsilEdildi: true, tahsilatTarihi: "2026-10-03", kargoDurum: "Teslim Edildi", panoGizli: true, fabrikaTeslim: true, tahsisler: [], ihracKayitli: true }, // spec 0114 AC-49
+    { id: 651, faturaTarihi: "2026-07-28" /* spec 0184 */, aliciTipi: "musteri", musteriId: 500, partId: "8", miktar: 3, birimFiyat: 50, currency: "TRY", tarih: "2026-07-18", odendi: true, yontem: "Çek", vadeTarihi: "2026-10-01", tahsilEdildi: true, tahsilatTarihi: "2026-10-03", kargoDurum: "Teslim Edildi", panoGizli: true, fabrikaTeslim: true, tahsisler: [], ihracKayitli: true }, // spec 0114 AC-49
     // Anlaşmasız dış firma alıcı (kayıtlı bayi değil) — bilgiler kayda yazılır
     { id: 652, aliciTipi: "bayi", dealerId: null, disFirma: true, disFirmaAd: "Harici Parça Ltd", disFirmaYetkili: "Veli Kaya", disFirmaTel: "05553334455", disFirmaAdres: "Sanayi Sitesi 3. Blok No:7", disFirmaUlke: "Türkiye", disFirmaSehir: "Ankara", partId: "8", miktar: 2, birimFiyat: 75, currency: "TRY", tarih: "2026-07-19", odendi: false, tahsisler: [], ucretsizMi: true }, // spec 0095 AC-30
   ],
@@ -549,6 +549,21 @@ check("spec 0182 AC-24 / AC-30/2: faturasiz iki tabloda roundtrip; kapalıda gö
     && kapali.every(x => !!x && !("faturasiz" in x))
     && rg.find(x => x.id === 88)?.faturasiz === 1 && rg.find(x => x.id === 84)?.faturasiz === null
     && rt.find(x => x.id === 63)?.faturasiz === 1 && rt.find(x => x.id === 61)?.faturasiz === null;
+})());
+// Spec 0184 AC-26 (R1, R1/2): fatura tarihi dört tabloda roundtrip eder; boş değer gövdede yok (null da değil); sütun boşta NULL.
+check("spec 0184 AC-26: faturaTarihi customers/services/part_sales/yedek_parca_satis'ta roundtrip; boşta gövdede yok; sütun NULL", (() => {
+  const b = (k, id) => (blob[k] || []).find(x => x.id === id);
+  const dolu = [[b("customers", 500), "2026-07-25"], [b("services", 2), "2026-07-26"], [b("partSales", 600), "2026-07-27"], [b("yedekParcaSatislar", 651), "2026-07-28"]];
+  const bos = [b("customers", 501), b("services", 3), b("yedekParcaSatislar", 650)];
+  const dbPath = dbmod.getDbPath();
+  dbmod.close();
+  const c = new Database(dbPath);
+  const ham = (t, id) => c.prepare(`SELECT faturaTarihi FROM ${t} WHERE id = ?`).get(id)?.faturaTarihi;
+  const sutun = [ham("customers", 501), ham("services", 3), ham("yedek_parca_satis", 650)];
+  const doluHam = ham("customers", 500);
+  c.close();
+  dbmod.migrateFromJsonIfNeeded();
+  return dolu.every(([x, v]) => x?.faturaTarihi === v) && bos.every(x => !!x && !("faturaTarihi" in x)) && sutun.every(v => v === null) && doluHam === "2026-07-25";
 })());
 // Spec 0114 AC-49, AC-50, C5: ihraç kayıtlı işaret üç tabloda roundtrip eder; kapalı kayıtta anahtar HİÇ yok (false da değil);
 // servis kaydında sütun olmadığı için işaret tutunamaz (plan Ö-11); alanı bilmeyen istemcinin gövdesi bölümü değişmiş göstermez.

@@ -30,21 +30,21 @@ check("temiz kurulumda sqlite aktif", dbmod.isActive());
 let hata = null;
 try {
   dbmod.writeBlobToDb({
-    customers: [{ id: 1, name: "İlk", model: "AK100", brutKg: 500, tevkifatli: true, tevkifatPay: 5, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, tesvikBelgeNo: "TB-1", // spec 0079 AC-34, spec 0114 AC-51, spec 0164 AC-53
+    customers: [{ id: 1, faturaTarihi: "2026-07-21" /* spec 0184 */, name: "İlk", model: "AK100", brutKg: 500, tevkifatli: true, tevkifatPay: 5, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, tesvikBelgeNo: "TB-1", // spec 0079 AC-34, spec 0114 AC-51, spec 0164 AC-53
       satisKuru: 38.5, uretimTarihi: "2026-08-01",
       odemePlani: [{ id: 1, vadeTarihi: "2026-09-01", tutar: 1000, odemeId: null }] }],
     teklifler: [{ id: 9, type: "teklif", no: "T-9", firma: "B", aliciTipi: "bayi", dealerId: 2, nihaiMusteriId: 1, uretilenKalemler: ["a"], satirlar: [] }],
     stock: [{ id: 3, model: "AK100", serialNo: "D-1", addedDate: "2026-09-01", note: "Silinen müşteriden geri döndü", uretimTarihi: "2026-05-05", partiId: 35 }],
     uretimFormlari: [{ id: 7, baslangicTarihi: "2026-07-01", bitisTarihi: "2026-07-05", kapali: true, not: "n", satirlar: [] }],
     // Yeni ensureColumns sütunları: anlaşmasız dış firma alanları + servis panosu durumu temiz kurulumda oluşmalı
-    services: [{ id: 5, customerId: 1, type: "Periyodik Bakım", atolyeKaliplari: [{ id: 51, ad: "K", olcu: "1" }], kalipFabrikaTeslim: true, kalipKargoSorumlusu: "Ali", tevkifatli: true, tevkifatPay: 7, tevkifatPayda: 10, islemFirma: "Diğer", islemFirmaAd: "Dış Servis", islemFirmaTel: "0500", durum: "Bekliyor", tech: "Ali Veli", panoGizli: true, fabrikaGirisZamani: "2026-07-20T08:00:00",
+    services: [{ id: 5, faturaTarihi: "2026-07-22", customerId: 1, type: "Periyodik Bakım", atolyeKaliplari: [{ id: 51, ad: "K", olcu: "1" }], kalipFabrikaTeslim: true, kalipKargoSorumlusu: "Ali", tevkifatli: true, tevkifatPay: 7, tevkifatPayda: 10, islemFirma: "Diğer", islemFirmaAd: "Dış Servis", islemFirmaTel: "0500", durum: "Bekliyor", tech: "Ali Veli", panoGizli: true, fabrikaGirisZamani: "2026-07-20T08:00:00",
       odendi: true, yontem: "Kredi Kartı", taksitSayisi: 1, kartKomisyonu: { taksit: 1, oran: 3.1, toplamKesinti: 200, blokajGun: 40, hesabaGecis: "2026-08-31", yansitildi: false } }],
-    partSales: [{ id: 6, customerId: 1, tur: "Kalıp", ad: "K1", tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, tesvikBelgeNo: "TB-2", hesapId: 5, satisFirma: "Diğer", satisFirmaAd: "Aracı",
+    partSales: [{ id: 6, faturaTarihi: "2026-07-23", customerId: 1, tur: "Kalıp", ad: "K1", tevkifatli: true, tevkifatPay: 2, tevkifatPayda: 10, ihracKayitli: true, kdvIstisnali: true, tesvikBelgeNo: "TB-2", hesapId: 5, satisFirma: "Diğer", satisFirmaAd: "Aracı",
       teslimSekli: "kargo",
       teslimatFarkli: true, teslimatAd: "Depo", teslimatAdres: "Cad 1", teslimatSehir: "Bursa", teslimatIlce: "Nilüfer", teslimatUlke: "Türkiye",
       odendi: true, yontem: "Çek", vadeTarihi: "2026-11-01", tahsilEdildi: true }],
     // Temiz kurulumda yedek parça satışı + tahsis child tablosu oluşmalı (yazma çökmemeli)
-    yedekParcaSatislar: [{ id: 8, dealerId: 2, tevkifatli: true, tevkifatPay: 9, tevkifatPayda: 10, ihracKayitli: true, teklifId: 9, teklifKalemId: "a", partId: "3", miktar: 5, birimFiyat: 90, currency: "TRY", tarih: "2026-07-15", odendi: true, yontem: "Kredi Kartı", taksitSayisi: 6, kartKomisyonu: { taksit: 6, oran: 9.34, toplamKesinti: 54, blokajGun: 0, yansitildi: false }, kargoDurum: "Hazırlanıyor", tahsisler: [{ miktar: 2, customerId: 1, serialNo: "SN", makinaSerbest: "", tarih: "2026-07-16" }] },
+    yedekParcaSatislar: [{ id: 8, faturaTarihi: "2026-07-24", dealerId: 2, tevkifatli: true, tevkifatPay: 9, tevkifatPayda: 10, ihracKayitli: true, teklifId: 9, teklifKalemId: "a", partId: "3", miktar: 5, birimFiyat: 90, currency: "TRY", tarih: "2026-07-15", odendi: true, yontem: "Kredi Kartı", taksitSayisi: 6, kartKomisyonu: { taksit: 6, oran: 9.34, toplamKesinti: 54, blokajGun: 0, yansitildi: false }, kargoDurum: "Hazırlanıyor", tahsisler: [{ miktar: 2, customerId: 1, serialNo: "SN", makinaSerbest: "", tarih: "2026-07-16" }] },
       { id: 81, dealerId: 2, partId: "3", miktar: 1, birimFiyat: 40, currency: "TRY", tarih: "2026-07-17", odendi: false, ucretsizMi: true, tahsisler: [] }], // spec 0095
     calisanlar: [{ id: 9, ad: "Ali Veli" }],
     // Gider kaydı (spec 0001): temiz kurulumda gider tabloları + model alt tablosu + giderAyarlari kolonu oluşmalı
@@ -142,6 +142,7 @@ check("temiz kurulumda yedek parça satışı + tahsis tabloları oluştu", (() 
 check("temiz kurulumda yedek parça ödeme yöntemi sütunu oluştu", (() => { const s = (blob.yedekParcaSatislar || []).find(x => x.id === 8); return s?.yontem === "Kredi Kartı"; })());
 check("temiz kurulumda kredi kartı taksit + komisyon sütunları oluştu (yedek parça)", (() => { const s = (blob.yedekParcaSatislar || []).find(x => x.id === 8); return s?.taksitSayisi === 6 && s?.kartKomisyonu?.oran === 9.34 && s?.kartKomisyonu?.toplamKesinti === 54; })());
 check("temiz kurulumda kredi kartı taksit + komisyon sütunları oluştu (payment, blokaj)", (() => { const p = (blob.payments || []).find(x => x.id === 10); return p?.taksitSayisi === 1 && p?.kartKomisyonu?.blokajGun === 40 && p?.kartKomisyonu?.hesabaGecis === "2026-08-31"; })());
+check("spec 0184 AC-26: temiz kurulumda faturaTarihi sütunu dört tabloda var ve yazıldı", (() => { const b = (k, id) => (blob[k] || []).find(x => x.id === id); return b("customers", 1)?.faturaTarihi === "2026-07-21" && b("services", 5)?.faturaTarihi === "2026-07-22" && b("partSales", 6)?.faturaTarihi === "2026-07-23" && b("yedekParcaSatislar", 8)?.faturaTarihi === "2026-07-24"; })());
 check("spec 0182 AC-24: temiz kurulumda faturasiz sütunu iki tabloda var ve yazıldı", (() => { const g = (blob.giderler || []).find(x => x.id === 35); const t = (blob.giderTanimlari || []).find(x => x.id === 32); return g?.faturasiz === true && t?.faturasiz === true; })());
 check("spec 0076 AC-37: temiz kurulumda kısıtlama sütunları iki tabloda var ve yazıldı", (() => { const g = (blob.giderler || []).find(x => x.id === 35); const t = (blob.giderTanimlari || []).find(x => x.id === 32); return g?.kisitliGider === true && g.indirilebilirOran === 70 && t?.kisitliGider === true && t.indirilebilirOran === 70; })());
 check("spec 0079 AC-34: temiz kurulumda satış tarafının tevkifat sütunları dört tabloda var ve yazıldı", (() => {

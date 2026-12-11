@@ -7,6 +7,8 @@ import { KALIP_MUSTERI_SECILMEDI } from "../lib/kalipSatisi";
 import { KartTaksitAlani, KartYansitmaOzeti } from "./KartTaksitAlani";
 import { SatisTevkifatAlani, SatisTevkifatOzetSatirlari } from "./SatisTevkifatAlani";
 import { SatisTipiSecici } from "./SatisTipiSecici";
+import { FaturaTarihiAlani } from "./FaturaTarihiAlani"; // spec 0184 R21
+import { faturaTarihiFormHatasi } from "../lib/faturaTarihi";
 import { IhracKayitliOzetSatirlari } from "./IhracKayitliOzet";
 import { KdvIstisnasiAlani, KdvIstisnasiOzetSatirlari } from "./KdvIstisnasiAlani";
 import { satisTevkifatFormOzeti, kartTabanKaydi, kartTabaniEskiMi } from "../lib/satisTevkifat";
@@ -64,7 +66,7 @@ export const PartSaleForm = ({ title, form, setForm, customers, kalipDefs = [], 
       footer={<div style={{ display: "flex", gap: 8 }}>
         <Btn variant="ghost" onClick={onCancel}>Vazgeç</Btn>
         {/* Spec 0131 R3, Karar 19: geçersiz tahsilat günü kaydedilmez; neden alanın altında yazılıdır. */}
-        <Btn onClick={() => { if (selectedCust && kaliplarToplam > 0 && tahsilatGunuFormHatasi(form, yerelBugun())) return; onSave(); }}><Icon name="check" size={14} /> Kaydet</Btn>
+        <Btn onClick={() => { if (selectedCust && kaliplarToplam > 0 && tahsilatGunuFormHatasi(form, yerelBugun())) return; if (faturaTarihiFormHatasi(form, yerelBugun())) return; onSave(); }}><Icon name="check" size={14} /> Kaydet</Btn>
       </div>}>
       {draftBar}
       <Field label="Müşteri / Makina">
@@ -148,6 +150,7 @@ export const PartSaleForm = ({ title, form, setForm, customers, kalipDefs = [], 
             <SatisTipiSecici kayit={form} istisnaDahil onSec={a => setForm(p => ({ ...p, ...a }))} />
             {/* Spec 0164 R4, R5, R19, R19/2: dayanak, belge numarası (form düzeyi, partinin bütün satırlarına) ve kalıp notu. */}
             <KdvIstisnasiAlani form={form} setForm={setForm} saleType={form.faturaTipi || "Faturalı Yurtiçi"} kalip />
+            <FaturaTarihiAlani form={form} setForm={setForm} olayTarihi={form.tarih || today()} />
           </Field>
         </div>
       )}

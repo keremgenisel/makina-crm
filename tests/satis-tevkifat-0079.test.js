@@ -1,4 +1,5 @@
 // Spec 0079: tevkifatlı satış faturası (gelir tarafı). Motor, kurucular, türev rakamlar, rapor ve kaynak taramaları.
+import { sonSutunsuz } from "./fixtures/0184-ayikla"; // spec 0184 R24
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import fs from "node:fs";
 import { motorCiktilari } from "./fixtures/0079-veri";
@@ -277,8 +278,9 @@ describe("Spec 0079 C: türev rakamlar", () => {
   });
   it("AC-28: dışa aktarma satırları tevkifat sütunlarını taşır; Finans Özeti sütunsuz ama toplam KDV'si düşülmüş tutarı sayar", () => {
     // Spec 0114 R34 ile: iki ihraç sütunu tevkifat sütunlarının arkasına eklendi; tevkifat sütunları sondan üçüncü ve dördüncü.
-    expect(YEDEK_PARCA_EXPORT_HEAD.slice(-4, -2)).toEqual(["Tevkifat Oranı", "Alıcının Beyan Edeceği KDV"]);
-    expect(yedekParcaExportRow(YP[0], { kdvRates: KDV20 }).slice(-4, -2)).toEqual(["9/10", 270]);
+    // Spec 0184 R24 ile: sonuna "Fatura Tarihi" eklendi; sütun iki taraftan düşülür (tests/fixtures/0184-ayikla.js).
+    expect(sonSutunsuz(YEDEK_PARCA_EXPORT_HEAD).slice(-4, -2)).toEqual(["Tevkifat Oranı", "Alıcının Beyan Edeceği KDV"]);
+    expect(sonSutunsuz(yedekParcaExportRow(YP[0], { kdvRates: KDV20 })).slice(-4, -2)).toEqual(["9/10", 270]);
     expect(satisTevkifatExportHucreleri(FY, 100000, "2026-09-10", KDV20, c)).toEqual(["5/10", 10000]);
     expect(satisTevkifatExportHucreleri(FY, 100000, "2026-09-10", KDV20, {})).toEqual(["", ""]);
     const oz = finansOzetiHesapla({ customers: [c], services: SERVIS, partSales: KALIP, kdvRates: KDV20 });

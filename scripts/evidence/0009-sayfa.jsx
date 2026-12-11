@@ -1615,10 +1615,23 @@ const EKRANLAR = {
     serverPermissions={IZIN_0145} factory={{ name: "Altuntaş Makina" }} />, ["tikla:Köfte Kalıbı"]],
   "stok-tahsis-modali": [<Stock factory={{ name: "Altuntaş Makina" }} stock={[]} setStock={bos} customers={MUSTERILER} setCustomers={bos} parts={[{ id: 7, ad: "Rulman" }]}
     dealers={DEALERS} yedekParcaSatislar={DIS_FIRMA_YP} setYedekParcaSatislar={bos} defaultSubTab="yedeksatis" showToast={bos} />, ["*Makinaya tahsis et"]],
+  // Spec 0184: dört satış formunda fatura tarihi (ileri ve geri uyarı), müşteri formunun alanı ve zaman çizelgesinin ibaresi.
+  "servis-formu-0184-fatura": [<FormEkrani Bilesen={ServiceForm} title="Servis Talebini Düzenle"
+    ilk={{ customerId: 500, date: "2026-09-20", type: "Garanti Dışı", repairPlace: "Yerinde Onarım", islemFirma: "Altuntaş Makina", faturaTipi: "Faturalı Yurtiçi", currency: "TRY", servisUcreti: "1500", degisenParcalar: [], faturaTarihi: "2026-10-03" }} />, ["kaydir:Fatura Tarihi"]],
+  "kalip-formu-0184-fatura": [<FormEkrani Bilesen={PartSaleForm} title="Kaydı Düzenle"
+    ilk={{ id: 751, customerId: 500, tur: "Kalıp", tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturalı Yurtiçi", satisFirma: "Altuntaş Makina", ad: "Hamburger", ucret: "500", fabrikaTeslim: false, kaliplar: [], faturaTarihi: "2026-08-28" }} />, ["kaydir:Fatura Tarihi"]],
+  "yedek-parca-formu-0184-fatura": [<FormEkrani Bilesen={YedekParcaSatisForm} title="Yedek Parça Satışını Düzenle"
+    ilk={{ id: 761, aliciTipi: "bayi", dealerId: 3, partId: 7, miktar: 2, birimFiyat: "350", currency: "TRY", tarih: "2026-09-20", faturaTipi: "Faturalı Yurtiçi", fabrikaTeslim: false, tahsisler: [], faturaTarihi: "2026-09-24" }} />, ["kaydir:Fatura Tarihi"]],
+  "musteri-detay-0184-fatura": [<Customers customers={[{ ...MUSTERI_LISTE[0], faturali: "Faturalı Yurtiçi", faturaTarihi: "2026-10-03" }, ...MUSTERI_LISTE.slice(1)]} setCustomers={bos} partSales={[]} services={[]} payments={[]} dealers={DEALERS}
+    parts={[{ id: 7, ad: "Rulman" }]} setServices={bos} setPartSales={bos} setYedekParcaSatislar={bos} calisanlar={CAL} kalipDefs={[{ id: 1, ad: "Hamburger" }]} initialDetailId={MUSTERI_LISTE[0].id} />, []],
+  "musteri-formu-0184-fatura": [<Customers customers={[{ ...MUSTERI_LISTE[0], faturali: "Faturalı Yurtiçi", faturaTarihi: "2026-10-03" }, ...MUSTERI_LISTE.slice(1)]} setCustomers={bos} partSales={[]} services={[]} payments={[]} dealers={DEALERS}
+    parts={[{ id: 7, ad: "Rulman" }]} setServices={bos} setPartSales={bos} setYedekParcaSatislar={bos} calisanlar={CAL} kalipDefs={[{ id: 1, ad: "Hamburger" }]} initialDetailId={MUSTERI_LISTE[0].id} />, ["baslik:Düzenle", "kaydir:Fatura Tarihi"]],
   "servis-formu-odendi": [<FormEkrani Bilesen={ServiceForm} title="Servis Talebini Düzenle"
     ilk={{ customerId: 500, date: "2026-09-20", type: "Garanti Dışı", repairPlace: "Yerinde Onarım", islemFirma: "Altuntaş Makina", faturaTipi: "Faturalı Yurtiçi", currency: "TRY", servisUcreti: "1500", odendi: true, yontem: "Nakit", degisenParcalar: [] }} />, ["kaydir:Ödeme Yöntemi"]],
   "kalip-formu-odendi": [<FormEkrani Bilesen={PartSaleForm} title="Kaydı Düzenle"
-    ilk={{ id: 751, customerId: 500, tur: "Kalıp", tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturasız Yurtiçi", satisFirma: "Altuntaş Makina", ad: "Hamburger", ucret: "500", odendi: true, yontem: "Nakit", fabrikaTeslim: false, kaliplar: [] }} />, ["kaydir:Ödeme Yöntemi"]],
+    ilk={{ id: 751, customerId: 500, tur: "Kalıp", tarih: "2026-09-20", currency: "TRY", faturaTipi: "Faturasız Yurtiçi", satisFirma: "Altuntaş Makina", ad: "Hamburger", ucret: "500", odendi: true, yontem: "Nakit", fabrikaTeslim: false,
+      // Spec 0184 triyaj bulgu 3: ödeme bölümü kalıp toplamı sıfırdan büyükken çizilir; eskiden `kaliplar: []` yüzünden hiç çizilmiyor ve adım kaydıramıyordu.
+      kaliplar: [{ ad: "Hamburger", olcu: "", fiyat: "500" }] }} />, ["kaydir:Ödeme Yöntemi"]],
   "yedek-parca-formu-odendi": [<FormEkrani Bilesen={YedekParcaSatisForm} title="Yedek Parça Satışını Düzenle"
     ilk={{ id: 761, aliciTipi: "bayi", dealerId: 3, partId: 7, miktar: 2, birimFiyat: "350", currency: "TRY", tarih: "2026-09-20", faturaTipi: "Faturasız Yurtiçi", odendi: true, yontem: "Nakit", fabrikaTeslim: false, tahsisler: [] }} />, ["kaydir:Ödeme Yöntemi"]],
   "yedek-parca-formu-kargo": [stokEkrani("yedeksatis"), ["~Yeni Satış", "kaydir:Kargoyu Veren Kişi"]],

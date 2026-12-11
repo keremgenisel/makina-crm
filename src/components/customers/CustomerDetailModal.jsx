@@ -7,7 +7,7 @@ import { grupKimlikleri,
   today, fmtTR, trLower, uid, bumpId, normalizeSaleType, calcKDV, fmtCur, parseMoney, tahsilEdilecekKdv, tahsilKdvOrani, satisKdvBolumu,
   calcKalanBorc, stripAutoPrint, simdiYerel, yerelBugun,
   withDeleted, mergeAndUpdate, totalMiktar, resolveSatisYapan, fmtKalipCapi, dosyaBuKayitYerinde, parcaAdi, servisParcaSatirTutari, faturaBedeliOf, getKdvRateForDate,
-  satisUcretsizMi,
+  satisUcretsizMi, satisGelirTarihi,
 } from "../../lib/utils";
 import { kartKomisyonuSnapshot, kartYansitmaAyrim, yansitilanKomisyon, makinaKartOdemesi } from "../../lib/krediKarti";
 import {
@@ -24,6 +24,7 @@ import { Icon, Field, Input, EMAIL_RE, PHONE_RE, Select, MoneyInput, Btn, SoftBt
 import { HataMetni, KartBolum, BosDurum, BolumBasligi, UyariSeridi } from "../tasarim";
 import { tahsilatHesapDurumu, paraBirimiUyumluMu, SATIS_KAYNAK, tahsilatGunuYaz, tahsilatGunuNedeni, tahsilatGunuFormHatasi, tahsilatGunuFormu, topluTahsilatGunuFormu } from "../../lib/satisTahsilat";
 import { satisTevkifatUygula, satisTevkifatDogrula, kartTabanKaydi, kartTabanIsaretle, satisTevkifatBorcMetni } from "../../lib/satisTevkifat";
+import { faturaTarihiUygula, faturaTarihiFormu, faturaTarihiFormHatasi } from "../../lib/faturaTarihi"; // spec 0184
 import { ihracKayitliFormu, ihracKayitliBorcMetni, ihracKdvHucreMetni, ihracKayitliDogrula } from "../../lib/ihracKayitli";
 import { kdvIstisnasiFormu, kdvIstisnasiDogrula, ISTISNA_BORC_METNI, ISTISNA_KDV_HUCRE_METNI } from "../../lib/kdvIstisnasi";
 import { TahsilatHesapPenceresi, TahsilatHesapAlani, OdemeSatiriHesap, makinaTahsilatDurumu, uyumluHesapId } from "../kasa/TahsilatHesap";
@@ -170,7 +171,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     [detailView, services, partSales, payments, kdvRates, models, todayStr, factoryName, yedekParcaSatislar, dealers, parts, customers, iadeler, setIadeler]
   );
   // Spec 0079: makina faturasının KDV bölümü (tahsil edilecek / toplam / alıcının beyanı); tek kapıdan.
-  const makinaKdv = detailView ? satisKdvBolumu(detailView.faturali, detailView.faturaBedeli, detailView.installDate, kdvRates, detailView) : { bizKdv: 0 };
+  const makinaKdv = detailView ? satisKdvBolumu(detailView.faturali, detailView.faturaBedeli, satisGelirTarihi(detailView, detailView.installDate), kdvRates, detailView) /* spec 0184 plan Karar 1 */ : { bizKdv: 0 };
 
   // ── Servis parça stok ──
   // Servis parça düşümü/geri-alması TEK kaynakta (lib/servisStok) — Servis Panosu ile aynı; stok
@@ -225,7 +226,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     if (tevkifatHata) { showToast(tevkifatHata, "err"); return; }
     // Spec 0115 R14, Karar 52: kalıp listesi doğrulaması; hatalar geçici form alanına (satırın altında görünür).
     // Spec 0131 R3, Karar 19: geçersiz tahsilat günü kaydedilmez (form da engeller; güvenlik ağı).
-    const svGunHata = tahsilatGunuFormHatasi(svForm, yerelBugun());
+    const svGunHata = tahsilatGunuFormHatasi(svForm, yerelBugun()) || faturaTarihiFormHatasi(svForm, yerelBugun()); // spec 0184 R4
     if (svGunHata) { showToast(svGunHata, "err"); return; }
     const tamirD = tamirDogrula(svForm);
     if (!tamirD.gecerli) { setSvForm(f => ({ ...f, _tamirHatalari: tamirD })); showToast(tamirD.hata, "err"); return; }
@@ -265,7 +266,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     if (svModal === "add" || tamirListesi(svForm).some(g => g.id == null)) bumpId(customers, services);
     // Spec 0131 R1, R7, R8: tahsilat günü tek yazıcıdan, eski kayda göre (yerel gün, C3).
     const svEski = svModal === "add" ? null : (services.find(x => x.id === svForm.id) || null);
-    const rec = tahsilatGunuYaz(tamirYaz(recTevkifat, tamirListesiKur(svForm, uid), tamirSevkKur(svForm)), { eski: svEski, bugun: yerelBugun(), gun: svForm.tahsilatTarihi });
+    const rec = tahsilatGunuYaz(faturaTarihiUygula(tamirYaz(recTevkifat, tamirListesiKur(svForm, uid), tamirSevkKur(svForm)), svForm), { eski: svEski, bugun: yerelBugun(), gun: svForm.tahsilatTarihi }); // spec 0184 R22/2
     if (svModal === "add") {
       const newId = uid();
       // Yeni servis "Bekliyor" ile açılır → Servis Panosu zaman takibi için fabrikaya giriş anını damgala.
@@ -364,6 +365,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
         teslimatUlke: rec.teslimatUlke || "", teslimatSehir: rec.teslimatSehir || "", teslimatIlce: rec.teslimatIlce || "",
         ...(rec.tevkifatli ? { tevkifatli: true, tevkifatPay: rec.tevkifatPay, tevkifatPayda: rec.tevkifatPayda } : {}),
         ...ihracKayitliFormu(rec), // spec 0114 AC-64: toplu düzenleme işareti korur
+        ...faturaTarihiFormu(rec), // spec 0184 R22/2, AC-31: alan alan kurulan form fatura tarihini taşır
         yontem: rec.yontem || "Nakit", vadeTarihi: rec.vadeTarihi || "", tahsilEdildi: !!rec.tahsilEdildi,
         taksitSayisi: rec.taksitSayisi || "", kkYansit, kartTarihi: rec.kartKomisyonu?.bazTarih || "",
         kargoFirma: rec.kargoFirma, kargoTakipNo: rec.kargoTakipNo, kargoTarih: rec.kargoTarih, kargoDurum: rec.kargoDurum,
@@ -493,6 +495,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
       faturaTipi: ps.faturaTipi || normalizeSaleType(cust?.faturali),
       ...ihracKayitliFormu({ ...ps, faturaTipi: ps.faturaTipi || normalizeSaleType(cust?.faturali) }), // spec 0114 AC-7
       ...kdvIstisnasiFormu({ ...ps, faturaTipi: ps.faturaTipi || normalizeSaleType(cust?.faturali) }), // spec 0164 R24, AC-77: işaret ve belge numarası
+      ...faturaTarihiFormu(ps), // spec 0184 R22/2, AC-31
       satisFirma: ps.satisFirma || factoryName, satisFirmaAd: ps.satisFirmaAd || "", satisFirmaYetkili: ps.satisFirmaYetkili || "",
       satisFirmaTel: ps.satisFirmaTel || "", satisFirmaUlke: ps.satisFirmaUlke || "", satisFirmaSehir: ps.satisFirmaSehir || "",
       // Servis ve Kargo Panosu (kargo takibi) alanları — düzenlemede "panoya gönder" toggle'ı seçili
@@ -524,7 +527,7 @@ export const CustomerDetailModal = ({ fiyatBaglami = null,
     if (!selectedCust || satirlar.length === 0) return;
     // Spec 0164 R6/2: dört yazıcıda aynı zincir, en dar kural (istisna) başta.
     const tevkifatHata = kdvIstisnasiDogrula(pkForm, pkForm.faturaTipi) || satisTevkifatDogrula(pkForm, pkForm.faturaTipi) || ihracKayitliDogrula(pkForm, pkForm.faturaTipi)
-      || tahsilatGunuFormHatasi(pkForm, yerelBugun()); // spec 0079 R6, spec 0131 Karar 19
+      || tahsilatGunuFormHatasi(pkForm, yerelBugun()) || faturaTarihiFormHatasi(pkForm, yerelBugun()); // spec 0079 R6, spec 0131 Karar 19, spec 0184 R4
     if (tevkifatHata) { showToast(tevkifatHata, "err"); return; }
     // Ortak alanlar tek kaynaktan (spec 0006 C3): Evrak'tan üretilen Extra Kalıp ile aynı kayıt.
     const ortak = kalipSatisOrtak(pkForm, selectedCust.id, today());

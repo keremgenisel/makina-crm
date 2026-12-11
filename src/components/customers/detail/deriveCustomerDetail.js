@@ -4,7 +4,7 @@
 import {
   normalizeSaleType, fmtCur, fmtTR, sumPayments, calcKalanBorc, calcCiro, isServisBorcluMu,
   isServisUcretliMi, isParcaUcretliMi, parseMoney, partSaleMusteriBorcuMu,
-  sumBekleyenCek, isCekVadesiGecmis, cekBekliyorMu, parcaAdi, yedekParcaBedeli, isYedekParcaBorcluMu, tahsilEdilecekKdv, tahsilKdvOrani, UCRETSIZ_IBARESI,
+  sumBekleyenCek, isCekVadesiGecmis, cekBekliyorMu, parcaAdi, yedekParcaBedeli, isYedekParcaBorcluMu, tahsilEdilecekKdv, tahsilKdvOrani, UCRETSIZ_IBARESI, satisGelirTarihi,
 } from "../../../lib/utils";
 import { yansitilanKomisyon, kartTahsilEdildiMi } from "../../../lib/krediKarti";
 import { satisTipiSecimi } from "../../../lib/ihracKayitli";
@@ -192,22 +192,22 @@ export function deriveCustomerDetail({ detailView, services, partSales, payments
       services.filter(s => s.customerId === detailView.id && isServisBorcluMu(s, factoryName)).forEach(s => {
         if (isServisUcretliMi(s, factoryName)) {
           const tutar = parseMoney(s.servisUcreti);
-          ekle(s.currency || "TRY", tutar + tahsilEdilecekKdv(s.faturaTipi, tutar, s.date, kdvRates, s));
+          ekle(s.currency || "TRY", tutar + tahsilEdilecekKdv(s.faturaTipi, tutar, satisGelirTarihi(s, s.date), kdvRates, s));
         }
         if (isParcaUcretliMi(s)) {
           const tutar = parseMoney(s.parcaUcreti);
-          ekle(s.parcaCurrency || s.currency || "TRY", tutar + tahsilEdilecekKdv(s.faturaTipi, tutar, s.date, kdvRates, s));
+          ekle(s.parcaCurrency || s.currency || "TRY", tutar + tahsilEdilecekKdv(s.faturaTipi, tutar, satisGelirTarihi(s, s.date), kdvRates, s));
         }
       });
       // Spec 0007 (K4): bayinin / dış firmanın sattığı kalıp müşterinin borcu değildir (kalipBorcTarafi).
       (partSales || []).filter(p => p.customerId === detailView.id && partSaleMusteriBorcuMu(p, factoryName)).forEach(p => {
         const tutar = parseMoney(p.ucret);
-        ekle(p.currency || "TRY", tutar + tahsilEdilecekKdv(p.faturaTipi, tutar, p.tarih, kdvRates, p));
+        ekle(p.currency || "TRY", tutar + tahsilEdilecekKdv(p.faturaTipi, tutar, satisGelirTarihi(p, p.tarih), kdvRates, p));
       });
       // Bu müşteriye yapılan ödenmemiş yedek parça (kargo) satışları da borç
       (yedekParcaSatislar || []).filter(s => s.aliciTipi === "musteri" && Number(s.musteriId) === detailView.id && isYedekParcaBorcluMu(s)).forEach(s => {
         const bedel = yedekParcaBedeli(s);
-        ekle(s.currency || "TRY", bedel + tahsilEdilecekKdv(s.faturaTipi, bedel, s.tarih, kdvRates, s));
+        ekle(s.currency || "TRY", bedel + tahsilEdilecekKdv(s.faturaTipi, bedel, satisGelirTarihi(s, s.tarih), kdvRates, s));
       });
     }
     const detailMainCur = detailView?.currency || "TRY";
@@ -233,23 +233,23 @@ export function deriveCustomerDetail({ detailView, services, partSales, payments
         if (isServisUcretliMi(s, factoryName) && (s.currency || "TRY") === detailMainCur) {
           const tutar = parseMoney(s.servisUcreti);
           detailServisNet += tutar;
-          detailServisKdv += tahsilEdilecekKdv(s.faturaTipi, tutar, s.date, kdvRates, s);
+          detailServisKdv += tahsilEdilecekKdv(s.faturaTipi, tutar, satisGelirTarihi(s, s.date), kdvRates, s);
         }
         if (isParcaUcretliMi(s) && (s.parcaCurrency || s.currency || "TRY") === detailMainCur) {
           const tutar = parseMoney(s.parcaUcreti);
           detailServisNet += tutar;
-          detailServisKdv += tahsilEdilecekKdv(s.faturaTipi, tutar, s.date, kdvRates, s);
+          detailServisKdv += tahsilEdilecekKdv(s.faturaTipi, tutar, satisGelirTarihi(s, s.date), kdvRates, s);
         }
       });
       (partSales || []).filter(p => p.customerId === detailView.id && p.tur === "Kalıp" && !p.ucretsizMi && (p.currency || "TRY") === detailMainCur).forEach(p => {
         const tutar = parseMoney(p.ucret);
         detailExtraKalipNet += tutar;
-        detailExtraKalipKdv += tahsilEdilecekKdv(p.faturaTipi, tutar, p.tarih, kdvRates, p);
+        detailExtraKalipKdv += tahsilEdilecekKdv(p.faturaTipi, tutar, satisGelirTarihi(p, p.tarih), kdvRates, p);
       });
       (yedekParcaSatislar || []).filter(s => !s.deletedAt && s.aliciTipi === "musteri" && Number(s.musteriId) === detailView.id && (s.currency || "TRY") === detailMainCur).forEach(s => {
         const tutar = yedekParcaBedeli(s);
         detailYedekParcaNet += tutar;
-        detailYedekParcaKdv += tahsilEdilecekKdv(s.faturaTipi, tutar, s.tarih, kdvRates, s);
+        detailYedekParcaKdv += tahsilEdilecekKdv(s.faturaTipi, tutar, satisGelirTarihi(s, s.tarih), kdvRates, s);
       });
     }
 

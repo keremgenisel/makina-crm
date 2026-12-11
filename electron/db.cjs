@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS customers (
   satisKuru REAL, uretimTarihi TEXT, partiId INTEGER,
   tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER, ihracKayitli INTEGER,
   kdvIstisnali INTEGER, tesvikBelgeNo TEXT,
-  makinaDurumu TEXT
+  makinaDurumu TEXT, faturaTarihi TEXT
 );
 
 CREATE TABLE IF NOT EXISTS gorusmeler (
@@ -159,7 +159,8 @@ CREATE TABLE IF NOT EXISTS services (
   tahsilatTarihi TEXT, hesapId INTEGER,
   tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER,
   atolyeKaliplari TEXT,
-  kalipFabrikaTeslim INTEGER, kalipKargoFirma TEXT, kalipKargoTakipNo TEXT, kalipKargoTarih TEXT, kalipKargoSorumlusu TEXT
+  kalipFabrikaTeslim INTEGER, kalipKargoFirma TEXT, kalipKargoTakipNo TEXT, kalipKargoTarih TEXT, kalipKargoSorumlusu TEXT,
+  faturaTarihi TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_services_customer ON services(customer_id);
 
@@ -200,7 +201,7 @@ CREATE TABLE IF NOT EXISTS part_sales (
   tahsilatTarihi TEXT, teklifKalemId TEXT, hesapId INTEGER,
   tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER, ihracKayitli INTEGER,
   kdvIstisnali INTEGER, tesvikBelgeNo TEXT,
-  kalipDurumu TEXT
+  kalipDurumu TEXT, faturaTarihi TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_partsales_customer ON part_sales(customer_id);
 
@@ -217,7 +218,7 @@ CREATE TABLE IF NOT EXISTS yedek_parca_satis (
   teslimatFarkli INTEGER, teslimatAd TEXT, teslimatTel TEXT, teslimatAdres TEXT, teslimatUlke TEXT, teslimatSehir TEXT, teslimatIlce TEXT,
   yontem TEXT, vadeTarihi TEXT, tahsilEdildi INTEGER, taksitSayisi INTEGER, kartKomisyonu TEXT, deletedAt TEXT,
   tahsilatTarihi TEXT, teklifId INTEGER, teklifKalemId TEXT, hesapId INTEGER,
-  tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER, ihracKayitli INTEGER, ucretsizMi INTEGER
+  tevkifatli INTEGER, tevkifatPay INTEGER, tevkifatPayda INTEGER, ihracKayitli INTEGER, ucretsizMi INTEGER, faturaTarihi TEXT
 );
 CREATE TABLE IF NOT EXISTS yedek_parca_tahsis (
   id INTEGER PRIMARY KEY,
@@ -682,6 +683,11 @@ const YEDEK_PARCA_UCRETSIZ_COLUMN = [["ucretsizMi", "INTEGER"]];
 // Spec 0114 C5, R5/2: ihraç kayıtlı teslim işareti üç tabloda (customers, part_sales, yedek_parca_satis; servis hariç, R2).
 // Kapalı değer null yazılır ve okumada gövdeye hiç yazılmaz (false da değil; `tevkifatOku` emsali).
 const IHRAC_KAYITLI_COLUMN = [["ihracKayitli", "INTEGER"]];
+// Spec 0184 R1, R1/2: faturalı satışta fatura tarihi (dört tablo). Boş değer sütuna null, okunan gövdeye hiç yazılmaz; okuma dört
+// tabloda da açık ayıklamayla (`...rest` yolunda boş sütun gövdeye null sızdırırdı).
+const FATURA_TARIHI_COLUMN = [["faturaTarihi", "TEXT"]];
+const faturaTarihiYaz = (g) => (typeof g?.faturaTarihi === "string" && g.faturaTarihi.trim() ? g.faturaTarihi.trim() : null);
+const faturaTarihiOku = (v) => (v ? { faturaTarihi: v } : {});
 const ihracYaz = (g) => (g?.ihracKayitli === true ? 1 : null);
 const ihracOku = (v) => (toBool(v) ? { ihracKayitli: true } : {});
 // Spec 0164 C5, C6: KDV istisnası işareti ve teşvik belgesi numarası (customers, part_sales). Kapalı değer null yazılır,
@@ -766,12 +772,12 @@ function populateAll(conn, data, skip = new Set()) {
       contact, aciklama, model, serialNo, kalipCapi, seriNoBekliyor, satisYapan, installDate, warrantyEnd, faturali,
       faturaBedeli, fabrikaSatisBedeli, komisyon, currency, kalanBorc, isResale, prevOwners, kalip, kalipSayisi, extraKalipFiyati, deletedAt, bantlar,
       konveyorSacId, bantSecimiId, sourceStockId, fromTeklifId, odemePlani, brutKg, tipSecimleri, satisKuru, uretimTarihi, partiId,
-      tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo)
+      tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, faturaTarihi)
     VALUES (@id, @name, @phone, @email, @adres, @city, @ilce, @country, @yetkili1Ad, @yetkili1Tel, @yetkili2Ad, @yetkili2Tel,
       @contact, @aciklama, @model, @serialNo, @kalipCapi, @seriNoBekliyor, @satisYapan, @installDate, @warrantyEnd, @faturali,
       @faturaBedeli, @fabrikaSatisBedeli, @komisyon, @currency, @kalanBorc, @isResale, @prevOwners, @kalip, @kalipSayisi, @extraKalipFiyati, @deletedAt, @bantlar,
       @konveyorSacId, @bantSecimiId, @sourceStockId, @fromTeklifId, @odemePlani, @brutKg, @tipSecimleri, @satisKuru, @uretimTarihi, @partiId,
-      @tevkifatli, @tevkifatPay, @tevkifatPayda, @makinaDurumu, @ihracKayitli, @kdvIstisnali, @tesvikBelgeNo)
+      @tevkifatli, @tevkifatPay, @tevkifatPayda, @makinaDurumu, @ihracKayitli, @kdvIstisnali, @tesvikBelgeNo, @faturaTarihi)
   `);
   const insertKalip = conn.prepare(`
     INSERT INTO customer_kaliplar (customer_id, ad, olcu, fiyat, part_sale_id, sort_order, uretimFormGonder, uretimFormId, kalipDurumu) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -812,6 +818,7 @@ function populateAll(conn, data, skip = new Set()) {
         makinaDurumu: c.makinaDurumu || null,
         ihracKayitli: ihracYaz(c),
         ...istisnaYaz(c), // spec 0164
+        faturaTarihi: faturaTarihiYaz(c), // spec 0184
       });
       (c.kaliplar || []).forEach((k, idx) => {
         insertKalip.run(c.id, k.ad ?? null, k.olcu ?? null, k.fiyat ?? null, k.partSaleId ?? null, idx, toInt(k.uretimFormGonder), k.uretimFormId ?? null, k.kalipDurumu || null);
@@ -828,14 +835,14 @@ function populateAll(conn, data, skip = new Set()) {
         islemFirmaAd, islemFirmaYetkili, islemFirmaTel, islemFirmaUlke, islemFirmaSehir, islemFirmaAdres, durum, panoGizli,
         fabrikaGirisZamani, bakimBaslangicZamani, bitisZamani, yontem, vadeTarihi, tahsilEdildi, taksitSayisi, kartKomisyonu, tahsilatTarihi, hesapId,
         tevkifatli, tevkifatPay, tevkifatPayda, atolyeKaliplari,
-        kalipFabrikaTeslim, kalipKargoFirma, kalipKargoTakipNo, kalipKargoTarih, kalipKargoSorumlusu)
+        kalipFabrikaTeslim, kalipKargoFirma, kalipKargoTakipNo, kalipKargoTarih, kalipKargoSorumlusu, faturaTarihi)
       VALUES (@id, @customer_id, @type, @repairPlace, @date, @tech, @yapilanIsler, @musteriTalimati, @fabrikaNotu,
         @servisUcreti, @currency, @faturaTipi, @odendi, @degisenParcalar, @parcaUcretsizMi, @parcaUcreti, @parcaCurrency, @parcaGarantiDisi,
         @islemFirma, @parcaAltuntastanMi, @deletedAt,
         @islemFirmaAd, @islemFirmaYetkili, @islemFirmaTel, @islemFirmaUlke, @islemFirmaSehir, @islemFirmaAdres, @durum, @panoGizli,
         @fabrikaGirisZamani, @bakimBaslangicZamani, @bitisZamani, @yontem, @vadeTarihi, @tahsilEdildi, @taksitSayisi, @kartKomisyonu, @tahsilatTarihi, @hesapId,
         @tevkifatli, @tevkifatPay, @tevkifatPayda, @atolyeKaliplari,
-        @kalipFabrikaTeslim, @kalipKargoFirma, @kalipKargoTakipNo, @kalipKargoTarih, @kalipKargoSorumlusu)
+        @kalipFabrikaTeslim, @kalipKargoFirma, @kalipKargoTakipNo, @kalipKargoTarih, @kalipKargoSorumlusu, @faturaTarihi)
     `);
     for (const s of data.services) {
       stmt.run({
@@ -852,7 +859,7 @@ function populateAll(conn, data, skip = new Set()) {
         yontem: s.yontem ?? null, vadeTarihi: s.vadeTarihi ?? null, tahsilEdildi: s.yontem === "Çek" ? toInt(s.tahsilEdildi) : null,
         taksitSayisi: s.taksitSayisi ?? null, kartKomisyonu: s.kartKomisyonu ? json(s.kartKomisyonu) : null,
         tahsilatTarihi: s.tahsilatTarihi ?? null, hesapId: s.hesapId ?? null,
-        ...tevkifatYaz(s), atolyeKaliplari: atolyeKalipYaz(s.atolyeKaliplari), ...kalipSevkYaz(s),
+        ...tevkifatYaz(s), atolyeKaliplari: atolyeKalipYaz(s.atolyeKaliplari), ...kalipSevkYaz(s), faturaTarihi: faturaTarihiYaz(s),
       });
     }
   }
@@ -865,13 +872,13 @@ function populateAll(conn, data, skip = new Set()) {
         kargoDurum, kargoFirma, kargoTakipNo, kargoTarih, kargoSorumlusu, panoDusmeZamani, panoGizli, olusturmaZamani, fabrikaTeslim, teslimSekli,
         teslimatFarkli, teslimatAd, teslimatTel, teslimatAdres, teslimatUlke, teslimatSehir, teslimatIlce,
         yontem, vadeTarihi, tahsilEdildi, taksitSayisi, kartKomisyonu, tahsilatTarihi, teklifKalemId, hesapId,
-        tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo)
+        tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, faturaTarihi)
       VALUES (@id, @customer_id, @tur, @ad, @olcu, @tarih, @ucret, @currency, @odendi, @faturaTipi, @ucretsizMi, @batchId, @deletedAt, @teklifId, @uretimFormGonder, @uretimFormId,
         @satisFirma, @satisFirmaAd, @satisFirmaYetkili, @satisFirmaTel, @satisFirmaUlke, @satisFirmaSehir,
         @kargoDurum, @kargoFirma, @kargoTakipNo, @kargoTarih, @kargoSorumlusu, @panoDusmeZamani, @panoGizli, @olusturmaZamani, @fabrikaTeslim, @teslimSekli,
         @teslimatFarkli, @teslimatAd, @teslimatTel, @teslimatAdres, @teslimatUlke, @teslimatSehir, @teslimatIlce,
         @yontem, @vadeTarihi, @tahsilEdildi, @taksitSayisi, @kartKomisyonu, @tahsilatTarihi, @teklifKalemId, @hesapId,
-        @tevkifatli, @tevkifatPay, @tevkifatPayda, @kalipDurumu, @ihracKayitli, @kdvIstisnali, @tesvikBelgeNo)
+        @tevkifatli, @tevkifatPay, @tevkifatPayda, @kalipDurumu, @ihracKayitli, @kdvIstisnali, @tesvikBelgeNo, @faturaTarihi)
     `);
     for (const p of data.partSales) {
       stmt.run({
@@ -894,6 +901,7 @@ function populateAll(conn, data, skip = new Set()) {
         kalipDurumu: p.kalipDurumu || null,
         ihracKayitli: ihracYaz(p),
         ...istisnaYaz(p), // spec 0164
+        faturaTarihi: faturaTarihiYaz(p), // spec 0184
       });
     }
   }
@@ -907,13 +915,13 @@ function populateAll(conn, data, skip = new Set()) {
         disFirma, disFirmaAd, disFirmaYetkili, disFirmaTel, disFirmaAdres, disFirmaUlke, disFirmaSehir,
         teslimatFarkli, teslimatAd, teslimatTel, teslimatAdres, teslimatUlke, teslimatSehir, teslimatIlce,
         yontem, vadeTarihi, tahsilEdildi, taksitSayisi, kartKomisyonu, deletedAt, tahsilatTarihi, teklifId, teklifKalemId, hesapId,
-        tevkifatli, tevkifatPay, tevkifatPayda, ucretsizMi, ihracKayitli)
+        tevkifatli, tevkifatPay, tevkifatPayda, ucretsizMi, ihracKayitli, faturaTarihi)
       VALUES (@id, @dealer_id, @musteri_id, @aliciTipi, @partId, @miktar, @birimFiyat, @currency, @tarih, @odendi, @faturaTipi,
         @kargoFirma, @kargoTakipNo, @kargoTarih, @kargoDurum, @kargoSorumlusu, @panoDusmeZamani, @olusturmaZamani, @notlar, @panoGizli, @batchId, @fabrikaTeslim,
         @disFirma, @disFirmaAd, @disFirmaYetkili, @disFirmaTel, @disFirmaAdres, @disFirmaUlke, @disFirmaSehir,
         @teslimatFarkli, @teslimatAd, @teslimatTel, @teslimatAdres, @teslimatUlke, @teslimatSehir, @teslimatIlce,
         @yontem, @vadeTarihi, @tahsilEdildi, @taksitSayisi, @kartKomisyonu, @deletedAt, @tahsilatTarihi, @teklifId, @teklifKalemId, @hesapId,
-        @tevkifatli, @tevkifatPay, @tevkifatPayda, @ucretsizMi, @ihracKayitli)
+        @tevkifatli, @tevkifatPay, @tevkifatPayda, @ucretsizMi, @ihracKayitli, @faturaTarihi)
     `);
     // id'yi SQLite atasın (customer_kaliplar deseni). tahsis saf çocuk kayıt; id uygulamada referans
     // edilmiyor. Eskiden t.id (okumada atanan rowid) ile yeni null'lar karışınca SQLite'ın null için
@@ -937,7 +945,7 @@ function populateAll(conn, data, skip = new Set()) {
         yontem: s.yontem ?? null, vadeTarihi: s.vadeTarihi ?? null, tahsilEdildi: toInt(s.tahsilEdildi),
         taksitSayisi: s.taksitSayisi ?? null, kartKomisyonu: s.kartKomisyonu ? json(s.kartKomisyonu) : null, deletedAt: s.deletedAt ?? null,
         tahsilatTarihi: s.tahsilatTarihi ?? null, teklifId: s.teklifId ?? null, teklifKalemId: s.teklifKalemId ?? null, hesapId: s.hesapId ?? null,
-        ...tevkifatYaz(s), ucretsizMi: s.ucretsizMi === true ? 1 : null, ihracKayitli: ihracYaz(s),
+        ...tevkifatYaz(s), ucretsizMi: s.ucretsizMi === true ? 1 : null, ihracKayitli: ihracYaz(s), faturaTarihi: faturaTarihiYaz(s),
       });
       (s.tahsisler || []).forEach((t, idx) => {
         tStmt.run(s.id, t.miktar ?? null, t.customerId ?? null, t.serialNo ?? null, t.makinaSerbest ?? null, t.tarih ?? null, idx);
@@ -1353,6 +1361,7 @@ function applyColumnMigrations(conn) {
   // Spec 0079 R33: tevkifatlı satış faturası (gelir tarafı), dört tablo.
   for (const t of ["customers", "services", "part_sales", "yedek_parca_satis"]) ensureColumns(conn, t, TEVKIFAT_COLUMNS);
   for (const t of ["customers", "part_sales", "yedek_parca_satis"]) ensureColumns(conn, t, IHRAC_KAYITLI_COLUMN); // spec 0114
+  for (const t of ["customers", "services", "part_sales", "yedek_parca_satis"]) ensureColumns(conn, t, FATURA_TARIHI_COLUMN); // spec 0184 R1
   for (const t of ["customers", "part_sales"]) ensureColumns(conn, t, KDV_ISTISNA_COLUMNS); // spec 0164 (X1: yedek parçaya eklenmez)
   ensureColumns(conn, "giderler", GIDER_KISIT_COLUMNS); // spec 0076 R33
   ensureColumns(conn, "giderler", GIDER_DOVIZ_COLUMNS); // spec 0153 C8
@@ -1693,8 +1702,9 @@ function readBlobFromDb() {
   // Spec 0079 R33/1: üç tevkifat sütunu ayrılır ve yalnız açıkken geri yazılır; ham yayılsaydı her müşteri
   // `tevkifatli: null, …` taşır, alanı tanımayan istemcinin blob'u sürekli "değişmiş" görünürdü.
   // Spec 0106 C2/2: makina durumu ayrılır ve yalnız doluyken geri yazılır (stok okumasının 0100 deseni).
-  const customers = db.prepare(`SELECT * FROM customers`).all().map(({ tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, ...c }) => ({
+  const customers = db.prepare(`SELECT * FROM customers`).all().map(({ tevkifatli, tevkifatPay, tevkifatPayda, makinaDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, faturaTarihi, ...c }) => ({
     ...c,
+    ...faturaTarihiOku(faturaTarihi), // spec 0184 R1/2
     ...ihracOku(ihracKayitli), // spec 0114 C5
     ...istisnaOku(kdvIstisnali, tesvikBelgeNo), // spec 0164 C5
     ...(makinaDurumu ? { makinaDurumu } : {}),
@@ -1717,13 +1727,14 @@ function readBlobFromDb() {
 
   const services = db.prepare(`SELECT * FROM services`).all().map((row) => {
     const { customer_id, degisenParcalar, odendi, parcaUcretsizMi, parcaGarantiDisi, parcaAltuntastanMi, panoGizli, tahsilEdildi, kartKomisyonu, tevkifatli, tevkifatPay, tevkifatPayda, atolyeKaliplari,
-      kalipFabrikaTeslim, kalipKargoFirma, kalipKargoTakipNo, kalipKargoTarih, kalipKargoSorumlusu, ...rest } = row;
+      kalipFabrikaTeslim, kalipKargoFirma, kalipKargoTakipNo, kalipKargoTarih, kalipKargoSorumlusu, faturaTarihi, ...rest } = row;
     const atolye = parseJsonCol(atolyeKaliplari, null);
     return {
       ...rest,
       ...(Array.isArray(atolye) && atolye.length > 0 ? { atolyeKaliplari: atolye } : {}), // spec 0115 C11: yalnız dolu liste
       ...kalipSevkOku({ kalipFabrikaTeslim, kalipKargoFirma, kalipKargoTakipNo, kalipKargoTarih, kalipKargoSorumlusu }), // spec 0117 C3
       ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), // spec 0079 R33
+      ...faturaTarihiOku(faturaTarihi), // spec 0184 R1/2
       customerId: customer_id,
       degisenParcalar: parseJsonCol(degisenParcalar, []),
       odendi: toBool(odendi),
@@ -1787,8 +1798,8 @@ function readBlobFromDb() {
 
   const partSales = db.prepare(`SELECT * FROM part_sales`).all().map((row) => {
     // Spec 0106 C2/2: kalıp durumu ayrılır, yalnız doluyken geri yazılır.
-    const { customer_id, odendi, ucretsizMi, uretimFormGonder, panoGizli, fabrikaTeslim, teslimatFarkli, tahsilEdildi, kartKomisyonu, tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, ...rest } = row;
-    return { ...rest, ...(kalipDurumu ? { kalipDurumu } : {}), ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...ihracOku(ihracKayitli), ...istisnaOku(kdvIstisnali, tesvikBelgeNo), customerId: customer_id, odendi: toBool(odendi), ucretsizMi: toBool(ucretsizMi), uretimFormGonder: toBool(uretimFormGonder), panoGizli: toBool(panoGizli), fabrikaTeslim: toBool(fabrikaTeslim), teslimatFarkli: toBool(teslimatFarkli), tahsilEdildi: toBool(tahsilEdildi), kartKomisyonu: parseJsonCol(kartKomisyonu, null) };
+    const { customer_id, odendi, ucretsizMi, uretimFormGonder, panoGizli, fabrikaTeslim, teslimatFarkli, tahsilEdildi, kartKomisyonu, tevkifatli, tevkifatPay, tevkifatPayda, kalipDurumu, ihracKayitli, kdvIstisnali, tesvikBelgeNo, faturaTarihi, ...rest } = row;
+    return { ...rest, ...faturaTarihiOku(faturaTarihi), ...(kalipDurumu ? { kalipDurumu } : {}), ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...ihracOku(ihracKayitli), ...istisnaOku(kdvIstisnali, tesvikBelgeNo), customerId: customer_id, odendi: toBool(odendi), ucretsizMi: toBool(ucretsizMi), uretimFormGonder: toBool(uretimFormGonder), panoGizli: toBool(panoGizli), fabrikaTeslim: toBool(fabrikaTeslim), teslimatFarkli: toBool(teslimatFarkli), tahsilEdildi: toBool(tahsilEdildi), kartKomisyonu: parseJsonCol(kartKomisyonu, null) };
   });
 
   // Bayiye yedek parça (kargo) satışı + makina tahsisleri (child tablo, satis_id'ye göre gruplanır).
@@ -1798,8 +1809,8 @@ function readBlobFromDb() {
     tahsisBySatis.get(t.satis_id).push({ miktar: t.miktar, customerId: t.customer_id, serialNo: t.serialNo, makinaSerbest: t.makinaSerbest, tarih: t.tarih });
   }
   const yedekParcaSatislar = db.prepare(`SELECT * FROM yedek_parca_satis`).all().map((row) => {
-    const { dealer_id, musteri_id, partId, odendi, panoGizli, fabrikaTeslim, disFirma, teslimatFarkli, tahsilEdildi, kartKomisyonu, tevkifatli, tevkifatPay, tevkifatPayda, ucretsizMi, ihracKayitli, ...rest } = row;
-    return { ...rest, ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...ucretsizOku(ucretsizMi), ...ihracOku(ihracKayitli), dealerId: dealer_id, musteriId: musteri_id, partId: partId != null ? String(partId) : null, odendi: toBool(odendi), panoGizli: toBool(panoGizli), fabrikaTeslim: toBool(fabrikaTeslim), disFirma: toBool(disFirma), teslimatFarkli: toBool(teslimatFarkli), tahsilEdildi: toBool(tahsilEdildi), kartKomisyonu: parseJsonCol(kartKomisyonu, null), tahsisler: tahsisBySatis.get(row.id) || [] };
+    const { dealer_id, musteri_id, partId, odendi, panoGizli, fabrikaTeslim, disFirma, teslimatFarkli, tahsilEdildi, kartKomisyonu, tevkifatli, tevkifatPay, tevkifatPayda, ucretsizMi, ihracKayitli, faturaTarihi, ...rest } = row;
+    return { ...rest, ...faturaTarihiOku(faturaTarihi), ...tevkifatOku(tevkifatli, tevkifatPay, tevkifatPayda), ...ucretsizOku(ucretsizMi), ...ihracOku(ihracKayitli), dealerId: dealer_id, musteriId: musteri_id, partId: partId != null ? String(partId) : null, odendi: toBool(odendi), panoGizli: toBool(panoGizli), fabrikaTeslim: toBool(fabrikaTeslim), disFirma: toBool(disFirma), teslimatFarkli: toBool(teslimatFarkli), tahsilEdildi: toBool(tahsilEdildi), kartKomisyonu: parseJsonCol(kartKomisyonu, null), tahsisler: tahsisBySatis.get(row.id) || [] };
   });
 
   const payments = db.prepare(`SELECT * FROM payments`).all().map((row) => {

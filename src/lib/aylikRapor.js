@@ -7,8 +7,9 @@ import {
   altuntasParcaBedeli, isPaymentReceived, isCekVadesiGecmis, taksitGecikmisMi,
   kalipBorcTarafi, resolveSatisYapan, isAltuntasServisi, satisTahsilEdildi, faturaBedeliOf, gercekSatisBedeli,
   normalizeSaleType, cekBekliyorMu, odemeGelirTarihi, tahsilEdilecekKdv, tahsilKdvOrani, satisKdvBolumu, yedekParcaBedeli, satisUcretsizMi,
-  iadeliMusteriIdleri, calcKalanBorc,
+  iadeliMusteriIdleri, calcKalanBorc, satisGelirTarihi, satisOlayTarihi,
 } from "./utils";
+import { faturaIbaresi } from "./faturaTarihi"; // spec 0184 R19/2: ibarenin tek üreticisi
 import { SALE_TYPES, CURRENCIES } from "./constants";
 import { IHRAC_SECENEK, ISTISNA_SECENEK, satisTipiSecimi } from "./satisTipi"; // spec 0164 R1/2: paylaşılan yaprak modül
 import { yansitilanKomisyon, kartTahsilEdildiMi } from "./krediKarti";
@@ -19,6 +20,10 @@ import { digerGelirOzeti } from "./digerGelir"; // spec 0170 C4: satışa bağl�
 import { iadeOzeti } from "./iade"; // spec 0171 R9: satıştan iade ayrı kova, kendi ayında düşülür
 
 
+// Spec 0184 R2, R5: satış kaydının para ve KDV tarihi (tek okuma yolu); olay tarihi kayıt türünden.
+const mt = (k) => satisGelirTarihi(k, satisOlayTarihi(k));
+// Spec 0184 R19, R20: ibare yalnız fatura tarihi olay tarihinden farklıyken anahtar olarak eklenir (nesne aksi hâlde birebir).
+const ibareAlani = (k) => { const i = faturaIbaresi(satisOlayTarihi(k), k?.faturaTarihi); return i ? { faturaIbaresi: i } : {}; };
 const paraEkle = (obj, cur, v) => { const k = cur || "TRY"; obj[k] = (obj[k] || 0) + (parseMoney(v) || 0); };
 // Tek kayıt için tek para birimli tutar nesnesi ({TRY:...} gibi) — detay satırlarında kullanılır
 const tekPara = (cur, v) => { const o = {}; paraEkle(o, cur, v); return o; };
@@ -76,6 +81,8 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   const canliOdemeler = sahipsiz.payments;
   const canliTeklifler = teklifler.filter(t => !t.deletedAt);
   const canliYedekKargo = sahipsiz.yedekParcaSatislar;
+  // Spec 0184 R20: fatura tarihi girilmiş (geçerli) kayıt var mı; yoksa rapor nesnesi spec öncesiyle birebir.
+  const faturaTarihliVar = [canliMusteriler, canliServisler, canliKalipSatislari, canliYedekKargo].some(d => d.some(k => mt(k) !== satisOlayTarihi(k)));
   const sahipsizAdet = sahipsiz.sahipsizAdet;
 
   // Müşteri adı çözümleme (servis/parça/ödeme kayıtları customerId tutar, adı bulundur) —
@@ -136,11 +143,13 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   };
 
   // ── SATIŞLAR ────────────────────────────────────────────────────────────────
-  const satislar = canliMusteriler.filter(c => !c.isResale && ayIci(c.installDate));
+  // Spec 0184 R5/2: iki küme. Para (`satislar`) fatura tarihinden, teslim adedi (`teslimSatislar`) olay tarihinden.
+  const satislar = canliMusteriler.filter(c => !c.isResale && ayIci(mt(c)));
+  const teslimSatislar = canliMusteriler.filter(c => !c.isResale && ayIci(c.installDate));
   const gercekBedel = gercekSatisBedeli; // tek kural (utils), Finans ile aynı
   const satisTutar = {}, faturaTutar = {}, satisKdv = {}, komisyonTutar = {}, makinaFatura = {};
   satislar.forEach(c => {
-    const kdv = kdvBol(c.faturali, c.faturaBedeli, c.installDate, c, c.currency, "m" + c.id, { firma: c.name || "—", tur: "Makina" });
+    const kdv = kdvBol(c.faturali, c.faturaBedeli, mt(c), c, c.currency, "m" + c.id, { firma: c.name || "—", tur: "Makina" });
     paraEkle(satisTutar, c.currency, gercekBedel(c));
     paraEkle(faturaTutar, c.currency, faturaBedeliOf(c));
     paraEkle(satisKdv, c.currency, kdv);
@@ -170,7 +179,8 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   // Firma firma satış detayı — o ay makina satılan her müşteri (eskiden yeniye)
   const satisDetay = satislar.map(c => ({
     firma: c.name || "—",
-    tarih: c.installDate || "",
+    tarih: mt(c) || "",
+    ...ibareAlani(c),
     model: c.model || "—",
     tutar: tekPara(c.currency, gercekBedel(c)),
     faturaTipi: satisTipiSecimi(c), // spec 0114 Karar 44: ihraç kayıtlı makina kendi tipiyle
@@ -179,7 +189,7 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   // ── EXTRA KALIP SATIŞLARI ────────────────────────────────────────────────────
   // Not: Eski partSales tur "YedekParca" yolu kaldırıldı (artık hiçbir formda üretilmiyor); tüm
   // partSales Extra Kalıp'tır. Gerçek yedek parça satışı ayrı `yedekParcaSatislar` (kargo) dizisidir.
-  const ayKalipSatislari = canliKalipSatislari.filter(p => ayIci(p.tarih));
+  const ayKalipSatislari = canliKalipSatislari.filter(p => ayIci(mt(p)));
   const extraKalip = ayKalipSatislari;
   const extraKalipTutar = {}, extraKalipKdv = {}, kalipFatura = {};
   const extraKalipTeslim = {}; // kargo / fabrikaTeslim → {net,kdv,adet}
@@ -188,7 +198,7 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   extraKalip.forEach(p => {
     if (p.ucretsizMi) return;
     const net = parseMoney(p.ucret) - yansitilanKomisyon(p);
-    const kdv = kdvBol(p.faturaTipi, p.ucret, p.tarih, p, p.currency, "k" + (p.batchId ?? p.id), { firma: custAdi(p.customerId), tur: "Extra Kalıp" }); // R7: bir fatura (batch) bir adet
+    const kdv = kdvBol(p.faturaTipi, p.ucret, mt(p), p, p.currency, "k" + (p.batchId ?? p.id), { firma: custAdi(p.customerId), tur: "Extra Kalıp" }); // R7: bir fatura (batch) bir adet
     paraEkle(extraKalipTutar, p.currency, net);
     paraEkle(extraKalipKdv, p.currency, kdv);
     ftEkle(kalipFatura, p.faturaTipi, p.currency, net, kdv, 1, p);
@@ -196,7 +206,7 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   });
   // Firma firma detay (eskiden yeniye)
   const extraKalipDetay = extraKalip.map(p => ({
-    firma: custAdi(p.customerId), tarih: p.tarih || "", adet: parseInt(p.miktar) || 1,
+    firma: custAdi(p.customerId), tarih: mt(p) || "", ...ibareAlani(p), adet: parseInt(p.miktar) || 1,
     teslimSekli: p.fabrikaTeslim ? "Fabrika Teslim" : "Kargo",
     tutar: p.ucretsizMi ? {} : tekPara(p.currency, p.ucret),
   })).sort(tariheGore);
@@ -206,7 +216,7 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   // "Anlaşmalı/Bayi Parça" tarafında sayılır. Rapora net bedel (ciroNet) + KDV (toplamKdv) olarak katılır.
   // Tutar girilmemiş (bedeli 0) satışlar da listede görünür (kullanıcı isteği): adet/detayda yer alır,
   // para toplamlarına 0 ekler. Yalnız tahsilat/alacak para akışında >0 koşulu ayrıca uygulanır.
-  const ayYedekKargo = canliYedekKargo.filter(s => ayIci(s.tarih));
+  const ayYedekKargo = canliYedekKargo.filter(s => ayIci(mt(s)));
   // Teslim şekli: fabrikaTeslim bayrağı → "Fabrika Teslim"; panoya kargo olarak düşmüşse "Kargo";
   // hiç panoya gönderilmemiş satış "Panoya gönderilmedi" (yine de gelir/alacak sayılır).
   const teslimSekli = (s) => s.fabrikaTeslim ? "Fabrika Teslim" : (s.kargoDurum ? "Kargo" : "Panoya gönderilmedi");
@@ -227,7 +237,7 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
     if (satisUcretsizMi(s)) return;
     const yk = yansitilanKomisyon(s); // gelirde değil, KDV matrahında → tutardan düş
     const net = bedel - yk;
-    const kdv = kdvBol(s.faturaTipi, bedel, s.tarih, s, c, "y" + (s.batchId ?? s.id), { firma: kargoAlici(s), tur: "Yedek parça" }); // R7: bir fatura (batch) bir adet
+    const kdv = kdvBol(s.faturaTipi, bedel, mt(s), s, c, "y" + (s.batchId ?? s.id), { firma: kargoAlici(s), tur: "Yedek parça" }); // R7: bir fatura (batch) bir adet
     paraEkle(yedekKargoTutar, c, net);
     paraEkle(s.aliciTipi === "musteri" ? yedekKargoMusteriTutar : yedekKargoBayiTutar, c, net);
     paraEkle(yedekKargoKdv, c, kdv);
@@ -236,13 +246,14 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   });
   const yedekKargoDetay = ayYedekKargo.map(s => ({
     firma: kargoAlici(s),
-    tarih: s.tarih || "",
+    tarih: mt(s) || "",
+    ...ibareAlani(s),
     aliciTuru: aliciTuru(s),
     teslimSekli: teslimSekli(s),
     miktar: parseInt(s.miktar) || 0,
     // Spec 0095 R20, AC-38: ücretsizde Tutar ve KDV boş (Extra Kalıp detayının `{}` emsali), Durum ibare.
     tutar: satisUcretsizMi(s) ? {} : tekPara(s.currency, kargoBedeli(s)),
-    kdv: satisUcretsizMi(s) ? {} : tekPara(s.currency, tahsilEdilecekKdv(s.faturaTipi, kargoBedeli(s), s.tarih, kdvRates, s)),
+    kdv: satisUcretsizMi(s) ? {} : tekPara(s.currency, tahsilEdilecekKdv(s.faturaTipi, kargoBedeli(s), mt(s), kdvRates, s)),
     odendi: s.odendi === true,
     ...(satisUcretsizMi(s) ? { ucretsiz: true } : {}),
   })).sort(tariheGore);
@@ -257,20 +268,20 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
 
   // Anlaşmalı servis firmalarına satılan parçalar (Altuntaş dışı servislerdeki Altuntaş parçaları)
   const anlasmaliParcaTutar = {}, anlasmaliParcaKdv = {};
-  const anlasmaliServisler = canliServisler.filter(s => ayIci(s.date) && isParcaUcretliMi(s) && !isAltuntasServisi(s, factoryName));
+  const anlasmaliServisler = canliServisler.filter(s => ayIci(mt(s)) && isParcaUcretliMi(s) && !isAltuntasServisi(s, factoryName));
   anlasmaliServisler.forEach(s => {
     const cur = s.parcaCurrency || s.currency;
     const bedel = altuntasParcaBedeli(s);
     paraEkle(anlasmaliParcaTutar, cur, bedel);
-    paraEkle(anlasmaliParcaKdv, cur, kdvBol(s.faturaTipi, bedel, s.date, s, cur, "s" + s.id, { firma: custAdi(s.customerId), tur: "Servis" }));
+    paraEkle(anlasmaliParcaKdv, cur, kdvBol(s.faturaTipi, bedel, mt(s), s, cur, "s" + s.id, { firma: custAdi(s.customerId), tur: "Servis" }));
   });
   // Firma firma detay: hangi müşterinin makinasına, hangi anlaşmalı servis firması üzerinden parça satıldı (eskiden yeniye)
   const anlasmaliParcaDetay = anlasmaliServisler.map(s => {
     const bedel = altuntasParcaBedeli(s);
     const cur = s.parcaCurrency || s.currency;
     return {
-      firma: custAdi(s.customerId), tarih: s.date || "", servisFirma: s.islemFirma || "—",
-      tutar: tekPara(cur, bedel), kdv: tekPara(cur, tahsilEdilecekKdv(s.faturaTipi, bedel, s.date, kdvRates, s)),
+      firma: custAdi(s.customerId), tarih: mt(s) || "", ...ibareAlani(s), servisFirma: s.islemFirma || "—",
+      tutar: tekPara(cur, bedel), kdv: tekPara(cur, tahsilEdilecekKdv(s.faturaTipi, bedel, mt(s), kdvRates, s)),
       odendi: s.odendi === true,
       ...odemeBilgisi(s),
     };
@@ -280,7 +291,7 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   // Bölüm geliri = işçilik (Altuntaş, ücretli) + Altuntaş parça + anlaşmalı servis parçası.
   // Fatura tipi ve onarım yeri kırılımları bölüm net toplamıyla birebir tutar (yansıtılan komisyon
   // düzeltmesi aşağıdaki ikinci turda hepsinden orantılı düşülür).
-  const ayServisler = canliServisler.filter(s => ayIci(s.date));
+  const ayServisler = canliServisler.filter(s => ayIci(mt(s)));
   const iscilikTutar = {}, servisParcaTutar = {}, servisKdv = {}, servisFatura = {}, onarimYeriMap = {};
   ayServisler.forEach(s => {
     const iscilik = isServisUcretliMi(s, factoryName) ? parseMoney(s.servisUcreti) : 0;
@@ -289,16 +300,16 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
     const parcaCur = s.parcaCurrency || s.currency;
     if (iscilik) paraEkle(iscilikTutar, s.currency, iscilik);
     if (parcaAlt) paraEkle(servisParcaTutar, parcaCur, parcaAlt);
-    if (iscilik + parcaAlt > 0) paraEkle(servisKdv, s.currency, kdvBol(s.faturaTipi, iscilik + parcaAlt, s.date, s, s.currency, "s" + s.id, { firma: custAdi(s.customerId), tur: "Servis" }));
+    if (iscilik + parcaAlt > 0) paraEkle(servisKdv, s.currency, kdvBol(s.faturaTipi, iscilik + parcaAlt, mt(s), s, s.currency, "s" + s.id, { firma: custAdi(s.customerId), tur: "Servis" }));
     // Fatura tipi kırılımı (işçilik + tüm parça): net + KDV, her servis 1 adet
     // Spec 0079 (triyaj bulgu 4): tevkifat her çağrıda ayrı yuvarlandığı için işçilik ve parça ayrı bölünürse toplamları KDV
     // özetinin birleşik bölmesinden 1 kuruş sapabilir. Tevkifatlı serviste bize kalan KDV birleşik bedelde bulunur, parçalara
     // bedel oranıyla dağıtılır (artık kuruş parçada). Tevkifatsız serviste hesap bugünküyle birebir aynıdır.
-    const ftBol = satisKdvBolumu(s.faturaTipi, iscilik + parcaTum, s.date, kdvRates, s);
+    const ftBol = satisKdvBolumu(s.faturaTipi, iscilik + parcaTum, mt(s), kdvRates, s);
     const iscKdv = ftBol.tevkifatli && iscilik > 0 && parcaTum > 0 ? Math.round(ftBol.bizKdv * iscilik / (iscilik + parcaTum) * 100) / 100
-      : tahsilEdilecekKdv(s.faturaTipi, iscilik, s.date, kdvRates, s);
+      : tahsilEdilecekKdv(s.faturaTipi, iscilik, mt(s), kdvRates, s);
     const parKdv = ftBol.tevkifatli && iscilik > 0 && parcaTum > 0 ? Math.round((ftBol.bizKdv - iscKdv) * 100) / 100
-      : tahsilEdilecekKdv(s.faturaTipi, parcaTum, s.date, kdvRates, s);
+      : tahsilEdilecekKdv(s.faturaTipi, parcaTum, mt(s), kdvRates, s);
     if (iscilik > 0) ftEkle(servisFatura, s.faturaTipi, s.currency, iscilik, iscKdv, 0);
     if (parcaTum > 0) ftEkle(servisFatura, s.faturaTipi, parcaCur, parcaTum, parKdv, 0);
     ftEkle(servisFatura, s.faturaTipi, s.currency, 0, 0, 1);
@@ -342,10 +353,10 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
     const iscilik = isServisUcretliMi(s, factoryName) ? parseMoney(s.servisUcreti) : 0;
     const parca = (isParcaUcretliMi(s) && isAltuntasServisi(s, factoryName)) ? altuntasParcaBedeli(s) : 0;
     return {
-      firma: custAdi(s.customerId), tarih: s.date || "", tip: s.type || "Diğer", islemFirma: s.islemFirma || "—",
+      firma: custAdi(s.customerId), tarih: mt(s) || "", ...ibareAlani(s), tip: s.type || "Diğer", islemFirma: s.islemFirma || "—",
       iscilik: tekPara(s.currency, iscilik),
       parca: tekPara(s.parcaCurrency || s.currency, parca),
-      kdv: tekPara(s.currency, iscilik + parca > 0 ? tahsilEdilecekKdv(s.faturaTipi, iscilik + parca, s.date, kdvRates, s) : 0),
+      kdv: tekPara(s.currency, iscilik + parca > 0 ? tahsilEdilecekKdv(s.faturaTipi, iscilik + parca, mt(s), kdvRates, s) : 0),
       odendi: s.odendi === true,
       // Ücretsiz verilen servis: ne işçilik ne ücretli parça var (fiyat girilmemiş; "ödendi" işareti
       // kullanıcı için "kapatıldı" anlamına gelir). Raporda "Ödendi" yerine "Ücretsiz" etiketlenir.
@@ -464,37 +475,37 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   // Spec 0171 Karar 45: iadesi olan makinada kayıtlı kalanBorc iadeden öncesine aittir; borç iadeyle canlı hesaplanır.
   const iadeliIdler = iadeler ? iadeliMusteriIdleri(iadeler) : null;
   const kalanOf = (c) => (iadeliIdler?.has(String(c.id)) ? calcKalanBorc(c, canliOdemeler, kdvRates, iadeler) : c.kalanBorc);
-  canliMusteriler.forEach(c => { const kb = kalanOf(c); if (parseMoney(kb) > 0) { paraEkle(alacak, c.currency, kb); ekleAlacak(c.id, c.currency, kb, "Makina bakiyesi"); yasEkle(c.id, c.installDate, c.currency, parseMoney(kb)); } });
+  canliMusteriler.forEach(c => { const kb = kalanOf(c); if (parseMoney(kb) > 0) { paraEkle(alacak, c.currency, kb); ekleAlacak(c.id, c.currency, kb, "Makina bakiyesi"); yasEkle(c.id, mt(c), c.currency, parseMoney(kb)); /* spec 0184 R12 */ } });
   // Çek tahsil edilmemiş / kredi kartı bloke (tek çekim, hesaba geçmemiş) servisler de alacak (satisTahsilEdildi false).
   canliServisler.filter(s => (isServisUcretliMi(s, factoryName) || isParcaUcretliMi(s)) && !satisTahsilEdildi(s)).forEach(s => {
     const toplam = (isServisUcretliMi(s, factoryName) ? parseMoney(s.servisUcreti) : 0) + (isParcaUcretliMi(s) ? altuntasParcaBedeli(s) : 0);
-    const kdvli = toplam + tahsilEdilecekKdv(s.faturaTipi, toplam, s.date, kdvRates, s);
+    const kdvli = toplam + tahsilEdilecekKdv(s.faturaTipi, toplam, mt(s), kdvRates, s);
     paraEkle(alacak, s.currency, kdvli);
     ekleAlacak(s.customerId, s.currency, kdvli, "Servis");
-    yasEkle(s.customerId, s.date, s.currency, kdvli);
+    yasEkle(s.customerId, mt(s), s.currency, kdvli);
   });
   // Spec 0007: borçlu tarafı tek kaynaktan (kalipBorcTarafi). Bayi → yedek parça bayi borcuyla aynı "b:" satırı (adla
   // bulunursa); "Diğer" veya bulunamayan ad → "x:" satırı (yedek parça dış firma anahtarıyla aynı). Toplam alacak değişmez.
   canliKalipSatislari.forEach(p => {
     const taraf = kalipBorcTarafi(p, factoryName);
     if (!taraf) return;
-    const kdvli = parseMoney(p.ucret) + tahsilEdilecekKdv(p.faturaTipi, p.ucret, p.tarih, kdvRates, p);
+    const kdvli = parseMoney(p.ucret) + tahsilEdilecekKdv(p.faturaTipi, p.ucret, mt(p), kdvRates, p);
     paraEkle(alacak, p.currency, kdvli);
-    if (taraf.tip === "musteri") { ekleAlacak(p.customerId, p.currency, kdvli, "Extra kalıp"); yasEkle(p.customerId, p.tarih, p.currency, kdvli); return; }
+    if (taraf.tip === "musteri") { ekleAlacak(p.customerId, p.currency, kdvli, "Extra kalıp"); yasEkle(p.customerId, mt(p), p.currency, kdvli); return; }
     const bayi = taraf.tip === "bayi" ? (dealers || []).find(d => !d.deletedAt && d.name === taraf.ad) : null;
     const key = bayi ? "b:" + bayi.id : "x:" + taraf.ad;
     ekleAlacakAd(key, bayi ? bayi.name : taraf.ad, p.currency, kdvli, "Extra kalıp");
-    yasEkle(key, p.tarih, p.currency, kdvli);
+    yasEkle(key, mt(p), p.currency, kdvli);
   });
   // Ödenmemiş yedek parça (kargo) satışları — müşteri alıcı kendi firma satırına birleşir; bayi/dış firma ayrı satır.
   // Çek ile ödenip henüz tahsil edilmemiş olanlar da borç (satisTahsilEdildi false).
   canliYedekKargo.filter(s => !satisTahsilEdildi(s) && kargoBedeli(s) > 0).forEach(s => {
-    const kdvli = kargoBedeli(s) + tahsilEdilecekKdv(s.faturaTipi, kargoBedeli(s), s.tarih, kdvRates, s);
+    const kdvli = kargoBedeli(s) + tahsilEdilecekKdv(s.faturaTipi, kargoBedeli(s), mt(s), kdvRates, s);
     paraEkle(alacak, s.currency, kdvli);
     const firmKey = s.aliciTipi === "musteri" ? "m:" + s.musteriId : (s.disFirma ? "x:" + (s.disFirmaAd || "") : "b:" + s.dealerId);
     if (s.aliciTipi === "musteri") ekleAlacak(s.musteriId, s.currency, kdvli, "Yedek parça (kargo ve fabrika teslim)");
     else ekleAlacakAd(s.disFirma ? "x:" + (s.disFirmaAd || "") : "b:" + s.dealerId, kargoAlici(s), s.currency, kdvli, "Yedek parça (kargo ve fabrika teslim)");
-    yasEkle(firmKey, s.tarih, s.currency, kdvli);
+    yasEkle(firmKey, mt(s), s.currency, kdvli);
   });
   const alacakDetay = [...alacakMap.values()].map(x => ({ firma: x.firma, tutar: x.tutar, kaynaklar: [...x.kaynaklar] }));
   const alacakYaslandirma = YAS_SIRA.filter(a => yasMap[a]).map(a => ({ aralik: a, firma: yasMap[a].firmalar.size, tutar: yasMap[a].tutar }));
@@ -510,12 +521,12 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   const kkBloke = (r) => r?.yontem === "Kredi Kartı" && !kartTahsilEdildiMi(r.kartKomisyonu);
   canliServisler.filter(s => s.odendi && kkBloke(s) && (isServisUcretliMi(s, factoryName) || isParcaUcretliMi(s))).forEach(s => {
     const toplam = (isServisUcretliMi(s, factoryName) ? parseMoney(s.servisUcreti) : 0) + (isParcaUcretliMi(s) ? altuntasParcaBedeli(s) : 0);
-    kkEkle(custAdi(s.customerId), "Servis", s.date, s.kartKomisyonu, s.currency, toplam + tahsilEdilecekKdv(s.faturaTipi, toplam, s.date, kdvRates, s));
+    kkEkle(custAdi(s.customerId), "Servis", s.date, s.kartKomisyonu, s.currency, toplam + tahsilEdilecekKdv(s.faturaTipi, toplam, mt(s), kdvRates, s));
   });
   canliKalipSatislari.filter(p => p.odendi && !p.ucretsizMi && kkBloke(p)).forEach(p =>
-    kkEkle(custAdi(p.customerId), "Extra kalıp", p.tarih, p.kartKomisyonu, p.currency, parseMoney(p.ucret) + tahsilEdilecekKdv(p.faturaTipi, p.ucret, p.tarih, kdvRates, p)));
+    kkEkle(custAdi(p.customerId), "Extra kalıp", p.tarih, p.kartKomisyonu, p.currency, parseMoney(p.ucret) + tahsilEdilecekKdv(p.faturaTipi, p.ucret, mt(p), kdvRates, p)));
   canliYedekKargo.filter(s => s.odendi && kkBloke(s) && kargoBedeli(s) > 0).forEach(s =>
-    kkEkle(kargoAlici(s), "Yedek parça (kargo ve fabrika teslim)", s.tarih, s.kartKomisyonu, s.currency, kargoBedeli(s) + tahsilEdilecekKdv(s.faturaTipi, kargoBedeli(s), s.tarih, kdvRates, s)));
+    kkEkle(kargoAlici(s), "Yedek parça (kargo ve fabrika teslim)", s.tarih, s.kartKomisyonu, s.currency, kargoBedeli(s) + tahsilEdilecekKdv(s.faturaTipi, kargoBedeli(s), mt(s), kdvRates, s)));
   canliOdemeler.filter(p => kkBloke(p)).forEach(p => kkEkle(custAdi(p.customerId), "Makina ödemesi", p.tarih, p.kartKomisyonu, p.currency, parseMoney(p.tutar)));
   kkBlokajda.sort((a, b) => (a.hesabaGecis || "9999").localeCompare(b.hesabaGecis || "9999"));
   const kkBlokajdaTutar = {};
@@ -570,9 +581,9 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
   // kartla çekilen tutar). Makina ödemeleri (payment) + Extra Kalıp + Yedek Parça + Servis. Para birimi başına.
   const krediKartiSatisTutar = {};
   const kartSatisEkle = (bedel, currency, faturaTipi, tarih, kayit) => { if (bedel > 0) paraEkle(krediKartiSatisTutar, currency, bedel + tahsilEdilecekKdv(faturaTipi, bedel, tarih, kdvRates, kayit)); };
-  ayKalipSatislari.forEach(p => { if (p.yontem === "Kredi Kartı") kartSatisEkle(parseMoney(p.ucret), p.currency, p.faturaTipi, p.tarih, p); });
-  ayYedekKargo.forEach(s => { if (s.yontem === "Kredi Kartı") kartSatisEkle(kargoBedeli(s), s.currency, s.faturaTipi, s.tarih, s); });
-  ayServisler.forEach(s => { if (s.yontem === "Kredi Kartı") kartSatisEkle(parseMoney(s.servisUcreti) + (s.parcaUcretsizMi ? 0 : parseMoney(s.parcaUcreti)), s.currency, s.faturaTipi, s.date, s); });
+  ayKalipSatislari.forEach(p => { if (p.yontem === "Kredi Kartı") kartSatisEkle(parseMoney(p.ucret), p.currency, p.faturaTipi, mt(p), p); });
+  ayYedekKargo.forEach(s => { if (s.yontem === "Kredi Kartı") kartSatisEkle(kargoBedeli(s), s.currency, s.faturaTipi, mt(s), s); });
+  ayServisler.forEach(s => { if (s.yontem === "Kredi Kartı") kartSatisEkle(parseMoney(s.servisUcreti) + (s.parcaUcretsizMi ? 0 : parseMoney(s.parcaUcreti)), s.currency, s.faturaTipi, mt(s), s); });
   ayOdemeler.forEach(p => { if (p.yontem === "Kredi Kartı") paraEkle(krediKartiSatisTutar, p.currency, parseMoney(p.tutar)); }); // ödeme zaten KDV dahil kart tutarı
   const digerGelir = digerGelirOzeti(digerGelirler, gelirTurleri, { baslangic: `${ay}-01`, bitis: `${ay}-${String(gunSayisi).padStart(2, "0")}` });
   const ozet = {
@@ -592,6 +603,8 @@ export const hesaplaAylikRapor = ({ customers = [], services = [], partSales = [
     olusturmaTarihi: new Date().toLocaleDateString("tr-TR"),
     // Makina satışları
     satisAdet: satislar.length, satisTutar, faturaTutar, satisKdv, komisyonTutar, ikinciElAdet,
+    // Spec 0184 R18, R20: teslim adedi (olay tarihi) yalnız fatura tarihi girilmiş kayıt varken; satisAdet para kümesidir.
+    ...(faturaTarihliVar ? { teslimAdet: teslimSatislar.length } : {}),
     modelKirilimi, satisYapanKirilimi, satisDetay, makinaFaturaKirilimi: ftSirali(makinaFatura),
     // Extra kalıp
     extraKalipAdet: extraKalip.filter(p => !p.ucretsizMi).length, extraKalipTutar, extraKalipKdv, extraKalipDetay,

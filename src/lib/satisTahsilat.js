@@ -2,7 +2,9 @@
 // kalemi ve kasa bakiyesi aynı fonksiyonu çağırır; "hangi bedel bizim, ne kadar, hangi gün" ikinci bir yerde yazılmaz.
 // Saf, React'sız. Tutar brüttür: bize ait bedel + KDV'si (R13); tarih tahsilatTarihiOf (R5, Q3).
 import { gecerliGunMu } from "./urunAgaci";
-import { parseMoney, isServisUcretliMi, isParcaUcretliMi, altuntasParcaBedeli, tahsilatTarihiOf, isAltuntasServisi, tahsilEdilecekKdv, yedekParcaBedeli, satisUcretsizMi } from "./utils";
+import { parseMoney, isServisUcretliMi, isParcaUcretliMi, altuntasParcaBedeli, tahsilatTarihiOf, isAltuntasServisi, tahsilEdilecekKdv, yedekParcaBedeli, satisUcretsizMi, satisGelirTarihi } from "./utils";
+// Spec 0184 R11/2, C7/2: tahsilat kaleminin KDV oranı faturanın tarihinden (`satisGelirTarihi`); ay gruplaması (tahsilatTarihiOf)
+// değişmez. Kasa bakiyesi yalnız iki tarih arasına bir KDV oran sınırı düşen kayıtta değişir.
 
 export const SATIS_KAYNAK = { SERVIS: "servis", KALIP: "kalip", YEDEK: "yedekParca" };
 
@@ -106,18 +108,18 @@ export const satisTahsilatKalemi = (kaynak, r, { factoryName = "Altuntaş Makina
   if (kaynak === SATIS_KAYNAK.SERVIS) {
     if (!servisKaleme(r, factoryName)) return null;
     const bedel = servisBedeli(r, factoryName);
-    const kdv = tahsilEdilecekKdv(r.faturaTipi, bedel, r.date, kdvRates, r);
+    const kdv = tahsilEdilecekKdv(r.faturaTipi, bedel, satisGelirTarihi(r, r.date), kdvRates, r);
     return { kaynak, kayit: r, bedel, kdv, tutar: bedel + kdv, currency: r.currency, tarih: tahsilatTarihiOf(r, r.date), yontem: r.yontem || "Nakit" };
   }
   if (kaynak === SATIS_KAYNAK.KALIP) {
     if (r.ucretsizMi) return null;
-    const kdv = tahsilEdilecekKdv(r.faturaTipi, r.ucret, r.tarih, kdvRates, r);
+    const kdv = tahsilEdilecekKdv(r.faturaTipi, r.ucret, satisGelirTarihi(r, r.tarih), kdvRates, r);
     return { kaynak, kayit: r, bedel: parseMoney(r.ucret), kdv, tutar: parseMoney(r.ucret) + kdv, currency: r.currency, tarih: tahsilatTarihiOf(r, r.tarih), yontem: r.yontem || "Nakit" };
   }
   if (r.ucretsizMi) return null; // spec 0095 C8: Extra Kalıp dalının emsali (bedel zaten sıfır; niyet okunur olsun)
   const bedel = yedekParcaBedeli(r);
   if (!(bedel > 0)) return null;
-  const kdv = tahsilEdilecekKdv(r.faturaTipi, bedel, r.tarih, kdvRates, r);
+  const kdv = tahsilEdilecekKdv(r.faturaTipi, bedel, satisGelirTarihi(r, r.tarih), kdvRates, r);
   return { kaynak, kayit: r, bedel, kdv, tutar: bedel + kdv, currency: r.currency, tarih: tahsilatTarihiOf(r, r.tarih), yontem: r.yontem || "Nakit" };
 };
 

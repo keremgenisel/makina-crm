@@ -27,7 +27,8 @@ describe("Spec 0095 AC-27: işaretsiz eski kayıtlar spec öncesiyle aynı", () 
       expect(s[UCRETSIZ_SUTUN], `satır ${i}`).toBe("Hayır");
       // Spec 0114 R34 ile: satırın sonuna iki ihraç sütunu eklendi; işaretsiz kayıtta boştur, eski sütunlar birebir aynı.
       expect(sutunsuz(s).slice(0, yOnce[i].length), `satır ${i}`).toEqual(yOnce[i]);
-      expect(sutunsuz(s).slice(yOnce[i].length), `satır ${i} ek sütun`).toEqual(["", ""]);
+      // Spec 0184 R24 ile: en sona "Fatura Tarihi" (fatura tarihsiz kayıtta boş).
+      expect(sutunsuz(s).slice(yOnce[i].length), `satır ${i} ek sütun`).toEqual(["", "", ""]);
     });
   });
 });

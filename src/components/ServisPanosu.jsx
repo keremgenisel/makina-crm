@@ -4,6 +4,7 @@ import { fiyatBaglamiKur } from "../lib/parcaFiyati";
 import { tahsilatGunuYaz, tahsilatGunuFormHatasi } from "../lib/satisTahsilat";
 import { kartKomisyonuSnapshot, kartYansitmaAyrim, yansitilanKomisyon } from "../lib/krediKarti";
 import { satisTevkifatUygula, satisTevkifatDogrula, kartTabanKaydi, kartTabanIsaretle } from "../lib/satisTevkifat";
+import { faturaTarihiUygula, faturaTarihiFormHatasi } from "../lib/faturaTarihi"; // spec 0184 R22/2
 import { servisSureleri } from "../lib/servisAnaliz";
 import { servisParcaDus, servisParcaGeriAl, servisParcaYenile } from "../lib/servisStok";
 import { yeniBekleyenler, servisPlanlandiMi, yeniKargolar } from "../lib/servisAlarm";
@@ -575,7 +576,7 @@ export const ServisPanosu = ({
   const kaydet = (parcaUcretsizMi, dosyaTaslaklari = []) => {
     if (!setServices) return;
     // Spec 0079 R6/3: CustomerDetailModal.saveService'in birebir kopyası; doğrulama, kart tabanı ve alan yazımı ikisinde birden.
-    const tevkifatHata = satisTevkifatDogrula(form, form.faturaTipi) || tahsilatGunuFormHatasi(form, yerelBugun()); // spec 0131 Karar 19
+    const tevkifatHata = satisTevkifatDogrula(form, form.faturaTipi) || tahsilatGunuFormHatasi(form, yerelBugun()) || faturaTarihiFormHatasi(form, yerelBugun()); // spec 0131 Karar 19, spec 0184 R4
     if (tevkifatHata) { showToast(tevkifatHata, "err"); return; }
     // Spec 0115 R14, Karar 52: CustomerDetailModal.saveService ile aynı doğrulama (C3; tarama ikisini birlikte arar).
     const tamirD = tamirDogrula(form);
@@ -614,7 +615,7 @@ export const ServisPanosu = ({
     if (svModal === "add" || tamirListesi(form).some(g => g.id == null)) bumpId(customers, services);
     // Spec 0131 R1, R7, R8/2: tahsilat günü tek yazıcıdan, eski kayda göre (saveService ile aynı).
     const svEski = svModal === "add" ? null : (services.find(x => x.id === form.id) || null);
-    const rec = tahsilatGunuYaz(tamirYaz(recTevkifat, tamirListesiKur(form, uid), tamirSevkKur(form)), { eski: svEski, bugun: yerelBugun(), gun: form.tahsilatTarihi });
+    const rec = tahsilatGunuYaz(faturaTarihiUygula(tamirYaz(recTevkifat, tamirListesiKur(form, uid), tamirSevkKur(form)), form), { eski: svEski, bugun: yerelBugun(), gun: form.tahsilatTarihi }); // spec 0184 R22/2
     if (svModal === "add") {
       const newId = uid();
       // Yeni servis "Bekliyor" ile açılır → fabrikaya giriş anı damgalanır (elle girilmişse korunur).

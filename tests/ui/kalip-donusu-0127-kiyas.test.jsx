@@ -2,6 +2,7 @@
 // Spec 0127 C2, AC-2, AC-11, AC-12 (Karar 10, 20, 25): sevk alanı yazılmamış serviste Servis Formu çıktısı (TR ve EN), Kargo
 // Etiketi verisi ve Servis Kayıtları Excel'inin eski sütunları spec ÖNCESİ kodla birebir aynı. Altın YAZ_0127=1 ile spec
 // öncesi koddan üretildi (tests/fixtures/0127-cikti-once.json); bu dosya yalnız spec öncesinde de var olan API'leri kullanır.
+import { sonSutunsuz } from "../fixtures/0184-ayikla"; // spec 0184 R24
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from "vitest";
 import { render, cleanup, fireEvent, within, act } from "@testing-library/react";
 import fs from "node:fs";
@@ -44,7 +45,8 @@ const simdi = async () => {
 
 // Spec 0127 R7, R9: altı yeni sütun 25. konumdan başlar (tevkifat bloğunun önü); eski sütunlar ayıklanınca satır eskisidir.
 const YENI_BAS = 25, YENI_ADET = 6;
-const eskiSutunlar = (r) => r.filter((_, j) => j < YENI_BAS || j >= YENI_BAS + YENI_ADET);
+// Spec 0184 R24 ile: satırın en sonundaki "Fatura Tarihi" sütunu da düşülür (tests/fixtures/0184-ayikla.js).
+const eskiSutunlar = (r) => sonSutunsuz(r).filter((_, j) => j < YENI_BAS || j >= YENI_BAS + YENI_ADET);
 
 describe("Spec 0127: sevksiz serviste çıktı ve eski Excel sütunları spec öncesiyle birebir", () => {
   it("AC-2 / AC-11 / AC-12: Servis Formu (TR, EN), Kargo Etiketi verisi ve Servis Kayıtları'nın 25 sabit sütunu ile tevkifat hücreleri", async () => {

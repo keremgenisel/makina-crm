@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { renderMailTemplate } from "../../lib/mailTemplates";
 import { CURRENCIES, DEFAULT_KDV_RATES } from "../../lib/constants";
-import { fmtTR, cekGelirMi, fmtKalipCapi, normalizeSaleType, isFaturali, parseMoney, kalipCount, faturaBedeliOf, isServisUcretliMi, isParcaUcretliMi, altuntasParcaBedeli, isAltuntasServisi, tahsilEdilecekKdv, yedekParcaBedeli, satisUcretsizMi } from "../../lib/utils";
+import { fmtTR, cekGelirMi, fmtKalipCapi, normalizeSaleType, isFaturali, parseMoney, kalipCount, faturaBedeliOf, isServisUcretliMi, isParcaUcretliMi, altuntasParcaBedeli, isAltuntasServisi, tahsilEdilecekKdv, yedekParcaBedeli, satisUcretsizMi , satisGelirTarihi } from "../../lib/utils";
 import { yansitilanKomisyon } from "../../lib/krediKarti";
 import { Icon, Btn } from "../ui";
 import { KartBolum } from "../tasarim";
@@ -19,6 +19,11 @@ import { ISTISNA_EXPORT_HEAD, kdvIstisnasiExportHucreleri } from "../../lib/kdvI
 import { IADE_EXPORT_HEAD, iadeExportHucreleri, iadeOzeti } from "../../lib/iade"; // spec 0171 R15
 import { kalipListesiMetni, kalipDonusuParcalari } from "../../lib/kalipTamiri";
 import { firmaKimligi } from "../../lib/firmaKimligi";
+// Spec 0184 R24, R24/2: dört sayfanın sonunda "Fatura Tarihi" sütunu; müşteri sayfasının hesaplanan KDV, tevkifat ve ihraç hücreleri
+// faturanın tarihinden. Sütun boş fatura tarihinde boş dizedir.
+import { FATURA_TARIHI_ETIKETI } from "../../lib/faturaTarihi";
+export const FATURA_TARIHI_EXPORT_HEAD = [FATURA_TARIHI_ETIKETI];
+const faturaTarihiHucresi = (k) => [k?.faturaTarihi || ""];
 
 // Kredi kartı taksit/komisyon export yardımcıları (payments/servis/Extra Kalıp/Yedek Parça'da ortak).
 // taksit 1 = "Tek Çekim"; komisyon = kartKomisyonu.toplamKesinti (banka kesintisi). Kredi kartı değilse boş.
@@ -39,7 +44,7 @@ export const urunBedeliKomisyonHaric = (bedel, rec, matrahTotal = null) => {
 
 // Yedek parça (kargo) satışları dışa aktarım başlığı + satırı (saf; test edilebilir).
 // Alıcı adı/türü ortak yardımcılarla çözülür → bayi / müşteri / anlaşmasız dış firma doğru gösterilir.
-export const YEDEK_PARCA_EXPORT_HEAD = ["Alıcı Tipi", "Alıcı", "Yedek Parça", "Miktar", "Birim Fiyat", "Para Birimi", "Toplam", "Ürün Bedeli (Komisyon Hariç)", "Ücretsiz mi?", "Tarih", "Ödendi", "Ödeme Yöntemi", "Çek Durumu", "Taksit Sayısı", "Kredi Kartı Komisyonu", "Komisyon Müşteriye Yansıtıldı", "Teslim Şekli", "Kargo Firma", "Kargo Takip No", "Kargo Durumu", "Farklı Teslimat Adresi", "Makina Tahsisleri", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD];
+export const YEDEK_PARCA_EXPORT_HEAD = ["Alıcı Tipi", "Alıcı", "Yedek Parça", "Miktar", "Birim Fiyat", "Para Birimi", "Toplam", "Ürün Bedeli (Komisyon Hariç)", "Ücretsiz mi?", "Tarih", "Ödendi", "Ödeme Yöntemi", "Çek Durumu", "Taksit Sayısı", "Kredi Kartı Komisyonu", "Komisyon Müşteriye Yansıtıldı", "Teslim Şekli", "Kargo Firma", "Kargo Takip No", "Kargo Durumu", "Farklı Teslimat Adresi", "Makina Tahsisleri", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD, ...FATURA_TARIHI_EXPORT_HEAD];
 // Spec 0079 R32: tevkifat sütunları satırın sonunda (tevkifatsızda boş).
 export const yedekParcaExportRow = (s, { dealers = [], customers = [], parts = [], kdvRates = DEFAULT_KDV_RATES } = {}) => {
   const curName = { TRY: "TL", USD: "USD", EUR: "EUR" };
@@ -59,8 +64,9 @@ export const yedekParcaExportRow = (s, { dealers = [], customers = [], parts = [
     ucretsiz ? "" : bedel, ucretsiz ? "" : urunBedeliKomisyonHaric(bedel, s), ucretsiz ? "Evet" : "Hayır", s.tarih || "", ucretsiz ? "" : s.odendi ? "Evet" : "Hayır",
     (s.odendi && !ucretsiz) ? (s.yontem || "Nakit") : "", cekDurum, kartTaksitEtiket(s), kartKomisyonTutar(s), komisyonYansitildiEtiket(s),
     teslimSekli, s.kargoFirma || "", s.kargoTakipNo || "", s.kargoDurum || "", teslimatAdresi, tahsis,
-    ...(ucretsiz ? ["", ""] : satisTevkifatExportHucreleri(s.faturaTipi, bedel, s.tarih, kdvRates, s)),
-    ...(ucretsiz ? ["", ""] : ihracKayitliExportHucreleri(s.faturaTipi, bedel, s.tarih, kdvRates, s))]; // spec 0114 R34
+    ...(ucretsiz ? ["", ""] : satisTevkifatExportHucreleri(s.faturaTipi, bedel, satisGelirTarihi(s, s.tarih), kdvRates, s)),
+    ...(ucretsiz ? ["", ""] : ihracKayitliExportHucreleri(s.faturaTipi, bedel, satisGelirTarihi(s, s.tarih), kdvRates, s)), // spec 0114 R34
+    ...faturaTarihiHucresi(s)]; // spec 0184 R24
 };
 
 // Finans Özeti (Dışa Aktar) toplamları — saf; Finance.jsx ile AYNI gelir kuralları:
@@ -77,7 +83,7 @@ export const finansOzetiHesapla = ({ customers = [], services = [], partSales = 
   real.forEach(c => {
     const k = cur(c.currency);
     const tip = normalizeSaleType(c.faturali);
-    const kdvTutar = tahsilEdilecekKdv(tip, c.faturaBedeli, c.installDate, kdvRates, c); // spec 0079 R32: düşülmüş tutar
+    const kdvTutar = tahsilEdilecekKdv(tip, c.faturaBedeli, satisGelirTarihi(c, c.installDate), kdvRates, c); // spec 0079 R32: düşülmüş tutar; spec 0184 R24/2
     gercekCiro[k] += parseMoney(c.fabrikaSatisBedeli) || faturaBedeliOf(c);
     // Komisyon GİDER olarak çıkarılır (eklenmez) — Finance.jsx'teki Toplam Bedel ile tutarlı
     toplamCiro[k] += parseMoney(c.fabrikaSatisBedeli) + kdvTutar - parseMoney(c.komisyon);
@@ -96,12 +102,12 @@ export const finansOzetiHesapla = ({ customers = [], services = [], partSales = 
     if (iscilik > 0) {
       const k = cur(s.currency);
       servisUc[k] += iscilik;
-      kdv[k] += tahsilEdilecekKdv(s.faturaTipi, iscilik, s.date, kdvRates, s);
+      kdv[k] += tahsilEdilecekKdv(s.faturaTipi, iscilik, satisGelirTarihi(s, s.date), kdvRates, s);
     }
     if (parca > 0) {
       const k = cur(s.parcaCurrency || s.currency);
       (isAltuntasServisi(s, factoryName) ? servisParca : anlasmaliParca)[k] += parca;
-      kdv[k] += tahsilEdilecekKdv(s.faturaTipi, parca, s.date, kdvRates, s);
+      kdv[k] += tahsilEdilecekKdv(s.faturaTipi, parca, satisGelirTarihi(s, s.date), kdvRates, s);
     }
   });
   // Toplam Extra Kalıp Satışı — donmuş extraKalipFiyati yerine canlı Extra Kalıp sekmesi verisi
@@ -153,7 +159,7 @@ export const finansOzetiSatirlari = (oz, services = [], tarih = new Date().toLoc
 // bloğunun ÖNÜNDE (R7, 0079 R32); ihraç kayıtlı servise uygulanmaz, sütunu yok. Kalıp hücresi çıktının kalıp satırıyla, sevk
 // hücreleri çıktının kapısıyla aynı yoldan okunur (C1, R6/5); tarih fmtTR, teslim şekli ham Türkçe (R6/3, R6/4); boş hücre "" (R8).
 export const SERVIS_KALIP_EXPORT_HEAD = ["Servis Gören Kalıplar", "Kalıp Teslim Şekli", "Kalıp Kargo Firması", "Kalıp Takip No", "Kalıp Kargo Tarihi", "Kalıbı Veren Kişi"];
-export const SERVIS_EXPORT_HEAD = ["Müşteri", "Model", "Seri No", "Servis Türü", "Durum", "Yapılan İşlem", "Tarih", "Teknisyen", "İşlemi Yapan Firma", "Dış Firma Yetkili", "Dış Firma Telefon", "Dış Firma Ülke", "Dış Firma Şehir", "Para Birimi", "Servis Ücreti", "Servis Ücreti (Komisyon Hariç)", "Ödendi mi?", "Ödeme Yöntemi", "Çek Vade Tarihi", "Çek Durumu", "Taksit Sayısı", "Kredi Kartı Komisyonu", "Komisyon Müşteriye Yansıtıldı", "Yapılan İşler", "Müşteri Talimatı", ...SERVIS_KALIP_EXPORT_HEAD, ...SATIS_TEVKIFAT_EXPORT_HEAD];
+export const SERVIS_EXPORT_HEAD = ["Müşteri", "Model", "Seri No", "Servis Türü", "Durum", "Yapılan İşlem", "Tarih", "Teknisyen", "İşlemi Yapan Firma", "Dış Firma Yetkili", "Dış Firma Telefon", "Dış Firma Ülke", "Dış Firma Şehir", "Para Birimi", "Servis Ücreti", "Servis Ücreti (Komisyon Hariç)", "Ödendi mi?", "Ödeme Yöntemi", "Çek Vade Tarihi", "Çek Durumu", "Taksit Sayısı", "Kredi Kartı Komisyonu", "Komisyon Müşteriye Yansıtıldı", "Yapılan İşler", "Müşteri Talimatı", ...SERVIS_KALIP_EXPORT_HEAD, ...SATIS_TEVKIFAT_EXPORT_HEAD, ...FATURA_TARIHI_EXPORT_HEAD];
 export const servisKalipExportHucreleri = (s) => {
   const p = kalipDonusuParcalari(s);
   return [kalipListesiMetni(s), p ? p.teslim : "", p ? p.firma : "", p ? p.takip : "", p && p.tarih ? fmtTR(p.tarih) : "", p ? p.kisi : ""];
@@ -170,7 +176,8 @@ export const servisExportRow = (s, { customers = [], kdvRates = DEFAULT_KDV_RATE
     (s.yontem === "Çek" && s.vadeTarihi) ? fmtTR(s.vadeTarihi) : "", cekDurum, kartTaksitEtiket(s), kartKomisyonTutar(s), komisyonYansitildiEtiket(s),
     s.yapilanIsler, s.musteriTalimati,
     ...servisKalipExportHucreleri(s),
-    ...satisTevkifatExportHucreleri(s.faturaTipi, parseMoney(s.servisUcreti) + (s.parcaUcretsizMi ? 0 : parseMoney(s.parcaUcreti)), s.date, kdvRates, s)]; // spec 0079 R32
+    ...satisTevkifatExportHucreleri(s.faturaTipi, parseMoney(s.servisUcreti) + (s.parcaUcretsizMi ? 0 : parseMoney(s.parcaUcreti)), satisGelirTarihi(s, s.date), kdvRates, s), // spec 0079 R32
+    ...faturaTarihiHucresi(s)]; // spec 0184 R24
 };
 // Spec 0068 R3–R5 (AC-5, AC-6): çek portföyü satırı. Çek bilgisi tek okuma yoluyla (cekBilgisi: bağlı çekte tutar, vade ve
 // alınma tarihi tahsilattan, bağsızda çekin kendi alanlarından). İki taraf sütunu ayrıdır; verilen çekin alacaklısı çekin
@@ -239,7 +246,7 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
     }
   };
   const exportCustomers = async (mode = "download") => {
-    const head = ["Firma", "Telefon", "E-posta", "Ülke", "Şehir", "Adres", "Model", "Makina Kalıp Çapı", "Seri No", "Kalıplar", "Satış Tarihi", "Garanti Bitiş", "Satış Yapan", "Satış Tipi", "Para Birimi", "Fabrika Satış Bedeli", "Fatura Bedeli", "KDV", "Komisyon", "Extra Kalıp", "Kalan Borç", "2. El mi?", "Yetkili1 Ad", "Yetkili1 Telefon", "Yetkili2 Ad", "Yetkili2 Telefon", "Ödeme Planı", "Kaynak Teklif No", "Brüt Kg", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD, ...ISTISNA_EXPORT_HEAD, ...IADE_EXPORT_HEAD]; // spec 0164 R18: sona; spec 0171 R15: iade en sonda
+    const head = ["Firma", "Telefon", "E-posta", "Ülke", "Şehir", "Adres", "Model", "Makina Kalıp Çapı", "Seri No", "Kalıplar", "Satış Tarihi", "Garanti Bitiş", "Satış Yapan", "Satış Tipi", "Para Birimi", "Fabrika Satış Bedeli", "Fatura Bedeli", "KDV", "Komisyon", "Extra Kalıp", "Kalan Borç", "2. El mi?", "Yetkili1 Ad", "Yetkili1 Telefon", "Yetkili2 Ad", "Yetkili2 Telefon", "Ödeme Planı", "Kaynak Teklif No", "Brüt Kg", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD, ...ISTISNA_EXPORT_HEAD, ...IADE_EXPORT_HEAD, ...FATURA_TARIHI_EXPORT_HEAD]; // spec 0164 R18: sona; spec 0171 R15: iade; spec 0184 R24: fatura tarihi en sonda
     const curName = { TRY: "TL", USD: "USD", EUR: "EUR" };
     const kdvRates = appSettings?.kdvRates ?? DEFAULT_KDV_RATES;
     const rows = [head, ...customers.map(c => [
@@ -247,17 +254,18 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
       (c.kaliplar || []).map(k => `${k.ad}${k.olcu ? " (" + k.olcu + ")" : ""}`).join(", "),
       c.installDate, c.warrantyEnd, c.satisYapan, normalizeSaleType(c.faturali),
       curName[CURRENCIES.includes(c.currency) ? c.currency : "TRY"],
-      parseMoney(c.fabrikaSatisBedeli), faturaBedeliOf(c), tahsilEdilecekKdv(c.faturali, c.faturaBedeli, c.installDate, kdvRates, c),
+      parseMoney(c.fabrikaSatisBedeli), faturaBedeliOf(c), tahsilEdilecekKdv(c.faturali, c.faturaBedeli, satisGelirTarihi(c, c.installDate), kdvRates, c), // spec 0184 R24/2
       parseMoney(c.komisyon), parseMoney(c.extraKalipFiyati), parseMoney(c.kalanBorc),
       c.isResale ? "Evet" : "Hayır",
       c.yetkili1Ad, c.yetkili1Tel, c.yetkili2Ad, c.yetkili2Tel,
       (c.odemePlani || []).map(r => `${r.vadeTarihi || "-"}: ${parseMoney(r.tutar)} (${r.odemeId ? "Ödendi" : "Bekliyor"})`).join("; "),
       c.fromTeklifId ? (teklifler.find(t => t.id === c.fromTeklifId)?.no || c.fromTeklifId) : "",
       c.brutKg ?? "",
-      ...satisTevkifatExportHucreleri(c.faturali, c.faturaBedeli, c.installDate, kdvRates, c), // spec 0079 R32
-      ...ihracKayitliExportHucreleri(c.faturali, c.faturaBedeli, c.installDate, kdvRates, c), // spec 0114 R34
+      ...satisTevkifatExportHucreleri(c.faturali, c.faturaBedeli, satisGelirTarihi(c, c.installDate), kdvRates, c), // spec 0079 R32
+      ...ihracKayitliExportHucreleri(c.faturali, c.faturaBedeli, satisGelirTarihi(c, c.installDate), kdvRates, c), // spec 0114 R34
       ...kdvIstisnasiExportHucreleri(c.faturali, c), // spec 0164 R18
       ...iadeExportHucreleri(c, iadeler), // spec 0171 R15
+      ...faturaTarihiHucresi(c), // spec 0184 R24
     ])];
     try {
       if (mode === "email") { const b64 = await xlsxToBase64(rows, "Müşteriler"); openExportMailXLSXBase64(b64, "musteriler.xlsx", "Müşteri Listesi"); return; }
@@ -300,7 +308,7 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
     }
   };
   const exportPartSales = async (mode = "download") => {
-    const head = ["Müşteri", "Tür", "Kalıp/Parça Adı", "Ölçü", "Tarih", "Satış Yapan Firma", "Dış Firma Yetkili", "Dış Firma Telefon", "Dış Firma Ülke", "Dış Firma Şehir", "Para Birimi", "Ücret", "Ürün Fiyatı (Komisyon Hariç)", "Ücretsiz mi?", "Fatura Tipi", "Ödendi mi?", "Ödeme Yöntemi", "Çek Durumu", "Taksit Sayısı", "Kredi Kartı Komisyonu", "Komisyon Müşteriye Yansıtıldı", "Kaynak Teklif No", "Üretim Formuna Gönder", "Kargo Durumu", "Kargo Firma", "Kargo Takip No", "Farklı Teslimat Adresi", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD, ...ISTISNA_EXPORT_HEAD]; // spec 0164 R18
+    const head = ["Müşteri", "Tür", "Kalıp/Parça Adı", "Ölçü", "Tarih", "Satış Yapan Firma", "Dış Firma Yetkili", "Dış Firma Telefon", "Dış Firma Ülke", "Dış Firma Şehir", "Para Birimi", "Ücret", "Ürün Fiyatı (Komisyon Hariç)", "Ücretsiz mi?", "Fatura Tipi", "Ödendi mi?", "Ödeme Yöntemi", "Çek Durumu", "Taksit Sayısı", "Kredi Kartı Komisyonu", "Komisyon Müşteriye Yansıtıldı", "Kaynak Teklif No", "Üretim Formuna Gönder", "Kargo Durumu", "Kargo Firma", "Kargo Takip No", "Farklı Teslimat Adresi", ...SATIS_TEVKIFAT_EXPORT_HEAD, ...IHRAC_EXPORT_HEAD, ...ISTISNA_EXPORT_HEAD, ...FATURA_TARIHI_EXPORT_HEAD]; // spec 0164 R18, spec 0184 R24
     const kdvRates = appSettings?.kdvRates ?? DEFAULT_KDV_RATES;
     const curName = { TRY: "TL", USD: "USD", EUR: "EUR" };
     const rows = [head, ...partSales.map(p => {
@@ -317,9 +325,10 @@ export const SettingsExport = ({ customers, services, dealers, stock, partSales,
         p.teklifId ? (teklifler.find(t => t.id === p.teklifId)?.no || p.teklifId) : "",
         p.uretimFormGonder ? "Evet" : "Hayır",
         p.kargoDurum || "", p.kargoFirma || "", p.kargoTakipNo || "", teslimatAdresi,
-        ...(p.ucretsizMi ? ["", ""] : satisTevkifatExportHucreleri(p.faturaTipi, p.ucret, p.tarih, kdvRates, p)), // spec 0079 R32
-        ...(p.ucretsizMi ? ["", ""] : ihracKayitliExportHucreleri(p.faturaTipi, p.ucret, p.tarih, kdvRates, p)), // spec 0114 R34
-        ...kdvIstisnasiExportHucreleri(p.faturaTipi, p)]; // spec 0164 R18 (ücretsizde boş)
+        ...(p.ucretsizMi ? ["", ""] : satisTevkifatExportHucreleri(p.faturaTipi, p.ucret, satisGelirTarihi(p, p.tarih), kdvRates, p)), // spec 0079 R32
+        ...(p.ucretsizMi ? ["", ""] : ihracKayitliExportHucreleri(p.faturaTipi, p.ucret, satisGelirTarihi(p, p.tarih), kdvRates, p)), // spec 0114 R34
+        ...kdvIstisnasiExportHucreleri(p.faturaTipi, p), // spec 0164 R18 (ücretsizde boş)
+        ...faturaTarihiHucresi(p)]; // spec 0184 R24
     })];
     try {
       if (mode === "email") { const b64 = await xlsxToBase64(rows, "Kalıp Satışları"); openExportMailXLSXBase64(b64, "extra-kalip-satislari.xlsx", "Extra Kalıp Satışları"); return; }

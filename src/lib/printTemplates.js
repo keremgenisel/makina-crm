@@ -2,6 +2,7 @@ import LOGO from "../assets/logo.avif?inline";
 import { sayi, st, gecenAyEki, altBaslik, gun, detayTablo, rozet, rozetSatiri, bolum, belgeAcilis } from "./raporSunumu";
 import { today, todayTR, fmtTR, fmtCur, parseMoney, fmtKalipCapi, kalipText, stripAutoPrint, parcaAdi, parcaGruplari, numberToWordsEN, disServisMi, islemFirmaGoster, satisFirmaGoster, satisKdvBolumu, UCRETSIZ_IBARESI, fabrikaSatisiMi } from "./utils";
 import { firmaKimligi, unvanliFirma, donemSonuGunu } from "./firmaKimligi";
+import { RAPOR_FATURALANAN, RAPOR_TESLIM } from "./faturaTarihi"; // spec 0184 R18
 import { COUNTRY_EN } from "./constants";
 import { tamirListesi, tamirEtiketIcerigi, sevkTarihi, sevkTeslimSekli, kalipListesiMetni, kalipDonusuParcalari, kalipDonusuMetni } from "./kalipTamiri";
 import { IHRAC_RAPOR_BASLIK, IHRAC_RAPOR_SATIRLARI, IHRAC_RAPOR_DIPNOTU, IHRAC_KDV_OZETI_DIPNOTU, ihracRaporAdet,
@@ -1686,14 +1687,17 @@ export function buildAylikRaporHtml(rapor, factory) {
   const iadeDipnot = ia ? `<div style="font-size:9.5px;color:#64748b;margin-top:4px;">Bu ay doğan KDV'den satıştan iadelerin KDV'si düşüldü.</div>` : "";
 
   // ── Firma firma detay tabloları ──
+  // Spec 0184 R19: fatura tarihi olay tarihinden farklı satırın tarih hücresinde ibare (motorun `faturaIbaresi` alanı; yoksa hücre
+  // bugünküyle birebir).
+  const gunIb = (r) => gun(r.tarih) + (r.faturaIbaresi ? `<div style="font-size:9px;color:#64748b;">${r.faturaIbaresi}</div>` : "");
   // Detay tablosu: başlık + kolon başlıkları + satırlar (hücreler HTML). Boşsa hiç basılmaz.
 
   const satisDetayTablo = detayTablo("SATILAN MAKİNALAR (firma firma · eskiden yeniye)", ["Firma", "Tarih", "Model", "Fatura", "Tutar"],
-    (rapor.satisDetay || []).map(r => [r.firma, gun(r.tarih), r.model, r.faturaTipi, paraSatir(r.tutar)]), ["left", "left", "left", "left", "right"]);
+    (rapor.satisDetay || []).map(r => [r.firma, gunIb(r), r.model, r.faturaTipi, paraSatir(r.tutar)]), ["left", "left", "left", "left", "right"]);
   const extraKalipDetayTablo = detayTablo("EXTRA KALIP ALAN FİRMALAR (eskiden yeniye)", ["Firma", "Tarih", "Teslim", "Adet", "Tutar"],
-    (rapor.extraKalipDetay || []).map(r => [r.firma, gun(r.tarih), r.teslimSekli, r.adet, paraSatir(r.tutar)]), ["left", "left", "left", "right", "right"]);
+    (rapor.extraKalipDetay || []).map(r => [r.firma, gunIb(r), r.teslimSekli, r.adet, paraSatir(r.tutar)]), ["left", "left", "left", "right", "right"]);
   const yedekKargoDetayTablo = detayTablo("YEDEK PARÇA ALAN FİRMALAR (eskiden yeniye)", ["Alıcı", "Tarih", "Tür", "Teslim", "Miktar", "Tutar", "KDV", "Durum"],
-    (rapor.yedekKargoDetay || []).map(r => [r.firma, gun(r.tarih), r.aliciTuru, r.teslimSekli, r.miktar, paraSatir(r.tutar), paraSatir(r.kdv), r.ucretsiz ? UCRETSIZ_IBARESI : r.odendi ? "Ödendi" : "Ödenmedi"]), ["left", "left", "left", "left", "right", "right", "right", "left"]); // spec 0095 AC-38
+    (rapor.yedekKargoDetay || []).map(r => [r.firma, gunIb(r), r.aliciTuru, r.teslimSekli, r.miktar, paraSatir(r.tutar), paraSatir(r.kdv), r.ucretsiz ? UCRETSIZ_IBARESI : r.odendi ? "Ödendi" : "Ödenmedi"]), ["left", "left", "left", "left", "right", "right", "right", "left"]); // spec 0095 AC-38
   // Bakım onarım Durum sütunu: kredi kartıyla ödenen kayıt "Ödendi" ama para blokajda ise bunu
   // belirt (yöntem + hesaba geçiş günü) — müşteri "ödendi yazıyor, giren parada neden yok" sormasın.
   const servisDurum = (r) => {
@@ -1703,9 +1707,9 @@ export function buildAylikRaporHtml(rapor, factory) {
     return "Ödendi";
   };
   const anlasmaliParcaDetayTablo = detayTablo("ANLAŞMALI SERVİSLERE PARÇA (firma firma · eskiden yeniye)", ["Müşteri Firma", "Tarih", "Servis Firması", "Parça Ücreti", "KDV", "Durum"],
-    (rapor.anlasmaliParcaDetay || []).map(r => [r.firma, gun(r.tarih), r.servisFirma, paraSatir(r.tutar), paraSatir(r.kdv), servisDurum(r)]), ["left", "left", "left", "right", "right", "left"]);
+    (rapor.anlasmaliParcaDetay || []).map(r => [r.firma, gunIb(r), r.servisFirma, paraSatir(r.tutar), paraSatir(r.kdv), servisDurum(r)]), ["left", "left", "left", "right", "right", "left"]);
   const servisDetayTablo = detayTablo("BAKIM ONARIM VERİLEN FİRMALAR (eskiden yeniye)", ["Firma", "Tarih", "Tip", "İşçilik", "Parça", "KDV", "Durum"],
-    (rapor.servisDetay || []).map(r => [r.firma, gun(r.tarih), r.tip, paraSatir(r.iscilik), paraSatir(r.parca), paraSatir(r.kdv), servisDurum(r)]), ["left", "left", "left", "right", "right", "right", "left"]);
+    (rapor.servisDetay || []).map(r => [r.firma, gunIb(r), r.tip, paraSatir(r.iscilik), paraSatir(r.parca), paraSatir(r.kdv), servisDurum(r)]), ["left", "left", "left", "right", "right", "right", "left"]);
   const tahsilatDetayTablo = detayTablo("KİMDEN TAHSİL EDİLDİ (eskiden yeniye)", ["Firma", "Yöntem", "Tarih", "Tutar"],
     (rapor.tahsilatDetay || []).map(r => [r.firma, r.yontem, gun(r.tarih), paraSatir(r.tutar)]), ["left", "left", "left", "right"]);
   const bekleyenCekDetayTablo = detayTablo("VADESİ BEKLEYEN ÇEKLER", ["Firma", "Vade", "Tutar"],
@@ -1819,7 +1823,9 @@ export function buildAylikRaporHtml(rapor, factory) {
   ${bolum("MAKİNA SATIŞLARI", netKdvBaslik(rapor.satisTutar, rapor.satisKdv), `
     ${rozetSatiri(rozet("Tutarlar KDV hariç", "haric"), rozet(rapor.ayEtiketi, ""))}
     <table>
-      ${st("Satılan makina", `${rapor.satisAdet} adet${ga(`${o?.satisAdet} adet`)}`)}
+      ${rapor.teslimAdet != null && rapor.teslimAdet !== rapor.satisAdet
+        ? st(RAPOR_FATURALANAN, `${rapor.satisAdet} adet${ga(`${o?.satisAdet} adet`)}`) + st(RAPOR_TESLIM, `${rapor.teslimAdet} adet`)
+        : st("Satılan makina", `${rapor.satisAdet} adet${ga(`${o?.satisAdet} adet`)}`)}
       ${rapor.ikinciElAdet > 0 || o?.ikinciElAdet > 0 ? st("2. el devir", `${rapor.ikinciElAdet} adet${ga(`${o?.ikinciElAdet} adet`)}`) : ""}
       ${st("Satış bedeli (net)", `${paraSatir(rapor.satisTutar)}${ga(paraSatir(o?.satisTutar))}`)}
       ${st("Fatura bedeli (bilgi)", paraSatir(rapor.faturaTutar))}

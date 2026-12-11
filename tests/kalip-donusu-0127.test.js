@@ -104,10 +104,11 @@ describe("Spec 0127: Servis Kayıtları Excel'i", () => {
 
   it("AC-9: altı başlık sırasıyla tevkifat bloğunun önünde; 31 sabit sütun; ihraç kayıtlı sütunu yok", () => {
     expect(SERVIS_EXPORT_HEAD.slice(25, 31)).toEqual(ALTI);
-    expect(SERVIS_EXPORT_HEAD.slice(31)).toEqual(["Tevkifat Oranı", "Alıcının Beyan Edeceği KDV"]);
-    expect(SERVIS_EXPORT_HEAD).toHaveLength(33);
+    // Spec 0184 R24 ile: sonuna "Fatura Tarihi" (34 sütun); tevkifat bloğu ondan hemen önce, sıra aynı.
+    expect(SERVIS_EXPORT_HEAD.slice(31)).toEqual(["Tevkifat Oranı", "Alıcının Beyan Edeceği KDV", "Fatura Tarihi"]);
+    expect(SERVIS_EXPORT_HEAD).toHaveLength(34);
     expect(SERVIS_EXPORT_HEAD.some(h => /İhraç/.test(h))).toBe(false);
-    expect(satir(SEVKLI.kargoTam)).toHaveLength(33);
+    expect(satir(SEVKLI.kargoTam)).toHaveLength(34);
   });
 
   it("AC-10 / AC-16 / AC-17: dolu, sevksiz ve kalıpsız satırlar; tarih fmtTR, teslim ham Türkçe, boş hücre boş dize", () => {

@@ -2,6 +2,7 @@
 // Spec 0164: KDV istisnası, ekranlar. Dört formun seçicisi, dayanak ve belge numarası alanı, pasif tevkifat kutusu, KDV kutusu,
 // zaman çizelgesi rozeti, satış tipi pili, KDV hücresi ve Kalan Borç satırı, 2. el devir, kart özeti etiketi, Finans ve Giderler'in
 // KDV kartı (Finans; Giderler'inki tests/ui/kdv-istisnasi-0164-giderler.test.jsx'te) ve dışa aktarma sütunları. Kaydedilen gövde tests/ui/kdv-istisnasi-0164-app.test.jsx'te.
+import { sayfaAyikla } from "../fixtures/0184-ayikla"; // spec 0184 R24
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, screen, cleanup, fireEvent, within, act } from "@testing-library/react";
 import { useState } from "react";
@@ -265,7 +266,8 @@ describe("Spec 0164 D: dışa aktarma (AC-47–AC-49, AC-72)", () => {
     fireEvent.click(within(e.container).getByText(/^Müşteri & Servis \(/));
     for (const b of within(e.container).getAllByTitle("İndir")) await act(async () => { fireEvent.click(b); });
     // Spec 0171 ile (R15): müşteri raporunun en sonuna iadenin iki sütunu eklendi; önce onlar ayıklanır.
-    const iadesiz = (r) => (r[0]?.at(-1) === "İade Tarihi" ? r.map(x => x.slice(0, -2)) : r);
+    // Spec 0184 R24 ile: en sondaki "Fatura Tarihi" önce ayıklanır (tests/fixtures/0184-ayikla.js).
+    const iadesiz = (r0) => { const r = sayfaAyikla(r0); return r[0]?.at(-1) === "İade Tarihi" ? r.map(x => x.slice(0, -2)) : r; };
     const sayfalar = Object.entries(yakalanan.satirlar).map(([ad, r]) => [ad, iadesiz(r)]).filter(([, r]) => r[0]?.slice(-2).join("|") === ISTISNA_EXPORT_HEAD.join("|"));
     expect(sayfalar.map(([ad]) => ad).sort()).toEqual(["extra-kalip-satislari.xlsx", "musteriler.xlsx"]);
     const mus = iadesiz(yakalanan.satirlar["musteriler.xlsx"]);
@@ -276,7 +278,7 @@ describe("Spec 0164 D: dışa aktarma (AC-47–AC-49, AC-72)", () => {
     expect(ist[sut("KDV")]).toBe(0);
     expect(mus.find(r => r[0] === IST_MAKINA_NO_SUZ.name).slice(-2)).toEqual(["Evet", ""]);
     expect(mus.find(r => r[0] === NORMAL.name).slice(-2)).toEqual(["", ""]); // AC-48
-    const kal = yakalanan.satirlar["extra-kalip-satislari.xlsx"];
+    const kal = sayfaAyikla(yakalanan.satirlar["extra-kalip-satislari.xlsx"]); // spec 0184 R24
     expect(kal.slice(1).filter(r => r.at(-2) === "Evet").map(r => r.at(-1))).toEqual(["TB-2026/123", "TB-2026/123"]);
     expect(kal.slice(1).filter(r => r.at(-2) !== "Evet").every(r => r.at(-2) === "" && r.at(-1) === "")).toBe(true);
   });
