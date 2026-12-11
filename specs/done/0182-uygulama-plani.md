@@ -1,6 +1,6 @@
 # 0182 — Uygulama planı: faturasız gider kaleminde KDV hesaplanmaz
 
-Spec: `specs/0182-faturasiz-gider-kalemi.md` (revizyon 2, plan turu Karar 20–27, uygulama Karar 28–30). Ölçüm tabanı `c9c74be8`.
+Spec: `specs/done/0182-faturasiz-gider-kalemi.md`; Tamamlandı: commit `f4d042af` (revizyon 2, plan turu Karar 20–27, uygulama Karar 28–30). Ölçüm tabanı `c9c74be8`.
 
 `docs/` altında `architecture`, `conventions`, `testing` dosyaları yok; kural kaynağı `CLAUDE.md` (0071, 0075, 0076, 0153 bölümleri) ve `docs/tasarim-sozlugu.md`.
 

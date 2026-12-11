@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulandı (commit bekliyor); plan `specs/0182-uygulama-plani.md` |
+| **Durum** | Tamamlandı: commit `f4d042af`; plan `specs/done/0182-uygulama-plani.md`; kanıt `0182-piksel-raporu.json`, taban `0182-taban-piksel-raporu.json` |
 | **Revizyon** | 2 (2026-12-11 QA turu) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
 | **Onaylayan** | Takım Yöneticisi |
@@ -336,10 +336,10 @@ Bütün ölçümler yine `c9c74be8` üzerinde yapıldı.
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 2 | QA turu (18 bulgu) |
+| **Düzeltme turu sayısı** | 1 | triyaj (3 bulgu) |
+| **Bulgu gerçek/gürültü oranı** | 3 / 0 | iki gerçek kusur (tanımın oranı, R15'in tarih yarısının testi), bir ölü satır yorumu |
+| **Regresyon sayısı** | 0 | |
+| **Kaçan hata** | 1 | kayıtlı faturasız tanım oran 0 ile açılıyordu (kalemde Karar 21 ile kapatılmış kural tanıma taşınmamıştı) |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** Bir kalem kuralı "tanıma da birebir" deniyorsa form açılışı da dahil her adım iki forma ayrı ayrı uygulanmalı; kayıt ile form durumunun farklı değer taşıdığı yerler (oran 0 saklanır, form tarih oranıyla açılır) iki formda ayrıca sınanır. Motor emniyeti formun sentetik önizleme nesnelerine ulaşmaz; mutasyon bunu ilk denemede gösterdi.
