@@ -139,7 +139,7 @@ describe("Spec 0107: kanıt kayıtları (triyaj bulgu 2)", () => {
     const ek0131 = hepsi.filter(k => /^docs\/evidence\/0131-(taban-)?piksel-raporu\.json$/.test(k.rapor));
     expect(ek0131.map(k => k.ekran)).toEqual(["kalip-formu-0107-duzenle"]);
     // Spec 0184 ile (Karar 24): faturalı tipteki formlara "Fatura Tarihi" alanı geldi; 0184 raporundaki ek kayıtlar ayrılır.
-    const ek0184 = hepsi.filter(k => /^docs\/evidence\/0184-(taban-)?piksel-raporu\.json$/.test(k.rapor));
+    const ek0184 = hepsi.filter(k => /^docs\/evidence\/0184-(yerlesim-)?(taban-)?piksel-raporu\.json$/.test(k.rapor));
     const kayitlar = hepsi.filter(k => !ek0131.includes(k) && !ek0184.includes(k));
     expect(kayitlar.map(k => k.ekran).sort()).toEqual([...YENI].sort());
     for (const k of kayitlar) {

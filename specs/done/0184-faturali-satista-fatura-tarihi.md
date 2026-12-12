@@ -269,6 +269,10 @@ Bütün ölçümler yine `96ee03fb` üzerinde yapıldı.
 36. **Yazıcının çağrı yerleri sayılı ve gerçek kayıt yollarından sınanır** (AC-2, AC-3, AC-15) — *neden:* müşterinin iki kolu, iki servis kurucusu ve yedek parça düzenlemesi yazıcı kaldırılınca testsiz kalıyordu; tarama yedi yeri sayar, müşteri ve servis düzenlemesi ile `yedekParcaGuncelle` ayrıca davranışla ölçülür.
 37. **`kalip-formu-odendi` kanıt fikstürü düzeltildi** — *neden:* kalıp `kaliplar: []` ile verildiği için ödeme bölümü çizilmiyor ve adım kaydıramıyordu (uyarı spec öncesinde de vardı); ekran iki tarafta yeniden çekildi, 0 piksel.
 
+### Kapanış sonrası karar (2026-12-12, Takım Yöneticisi)
+
+38. **Müşteri formunda fatura tarihi para birimi satırında, satış tipinin yanında** (R21) — *neden:* alan satış tipine bağlı olduğu için yanında durması daha okunur; satır kapı açıkken üç, kapalıyken iki sütundur. Kanıt `docs/evidence/0184-yerlesim-piksel-raporu.json` (0184 tabanına karşı müşteri formu ekranları), taban `0184-yerlesim-taban-piksel-raporu.json` (0 fark).
+
 ---
 
 ## Acceptance Criteria

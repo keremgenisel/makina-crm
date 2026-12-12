@@ -167,7 +167,7 @@ Satış / Finans); bir form bölümünün başında, yanında düğmeler olan ba
 - Tablo başlıkları ve alan etiketleri: bölüm başlığı değildir.
 - Kenarlıksız bir `KartBolum` ile taklit edilmez.
 
-**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:184`
+**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:185`
 **Örnek:** `src/components/stock/MakinaStokTab.jsx:296` (düğmeli başlık satırında, alt boşluk 0)
 
 ## BosDurum
@@ -254,7 +254,7 @@ Alanın hemen altında kırmızı hata metni. `role="alert"`, boş içerikte hi�
 - Uyarı için başka bir varyant (simgeli, amber) yazılmaz; eski `Warn` spec 0015'te kaldırıldı.
 
 **Örnek:** `src/components/CalisanManager.jsx:220`
-**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:153` (canlı doğrulama, form açılır açılmaz görünür)
+**Örnek:** `src/components/customers/CustomerAddEditForm.jsx:154` (canlı doğrulama, form açılır açılmaz görünür)
 
 ## Ipucu
 

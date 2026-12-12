@@ -8482,6 +8482,81 @@
         "rapor": "docs/evidence/0184-taban-piksel-raporu.json",
         "ekran": "musteri-formu-ilk-odeme",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0079",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0103-parti",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0104-stok",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0106-durum",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0107-ayna",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0107-ayna-dar",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0109-hazir",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0109-manuel",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0109-montaj",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0110-teslim",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0114",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0169-ilk-odeme",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0173-odeme-plani",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-0184-fatura",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0184-yerlesim-taban-piksel-raporu.json",
+        "ekran": "musteri-formu-ilk-odeme",
+        "beklenen": "ayni"
       }
     ],
     "src/components/customers/CustomerDetailModal.jsx": [

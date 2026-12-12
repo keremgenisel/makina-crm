@@ -17,6 +17,7 @@ import { kartYansitmaAyrim, makinaKartOdemesi, kartTahsilEdildiMi } from "../../
 import { SatisTevkifatAlani, SatisTevkifatOzetSatirlari } from "../SatisTevkifatAlani";
 import { SatisTipiSecici } from "../SatisTipiSecici";
 import { FaturaTarihiAlani } from "../FaturaTarihiAlani"; // spec 0184 R21
+import { faturaTarihiAcikMi } from "../../lib/faturaTarihi";
 import { IhracKayitliOzetSatirlari } from "../IhracKayitliOzet";
 import { KdvIstisnasiAlani, KdvIstisnasiOzetSatirlari } from "../KdvIstisnasiAlani";
 import { satisTevkifatOzeti, makinaKartTabaniEskiMi } from "../../lib/satisTevkifat";
@@ -451,8 +452,6 @@ export const CustomerAddEditForm = ({
           <Input type="date" value={form.warrantyEnd || ""} onChange={e => setForm(p => ({ ...p, warrantyEnd: e.target.value }))} />
         </Field>
       </div>
-      {/* Spec 0184 R21: Garanti Başlangıç'ın yanında; ipucu iki tarihin farkını anlatır (yalnız faturalı satış tipinde). */}
-      <FaturaTarihiAlani form={form} setForm={setForm} olayTarihi={form.installDate} />
       {/* Spec 0106 R4, R4/2, Karar 19: makina durumu Garanti Bitiş ile gider yetkisi bloğu arasında, hiçbir yetki perdesinde değil. */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <Field label={MAKINA_DURUMU_ETIKETI}>
@@ -512,7 +511,8 @@ export const CustomerAddEditForm = ({
         </div>
       </Field>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      {/* Spec 0184 R21 (Takım Yöneticisi 2026-12-12): fatura tarihi para birimi satırında, satış tipinin yanında; kapı kapalıyken iki sütun. */}
+      <div style={{ display: "grid", gridTemplateColumns: faturaTarihiAcikMi(form) ? "1fr 1fr 1fr" : "1fr 1fr", gap: 12, alignItems: "start" }}>
         <Field label="Para Birimi">
           <Select value={form.currency || "TRY"} onChange={e => setForm(p => ({ ...p, currency: e.target.value }))}>
             <option value="TRY">₺ Türk Lirası</option>
@@ -539,6 +539,7 @@ export const CustomerAddEditForm = ({
           {/* Spec 0164 R4, R5: dayanak ibaresi ve teşvik belgesi numarası yalnız "KDV İstisnalı" seçiliyken. */}
           <KdvIstisnasiAlani form={form} setForm={setForm} saleType={form.faturali} />
         </Field>
+        <FaturaTarihiAlani form={form} setForm={setForm} olayTarihi={form.installDate} />
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: isFaturali(form.faturali) ? "1fr 1fr 1fr" : "1fr 1fr", gap: 12 }}>

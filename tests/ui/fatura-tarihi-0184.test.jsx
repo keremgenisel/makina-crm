@@ -58,15 +58,22 @@ describe("Spec 0184: dört satış formu", () => {
       expect(within(sonPencere()).getByLabelText("Fatura Tarihi")).toBeTruthy();
     });
   }
-  it("AC-1 (makina): müşteri formunda alan Garanti Başlangıç'ın satırından hemen sonra, faturasız tipte yok", () => {
+  it("AC-1 (makina): müşteri formunda alan para birimi satırında, satış tipinin yanında (üç sütun); faturasız tipte yok, satır iki sütun", () => {
+    // Takım Yöneticisi 2026-12-12: alan Garanti Başlangıç'ın altından para birimi ve satış tipi satırına taşındı.
     detay();
     fireEvent.click(screen.getAllByTitle("Düzenle")[0]);
     const alan = L("Fatura Tarihi");
     expect(alan.value).toBe("2026-11-05");
-    const garanti = within(sonPencere()).getByText("Garanti Başlangıç");
-    expect(garanti.compareDocumentPosition(alan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const satir = el => el.closest('[style*="grid-template-columns"]');
+    const pb = within(sonPencere()).getByText("Para Birimi"), tip = within(sonPencere()).getByText("Satış Tipi");
+    const kap = satir(alan.closest('[data-testid="fatura-tarihi-alani"]'));
+    expect(kap).toBe(satir(pb));
+    expect(kap.contains(tip)).toBe(true);
+    expect(kap.style.gridTemplateColumns).toBe("1fr 1fr 1fr");
+    expect(tip.compareDocumentPosition(alan) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     tipSec("Faturasız Yurtiçi");
     expect(within(sonPencere()).queryByLabelText("Fatura Tarihi")).toBeNull();
+    expect(satir(within(sonPencere()).getByText("Para Birimi")).style.gridTemplateColumns).toBe("1fr 1fr");
   });
   it("AC-4: gelecekteki fatura tarihi alanın altında yazılır ve servis kaydı yapılmaz", () => {
     const setServices = vi.fn();
