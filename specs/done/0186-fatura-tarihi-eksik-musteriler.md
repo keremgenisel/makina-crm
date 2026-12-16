@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulandı (commit bekliyor); plan `specs/0186-uygulama-plani.md` |
+| **Durum** | Tamamlandı: commit `e58150b2`; plan `specs/done/0186-uygulama-plani.md` |
 | **Revizyon** | 3 (2026-12-16 plan turu, Karar 15–23) |
 | **QA turu** | 2026-12-16: 14 bulgu (3 Bloklayıcı / 6 Önemli / 5 Küçük), hepsi onaylandı |
 | **Düzeltilen iddialar** | 3 (ölçütün `musteriDurumu.js`'e konabileceği, nötr pilin ton ayrımı testine ekleneceği, süzgeç sayılarının ham listeden geldiği) |
@@ -234,15 +234,15 @@ Bütün ölçümler yine `c71fb689` üzerinde yapıldı.
 
 ## Definition of Done
 
-- [ ] Tüm kabul kriterleri karşılandı; kriter → test eşlemesi tabloyla gösterildi ve tabloda **hangi koşucu** sütunu var.
-- [ ] Her kriterin testi var ve test adı `AC-<n>: <metin>` taşıyor.
-- [ ] Saf ve tarama testleri `tests/fatura-tarihi-eksik-0186.test.js`'te; ekran kriterleri `tests/ui/fatura-tarihi-eksik-0186.test.jsx`'te (gerçek `Customers` ve `Settings` ile); gövde kriteri `tests/ui/fatura-tarihi-eksik-0186-app.test.jsx`'te; kıyas `tests/fatura-tarihi-eksik-0186-kiyas.test.js`'te.
-- [ ] `CLAUDE.md`'ye bu işin bölümü eklendi: ayarın yeri ve adı, **dört şartlı** ölçüt ve ölçütün `faturaTarihi.js`'te durduğu (`musteriDurumu.js`'in saf modül özelliği), eşik boşken kapalı kuralı, pilin nötr token üçlüsü ve ton ayrımı listesine girmediği.
-- [ ] **Görsel kanıt** eklendi (`docs/evidence/0186-piksel-raporu.json`) ve kapanışta taban raporu (`docs/evidence/0186-taban-piksel-raporu.json`) bugünkü kodla üretildi; eşiği girilmemiş ekranlarda sıfır piksel fark beklenir, yeni pil ve süzgeçli ekranlar `beklenen: "degisti"` + onay satırıyla kaydedildi ve kapanışta `ayni`ye çevrildi.
-- [ ] Sürüm notu yazıldı: **önce sunucu bilgisayarı**; eşik girilene kadar hiçbir şey değişmez; eşik girildiğinde o aydan sonraki faturalı satışlardan fatura tarihi boş olanlar listede işaretlenir.
-- [ ] `npm test` yeşil (çıktısıyla), `npm run lint` hata sayısı sıfır.
-- [ ] Takım Yöneticisi onayladı. **Commit ve sürüm yayını yalnız açık talimatla yapılır.**
-- [ ] **SCORECARD dolduruldu** ve spec `specs/done/` klasörüne taşındı.
+- [x] Tüm kabul kriterleri karşılandı; kriter → test eşlemesi tabloyla gösterildi ve tabloda **hangi koşucu** sütunu var.
+- [x] Her kriterin testi var ve test adı `AC-<n>: <metin>` taşıyor.
+- [x] Saf ve tarama testleri `tests/fatura-tarihi-eksik-0186.test.js`'te; ekran kriterleri `tests/ui/fatura-tarihi-eksik-0186.test.jsx`'te (gerçek `Customers` ve `Settings` ile); gövde kriteri `tests/ui/fatura-tarihi-eksik-0186-app.test.jsx`'te; kıyas `tests/fatura-tarihi-eksik-0186-kiyas.test.js`'te.
+- [x] `CLAUDE.md`'ye bu işin bölümü eklendi: ayarın yeri ve adı, **dört şartlı** ölçüt ve ölçütün `faturaTarihi.js`'te durduğu (`musteriDurumu.js`'in saf modül özelliği), eşik boşken kapalı kuralı, pilin nötr token üçlüsü ve ton ayrımı listesine girmediği.
+- [x] **Görsel kanıt** eklendi (`docs/evidence/0186-piksel-raporu.json`) ve kapanışta taban raporu (`docs/evidence/0186-taban-piksel-raporu.json`) bugünkü kodla üretildi; eşiği girilmemiş ekranlarda sıfır piksel fark beklenir, yeni pil ve süzgeçli ekranlar `beklenen: "degisti"` + onay satırıyla kaydedildi ve kapanışta `ayni`ye çevrildi.
+- [x] Sürüm notu yazıldı: **önce sunucu bilgisayarı**; eşik girilene kadar hiçbir şey değişmez; eşik girildiğinde o aydan sonraki faturalı satışlardan fatura tarihi boş olanlar listede işaretlenir.
+- [x] `npm test` yeşil (çıktısıyla), `npm run lint` hata sayısı sıfır.
+- [x] Takım Yöneticisi onayladı. **Commit ve sürüm yayını yalnız açık talimatla yapılır.**
+- [x] **SCORECARD dolduruldu** ve spec `specs/done/` klasörüne taşındı.
 
 ---
 
@@ -250,10 +250,10 @@ Bütün ölçümler yine `c71fb689` üzerinde yapıldı.
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 3 | QA turu, plan turu (Karar 15–23) |
+| **Düzeltme turu sayısı** | 1 | triyaj (1 bulgu) |
+| **Bulgu gerçek/gürültü oranı** | 1 / 0 | satış tarihi denetimi testsizdi: denenen iki biçimsiz değer dize karşılaştırmasıyla da false çıkıyordu (M5 kaçıyordu) |
+| **Regresyon sayısı** | 0 | |
+| **Kaçan hata** | 0 | |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** Bir geçerlilik denetimini sınayan test, denetim kaldırılınca da aynı sonucu veren girdiler seçmemeli: biçimsiz tarih eşikten önceye düşüyorsa dize karşılaştırması onu zaten eler. Denetimin tek başına belirleyici olduğu girdi (anahtarı hiç olmayan kayıt, eşikten sonraya düşen geçersiz gün) testte bulunmalı. İkinci ders: "yeni ayar alanı yok" bekçileri bir ayar eklendiğinde zincirle (`0186-yeni-ayar.js`) güncellenir, iddia gevşetilmez.

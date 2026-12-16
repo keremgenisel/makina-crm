@@ -1,6 +1,6 @@
 # Spec 0186 uygulama planı: fatura tarihi girilmemiş satışlar görünür olur
 
-Spec: `specs/0186-fatura-tarihi-eksik-musteriler.md` (revizyon 3, plan turu Karar 15–23). Taban `0fd36e91`.
+Spec: `specs/done/0186-fatura-tarihi-eksik-musteriler.md` (revizyon 3, plan turu Karar 15–23). Taban `0fd36e91`.
 
 ## 1. Dosyalar
 
@@ -42,3 +42,7 @@ Spec: `specs/0186-fatura-tarihi-eksik-musteriler.md` (revizyon 3, plan turu Kara
 ## 4. Sürüm notu
 
 Önce sunucu bilgisayarı. Ayarlar › Uygulama › Müşteri Görünümü'nde "Fatura Tarihi Takibi" ayı girilene kadar hiçbir şey değişmez; girildiğinde o aydan sonraki faturalı satışlardan fatura tarihi boş olanlar Müşteriler listesinde "FATURA TARİHİ GİRİLMEDİ" piliyle işaretlenir ve süzgeçle listelenir.
+
+## 5. Kapanış
+
+Uygulama commit `e58150b2`. Kanıt `docs/evidence/0186-piksel-raporu.json` (38 görüntü; mevcut Müşteriler ekranları 0 piksel, değişen Müşteri Görünümü paneli ve dört yeni ekran), taban `0186-taban-piksel-raporu.json` (commit'li kodla, 0 fark); eşleme kayıtları `ayni`ye çevrildi.
