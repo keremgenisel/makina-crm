@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulandı (commit bekliyor); plan `specs/0185-uygulama-plani.md` |
+| **Durum** | Tamamlandı: commit `adc5222a`; plan `specs/done/0185-uygulama-plani.md` |
 | **Revizyon** | 3 (2026-12-16 plan turu, Karar 16–22) |
 | **QA turu** | 2026-12-16: 15 bulgu (3 Bloklayıcı / 7 Önemli / 5 Küçük), hepsi onaylandı |
 | **Düzeltilen iddialar** | 3 (içe aktarılmış kayıtlarda kart ödemesi bulunmadığı, borcun blokaj bitişinden üç saat sonra kapandığı, kusurun beş yerde göründüğü) |
@@ -234,15 +234,15 @@ Bütün ölçümler yine `c71fb689` üzerinde yapıldı.
 
 ## Definition of Done
 
-- [ ] Tüm kabul kriterleri karşılandı; kriter → test eşlemesi tabloyla gösterildi ve tabloda **hangi koşucu** sütunu var.
-- [ ] Her kriterin testi var ve test adı `AC-<n>: <metin>` taşıyor.
-- [ ] Saf ve tarama testleri `tests/kart-borcu-0185.test.js`'te; ekran kriterleri `tests/ui/kart-borcu-0185.test.jsx`'te (gerçek App ile: Anasayfa, Müşteriler, Finans, Dışa Aktar); kıyas `tests/kart-borcu-0185-kiyas.test.js`'te (iki altın da spec öncesi koddan üretildi: `0185-once.json` ve `0185-blokajli-once.json`).
-- [ ] `CLAUDE.md`'ye düzeltme yazıldı: kalan borcun okuma anında hesaplandığı küme artık çek, iade **ve kart ödemesi**; saklı alanın blokaj bitişinde tazelenmediği not edildi.
-- [ ] **Görsel kanıt** eklendi (`docs/evidence/0185-piksel-raporu.json`) ve kapanışta taban raporu (`docs/evidence/0185-taban-piksel-raporu.json`) bugünkü kodla üretildi; bu iş yalnız rakamı düzelttiği için kart ödemesi olmayan ekranlarda sıfır piksel fark beklenir.
-- [ ] Sürüm notu yazıldı: güncellemeden sonra blokajı bitmiş kart tahsilatları borç ekranlarından kendiliğinden düşer; geçmişte bu yüzden borçlu görünen kayıtlar için elle düzeltme gerekmez (göç yok). **Karışık sürüm:** güncellenmemiş bilgisayar bu düzeltmeyi görmez, yani aynı anda iki bilgisayarda iki farklı borç rakamı görünebilir; düzeltme yalnız görünüm katmanında olduğu için veri ayrışmaz ve yayın sırası (önce sunucu) bu işte zorunlu değildir.
-- [ ] `npm test` yeşil (çıktısıyla), `npm run lint` hata sayısı sıfır.
-- [ ] Takım Yöneticisi onayladı. **Commit ve sürüm yayını yalnız açık talimatla yapılır.**
-- [ ] **SCORECARD dolduruldu** ve spec `specs/done/` klasörüne taşındı.
+- [x] Tüm kabul kriterleri karşılandı; kriter → test eşlemesi tabloyla gösterildi ve tabloda **hangi koşucu** sütunu var.
+- [x] Her kriterin testi var ve test adı `AC-<n>: <metin>` taşıyor.
+- [x] Saf ve tarama testleri `tests/kart-borcu-0185.test.js`'te; ekran kriterleri `tests/ui/kart-borcu-0185.test.jsx`'te (gerçek App ile: Anasayfa, Müşteriler, Finans, Dışa Aktar); kıyas `tests/kart-borcu-0185-kiyas.test.js`'te (iki altın da spec öncesi koddan üretildi: `0185-once.json` ve `0185-blokajli-once.json`).
+- [x] `CLAUDE.md`'ye düzeltme yazıldı: kalan borcun okuma anında hesaplandığı küme artık çek, iade **ve kart ödemesi**; saklı alanın blokaj bitişinde tazelenmediği not edildi.
+- [x] **Görsel kanıt** eklendi (`docs/evidence/0185-piksel-raporu.json`) ve kapanışta taban raporu (`docs/evidence/0185-taban-piksel-raporu.json`) bugünkü kodla üretildi; bu iş yalnız rakamı düzelttiği için kart ödemesi olmayan ekranlarda sıfır piksel fark beklenir.
+- [x] Sürüm notu yazıldı: güncellemeden sonra blokajı bitmiş kart tahsilatları borç ekranlarından kendiliğinden düşer; geçmişte bu yüzden borçlu görünen kayıtlar için elle düzeltme gerekmez (göç yok). **Karışık sürüm:** güncellenmemiş bilgisayar bu düzeltmeyi görmez, yani aynı anda iki bilgisayarda iki farklı borç rakamı görünebilir; düzeltme yalnız görünüm katmanında olduğu için veri ayrışmaz ve yayın sırası (önce sunucu) bu işte zorunlu değildir.
+- [x] `npm test` yeşil (çıktısıyla), `npm run lint` hata sayısı sıfır.
+- [x] Takım Yöneticisi onayladı. **Commit ve sürüm yayını yalnız açık talimatla yapılır.**
+- [x] **SCORECARD dolduruldu** ve spec `specs/done/` klasörüne taşındı.
 
 ---
 
@@ -250,10 +250,10 @@ Bütün ölçümler yine `c71fb689` üzerinde yapıldı.
 
 | Ölçüt | Değer | Not |
 |---|---|---|
-| **Spec revizyon sayısı** | | |
-| **Düzeltme turu sayısı** | | |
-| **Bulgu gerçek/gürültü oranı** | / | |
-| **Regresyon sayısı** | | |
-| **Kaçan hata** | | |
+| **Spec revizyon sayısı** | 3 | QA turu, plan turu (Karar 16–22) |
+| **Düzeltme turu sayısı** | 1 | triyaj (1 bulgu) |
+| **Bulgu gerçek/gürültü oranı** | 1 / 0 | AC-12 testinde yerel gün dönümünde tik yoktu; kancanın yerel günü okuması (M10) kaçıyordu |
+| **Regresyon sayısı** | 0 | |
+| **Kaçan hata** | 0 | |
 
-**Bu spec'ten çıkarılan ders:**
+**Bu spec'ten çıkarılan ders:** İki takvimin ayrıştığı bir hatayı sınayan test, ayrışmanın ortasında da bir tik içermeli: başlangıç ve bitiş anı arasındaki ara durum (yerel gün döndü, UTC dönmedi) atlanırsa tetikleyicinin yanlış takvimi okuması yakalanmaz. Kanıt sayfasında "spec öncesi" çekimin o zamanki App zincirini birebir kurması gerekir; yalnız yeni kolu kaldırmak (çek ve iade kollarını da atlamak) tabanı şişirdi ve ilk raporu yanlış gösterdi.

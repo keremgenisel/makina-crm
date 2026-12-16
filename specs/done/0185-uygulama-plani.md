@@ -1,6 +1,6 @@
 # Spec 0185 uygulama planı: kart blokajı bitince borç kapanır
 
-Spec: `specs/0185-kart-blokaji-bitince-borc-kapanir.md` (revizyon 3, plan turu Karar 16–22). Taban `c71fb689` (v3.69.0).
+Spec: `specs/done/0185-kart-blokaji-bitince-borc-kapanir.md` (revizyon 3, plan turu Karar 16–22). Taban `c71fb689` (v3.69.0).
 
 ## 1. Dosyalar
 
@@ -48,3 +48,7 @@ Dashboard, Finance, Customers, aylikRapor, SettingsExport değişmez (R10, Karar
 ## 4. Sürüm notu
 
 Güncellemeden sonra blokajı bitmiş kart tahsilatları borç ekranlarından ve Excel'den kendiliğinden düşer; göç ve elle düzeltme gerekmez. Borç, blokajın bittiği gün Türkiye saatiyle 03:00'te kapanır. Güncellenmemiş bilgisayar düzeltmeyi görmez, yani iki bilgisayarda iki farklı borç rakamı görünebilir; veri ayrışmaz, yayın sırası zorunlu değildir.
+
+## 5. Kapanış
+
+Uygulama commit `adc5222a`. Kanıt `docs/evidence/0185-piksel-raporu.json` (92 görüntü, değişen yalnız iki yeni ekran), taban `0185-taban-piksel-raporu.json` (commit'li kodla, 0 fark).
