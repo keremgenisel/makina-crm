@@ -44,6 +44,9 @@ import * as V136 from "../../tests/fixtures/0136-veri.js";
 import * as V165 from "../../tests/fixtures/0165-veri.js";
 import { partiGenelPaylari as pgp136, partiKapanisGoruntusu as pkg136, modelMaliyetleri as mm136 } from "../../src/lib/makinaStandartMaliyet";
 import * as F34 from "../../tests/fixtures/0134-veri.js";
+import { veri as veri0185 } from "../../tests/fixtures/0185-veri.js";
+import { eskiGorunen as eskiGorunen0185 } from "../../tests/fixtures/0185-ciktilar.js";
+import * as U185 from "../../src/lib/utils";
 import * as V142 from "../../tests/fixtures/0142-veri.js";
 import * as V144 from "../../tests/fixtures/0144-veri.js";
 import * as V158 from "../../tests/fixtures/0158-dolu.js";
@@ -684,6 +687,15 @@ const detay = (id, o = {}) => <Customers customers={[DETAY_MAKINA, DETAY_IKINCI,
   calisanlar={CAL} kalipDefs={[{ id: 1, ad: "Hamburger" }]} initialDetailId={id} {...o} />;
 
 // Spec 0030: karanlık tema renk borcu ve tahsis satırının etiket düğmesi.
+const V185 = veri0185("bitmis");
+const canli0185 = U185.withoutDeleted, gorunen0185 = U185.gorunenMusteriler;
+const V185_ODEME = canli0185(cekleriUygula(V185.payments, V185.cekler));
+// Spec öncesi kodda (taban çekimi) yardımcı yok: ekran o zamanki App memo'sunun birebir kopyasıyla (çek ve iade kolları) çizilir,
+// fark yalnız bu işin kart koludur.
+const V185_MUSTERI = canli0185(gorunen0185 ? gorunen0185(V185.customers, V185_ODEME, V185.iadeler, V185.kdvRates)
+  : eskiGorunen0185(V185.customers, cekleriUygula(V185.payments, V185.cekler), V185.iadeler, V185.kdvRates));
+// Süzgeç düğmesinin adı sayıyı taşır ("Borçlu Firmalar (n)"); sayı ekranın kendi ölçütüyle hesaplanır, önce ve sonra farklıdır.
+const V185_BORCLU = V185_MUSTERI.filter(c => U185.customerHasAnyDebt(c, [], [], "Altuntaş Makina", [], { payments: V185_ODEME, kdvRates: V185.kdvRates, iadeler: V185.iadeler })).length;
 const KK_ODEME = [{ id: 701, customerId: 500, tarih: "2026-09-20", tutar: "50000", yontem: "Kredi Kartı", currency: "TRY", kartKomisyonu: { blokajGun: 40, hesabaGecis: "2030-01-01" } }];
 const DIS_FIRMA_YP = [{ id: 711, aliciTipi: "bayi", disFirma: true, disFirmaAd: "Usta Servis", partId: 7, miktar: 3, birimFiyat: 350, currency: "TRY", tarih: "2026-09-10", faturaTipi: "Faturasız Yurtiçi", odendi: false, tahsisler: [] }];
 const PANO_KALIP = [{ id: 721, tur: "Kalıp", customerId: 500, ad: "Köfte Kalıbı", tarih: "2026-09-18", ucret: 500, currency: "TRY", odendi: false, faturaTipi: "Faturasız Yurtiçi", kargoDurum: "Hazırlanıyor", olusturmaZamani: "2026-09-18T09:00:00" }];
@@ -2034,6 +2046,10 @@ const EKRANLAR = {
     <Field label="Devre dışı metin"><Input aria-label="Devre dışı metin" value="Metin" onChange={bos} disabled /></Field>
   </div>, []],
   // Spec 0172: uzun firma adlı Anasayfa, uzun model adlı Analiz yoğunluk kutusu ve onun "Tümünü göster" penceresi.
+  // Spec 0185: App'in zinciri (çek zenginleştirmesi, çöp süzmesi, görünen kalan borç); blokajı bitmiş kart tahsilatıyla kapanan
+  // "Kart Tam AŞ" borçlu listelerinde yok, kısmi kapatılan "Kart Kısmi AŞ" kalan borcuyla, içe aktarılmış kayıt saklı borcuyla.
+  "anasayfa-0185-borclu": [<Dashboard customers={V185_MUSTERI} dealers={[]} services={[]} payments={V185_ODEME} iadeler={V185.iadeler} kdvRates={V185.kdvRates} rates={{ usd: 41.25, eur: 48.1 }} factory={{ name: "Altuntaş Makina" }} />, ["~Borçlu Firma"]],
+  "musteriler-0185-borclu": [<Customers customers={V185_MUSTERI} setCustomers={bos} partSales={[]} services={[]} payments={V185_ODEME} iadeler={V185.iadeler} kdvRates={V185.kdvRates} />, [`etiket:Borçlu Firmalar (${V185_BORCLU})`]],
   "anasayfa-0172-uzun-ad": [<Dashboard customers={V172.ANASAYFA_MUSTERI} services={V172.ANASAYFA_SERVIS} dealers={[]} payments={[]} rates={{ usd: 41.25, eur: 48.1 }} factory={{ name: "Altuntaş Makina" }} />, []],
   "analiz-0172-yogunluk": [<Analiz customers={V172.ANALIZ_MUSTERI} services={V172.ANALIZ_SERVIS} parts={[]} dealers={[]} appSettings={{}} />, ["kaydir:Model Servis Yoğunluğu"]],
   "analiz-0172-yogunluk-tumu": [<Analiz customers={V172.ANALIZ_MUSTERI} services={V172.ANALIZ_SERVIS} parts={[]} dealers={[]} appSettings={{}} />, ["dugme:Tümünü göster (8) ↗"]],

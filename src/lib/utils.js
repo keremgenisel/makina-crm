@@ -912,6 +912,40 @@ export const iadeliMusteriIdleri = (iadeler = []) =>
   new Set((iadeler || []).filter(i => i && !i.deletedAt && i.satisTur === IADE_SATIS_MAKINA).map(i => String(i.satisId)));
 export const iadeEdildiMi = (c, iadeler = []) => !!c && (iadeler || []).some(i => canliMakinaIadesi(i, c.id));
 
+// Spec 0185 R2: blokajı olan kredi kartı ödemesi (çek kolundaki `p._cek`'in ikizi, ölçütün tek yeri). Blokajın bitip bitmediğine
+// bakmaz (R2/2): süren blokajda da canlı hesap doğrudur. Blokajsız kart ödemesi girildiği gün sayıldığı için saklı değeri hiç
+// bayatlamaz ve kümeye girmez (R2/3).
+export const kartOdemesiMi = (p) => !!p && p.yontem === "Kredi Kartı" && !!p.kartKomisyonu && typeof p.kartKomisyonu === "object"
+  && (parseInt(p.kartKomisyonu.blokajGun, 10) || 0) > 0;
+// Spec 0185 (Karar 18): müşterilerin görünen kalan borcu. Saklı `kalanBorc` yalnız üç olayda yazılır; çek tahsili, iade ve kart
+// blokajının bitmesi o olaylardan değildir, bu yüzden bu üç kümede borç okuma anında `calcKalanBorc` ile yeniden hesaplanır
+// (spec 0040, 0171 Karar 45, 0185). Kart kolu yalnız gerçek bir ciro tabanı varken düzeltir (R1/2): ciro alanı olmayan içe
+// aktarılmış kayıtta canlı hesap sıfır verir ve borç kaybolurdu; çek ve iade kolları birebir eski (R8). Ödemeler ham `customerId`
+// ile tek geçişte gruplanır (R3/2, Karar 20): sonuç birebir, maliyet O(ödeme + küme). Kümeler boşsa aynı dizi döner (R4).
+// Yalnız görünüm: kayda yazılmaz (R7, C4). `canliOdemeler` çöpsüz ve çek bilgisiyle zenginleştirilmiş dizidir.
+export const gorunenMusteriler = (customers, canliOdemeler = [], iadeler = [], kdvRates = DEFAULT_KDV_RATES) => {
+  const cekli = new Set(), kartli = new Set(), dilimler = new Map();
+  for (const p of canliOdemeler || []) {
+    const id = p.customerId;
+    if (p._cek) cekli.add(String(id));
+    if (kartOdemesiMi(p)) kartli.add(String(id));
+    const d = dilimler.get(id);
+    if (d) d.push(p); else dilimler.set(id, [p]);
+  }
+  const canliIade = withoutDeleted(iadeler);
+  const iadeli = iadeliMusteriIdleri(canliIade);
+  if (!cekli.size && !iadeli.size && !kartli.size) return customers;
+  return customers.map(c => {
+    const k = String(c.id);
+    const cekVeyaIade = cekli.has(k) || iadeli.has(k);
+    if (!cekVeyaIade && !kartli.has(k)) return c;
+    const odemeler = dilimler.get(c.id) || [];
+    if (!cekVeyaIade && !(calcCiro(c, kdvRates, odemeler) > 0)) return c;
+    // R8/2: iade argümanı birebir korunur.
+    return { ...c, kalanBorc: calcKalanBorc(c, odemeler, kdvRates, iadeli.has(k) ? canliIade : null) };
+  });
+};
+
 // Çöp Kutusu: deletedAt'i retention süresinden eski olan kayıtları kalıcı olarak süzer
 // (uygulama açılışında bir defa çalışır) — 12 farklı dizi için aynı mantık birebir tekrarlandığı
 // için ortak bir yardımcıda toplandı.

@@ -1,0 +1,262 @@
+{
+  "memoMetni": "  const customersGorunen = useMemo(() => {\n    const canliOdemeler = withoutDeleted(paymentsCekli);\n    const cekli = new Set(canliOdemeler.filter(p => p._cek).map(p => String(p.customerId)));\n    // Spec 0171 R14, Karar 45: iadesi olan makinada kayıtlı kalanBorc iadeden öncesine aittir; borç okuma anında iadeyle.\n    const canliIade = withoutDeleted(iadeler);\n    const iadeli = iadeliMusteriIdleri(canliIade);\n    if (!cekli.size && !iadeli.size) return customers;\n    return customers.map(c => (cekli.has(String(c.id)) || iadeli.has(String(c.id))\n      ? { ...c, kalanBorc: calcKalanBorc(c, canliOdemeler, appSettings.kdvRates, iadeli.has(String(c.id)) ? canliIade : null) } : c));\n  }, [customers, paymentsCekli, iadeler, appSettings.kdvRates]);\n",
+  "ciktilar": {
+    "musteriler": [
+      {
+        "id": 101,
+        "name": "Nakit AŞ",
+        "model": "AK 100",
+        "serialNo": "S-101",
+        "installDate": "2026-11-02",
+        "warrantyEnd": "2028-11-02",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "satisYapan": "Altuntaş Makina",
+        "kalanBorc": 70000
+      },
+      {
+        "id": 102,
+        "name": "Çekli AŞ",
+        "model": "AK 100",
+        "serialNo": "S-102",
+        "installDate": "2026-11-02",
+        "warrantyEnd": "2028-11-02",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "satisYapan": "Altuntaş Makina",
+        "kalanBorc": 0
+      },
+      {
+        "id": 103,
+        "name": "İadeli AŞ",
+        "model": "AK 100",
+        "serialNo": "S-103",
+        "installDate": "2026-11-02",
+        "warrantyEnd": "2028-11-02",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "satisYapan": "Altuntaş Makina",
+        "kalanBorc": 0
+      },
+      {
+        "id": 104,
+        "name": "İçe Aktarılmış AŞ",
+        "model": "AK 100",
+        "serialNo": "S-104",
+        "installDate": "2025-01-10",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "kalanBorc": 615000
+      },
+      {
+        "id": 105,
+        "name": "Faturasız AŞ",
+        "model": "AK 100",
+        "serialNo": "S-105",
+        "installDate": "2026-11-02",
+        "warrantyEnd": "2028-11-02",
+        "currency": "TRY",
+        "faturali": "Faturasız Yurtiçi",
+        "faturaBedeli": 0,
+        "fabrikaSatisBedeli": 50000,
+        "satisYapan": "Altuntaş Makina",
+        "kalanBorc": 50000
+      },
+      {
+        "id": 106,
+        "name": "Kart Tam AŞ",
+        "model": "AK 100",
+        "serialNo": "S-106",
+        "installDate": "2026-11-02",
+        "warrantyEnd": "2028-11-02",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "satisYapan": "Altuntaş Makina",
+        "kalanBorc": 120000
+      },
+      {
+        "id": 107,
+        "name": "Kart Kısmi AŞ",
+        "model": "AK 100",
+        "serialNo": "S-107",
+        "installDate": "2026-11-02",
+        "warrantyEnd": "2028-11-02",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "satisYapan": "Altuntaş Makina",
+        "kalanBorc": 120000
+      },
+      {
+        "id": 108,
+        "name": "Kart Blokajsız AŞ",
+        "model": "AK 100",
+        "serialNo": "S-108",
+        "installDate": "2026-11-02",
+        "warrantyEnd": "2028-11-02",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "satisYapan": "Altuntaş Makina",
+        "kalanBorc": 0
+      }
+    ],
+    "anasayfa": {
+      "sayi": 5,
+      "liste": [
+        {
+          "id": 101,
+          "kalan": 70000
+        },
+        {
+          "id": 104,
+          "kalan": 615000
+        },
+        {
+          "id": 105,
+          "kalan": 50000
+        },
+        {
+          "id": 106,
+          "kalan": 120000
+        },
+        {
+          "id": 107,
+          "kalan": 120000
+        }
+      ]
+    },
+    "suzgec": [
+      101,
+      104,
+      105,
+      106,
+      107
+    ],
+    "finansAlacak": {
+      "TRY": 975000,
+      "USD": 0,
+      "EUR": 0
+    },
+    "rapor": {
+      "acikBorc": {
+        "TRY": 975000
+      },
+      "alacakDetay": [
+        {
+          "firma": "Nakit AŞ",
+          "tutar": {
+            "TRY": 70000
+          },
+          "kaynaklar": [
+            "Makina bakiyesi"
+          ]
+        },
+        {
+          "firma": "İçe Aktarılmış AŞ",
+          "tutar": {
+            "TRY": 615000
+          },
+          "kaynaklar": [
+            "Makina bakiyesi"
+          ]
+        },
+        {
+          "firma": "Faturasız AŞ",
+          "tutar": {
+            "TRY": 50000
+          },
+          "kaynaklar": [
+            "Makina bakiyesi"
+          ]
+        },
+        {
+          "firma": "Kart Tam AŞ",
+          "tutar": {
+            "TRY": 120000
+          },
+          "kaynaklar": [
+            "Makina bakiyesi"
+          ]
+        },
+        {
+          "firma": "Kart Kısmi AŞ",
+          "tutar": {
+            "TRY": 120000
+          },
+          "kaynaklar": [
+            "Makina bakiyesi"
+          ]
+        }
+      ],
+      "alacakYaslandirma": [
+        {
+          "aralik": "31-60 gün",
+          "firma": 4,
+          "tutar": {
+            "TRY": 360000
+          }
+        },
+        {
+          "aralik": "90+ gün",
+          "firma": 1,
+          "tutar": {
+            "TRY": 615000
+          }
+        }
+      ],
+      "borcluFirma": 5
+    },
+    "excel": {
+      "finansOzetiAlacak": {
+        "TRY": 975000,
+        "USD": 0,
+        "EUR": 0
+      },
+      "musteriKalanBorc": [
+        [
+          101,
+          70000
+        ],
+        [
+          102,
+          0
+        ],
+        [
+          103,
+          0
+        ],
+        [
+          104,
+          615000
+        ],
+        [
+          105,
+          50000
+        ],
+        [
+          106,
+          120000
+        ],
+        [
+          107,
+          120000
+        ],
+        [
+          108,
+          0
+        ]
+      ]
+    }
+  }
+}

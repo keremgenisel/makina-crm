@@ -7,7 +7,8 @@ import {
   ALTUNMAK_MODELS, INIT_CUSTOMERS, INIT_DEALERS, INIT_SERVICES, INIT_STOCK, INIT_KALIPLAR, INIT_PART_TYPES,
 } from "./lib/constants";
 import { URETIM_ALANI } from "./lib/uretimdekiModeller";
-import { today, setIdCounter, getIdCounter, uid, bumpId, clearMintedIds, parseMoney, calcCiro, calcKalanBorc, iadeliMusteriIdleri, normalizeKdvRates, disAppSettingsSuz, mergeAppSettings, yerelYedekAyariOku, yerelYedekAyariYaz, safeStandardModels, purgeOldTrash, withoutDeleted, isTailscaleServerUrl, serverKonumEtiketi, surumDahaYeni, guncellemeSeridiGorunur, migrateTipSecimleri, simdiYerel } from "./lib/utils";
+import { today, setIdCounter, getIdCounter, uid, bumpId, clearMintedIds, parseMoney, calcCiro, calcKalanBorc, gorunenMusteriler, normalizeKdvRates, disAppSettingsSuz, mergeAppSettings, yerelYedekAyariOku, yerelYedekAyariYaz, safeStandardModels, purgeOldTrash, withoutDeleted, isTailscaleServerUrl, serverKonumEtiketi, surumDahaYeni, guncellemeSeridiGorunur, migrateTipSecimleri, simdiYerel } from "./lib/utils";
+import { useBugun } from "./hooks/useBugun";
 import { odemeleriUygula, turHaritasi, canliModelSeti, kalemdeGecenTedarikciler } from "./lib/gider";
 import { kullanilanMalzemeler } from "./lib/malzeme";
 import { setteGecenParcalar, setteGecenParcaMi } from "./lib/urunAgaci";
@@ -905,16 +906,11 @@ export default function App() {
   // Spec 0171 Karar 40: iade geri ödemesi yalnız Kasa yetkisi ve `iade_odemesi` ile (hareket bölümü yüklenmişse).
   const iadeKasa = useMemo(() => (kasaYetki && hareketYazici && makeCanDo(effectivePermissions, "giderActions")("iade_odemesi")
     ? { hesaplar: canliKasaHesaplari, setHareketler: hareketYazici } : null), [kasaYetki, hareketYazici, effectivePermissions, canliKasaHesaplari]);
-  const customersGorunen = useMemo(() => {
-    const canliOdemeler = withoutDeleted(paymentsCekli);
-    const cekli = new Set(canliOdemeler.filter(p => p._cek).map(p => String(p.customerId)));
-    // Spec 0171 R14, Karar 45: iadesi olan makinada kayıtlı kalanBorc iadeden öncesine aittir; borç okuma anında iadeyle.
-    const canliIade = withoutDeleted(iadeler);
-    const iadeli = iadeliMusteriIdleri(canliIade);
-    if (!cekli.size && !iadeli.size) return customers;
-    return customers.map(c => (cekli.has(String(c.id)) || iadeli.has(String(c.id))
-      ? { ...c, kalanBorc: calcKalanBorc(c, canliOdemeler, appSettings.kdvRates, iadeli.has(String(c.id)) ? canliIade : null) } : c));
-  }, [customers, paymentsCekli, iadeler, appSettings.kdvRates]);
+  // Spec 0185: çek, iade ve blokajlı kart ödemesi olan müşterinin kalan borcu okuma anında (`gorunenMusteriler`, tek kural).
+  // UTC günü bağımlılıkta: blokaj bitişi `kartTahsilEdildiMi`'nin UTC gününde okunur, tetikleyici aynı takvimde (R5/2).
+  const livePayments   = useMemo(() => withoutDeleted(paymentsCekli),   [paymentsCekli]);
+  const utcGun = useBugun(today); // yalnız tetikleyici: memo okumayı today()'den yapar
+  const customersGorunen = useMemo(() => gorunenMusteriler(customers, livePayments, iadeler, appSettings.kdvRates), [customers, livePayments, iadeler, appSettings.kdvRates, utcGun]);
   const liveIadeler = useMemo(() => withoutDeleted(iadeler), [iadeler]); // spec 0171
   const liveCustomers  = useMemo(() => withoutDeleted(customersGorunen),  [customersGorunen]);
   const liveDealers    = useMemo(() => withoutDeleted(dealers),    [dealers]);
@@ -924,7 +920,6 @@ export default function App() {
   const liveParts      = useMemo(() => withoutDeleted(parts),      [parts]);
   const livePartSales  = useMemo(() => withoutDeleted(partSales),  [partSales]);
   const liveYedekParcaSatislar = useMemo(() => withoutDeleted(yedekParcaSatislar), [yedekParcaSatislar]);
-  const livePayments   = useMemo(() => withoutDeleted(paymentsCekli),   [paymentsCekli]);
   // Spec 0044 R2, Q8: tahsilatta ön seçili hesap = aynı para birimindeki son tahsilatın açık hesabı (makina tahsilatı dahil).
   const tahsilatHesapVarsayilan = useCallback(
     (pb) => sonTahsilatHesabi({ payments: livePayments, services: liveServices, partSales: livePartSales, yedekParcaSatislar: liveYedekParcaSatislar, factory, kdvRates: appSettings.kdvRates }, canliKasaHesaplari, pb),

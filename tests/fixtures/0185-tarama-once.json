@@ -1,0 +1,427 @@
+{
+  "yazicilar": {
+    "src/App.jsx": [
+      "setCustomers(data.customers.map(c => ({ ...c, kalanBorc: Math.max(0, Math.round(parseMoney(c.kalanBorc))) })));",
+      "setCustomers(data.customers.map(c => ({ ...c, kalanBorc: calcKalanBorc(c, migratedPayments, kdvRates) })));"
+    ],
+    "src/components/Customers.jsx": [
+      "fabrikaSatisBedeli: \"\", komisyon: \"\", _ilkOdemeSatirlari: [], kalanBorc: \"\", serialNo: \"\", aciklama: \"\",",
+      "clean.kalanBorc = Math.max(0, calcKalanBorc({ ...clean, id: newId }, payments, kdvRates) - ilkOdemeAlinanTutar);",
+      "clean.kalanBorc = calcKalanBorc(clean, payments, kdvRates, iadeler);"
+    ],
+    "src/components/customers/CustomerDetailModal.jsx": [
+      "setCustomers(p => p.map(c => c.id === customerId ? { ...c, kalanBorc: calcKalanBorc(c, newPayments, kdvRates) } : c));"
+    ],
+    "src/components/gider/EkstrePenceresi.jsx": [
+      "netEtkisiz: \"net etkisiz\", acikAvans: \"Açık avans\", kalanBorc: \"Kalan borç\", calisanaBorc: \"Çalışana borcumuz\", calisandanAlacak: \"Çalışandan alacağımız\","
+    ],
+    "src/components/settings/SettingsBackup.jsx": [
+      "setCustomers(restoreData.customers.map(c => ({ ...c, kalanBorc: Math.max(0, Math.round(parseMoney(c.kalanBorc))) })));"
+    ],
+    "src/components/settings/SettingsImport.jsx": [
+      "komisyon: moneyNum(cell(16)), extraKalipFiyati: moneyNum(cell(17)), kalanBorc: moneyNum(cell(18)),"
+    ],
+    "src/components/settings/SettingsTrash.jsx": [
+      "setCustomers(p => p.map(c => c.id === pay.customerId ? { ...c, kalanBorc: calcKalanBorc(c, liveCustomerPayments, appSettings?.kdvRates ?? DEFAULT_KDV_RATES, (rawIadeler || []).filter(i => !i.deletedAt)) } : c));"
+    ]
+  },
+  "listeler": {
+    "BLOB_SECTIONS": [
+      "customers",
+      "services",
+      "partSales",
+      "payments",
+      "dealers",
+      "stock",
+      "notes",
+      "parts",
+      "partStock",
+      "partStockLog",
+      "gorusmeler",
+      "dosyalar",
+      "kalipDefs",
+      "standardModels",
+      "customModels",
+      "factory",
+      "appSettings",
+      "teklifler",
+      "faturalar",
+      "uretimFormlari",
+      "partTypeDefs",
+      "calisanlar",
+      "yedekParcaSatislar",
+      "ortaklar",
+      "giderler",
+      "giderTanimlari",
+      "giderTurleri",
+      "tedarikciler",
+      "uretimPartileri",
+      "kasaHesaplari",
+      "hesapHareketleri",
+      "cekler",
+      "kasaKapsamDisi",
+      "malzemeler",
+      "vergiDonemleri",
+      "digerGelirler",
+      "gelirTurleri",
+      "iadeler"
+    ],
+    "MERGE_KEYS": [
+      "customers",
+      "teklifler",
+      "partSales",
+      "services",
+      "payments",
+      "gorusmeler",
+      "dosyalar",
+      "uretimFormlari",
+      "faturalar",
+      "calisanlar",
+      "yedekParcaSatislar",
+      "giderTurleri",
+      "tedarikciler",
+      "giderTanimlari",
+      "giderler",
+      "uretimPartileri",
+      "kasaHesaplari",
+      "hesapHareketleri",
+      "cekler",
+      "kasaKapsamDisi",
+      "partStockLog",
+      "dealers",
+      "notes",
+      "stock",
+      "parts",
+      "kalipDefs",
+      "partTypeDefs",
+      "customModels",
+      "malzemeler",
+      "vergiDonemleri",
+      "ortaklar",
+      "digerGelirler",
+      "gelirTurleri",
+      "iadeler"
+    ],
+    "EYLEM_IDLERI": {
+      "customers": {
+        "ekle": "cust_add",
+        "sil": "cust_delete"
+      },
+      "services": {
+        "ekle": "cust_service_add",
+        "sil": "cust_service_delete"
+      },
+      "partSales": {
+        "ekle": "cust_kalip_add",
+        "sil": "cust_kalip_delete"
+      },
+      "payments": {
+        "ekle": "cust_payment_add",
+        "sil": "cust_payment_edit"
+      },
+      "cekler": {
+        "ekle": "cust_payment_add",
+        "sil": "cust_payment_edit"
+      },
+      "gorusmeler": {
+        "ekle": "cust_gorusme_add",
+        "sil": "cust_gorusme_del"
+      },
+      "dosyalar": {
+        "ekle": "cust_dosya_add",
+        "sil": "cust_dosya_del",
+        "bayi": {
+          "grup": "dealerActions",
+          "ekle": "dealer_dosya_add",
+          "sil": "dealer_dosya_del"
+        }
+      },
+      "dealers": {
+        "ekle": "dealer_add",
+        "sil": "dealer_delete"
+      },
+      "faturalar": {
+        "ekle": "evrak_fatura_add",
+        "sil": "evrak_fatura_delete"
+      },
+      "stock": {
+        "ekle": "stock_makina_add",
+        "sil": "stock_makina_delete"
+      },
+      "uretimFormlari": {
+        "ekle": "stock_uretim_add",
+        "sil": "stock_uretim_delete"
+      },
+      "yedekParcaSatislar": {
+        "ekle": "yedek_parca_add",
+        "sil": "yedek_parca_delete"
+      },
+      "notes": {
+        "ekle": "not_add",
+        "sil": "not_delete"
+      },
+      "giderler": {
+        "ekle": "gider_add",
+        "sil": "gider_delete"
+      },
+      "giderTanimlari": {
+        "ekle": "gider_tanim",
+        "sil": "gider_tanim"
+      },
+      "giderTurleri": {
+        "ekle": "gider_tanim",
+        "sil": "gider_tanim"
+      },
+      "uretimPartileri": {
+        "ekle": "gider_tanim",
+        "sil": "gider_tanim"
+      },
+      "vergiDonemleri": {
+        "ekle": "gider_tanim",
+        "sil": "gider_tanim"
+      },
+      "digerGelirler": {
+        "ekle": "gelir_add",
+        "sil": "gelir_delete"
+      },
+      "gelirTurleri": {
+        "ekle": "gider_tanim",
+        "sil": "gider_tanim"
+      },
+      "iadeler": {
+        "ekle": "cust_iade",
+        "sil": "cust_iade"
+      },
+      "tedarikciler": {
+        "ekle": "tedarikci_add",
+        "sil": "tedarikci_delete"
+      },
+      "kasaHesaplari": {
+        "ekle": "kasa_hesap",
+        "sil": "kasa_hesap"
+      },
+      "kasaKapsamDisi": {
+        "ekle": "kasa_hesap",
+        "sil": "kasa_hesap"
+      },
+      "hesapHareketleri": {},
+      "teklifler": {}
+    },
+    "AYAR_ALAN_SEKMELERI": {
+      "kdvRates": [
+        "settings"
+      ],
+      "kdvRate": [
+        "settings"
+      ],
+      "autoBackup": [
+        "settings"
+      ],
+      "backupFolder": [
+        "settings"
+      ],
+      "frequency": [
+        "settings"
+      ],
+      "pinnedPartIds": [
+        "settings",
+        "stock"
+      ],
+      "musteriSutunlari": [
+        "settings"
+      ],
+      "analizGizliModeller": [
+        "settings"
+      ],
+      "giderAyarlari": [
+        "settings"
+      ],
+      "maliyetAyarlari": [
+        "settings",
+        "maliyet"
+      ],
+      "fiyatAyarlari": [
+        "settings"
+      ],
+      "vergiAyarlari": [
+        "settings"
+      ],
+      "cinsSirasi": [
+        "settings"
+      ],
+      "uretimdeOlmayanModeller": [
+        "settings"
+      ]
+    },
+    "SECTION_GROUP": {
+      "customers": "customerActions",
+      "services": "customerActions",
+      "partSales": "customerActions",
+      "payments": "customerActions",
+      "cekler": "customerActions",
+      "gorusmeler": "customerActions",
+      "dosyalar": "customerActions",
+      "dealers": "dealerActions",
+      "teklifler": "evrakActions",
+      "faturalar": "evrakActions",
+      "stock": "stockActions",
+      "parts": "stockActions",
+      "partStock": "stockActions",
+      "partStockLog": "stockActions",
+      "uretimFormlari": "stockActions",
+      "yedekParcaSatislar": "stockActions",
+      "notes": "notActions",
+      "kalipDefs": "settings",
+      "partTypeDefs": "settings",
+      "calisanlar": "settings",
+      "ortaklar": "settings",
+      "malzemeler": "settings",
+      "standardModels": "settings",
+      "customModels": "settings",
+      "factory": "settings",
+      "appSettings": "settings",
+      "giderler": "giderActions",
+      "giderTanimlari": "giderActions",
+      "giderTurleri": "giderActions",
+      "tedarikciler": "giderActions",
+      "uretimPartileri": "giderActions",
+      "vergiDonemleri": "giderActions",
+      "digerGelirler": "giderActions",
+      "gelirTurleri": "giderActions",
+      "iadeler": "customerActions",
+      "kasaHesaplari": "giderActions",
+      "hesapHareketleri": "giderActions",
+      "kasaKapsamDisi": "giderActions"
+    },
+    "KILIT_ALANLARI": [
+      "customer",
+      "dealer",
+      "note",
+      "teklif",
+      "fatura",
+      "yedek_parca",
+      "part_sale",
+      "partstock",
+      "stock",
+      "stok-seri",
+      "uretim_formu",
+      "gider",
+      "cek",
+      "kasa_hesap",
+      "tedarikci",
+      "uretim_partisi",
+      "calisan",
+      "ayar",
+      "maliyet_ayar",
+      "vergi_donemi",
+      "ortak_cari",
+      "diger_gelir"
+    ],
+    "izinler": [
+      "avans",
+      "cust_add",
+      "cust_delete",
+      "cust_detail_add_machine",
+      "cust_detail_edit",
+      "cust_detail_mail",
+      "cust_detail_new_owner",
+      "cust_detail_print",
+      "cust_dosya_add",
+      "cust_dosya_del",
+      "cust_edit",
+      "cust_gorusme_add",
+      "cust_gorusme_del",
+      "cust_iade",
+      "cust_kalip_add",
+      "cust_kalip_delete",
+      "cust_kalip_edit",
+      "cust_kalip_payment",
+      "cust_payment_add",
+      "cust_payment_edit",
+      "cust_service_add",
+      "cust_service_delete",
+      "cust_service_edit",
+      "cust_service_pano_arsiv",
+      "cust_service_pano_kaldir",
+      "cust_service_payment",
+      "cust_taksit_tahsil",
+      "cust_yedek_parca_add",
+      "cust_yedek_parca_delete",
+      "cust_yedek_parca_edit",
+      "cust_yedek_parca_payment",
+      "dealer_add",
+      "dealer_delete",
+      "dealer_dosya_add",
+      "dealer_dosya_del",
+      "dealer_edit",
+      "dealer_yedek_parca_add",
+      "evrak_fatura_add",
+      "evrak_fatura_delete",
+      "evrak_fatura_edit",
+      "evrak_fatura_mail",
+      "evrak_fatura_print",
+      "evrak_proforma_add",
+      "evrak_proforma_convert",
+      "evrak_proforma_delete",
+      "evrak_proforma_edit",
+      "evrak_proforma_mail",
+      "evrak_proforma_print",
+      "evrak_teklif_add",
+      "evrak_teklif_convert",
+      "evrak_teklif_delete",
+      "evrak_teklif_edit",
+      "evrak_teklif_mail",
+      "evrak_teklif_print",
+      "fin_anlasmali_detay",
+      "fin_kart_detay",
+      "fin_range_all",
+      "fin_range_custom",
+      "fin_range_lastYear",
+      "fin_range_thisMonth",
+      "fin_range_thisYear",
+      "fin_rapor",
+      "gelir_add",
+      "gelir_delete",
+      "gelir_edit",
+      "gider_add",
+      "gider_delete",
+      "gider_edit",
+      "gider_odeme",
+      "gider_tanim",
+      "gider_tekrar_uret",
+      "iade_odemesi",
+      "kalip_pano_arsiv",
+      "kalip_pano_kaldir",
+      "kargo_pano_arsiv",
+      "kargo_pano_kaldir",
+      "kasa_hesap",
+      "not_add",
+      "not_delete",
+      "not_edit",
+      "not_filter_benim",
+      "not_filter_tumu",
+      "ortak_cari",
+      "servis_yedek_parca_add",
+      "stock_makina_add",
+      "stock_makina_delete",
+      "stock_makina_edit",
+      "stock_parca_add",
+      "stock_parca_edit",
+      "stock_parca_pin",
+      "stock_siparis_listesi",
+      "stock_uretim_add",
+      "stock_uretim_delete",
+      "stock_uretim_edit",
+      "stock_uretim_mail",
+      "stock_uretim_print",
+      "tahsilat_hesap",
+      "tedarikci_add",
+      "tedarikci_delete",
+      "tedarikci_edit",
+      "virman",
+      "yedek_parca_add",
+      "yedek_parca_delete",
+      "yedek_parca_edit"
+    ]
+  }
+}
