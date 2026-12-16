@@ -3,6 +3,7 @@
 // okumaz: "bugün" çağırandan gelir.
 import { gecerliGunMu } from "./gecerlilik";
 import { satisTipiSecimi, IHRAC_SECENEK, ISTISNA_SECENEK } from "./satisTipi";
+import { satisOlayTarihi } from "./utils"; // spec 0186 Karar 22: satış tarihinin tek okuma yolu (satisTipi zaten utils'i alıyor)
 
 export const FATURA_TARIHI_ALANI = "faturaTarihi";
 export const FATURA_TARIHI_ETIKETI = "Fatura Tarihi";
@@ -66,4 +67,41 @@ export const faturaIbaresi = (olayTarihi, faturaTarihi, { kisa = false } = {}) =
   if (!gecerliGunMu(faturaTarihi) || faturaTarihi === olayTarihi) return "";
   if (kisa) return `fatura ${gun(faturaTarihi)}`;
   return gecerliGunMu(olayTarihi) ? `teslim ${gunKisa(olayTarihi)} · fatura ${gunKisa(faturaTarihi)}` : `fatura ${gunKisa(faturaTarihi)}`;
+};
+
+// Spec 0186: fatura tarihi girilmemiş satışların takibi. Eşik `appSettings.faturaTarihiEsikAy` ("YYYY-AA"); boşken özellik kapalı
+// (R11, R12). Ölçüt ve ay doğrulayıcısı bu yaprak modülde (R3/2, R5/3): `musteriDurumu.js` saf modüldür ve yalnız boolean alır.
+export const ESIK_AYARI = "faturaTarihiEsikAy";
+// Karar 16: yıl penceresi; klavye ara değerleri ("0202-05") reddedilir, gelecek ay serbest (R3).
+export const ESIK_YIL_EN_AZ = 2000;
+export const ESIK_YIL_EN_COK = 2100;
+export const ESIK_AY_GECERSIZ = `Eşik ayı takvimde var olan bir ay olmalı (${ESIK_YIL_EN_AZ}–${ESIK_YIL_EN_COK}).`;
+export const ESIK_KART_BASLIGI = "Fatura Tarihi Takibi";
+export const ESIK_ALAN_ETIKETI = "Takip başlangıç ayı";
+export const ESIK_ACIKLAMA = "Bu aydan sonraki faturalı satışlardan fatura tarihi girilmemiş olanlar Müşteriler listesinde işaretlenir ve süzgeçle listelenir. Eski kayıtlar sayılmaz; ikinci el devir ve iade edilmiş makinalar hiç sayılmaz.";
+export const ESIK_KAPALI_IPUCU = "Ay boş bırakılırsa takip kapalıdır: pil çizilmez, süzgeç görünmez.";
+export const ESIK_KAYDEDILDI = "Fatura tarihi takibi kaydedildi.";
+export const ESIK_KAPATILDI = "Fatura tarihi takibi kapatıldı.";
+
+// R3, R3/2: boş geçerli (kapalı); dolu değer "YYYY-AA", ay 01–12, yıl penceresinde.
+export const esikAyDogrula = (deger) => {
+  const v = String(deger ?? "").trim();
+  if (!v) return null;
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(v);
+  if (!m) return ESIK_AY_GECERSIZ;
+  const yil = Number(m[1]);
+  return yil < ESIK_YIL_EN_AZ || yil > ESIK_YIL_EN_COK ? ESIK_AY_GECERSIZ : null;
+};
+export const esikAyiGecerliMi = (deger) => !!String(deger ?? "").trim() && esikAyDogrula(deger) === null;
+
+// R5, R5/2, R5/4, R8: tek ölçüt. Dört şart: faturalı tip (0184 kapısı), satış eşik ayının ilk gününden önce değil, fatura tarihi
+// boş ya da takvimde geçersiz, ikinci el devir değil. Eşik ya da satış tarihi boş/biçimsizse false. İade çağıranda (R7).
+export const faturaTarihiEksikMi = (musteri, esikAy) => {
+  if (!musteri || !esikAyiGecerliMi(esikAy)) return false;
+  if (musteri.isResale) return false;
+  if (!faturaTarihiAcikMi(musteri)) return false;
+  const satis = satisOlayTarihi(musteri);
+  if (!gecerliGunMu(satis)) return false;
+  if (satis < `${String(esikAy).trim()}-01`) return false;
+  return !gecerliGunMu(musteri[FATURA_TARIHI_ALANI]);
 };

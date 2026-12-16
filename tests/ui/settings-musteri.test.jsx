@@ -31,7 +31,7 @@ describe("SettingsMusteri", () => {
     // Extra Kalıp'ı aç (4. checkbox)
     const cbs = [...document.querySelectorAll('input[type="checkbox"]')];
     fireEvent.click(cbs[3]);
-    fireEvent.click(screen.getByText("Kaydet"));
+    fireEvent.click(screen.getAllByText("Kaydet")[0]); // spec 0186 ile: ikinci kartın da Kaydet düğmesi var
     expect(setAppSettings).toHaveBeenCalled();
     expect(sonuc.foo).toBe(1); // mevcut ayarlar korunur
     expect(sonuc.musteriSutunlari).toEqual({ faturaBedeli: false, fabrikaSatis: false, komisyon: false, extraKalip: true });

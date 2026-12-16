@@ -242,6 +242,7 @@ describe("Spec 0185: taramalar", () => {
   });
   it("AC-16 / C3: yeni bölüm, birleştirme anahtarı, izin, ayar alanı ve kilit alanı yok; sunucu ve veritabanı bu işin adlarını bilmez", () => {
     const l = listeler();
+    delete l.AYAR_ALAN_SEKMELERI.faturaTarihiEsikAy; // spec 0186 ile: fatura tarihi takibinin ayar alanı (Karar 23)
     expect(l.izinler.length).toBeGreaterThan(50);
     expect(l).toEqual(JSON.parse(oku("tests/fixtures/0185-tarama-once.json")).listeler);
     for (const f of ["electron/db.cjs", "electron/serverAuth.cjs", "electron/server.cjs", "src/lib/merge.js", "src/lib/permissions.js", "src/lib/kilitAlanlari.js"]) {

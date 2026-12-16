@@ -1,0 +1,390 @@
+{
+  "bos": {
+    "satirDurumu": [
+      [
+        201,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        202,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        203,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        204,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        205,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        206,
+        {
+          "piller": [
+            {
+              "metin": "İADE EDİLDİ",
+              "renk": "var(--n800, #1e293b)",
+              "zemin": "var(--n100, #f1f5f9)",
+              "kenar": "var(--n300, #cbd5e1)"
+            }
+          ],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        207,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        208,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        209,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        210,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        211,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ]
+    ],
+    "birinciCubuk": [
+      "Hepsi (11)",
+      "Garantisi Devam Eden (11)",
+      "Garantisi Bitenler (0)",
+      "Borçlu Firmalar (10)",
+      "Seri No Bekleyen (0)",
+      "Teslim Bekleyenler (0)"
+    ],
+    "satirlar": [
+      "10.Bozuk Tarihli GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-210——01/09/2028Faturalı Yurtiçi",
+      "9.Tipsiz GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-209——01/09/2028—",
+      "8.İhraç GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-208——01/09/2028İhraç Kayıtlı",
+      "7.Devir GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-207——01/09/2028Faturalı Yurtiçi",
+      "6.İadeli GıdaAltuntaş Makina—AK 100İADE EDİLDİS-206——01/09/2028Faturalı Yurtiçi",
+      "5.Faturasız GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-204——01/09/2028Faturasız Yurtiçi",
+      "4.Girili GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-202——01/09/2028Faturalı Yurtiçi",
+      "3.Eksik GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-201——01/09/2028Faturalı Yurtiçi",
+      "2.Eşik Günü GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-211——01/09/2028Faturalı Yurtiçi",
+      "1.Eski GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-203——01/09/2028Faturalı Yurtiçi"
+    ]
+  },
+  "ayarsiz": {
+    "satirDurumu": [
+      [
+        201,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        202,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        203,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        204,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        205,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        206,
+        {
+          "piller": [
+            {
+              "metin": "İADE EDİLDİ",
+              "renk": "var(--n800, #1e293b)",
+              "zemin": "var(--n100, #f1f5f9)",
+              "kenar": "var(--n300, #cbd5e1)"
+            }
+          ],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        207,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        208,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        209,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        210,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ],
+      [
+        211,
+        {
+          "piller": [],
+          "teslimBekliyor": false
+        }
+      ]
+    ],
+    "birinciCubuk": [
+      "Hepsi (11)",
+      "Garantisi Devam Eden (11)",
+      "Garantisi Bitenler (0)",
+      "Borçlu Firmalar (10)",
+      "Seri No Bekleyen (0)",
+      "Teslim Bekleyenler (0)"
+    ],
+    "satirlar": [
+      "10.Bozuk Tarihli GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-210——01/09/2028Faturalı Yurtiçi",
+      "9.Tipsiz GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-209——01/09/2028—",
+      "8.İhraç GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-208——01/09/2028İhraç Kayıtlı",
+      "7.Devir GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-207——01/09/2028Faturalı Yurtiçi",
+      "6.İadeli GıdaAltuntaş Makina—AK 100İADE EDİLDİS-206——01/09/2028Faturalı Yurtiçi",
+      "5.Faturasız GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-204——01/09/2028Faturasız Yurtiçi",
+      "4.Girili GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-202——01/09/2028Faturalı Yurtiçi",
+      "3.Eksik GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-201——01/09/2028Faturalı Yurtiçi",
+      "2.Eşik Günü GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-211——01/09/2028Faturalı Yurtiçi",
+      "1.Eski GıdaAltuntaş Makina—AK 100ÖDEME BEKLİYORS-203——01/09/2028Faturalı Yurtiçi"
+    ]
+  },
+  "govde": {
+    "customers": [
+      {
+        "id": 201,
+        "name": "Eksik Gıda",
+        "model": "AK 100",
+        "serialNo": "S-201",
+        "installDate": "2026-09-01",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina"
+      },
+      {
+        "id": 202,
+        "name": "Girili Gıda",
+        "model": "AK 100",
+        "serialNo": "S-202",
+        "installDate": "2026-09-01",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina",
+        "faturaTarihi": "2026-09-05"
+      },
+      {
+        "id": 203,
+        "name": "Eski Gıda",
+        "model": "AK 100",
+        "serialNo": "S-203",
+        "installDate": "2026-05-31",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina"
+      },
+      {
+        "id": 204,
+        "name": "Faturasız Gıda",
+        "model": "AK 100",
+        "serialNo": "S-204",
+        "installDate": "2026-09-01",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturasız Yurtiçi",
+        "faturaBedeli": 0,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina"
+      },
+      {
+        "id": 205,
+        "name": "Tarihsiz Gıda",
+        "model": "AK 100",
+        "serialNo": "S-205",
+        "installDate": "",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina"
+      },
+      {
+        "id": 206,
+        "name": "İadeli Gıda",
+        "model": "AK 100",
+        "serialNo": "S-206",
+        "installDate": "2026-09-01",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina"
+      },
+      {
+        "id": 207,
+        "name": "Devir Gıda",
+        "model": "AK 100",
+        "serialNo": "S-207",
+        "installDate": "2026-09-01",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina",
+        "isResale": true
+      },
+      {
+        "id": 208,
+        "name": "İhraç Gıda",
+        "model": "AK 100",
+        "serialNo": "S-208",
+        "installDate": "2026-09-01",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina",
+        "ihracKayitli": true
+      },
+      {
+        "id": 209,
+        "name": "Tipsiz Gıda",
+        "model": "AK 100",
+        "serialNo": "S-209",
+        "installDate": "2026-09-01",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina"
+      },
+      {
+        "id": 210,
+        "name": "Bozuk Tarihli Gıda",
+        "model": "AK 100",
+        "serialNo": "S-210",
+        "installDate": "2026-09-01",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina",
+        "faturaTarihi": "2026-13-40"
+      },
+      {
+        "id": 211,
+        "name": "Eşik Günü Gıda",
+        "model": "AK 100",
+        "serialNo": "S-211",
+        "installDate": "2026-06-01",
+        "warrantyEnd": "2028-09-01",
+        "currency": "TRY",
+        "faturali": "Faturalı Yurtiçi",
+        "faturaBedeli": 100000,
+        "fabrikaSatisBedeli": 100000,
+        "kalanBorc": 0,
+        "satisYapan": "Altuntaş Makina"
+      }
+    ],
+    "appSettingsAnahtarlari": [
+      "autoBackup",
+      "backupFolder",
+      "frequency",
+      "kdvRate",
+      "kdvRates",
+      "krediKartiKomisyonlari",
+      "lastBackup",
+      "pinnedPartIds"
+    ]
+  }
+}

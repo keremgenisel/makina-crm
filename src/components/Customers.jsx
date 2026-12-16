@@ -12,10 +12,10 @@ import { satisTevkifatUygula, satisTevkifatDogrula } from "../lib/satisTevkifat"
 import { ihracKayitliUygula, ihracKayitliDogrula } from "../lib/ihracKayitli";
 import { satisTipiSecimi, satisTipiPilStili, SATIS_TIPI_SUZGEC_DEGERLERI, SATIS_TIPI_SUZGEC_HEPSI, SATIS_TIPI_SUZGEC_HEPSI_ETIKETI, satisTipiSayilari } from "../lib/satisTipi";
 import { kdvIstisnasiUygula, kdvIstisnasiDogrula } from "../lib/kdvIstisnasi";
-import { faturaTarihiUygula, faturaTarihiFormHatasi } from "../lib/faturaTarihi"; // spec 0184 R22/2: tek yazıcı
+import { faturaTarihiUygula, faturaTarihiFormHatasi, faturaTarihiEksikMi, esikAyiGecerliMi, ESIK_AYARI } from "../lib/faturaTarihi"; // spec 0184 R22/2: tek yazıcı; spec 0186: eksik ölçütü
 import { cekDogrula, yeniCek, musterininCiroluTahsilatlari } from "../lib/cek";
 import { satisKuruUygula, uretimTarihiDamgala, partiDamgala, makinaDurumuDamgala, MAKINA_DURUMU_KAYNAK } from "../lib/satisKaydi";
-import { uretimFormHaritasi, extraKalipGrupla, satirDurumu, TESLIM_SUZGECI, DURUM_SUTUNU } from "../lib/musteriDurumu";
+import { uretimFormHaritasi, extraKalipGrupla, satirDurumu, TESLIM_SUZGECI, FATURA_TARIHI_SUZGECI, DURUM_SUTUNU } from "../lib/musteriDurumu";
 import { serisizDusulecek } from "../lib/stokDurumu";
 import { makinaDonusPlani } from "../lib/makinaDonusu";
 import { parsePermissions } from "../lib/permissions";
@@ -135,9 +135,13 @@ export const Customers = ({
   // Spec 0115 R34: Makina Geçmişi'nin tamir rozeti pano ile aynı haritadan; kalıp durumu bağlamına girmez (C1).
   const tamirHarita = useMemo(() => tamirSatirHaritasi(uretimFormlari), [uretimFormlari]);
   const iadeliIdler = useMemo(() => iadeliMusteriIdleri(iadeler), [iadeler]); // spec 0171 R30
+  // Spec 0186 R9/2, R12: fatura tarihi eksikliği aynı haritada; eşik boş ya da geçersizken ölçüt hiç çağrılmaz.
+  const esikAy = appSettings?.[ESIK_AYARI];
+  const faturaTakibi = isCustomer && esikAyiGecerliMi(esikAy);
   const satirDurumlari = useMemo(() => (isCustomer
-    ? new Map(customers.map(c => [c.id, satirDurumu(c, { ...durumBaglami, borclu: debtorIds.has(c.id), iadeEdildi: iadeliIdler.has(String(c.id)) })]))
-    : new Map()), [isCustomer, customers, durumBaglami, debtorIds, iadeliIdler]);
+    ? new Map(customers.map(c => [c.id, satirDurumu(c, { ...durumBaglami, borclu: debtorIds.has(c.id), iadeEdildi: iadeliIdler.has(String(c.id)),
+      ...(faturaTakibi ? { faturaTarihiEksik: faturaTarihiEksikMi(c, esikAy) } : {}) })]))
+    : new Map()), [isCustomer, customers, durumBaglami, debtorIds, iadeliIdler, faturaTakibi, esikAy]);
 
   const { search, setSearch, page, setPage, filtered: searched, perPage: PER_PAGE, oncesi } = useFilteredList(customers, {
     // Menüdeki genel arama gibi, makinanın eski sahiplerinin adıyla da eşleşsin.
@@ -152,12 +156,17 @@ export const Customers = ({
       if (listFilter === "debt") return debtorIds.has(c.id);
       if (listFilter === "serial-pending") return c.seriNoBekliyor && !c.serialNo;
       if (listFilter === TESLIM_SUZGECI.deger) return !!satirDurumlari.get(c.id)?.teslimBekliyor;
+      if (listFilter === FATURA_TARIHI_SUZGECI.deger) return !!satirDurumlari.get(c.id)?.faturaTarihiEksik; // spec 0186 R9/2
       return true;
     },
     // Spec 0165 C1, C3, R2, R13: ikinci boyut kancanın yuvasıyla; tip tek okuma yolundan. "Tüm tipler"de yuva verilmez (birebir eski).
     // Triyaj (bulgu 2): `isCustomer` kapısı savunmadır; çubuk yalnız müşteride çizilir, Bayiler'de seçim hep "Tüm tipler" kalır.
     ikinciFiltre: isCustomer && tipSuzgeci !== SATIS_TIPI_SUZGEC_HEPSI ? (c => satisTipiSecimi(c) === tipSuzgeci) : undefined,
   });
+  // Spec 0186 R12/2 (Karar 18): eşik başka bilgisayardan ya da Ayarlar'dan temizlenince seçili süzgeç "Hepsi"ye döner.
+  useEffect(() => {
+    if (!faturaTakibi && listFilter === FATURA_TARIHI_SUZGECI.deger) { setListFilter("all"); setPage(1); }
+  }, [faturaTakibi, listFilter, setPage]);
   // Spec 0165 C2, R4, Karar 4: rozet sayıları kancanın `oncesi` kümesinden (arama + birinci süzgeç), tek geçişte. Triyaj (bulgu 1):
   // memo yok; elle yazılmış bağımlılık listesi `oncesi`'nin bütün girdilerini (arama, birinci süzgeç, borç, teslim durumu ve
   // garanti süzgeçlerinin okuduğu bugünün tarihi) taşımak zorunda kalıyordu ve kararlı prop'larla bayat sayı veriyordu. Sayım
@@ -521,6 +530,8 @@ export const Customers = ({
             ...(isCustomer ? [{ value: "debt", label: "Borçlu Firmalar", sayi: debtorIds.size }] : []),
             ...(isCustomer ? [{ value: "serial-pending", label: "Seri No Bekleyen", sayi: customers.filter(c => c.seriNoBekliyor && !c.serialNo).length }] : []),
             ...(isCustomer ? [{ value: TESLIM_SUZGECI.deger, label: TESLIM_SUZGECI.etiket, sayi: customers.filter(c => satirDurumlari.get(c.id)?.teslimBekliyor).length }] : []),
+            // Spec 0186 R11, R12: yalnız müşterilerde ve eşik doluyken; sayı aynı haritadan, canlı diziden.
+            ...(faturaTakibi ? [{ value: FATURA_TARIHI_SUZGECI.deger, label: FATURA_TARIHI_SUZGECI.etiket, sayi: customers.filter(c => satirDurumlari.get(c.id)?.faturaTarihiEksik).length }] : []),
           ]} />
         {/* Spec 0165 R1, R3, R7, R8, R9, C5: ikinci boyut; yalnız müşterilerde, sıfırlı seçenek de çizilir, değişince sayfa 1. */}
         {isCustomer && (

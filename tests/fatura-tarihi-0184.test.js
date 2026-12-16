@@ -302,7 +302,8 @@ describe("Spec 0184 taramalar", () => {
   });
   it("AC-27: yeni izin, veri bölümü, sunucu kuralı ve kilit alanı yok", () => {
     for (const f of ["electron/serverAuth.cjs", "electron/server.cjs", "src/lib/permissions.js", "src/components/settings/serverPermissionDefs.js", "src/lib/kilitAlanlari.js", "src/lib/merge.js", "src/lib/bolumAdlari.js"])
-      expect(oku(f), f).not.toMatch(/faturaTarihi|satisGelirTarihi/);
+      // Spec 0186 ile: fatura tarihi takibinin ayar alanı (`faturaTarihiEsikAy`) serverAuth'ta eşlenir; o tek ad ayıklanır.
+      expect(oku(f).replace(/faturaTarihiEsikAy/g, ""), f).not.toMatch(/faturaTarihi|satisGelirTarihi/);
   });
   it("AC-30 / C8: tek okuma yolunun adı satisGelirTarihi; maliTarih adı yok; Kâr ve Vergi'nin mali girdisi ve maliyet ailesi dokunulmadı", () => {
     for (const f of tumDosyalar("src")) expect(oku(f), f).not.toMatch(/\bmaliTarih/);

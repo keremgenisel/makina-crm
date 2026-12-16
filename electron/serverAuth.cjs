@@ -192,6 +192,7 @@ const AYAR_ALAN_SEKMELERI = {
   fiyatAyarlari: ["settings"], // spec 0133 R21, C7/2: Ayarlar › Uygulama › Fiyat Ayarları (varsayılan kâr katı, yuvarlama); açıkça yazıldı, eylem izni yok
   vergiAyarlari: ["settings"], // spec 0167 C8: Ayarlar › Firma › Vergi Ayarları; eylem izni yok
   cinsSirasi: ["settings"], // spec 0161 R3, C6: Ayarlar › Uygulama › Cins Sıralaması (sipariş listesinin cins öncelik listesi); açıkça yazıldı, eylem izni yok
+  faturaTarihiEsikAy: ["settings"], // spec 0186 R4: Ayarlar › Uygulama › Müşteri Görünümü (açıklık için; varsayılan aynısını verir)
   uretimdeOlmayanModeller: ["settings"], // spec 0091 C4: Ayarlar > Katalog > Makina Modelleri ("Üretimde"); haritada olmasa da AYAR_VARSAYILAN_SEKMELER aynısını verirdi
 };
 // Hiçbir sekmeye ait olmayan alanlar: otomatik yedekleme her istemcide App.jsx'te çalışır ve

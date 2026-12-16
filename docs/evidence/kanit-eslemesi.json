@@ -7170,6 +7170,18 @@
       {
         "rapor": "docs/evidence/0009-piksel-raporu.json",
         "ekran": "ayarlar-musteri"
+      },
+      {
+        "rapor": "docs/evidence/0186-piksel-raporu.json",
+        "ekran": "ayarlar-musteri",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-16 · spec 0186 R2, R10, R11"
+      },
+      {
+        "rapor": "docs/evidence/0186-piksel-raporu.json",
+        "ekran": "ayarlar-musteri-0186",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-16 · spec 0186 R2, R10, R11"
       }
     ],
     "src/components/settings/SettingsOptimize.jsx": [
@@ -7661,6 +7673,24 @@
         "rapor": "docs/evidence/0184-piksel-raporu.json",
         "ekran": "musteriler-liste",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0186-piksel-raporu.json",
+        "ekran": "musteriler-0186-pil",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-16 · spec 0186 R2, R10, R11"
+      },
+      {
+        "rapor": "docs/evidence/0186-piksel-raporu.json",
+        "ekran": "musteriler-0186-suzgec",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-16 · spec 0186 R2, R10, R11"
+      },
+      {
+        "rapor": "docs/evidence/0186-piksel-raporu.json",
+        "ekran": "musteriler-0186-gruplu",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-16 · spec 0186 R2, R10, R11"
       }
     ],
     "src/components/SimpleDealers.jsx": [

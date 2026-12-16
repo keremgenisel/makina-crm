@@ -1169,6 +1169,15 @@ check("yetim dosya atlandı, geçerli + bayi dosyası korundu", (() => {
   dbmod.writeBlobToDb({ ...structuredClone(c), appSettings: { ...c.appSettings, cinsSirasi: [] } });
   check("spec 0161 AC-30: boş cins sırası gövdeye yazılmaz", !("cinsSirasi" in (dbmod.readBlobFromDb().appSettings || {})));
   dbmod.writeBlobToDb(c);
+  // Spec 0186 R1, R1/3, R1/4, AC-2, AC-5: eşik ayı düz metin; girilmemişken, boş dizeyle ya da undefined ile gövdede anahtar yok (null da değil).
+  check("spec 0186 AC-2: eşik girilmemişken appSettings'te anahtar yok", !("faturaTarihiEsikAy" in (b0.appSettings || {})));
+  dbmod.writeBlobToDb({ ...structuredClone(c), appSettings: { ...c.appSettings, faturaTarihiEsikAy: "2026-06" } });
+  check("spec 0186 AC-5: eşik ayı düz metin olarak geri gelir", dbmod.readBlobFromDb().appSettings?.faturaTarihiEsikAy === "2026-06");
+  for (const [etiket, bosDeger] of [["boş dize", ""], ["boşluk", "  "], ["undefined", undefined], ["null", null]]) {
+    dbmod.writeBlobToDb({ ...structuredClone(c), appSettings: { ...c.appSettings, faturaTarihiEsikAy: bosDeger } });
+    check("spec 0186 AC-2: boş eşik (" + etiket + ") gövdede anahtar bırakmaz", !("faturaTarihiEsikAy" in (dbmod.readBlobFromDb().appSettings || {})));
+  }
+  dbmod.writeBlobToDb(c);
   check("spec 0133 AC-94 / AC-80: kip ve kat geri gelir; tanınmayan kip gövdede yok", c.parts.find(p => p.id === 7)?.fiyatKipi === "maliyet" && c.parts.find(p => p.id === 7)?.karKati === 2.457
     && !("fiyatKipi" in c.parts.find(p => p.id === 8)));
   check("spec 0133 Karar 33: fiyat ayarı birebir geri gelir", esit(c.appSettings.fiyatAyarlari, { varsayilanKat: 2.4, yuvarlama: "yukari10" }));

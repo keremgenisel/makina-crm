@@ -314,6 +314,13 @@ check("temiz kurulumda appSettings krediKartiKomisyonlari kolonu oluştu", (() =
   try { dbmod.writeBlobToDb({ parts: [], appSettings: { cinsSirasi: ["Rulman", "Keçe"] } }); } catch (e) { h = e; }
   const b = dbmod.readBlobFromDb();
   check("spec 0161 AC-45: temiz kurulumda cinsSirasi sütunu var ve yazıldı", h === null && JSON.stringify(b.appSettings?.cinsSirasi) === '["Rulman","Keçe"]');
+  {
+    // Spec 0186 R1: temiz kurulumda faturaTarihiEsikAy sütunu var; düz metin yazılır ve geri gelir.
+    let h2 = null;
+    try { dbmod.writeBlobToDb({ parts: [], appSettings: { faturaTarihiEsikAy: "2026-06" } }); } catch (e) { h2 = e; }
+    const b2 = dbmod.readBlobFromDb();
+    check("spec 0186 R1: temiz kurulumda faturaTarihiEsikAy sütunu var ve yazıldı", h2 === null && b2.appSettings?.faturaTarihiEsikAy === "2026-06");
+  }
 }
 
 // Spec 0167 C7, C8: temiz kurulumda vergi_donemleri tablosu ve vergiAyarlari sütunu var, yazılır ve okunur.

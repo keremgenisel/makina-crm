@@ -85,7 +85,7 @@ describe("Spec 0179: veri korunur", () => {
     // Ölçüm a450e419: 38 veri bölümü, 14 ayar alanı; araç ikisine de bir şey eklememişti, kaldırma da bir şey çıkarmaz.
     const { BLOB_SECTIONS, AYAR_ALAN_SEKMELERI } = require("../electron/serverAuth.cjs");
     expect(BLOB_SECTIONS.length).toBe(38);
-    expect(Object.keys(AYAR_ALAN_SEKMELERI).length).toBe(14);
+    expect(Object.keys(AYAR_ALAN_SEKMELERI).length).toBe(15); // spec 0186 ile: faturaTarihiEsikAy
     expect(BLOB_SECTIONS).toEqual(expect.arrayContaining(["parts", "malzemeler", "standardModels", "customModels"]));
   });
 });

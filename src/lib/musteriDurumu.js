@@ -32,6 +32,8 @@ export const PILLER = Object.freeze({
   gonderildi: { metin: "KALIP SİPARİŞ VERİLDİ", renk: "var(--n600, #475569)", zemin: "var(--n150, #f1f5f9)", kenar: "var(--n200, #e2e8f0)" },
   uretimde: { metin: "KALIP ÜRETİMDE", renk: "var(--blu700, #1d4ed8)", zemin: "var(--bluBg, #eff6ff)" },
   hazir: { metin: "KALIP HAZIR · TESLİM BEKLİYOR", renk: "var(--teal2, #0f766e)", zemin: "var(--tealBg, #f0fdfa)", kenar: "var(--tealBr, #99f6e4)" },
+  // Spec 0186 R10, R10/2: nötr ve kenarlı (renk bütçesi dolu); iki nötr pilden token üçlüsüyle ayrılır.
+  faturaTarihiEksik: { metin: "FATURA TARİHİ GİRİLMEDİ", renk: "var(--n700, #334155)", zemin: "var(--n200, #e2e8f0)", kenar: "var(--n400, #94a3b8)" },
 });
 
 const MAKINA_DEGERLERI = Object.values(MAKINA_DURUMU);
@@ -188,14 +190,21 @@ export const kalipPili = (durumlar) => {
 export const odemePili = (borclu) => (borclu ? PILLER.odeme : null);
 
 // R14, R23, Karar 36: satırın bütün durumu tek çağrıda. Hücre, süzgeç ölçütü ve süzgeç sayısı bunu okur.
-export const satirDurumu = (musteri, { harita, grup, borclu = false, iadeEdildi = false } = {}) => {
-  // Spec 0171 R30: iade edilmiş makina yalnız iade pilini taşır ve teslim bekleyenlere girmez.
+// Spec 0186 R9, Karar 15: `faturaTarihiEksik` boolean'ı çağırandan gelir (ölçüt `faturaTarihi.js`'te, bu modül saf kalır); pil
+// listenin sonuna eklenir ve dönüşe anahtar YALNIZ doğruyken yazılır (seçeneksiz çıktı birebir eski, C1).
+export const satirDurumu = (musteri, { harita, grup, borclu = false, iadeEdildi = false, faturaTarihiEksik = false } = {}) => {
+  // Spec 0171 R30: iade edilmiş makina yalnız iade pilini taşır ve teslim bekleyenlere girmez (0186 R7: fatura pili de yok).
   if (iadeEdildi) return { piller: [PILLER.iade], teslimBekliyor: false };
   const makina = makinaDurumuOf(musteri);
   const durumlar = kalipKumesi(musteri, grup, harita);
   const piller = [odemePili(borclu), makinaPili(musteri), kalipPili(durumlar)].filter(Boolean);
-  return { piller, teslimBekliyor: makina === MAKINA_DURUMU.HAZIR || durumlar.includes(KALIP_DURUMU.HAZIR) };
+  if (faturaTarihiEksik) piller.push(PILLER.faturaTarihiEksik);
+  const sonuc = { piller, teslimBekliyor: makina === MAKINA_DURUMU.HAZIR || durumlar.includes(KALIP_DURUMU.HAZIR) };
+  if (faturaTarihiEksik) sonuc.faturaTarihiEksik = true;
+  return sonuc;
 };
+// Spec 0186 R11: birinci süzgeç çubuğunun seçeneği (yalnız müşterilerde, yalnız eşik doluyken).
+export const FATURA_TARIHI_SUZGECI = Object.freeze({ deger: "fatura-tarihi-eksik", etiket: "Fatura Tarihi Girilmemiş" });
 // R23: süzgeç ölçütü (makina hazır ya da en az bir kalıp hazır).
 export const teslimBekliyorMu = (musteri, baglam) => satirDurumu(musteri, baglam).teslimBekliyor;
 

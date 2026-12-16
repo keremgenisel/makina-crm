@@ -163,7 +163,7 @@ describe("Spec 0161: sunucu (C6, P2)", () => {
       expect(ayarAlanEngelli({ tabs: ["stock"] }, { kdvRate: 20 }, { kdvRate: 20, cinsSirasi: ["Rulman"] })).toBe("cinsSirasi");
     } finally { AYAR_ALAN_SEKMELERI.cinsSirasi = yedek; }
     // Liste düşer: app_settings INSERT'i sütunları tek tek sayar (bilinmeyen anahtar yazılmaz); App yükleme yolu alanı açıkça okur.
-    expect(kod("electron/db.cjs")).toMatch(/INSERT INTO app_settings \([^)]*\bcinsSirasi(, vergiAyarlari)?\)/); // spec 0167 ile: sonda vergiAyarlari
+    expect(kod("electron/db.cjs")).toMatch(/INSERT INTO app_settings \([^)]*\bcinsSirasi(, vergiAyarlari)?(, faturaTarihiEsikAy)?\)/); // spec 0167 ile: sonda vergiAyarlari; spec 0186 ile: sonda faturaTarihiEsikAy
     expect(kod("src/App.jsx")).toMatch(/cinsSirasi: data\.appSettings\.cinsSirasi/);
   });
 });

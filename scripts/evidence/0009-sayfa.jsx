@@ -45,6 +45,7 @@ import * as V165 from "../../tests/fixtures/0165-veri.js";
 import { partiGenelPaylari as pgp136, partiKapanisGoruntusu as pkg136, modelMaliyetleri as mm136 } from "../../src/lib/makinaStandartMaliyet";
 import * as F34 from "../../tests/fixtures/0134-veri.js";
 import { veri as veri0185 } from "../../tests/fixtures/0185-veri.js";
+import * as V186 from "../../tests/fixtures/0186-veri.js";
 import { eskiGorunen as eskiGorunen0185 } from "../../tests/fixtures/0185-ciktilar.js";
 import * as U185 from "../../src/lib/utils";
 import * as V142 from "../../tests/fixtures/0142-veri.js";
@@ -2356,6 +2357,11 @@ const EKRANLAR = {
   "arama-0149-iki": [aramaEkrani({ parts: PARCA_0149, customers: MUSTERI_0149, onGoKatalog: bos }), ["baslik:Genel arama (Ctrl+K)", `${ARAMA_KUTU}=ayna 532`]],
   "musteriler-0106-suzgec": [musteri0106(), ["etiket:Teslim Bekleyenler (3)"]],
   // Spec 0165: satış tipi süzgeci (veri tests/fixtures/0165-veri.js). Seçili tip, birinci süzgeçle birlikte, sıfırlı seçenek (boş durum), gruplu.
+  // Spec 0186: fatura tarihi takibi. Eşik "2026-06" ile pil, süzgeç seçili liste, gruplu görünüm ve Ayarlar'ın ikinci kartı (dolu).
+  "ayarlar-musteri-0186": [ayarlar("musteri", { appSettings: { ...AYAR, faturaTarihiEsikAy: V186.ESIK } }), ["kaydir:Fatura Tarihi Takibi"]],
+  "musteriler-0186-pil": [<Customers customers={V186.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={[]} iadeler={V186.IADELER} appSettings={{ faturaTarihiEsikAy: V186.ESIK }} />, []],
+  "musteriler-0186-suzgec": [<Customers customers={V186.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={[]} iadeler={V186.IADELER} appSettings={{ faturaTarihiEsikAy: V186.ESIK }} />, [`etiket:Fatura Tarihi Girilmemiş (${V186.EKSIK_IDLER.length})`]],
+  "musteriler-0186-gruplu": [<Customers customers={[...V186.MUSTERILER, { ...V186.MUSTERILER[0], id: 250, serialNo: "S-250" }]} setCustomers={bos} partSales={[]} services={[]} payments={[]} iadeler={V186.IADELER} appSettings={{ faturaTarihiEsikAy: V186.ESIK }} />, [`etiket:Fatura Tarihi Girilmemiş (${V186.EKSIK_IDLER.length + 1})`, "Firmaya Göre Grupla"]],
   "musteriler-0165-tip": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Faturasız Yurtiçi (5)"]],
   "musteriler-0165-birlikte": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Garantisi Bitenler (5)", "etiket:KDV İstisnalı (3)"]],
   "musteriler-0165-bos": [<Customers customers={V165.MUSTERILER} setCustomers={bos} partSales={[]} services={[]} payments={V165.ODEMELER} />, ["etiket:Faturasız Yurtdışı (0)"]],

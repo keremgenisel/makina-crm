@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Btn } from "../ui";
-import { KartBolum } from "../tasarim";
+import { Btn, AyInput, Field } from "../ui";
+import { KartBolum, Ipucu, HataMetni } from "../tasarim";
+import { ESIK_AYARI, esikAyDogrula, ESIK_KART_BASLIGI, ESIK_ALAN_ETIKETI, ESIK_ACIKLAMA, ESIK_KAPALI_IPUCU, ESIK_KAYDEDILDI, ESIK_KAPATILDI } from "../../lib/faturaTarihi";
 import { MUSTERI_SUTUN_VARSAYILAN } from "../../lib/constants";
 
 // Ayarlar > Uygulama > Müşteri Görünümü — Müşteriler listesindeki fiyat sütunlarını aç/kapa.
@@ -33,6 +34,7 @@ export const SettingsMusteri = ({ appSettings, setAppSettings, flash }) => {
   };
 
   return (
+    <>
     <KartBolum title="Müşteri Liste Sütunları" icon="customers">
       <div className="section-desc">
         Müşteriler listesinde her makina satırında gösterilecek fiyat sütunlarını seçin. Excel'den girilen
@@ -58,6 +60,40 @@ export const SettingsMusteri = ({ appSettings, setAppSettings, flash }) => {
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <Btn onClick={save}>Kaydet</Btn>
         <span style={{ fontSize: 11, color: "var(--n400, #94a3b8)" }}>Varsayılan: tüm sütunlar kapalı.</span>
+      </div>
+    </KartBolum>
+    {/* Spec 0186 R2, R2/2: ikinci kart (kök fragment); birinci kartın başlığı, açıklaması ve kaydetme yolu değişmedi. */}
+    <FaturaTarihiTakibi appSettings={appSettings} setAppSettings={setAppSettings} flash={flash} />
+    </>
+  );
+};
+
+// Spec 0186 R1–R3: eşik ayı. Boş kaydedilince değer `undefined` yazılır (anahtar silinmez, 0091 R24/4); geçersiz değer kaydı engeller.
+const FaturaTarihiTakibi = ({ appSettings, setAppSettings, flash }) => {
+  const kayitli = appSettings?.[ESIK_AYARI] || "";
+  const [ay, setAy] = useState(kayitli);
+  const [hata, setHata] = useState(null);
+  useEffect(() => { setAy(kayitli); setHata(null); }, [kayitli]);
+  const kaydet = () => {
+    const v = String(ay || "").trim();
+    const h = esikAyDogrula(v);
+    if (h) { setHata(h); return; }
+    setHata(null);
+    setAppSettings?.(p => ({ ...p, [ESIK_AYARI]: v || undefined }));
+    flash?.("ok", v ? ESIK_KAYDEDILDI : ESIK_KAPATILDI);
+  };
+  return (
+    <KartBolum title={ESIK_KART_BASLIGI} icon="vergi" testId="fatura-tarihi-takibi">
+      <div className="section-desc">{ESIK_ACIKLAMA}</div>
+      <div style={{ maxWidth: 260 }}>
+        <Field label={ESIK_ALAN_ETIKETI}>
+          <AyInput value={ay} onChange={v => { setAy(v || ""); setHata(null); }} ariaLabel={ESIK_ALAN_ETIKETI} />
+          <HataMetni>{hata}</HataMetni>
+        </Field>
+      </div>
+      {!String(ay || "").trim() && <Ipucu>{ESIK_KAPALI_IPUCU}</Ipucu>}
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
+        <Btn onClick={kaydet}>Kaydet</Btn>
       </div>
     </KartBolum>
   );
