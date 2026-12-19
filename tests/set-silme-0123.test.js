@@ -160,7 +160,9 @@ describe("Spec 0123: kaynak taramaları", () => {
     expect(purge).toMatch(/showToast\(SETTE_PARCA_RED_METNI, "err"\)/);
   });
   it("AC-30: maliyet ekranlarının eksik sayısı yolları yerinde (değişmedi)", () => {
-    expect(ham("src/lib/makinaStandartMaliyet.js")).toMatch(/neden: "parcaYok"/);
+    // Spec 0187 ile: neden değeri sabitten (`KIT_EKSIK`), değer aynı.
+    expect(ham("src/lib/makinaStandartMaliyet.js")).toMatch(/neden: KIT_EKSIK\.PARCA_YOK/);
+    expect(ham("src/lib/makinaStandartMaliyet.js")).toMatch(/PARCA_YOK: "parcaYok"/);
     expect(typeof UA.setEksikMetni).toBe("function");
   });
 });

@@ -12,7 +12,7 @@ import { kurus, tl, ayEkle, ayOf, ayinSonGunu, hesaplaGiderRaporu, turHaritasi, 
 import { partiAylari, canliPartiler, kapanisMaliyetiOf, DONDURULMAMIS_SATIR_NEDENI } from "./uretimPartisi";
 import { makinaListesi, satisKurBilgisi, katDegeriDogrula, URETIM_KAYNAK } from "./makinaMaliyeti";
 import { gercekSatisBedeli, trLower } from "./utils";
-import { parcaMaliyetKurus, gecerliGunMu, setMi, setIcerigiOf, kitCozucuKur } from "./urunAgaci";
+import { maliyetCozumu, gecerliGunMu, setMi, setIcerigiOf, kitCozucuKur } from "./urunAgaci";
 import { malzemeKatalogu } from "./malzeme";
 
 // ── Rol ──────────────────────────────────────────────────────────────────────
@@ -198,6 +198,8 @@ export const gercekUretim = ({ customers = [], stock = [], partStockLog = [], ia
 };
 
 // ── Model maliyeti (R11–R16) ─────────────────────────────────────────────────
+// Kit satırının eksik nedeni (0088; spec 0187 R1 sabitler tek yerde).
+export const KIT_EKSIK = Object.freeze({ PARCA_YOK: "parcaYok", MALIYET_YOK: "maliyetYok" });
 const parcaHaritasi = (parts = []) => new Map((parts || []).filter(p => !p.deletedAt).map(p => [String(p.id), p]));
 const oneriKurus = (toplamK, katsayi) => (Number(katsayi) > 0 ? Math.round(toplamK * Number(katsayi)) : null);
 // Spec 0097 R2, R9: `tarih` verilirse kit satırlarının birim maliyeti o günde geçerli değerdir (tek okuma yolunun uzantısı); verilmezse
@@ -208,11 +210,12 @@ export const modelMaliyeti = (model, partMap, payK = 0, tarih, malzemeKat) => {
   const cozulmus = kitCozucuKur(partMap)(model.defaultParcalar || []);
   const kit = cozulmus.map(({ satir: r, partId, parca: p }) => {
     const adet = Number(r.miktar) || 0;
-    if (!p) return { partId: r.partId, ad: r.ad || "", adet, birimK: null, satirK: 0, eksik: true, neden: "parcaYok" };
+    if (!p) return { partId: r.partId, ad: r.ad || "", adet, birimK: null, satirK: 0, eksik: true, neden: KIT_EKSIK.PARCA_YOK };
     // Spec 0096 C1 (AC-19): birim maliyet parçanın tek okuma yolundan (hammadde kırılımı varsa onun toplamı, kuruş).
     // Spec 0121 R9/2: harita (canlı parçalar) aynı zamanda setin kataloğudur; setin birim maliyeti bileşenlerinden.
-    const birimK = parcaMaliyetKurus(p, tarih, partMap, malzemeKat);
-    if (birimK == null) return { partId, ad: p.ad, adet, birimK: null, satirK: 0, eksik: true, neden: "maliyetYok" };
+    // Spec 0187 R6, R6/2: maliyet ve neden tek geçişte (`maliyetCozumu`); neden yalnız eksik satırda yazılır.
+    const { kurus: birimK, neden: nedenDetay } = maliyetCozumu(p, tarih, partMap, malzemeKat);
+    if (birimK == null) return { partId, ad: p.ad, adet, birimK: null, satirK: 0, eksik: true, neden: KIT_EKSIK.MALIYET_YOK, ...(nedenDetay ? { nedenDetay } : {}) };
     // Spec 0134 Karar 34: ondalık kitte satır kuruşa yuvarlanır (tam sayı kitte çarpım zaten tam sayı, çıktı birebir aynı).
     return { partId, ad: p.ad, adet, birimK, satirK: Math.round(birimK * adet), eksik: false, neden: null };
   });
@@ -229,8 +232,11 @@ export const modelMaliyeti = (model, partMap, payK = 0, tarih, malzemeKat) => {
     return setIcerigiOf(p).filter(b => kitIdleri.has(String(b.partId)))
       .map(b => ({ setAd: p.ad, bilesenAd: partMap.get(String(b.partId))?.ad || String(b.partId) }));
   });
+  const eksikSayisi = kit.filter(r => r.eksik).length;
   return {
-    model: model.model, kit, ek, ...(setKesisimleri.length ? { setKesisimleri } : {}), kitBos: kit.length === 0 && ek.length === 0, eksikSayisi: kit.filter(r => r.eksik).length,
+    model: model.model, kit, ek, ...(setKesisimleri.length ? { setKesisimleri } : {}), kitBos: kit.length === 0 && ek.length === 0, eksikSayisi,
+    // Spec 0187 R1, R1/2 (AC-4, AC-5): nedene göre bölünmüş sayaç yalnız eksik varken; `eksikSayisi` toplam kalır.
+    ...(eksikSayisi > 0 ? { eksikKirilim: { parcaYok: kit.filter(r => r.neden === KIT_EKSIK.PARCA_YOK).length, maliyetYok: kit.filter(r => r.neden === KIT_EKSIK.MALIYET_YOK).length } } : {}),
     direktK, payK, toplamK, katsayi, oneriK: oneriKurus(toplamK, katsayi),
     kalipListeK: model.kalipListeFiyati == null || model.kalipListeFiyati === "" ? null : kurus(model.kalipListeFiyati),
   };

@@ -226,7 +226,8 @@ describe("Spec 0096: kaynak taramaları", () => {
     // Spec 0097 ile (C1/2, AC-56): tarihli okuma aynı fonksiyonun ikinci parametresidir; desen yeni imzayı arar (gevşetilmedi).
     // Spec 0121 ile (R9/2, AC-38): üçüncü parametre katalogdur (setin maliyeti); desen yeni imzayı arar, iddia aynı.
     // Spec 0132 ile (C1/2, R16/4): dördüncü parametre malzeme haritasıdır; desen yeni imzayı arar, iddia aynı.
-    expect(kod("src/lib/makinaStandartMaliyet.js")).toMatch(/parcaMaliyetKurus\(p, tarih, partMap, malzemeKat\)/);
+    // Spec 0187 ile (R6/2): motor tek okuma yolunun neden taşıyan kardeşini aynı dört parametreyle çağırır.
+    expect(kod("src/lib/makinaStandartMaliyet.js")).toMatch(/maliyetCozumu\(p, tarih, partMap, malzemeKat\)/);
   });
   it("AC-41: satır tutarlarını TL olarak toplayan ikinci yer yok (kalem toplamı yalnız urunAgaci'nde, kuruşla)", () => {
     // Spec 0135 ile (R23/2, C1, C1/2): kırılımı doğrudan okuyan yer yalnız türetme modülü (ve gerekçeli db/merge istisnaları);

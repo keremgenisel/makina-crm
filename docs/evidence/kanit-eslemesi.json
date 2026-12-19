@@ -10248,6 +10248,27 @@
         "rapor": "docs/evidence/0160-taban-piksel-raporu.json",
         "ekran": "parca-arama-0160-model",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "katalog-model",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "katalog-model-ekmaliyet",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "katalog-model-0134-parti",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "katalog-model-0187-olu",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-19 · spec 0187 R2, R7, R9, R10, R4/5"
       }
     ],
     "src/components/KalipManager.jsx": [
@@ -11935,6 +11956,22 @@
         "rapor": "docs/evidence/0160-taban-piksel-raporu.json",
         "ekran": "parca-arama-0160-bilesen",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "katalog-parca",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "katalog-parca-0096-kirilim",
+        "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "katalog-parca-0187-set",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-19 · spec 0187 R2, R7, R9, R10, R4/5"
       }
     ],
     "src/components/PartTypeManager.jsx": [
@@ -15866,6 +15903,42 @@
         "rapor": "docs/evidence/0163-taban-piksel-raporu.json",
         "ekran": "maliyet-0163-yetim",
         "beklenen": "ayni"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "maliyet-modeller",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-19 · spec 0187 R2, R7, R9, R10, R4/5"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "maliyet-modeller-dokum",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-19 · spec 0187 R2, R7, R9, R10, R4/5"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "maliyet-0163-yetim",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-19 · spec 0187 R2, R7, R9, R10, R4/5"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "maliyet-0187-ozet",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-19 · spec 0187 R2, R7, R9, R10, R4/5"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "maliyet-0187-dokum",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-19 · spec 0187 R2, R7, R9, R10, R4/5"
+      },
+      {
+        "rapor": "docs/evidence/0187-piksel-raporu.json",
+        "ekran": "maliyet-0187-dokum-silinmis",
+        "beklenen": "degisti",
+        "onay": "Takım Yöneticisi · 2026-12-19 · spec 0187 R2, R7, R9, R10, R4/5"
       }
     ],
     "src/components/maliyet/PartiHesabi.jsx": [

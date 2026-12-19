@@ -1,14 +1,21 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { trLower, kelimelerEslesir, withDeleted } from "../lib/utils";
 import { modelAdiTasi } from "../lib/gider";
 import { Icon, Field, Input, Select, Btn, Modal, ConfirmDialog, Pagination, SearchPick, ImageUpload, TutarInput } from "./ui";
-import { HataMetni, Ipucu } from "./tasarim";
+import { HataMetni, Ipucu, IslemDugmeleri } from "./tasarim";
 import { tutarMetni } from "../lib/tutarGirdisi";
 import { kilitRedMesaji } from "../lib/kilitAlanlari";
-import { EK_MALIYET_IPUCU, ekMaliyetDogrula, kitAdediDogrula, kitAdetMetni, partiAdediCevir, modelAdiParcalardaTasi, modelAdiParcalaraDokunurMu } from "../lib/urunAgaci";
+import { EK_MALIYET_IPUCU, ekMaliyetDogrula, kitAdediDogrula, kitAdetMetni, partiAdediCevir, modelAdiParcalardaTasi, modelAdiParcalaraDokunurMu, setKatalogu, kitCozucuKur } from "../lib/urunAgaci";
 import { useFilteredList } from "../hooks/useFilteredList";
 import { parcaAramaDegerleri, parcaAramaSatiri } from "../lib/parcaBilgi";
 import { uretimdeMi, uretimIsaretiDegistir, uretimIsaretiTasi, uretimIsaretiDusur } from "../lib/uretimdekiModeller";
+
+// Spec 0187 R8–R10: kit satırının parçası canlı katalogda yoksa rozet ve toplu kaldırma düğmesi (metinler tek yerde).
+export const KIT_OLU_ROZETI = "silinmiş ya da yok";
+export const kitOluKaldirMetni = (n) => `Silinmiş parçaların satırlarını kaldır (${n})`;
+// R8, R8/2, R9: tek çözücüden (0163); çözülen (kimlik ya da ad) satırların NESNE kümesi. Kümede olmayan satır ölüdür: çözülemeyen
+// (`kaynak === "yok"`) ve aynı parçaya ikinci kez adla çözülüp düşen satır. Eşleme indisle değil satır nesnesiyle.
+export const kitCanliSatirlari = (katalog, satirlar = []) => new Set(kitCozucuKur(katalog)(satirlar || []).filter(x => x.kaynak !== "yok").map(x => x.satir));
 
 const PER_PAGE = 10;
 
@@ -63,6 +70,8 @@ export const ModelsManager = ({ standardModels, setStandardModels, customModels,
   const [mForm, setMForm] = useState(empty);
   const [confirmDelModel, setConfirmDelModel] = useState(null); // silinecek model adı
   const [formHata, setFormHata] = useState({ kit: {}, ek: {} });
+  // R8/3: katalog haritası bir kez (çözücünün önbelleği harita nesnesine bağlı).
+  const kitKatalogu = useMemo(() => setKatalogu(parts), [parts]);
   // Standart + özel modeller tek listede aranıp sayfalanıyor (sırayla: önce standart, sonra özel)
   const allModels = [
     ...standardModels.map(m => ({ m, isStd: true })),
@@ -263,7 +272,8 @@ export const ModelsManager = ({ standardModels, setStandardModels, customModels,
             <ImageUpload value={mForm.resim || ""} onChange={v => setMForm(p => ({ ...p, resim: v }))} label={mForm.model} />
           </Field>
 
-          {parts.length > 0 && (
+          {/* Spec 0187 plan turu Karar 18: kit satırı varken katalog boşalsa da bölüm çizilir (ölü satırlar görünsün). */}
+          {(parts.length > 0 || (mForm.defaultParcalar || []).length > 0) && (() => { const canliSatirlar = kitCanliSatirlari(kitKatalogu, mForm.defaultParcalar); const oluSayisi = (mForm.defaultParcalar || []).filter(r => !canliSatirlar.has(r)).length; return (
             <Field label="Makina Kiti — Varsayılan Parçalar">
               <div style={{ fontSize: 12, color: "var(--n500, #64748b)", marginBottom: 8 }}>
                 Stoka yeni makina eklerken "Kiti Uygula" ile bu liste otomatik dolar.
@@ -274,12 +284,18 @@ export const ModelsManager = ({ standardModels, setStandardModels, customModels,
                   if (existing) return prev;
                   return { ...prev, defaultParcalar: [...(prev.defaultParcalar || []), { partId: String(p.id), ad: p.ad, miktar: "1" }] };
                 })} />
+              {/* R10, R10/2: yalnız ölü satır varken; yalnız form durumunu süzer (Kaydet'e kadar yazılmaz, Vazgeç geri alır). */}
+              {oluSayisi > 0 && (
+                <div style={{ marginTop: 8 }}><IslemDugmeleri sinif="eylem">
+                  <Btn small variant="danger" testId="kit-olu-kaldir" onClick={() => { setMForm(prev => ({ ...prev, defaultParcalar: (prev.defaultParcalar || []).filter(r => canliSatirlar.has(r)) })); setFormHata(h => ({ ...h, kit: {} })); }}>{kitOluKaldirMetni(oluSayisi)}</Btn>
+                </IslemDugmeleri></div>
+              )}
               {(mForm.defaultParcalar || []).length > 0 && (
                 <div style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
                   {(mForm.defaultParcalar || []).map((row, i) => (
                     <div key={i}>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 90px 32px", gap: 8, alignItems: "center" }}>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: "var(--blu700, #1d4ed8)" }}>{row.ad}{formHata.kit[i] && <HataMetni>{formHata.kit[i]}</HataMetni>}</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: "var(--blu700, #1d4ed8)" }}>{row.ad || `#${row.partId}`}{!canliSatirlar.has(row) && <span data-testid="kit-olu-rozeti" style={{ marginLeft: 6, padding: "1px 6px", borderRadius: 6, fontSize: 11, fontWeight: 600, color: "var(--red700, #b91c1c)", background: "var(--redBg, #fef2f2)", border: "1px solid var(--redBr, #fecaca)" }}>{KIT_OLU_ROZETI}</span>}{formHata.kit[i] && <HataMetni>{formHata.kit[i]}</HataMetni>}</span>
                       <input inputMode="decimal" value={row.miktar ?? ""} aria-label={`${row.ad} kit adedi`}
                         onChange={e => setMForm(prev => {
                           const arr = [...prev.defaultParcalar];
@@ -301,7 +317,7 @@ export const ModelsManager = ({ standardModels, setStandardModels, customModels,
                 </div>
               )}
             </Field>
-          )}
+          ); })()}
 
           {/* Spec 0087 R9: parça olmayan maliyet kalemleri; makina kitine ve stok düşümüne girmez (AC-23, AC-24). */}
           <Field label="Ek Maliyet Kalemleri (her makina için, TL, KDV hariç)">

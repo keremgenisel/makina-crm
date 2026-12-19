@@ -20,6 +20,7 @@ const siparisRaporuHtml = (...a) => sayfaStiliniAyikla(_siparisRaporuHtml(...a))
 import { PartManager } from "../../src/components/PartManager";
 import { cinsSirasiUygula } from "../fixtures/0161-ayikla.js";
 import { PARCALAR, MALZEMELER, MODELLER, TEDARIKCILER, FIYAT_AYARLARI, PARTI, BUGUN, FACTORY, veri } from "../fixtures/0157-veri.js";
+import { ayikla0187 } from "../fixtures/0187-ayikla.js";
 
 vi.mock("../../src/lib/audit", async (orig) => ({ ...(await orig()), logAction: () => {} }));
 beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date(`${BUGUN}T10:00:00`)); });
@@ -101,7 +102,8 @@ describe("Spec 0157 kıyas (lira veri)", () => {
     const r62 = s.siparis.tedarikciBolumleri.belge.flatMap(b => b.satirlar.filter(x => x.bedelKalemde));
     expect(r62.map(x => x.ad)).toEqual(["Fason parça"]);
     const ids = r62.map(x => x.partId); const adlar = r62.map(x => x.ad);
-    for (const k of Object.keys(a).filter(k => !["siparis", "belge"].includes(k))) expect(s[k], k).toEqual(a[k]);
+    // Spec 0187 ile: motorun yeni neden anahtarları (`eksikKirilim`, `nedenDetay`) ayıklanır, altın yenilenmez.
+    for (const k of Object.keys(a).filter(k => !["siparis", "belge"].includes(k))) expect(ayikla0187(s[k]), k).toEqual(a[k]);
     // Spec 0161 ile (AC-34): pencerenin cins sırası bilinçli fark; eski altına yeni kural uygulanır (altın yenilenmedi).
     expect(ayiklaMotor0159(s.siparis, ids)).toEqual(ayiklaMotor0159(cinsSirasiUygula(a.siparis), ids));
     expect(ayiklaAd0159(s.belge.fiyatsiz)).toBe(ayiklaAd0159(a.belge.fiyatsiz));

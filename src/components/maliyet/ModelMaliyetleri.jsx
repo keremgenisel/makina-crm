@@ -3,10 +3,10 @@ import { Btn, Field, Input, Modal, TutarInput, Icon } from "../ui";
 import { KartBolum, BosDurum, HataMetni, Ipucu, UyariSeridi } from "../tasarim";
 import { tutarMetni } from "../../lib/tutarGirdisi";
 import { kilitRedMesaji } from "../../lib/kilitAlanlari";
-import { kurusMetni, katsayiDogrula, kalipFiyatDogrula, modelFiyatAlanlariYaz, tlOf, modelSayilari, MODEL_ISARET } from "../../lib/makinaStandartMaliyet";
+import { kurusMetni, katsayiDogrula, kalipFiyatDogrula, modelFiyatAlanlariYaz, tlOf, modelSayilari, MODEL_ISARET, KIT_EKSIK } from "../../lib/makinaStandartMaliyet";
 import { PayOzeti } from "./PayOzeti";
 import { URETIM_DEGIL_IBARESI } from "../../lib/uretimdekiModeller";
-import { setKesisimMetni } from "../../lib/urunAgaci";
+import { setKesisimMetni, maliyetEksikIbaresi } from "../../lib/urunAgaci";
 
 // Spec 0088 R11–R16: her canlı modelin direkt maliyeti (ürün ağacı), genel gider payı ve toplamı AYRI sütunlarda (R7, AC-18);
 // kâr katsayısı ile önerilen satış bedeli (KDV hariç, R14/3) ve Extra Kalıp liste fiyatı (maliyete girmez, R15).
@@ -24,6 +24,15 @@ export const URETIM_METIN = {
   ayarsiz: "hesap ayarları girilmedi",
   bosBaslik: "Üretimde işaretli model yok",
   bosMetin: (n) => `${n} model üretimde değil olarak işaretli. Görmek için "Üretimde olmayanları da göster" düğmesini kullanın.`,
+  // Spec 0187 R2, R2/3: özet satırı nedeni ayırır; döküm ile aynı sözcükler ("parça silinmiş ya da yok").
+  parcaYok: "parça silinmiş ya da yok",
+  eksikMetni: (k = {}) => ["eksik", ...(k.parcaYok > 0 ? [`${k.parcaYok} parça silinmiş ya da yok`] : []),
+    ...(k.maliyetYok > 0 ? [`${k.maliyetYok} parçanın maliyeti yok`] : [])].join(" · "),
+  // R7, R7/2, R7/4: döküm nedeni; maliyet nedeninin ibaresi kütüphanenin tek fonksiyonundan (ekran türü karşılaştırmaz).
+  maliyetEksikIbaresi,
+  dokumNedeni: (r) => (r.neden === KIT_EKSIK.PARCA_YOK ? URETIM_METIN.parcaYok : maliyetEksikIbaresi(r.nedenDetay)),
+  // R7/3: adsız satırda kaydın kimliği.
+  satirAdi: (r) => r.ad || `#${r.partId}`,
 };
 const th = { padding: "8px 12px", fontSize: 11, fontWeight: 700, color: "var(--n600, #475569)", textAlign: "right", whiteSpace: "nowrap" };
 const td = { padding: "9px 12px", fontSize: 13, textAlign: "right", whiteSpace: "nowrap" };
@@ -37,7 +46,7 @@ const Dokum = ({ m }) => (
       <tbody>
         {m.kit.map((r, i) => (
           <tr key={`k${i}`}>
-            <td style={{ ...td, textAlign: "left" }}>{r.ad}{r.eksik && <span style={{ marginLeft: 6, fontSize: 11, color: "var(--warnTx, #854d0e)" }}>{r.neden === "parcaYok" ? "parça silinmiş ya da yok" : "maliyeti girilmedi"}</span>}</td>
+            <td style={{ ...td, textAlign: "left" }}>{URETIM_METIN.satirAdi(r)}{r.eksik && <span data-testid="dokum-neden" style={{ marginLeft: 6, fontSize: 11, color: "var(--warnTx, #854d0e)" }}>{URETIM_METIN.dokumNedeni(r)}</span>}</td>
             <td style={td}>{r.adet}</td><td style={td}>{kurusMetni(r.birimK)}</td><td style={td}>{r.eksik ? "—" : kurusMetni(r.satirK)}</td>
           </tr>
         ))}
@@ -105,7 +114,7 @@ export const ModelMaliyetleri = ({ pay, gercek, modeller, canDo, baskasiKilitli,
                         {acik === m.model ? "▾" : "▸"} {m.model}
                       </button>
                       {m.kitBos && <div data-testid="urun-agaci-yok" style={{ fontSize: 11, color: "var(--warnTx, #854d0e)" }}>ürün ağacı girilmemiş</div>}
-                      {m.eksikSayisi > 0 && <div data-testid="eksik-isareti" style={{ fontSize: 11, color: "var(--warnTx, #854d0e)" }}>{`eksik · ${m.eksikSayisi} parçanın maliyeti yok`}</div>}
+                      {m.eksikSayisi > 0 && <div data-testid="eksik-isareti" style={{ fontSize: 11, color: "var(--warnTx, #854d0e)" }}>{URETIM_METIN.eksikMetni(m.eksikKirilim)}</div>}
                       {/* Spec 0121 R32/2 (AC-46, Karar 39): kitte hem set hem bileşeni varsa aynı parça iki kez sayılır; bilgi uyarısı. */}
                       {m.setKesisimleri?.length > 0 && <div data-testid="set-kesisim-uyarisi" style={{ fontSize: 11, color: "var(--warnTx, #854d0e)" }}>{setKesisimMetni(m.setKesisimleri)}</div>}
                       {/* Spec 0091 R9, R14, R15: işaretler model adının altındaki bugünkü yerde; karar verisi motordan (m.isaret). */}

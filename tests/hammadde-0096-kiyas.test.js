@@ -6,6 +6,7 @@ import fs from "node:fs";
 import { parcaDisaAktarmaSatiri } from "../src/lib/parcaAktarma";
 import { maliyetGirildiMi } from "../src/lib/urunAgaci";
 import { modelMaliyetleri } from "../src/lib/makinaStandartMaliyet";
+import { ayikla0187 } from "./fixtures/0187-ayikla.js";
 
 const ONCE = "tests/fixtures/0096-kiyas-once.json";
 export const PARCALAR = [
@@ -34,6 +35,6 @@ describe("Spec 0096: kırılımsız parçada çıktılar spec öncesiyle aynı",
   it("AC-30 / AC-19 / AC-18: dışa aktarma satırı, maliyet girildi ölçütü ve model maliyeti hesabı birebir", () => {
     const s = simdi();
     if (process.env.YAZ_0096 === "1") { fs.writeFileSync(ONCE, JSON.stringify(s, null, 1)); return; }
-    expect(s).toEqual(JSON.parse(fs.readFileSync(ONCE, "utf8")));
+    expect(ayikla0187(s)) /* spec 0187 ile: yeni neden anahtarları ayıklanır, altın yenilenmez */.toEqual(JSON.parse(fs.readFileSync(ONCE, "utf8")));
   });
 });

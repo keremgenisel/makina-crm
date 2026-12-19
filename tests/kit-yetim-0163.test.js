@@ -187,7 +187,8 @@ describe("Spec 0163: tek kaynak (taramalar)", () => {
     const disarida = src("src").filter(f => f !== "src/lib/urunAgaci.js" && /kitAdAnahtari|KIT_COZUCU_ONBELLEK/.test(oku(f)));
     expect(disarida).toEqual([]);
     const tuketiciler = src("src").filter(f => /kitCozucuKur\(/.test(kodsuz(oku(f)))).sort();
-    expect(tuketiciler).toEqual(["src/components/stock/MakinaStokTab.jsx", "src/lib/makinaStandartMaliyet.js", "src/lib/siparisIhtiyaci.js"]);
+    // Spec 0187 ile (R8): model formunun ölü satır rozeti de aynı çözücüyü çağırır.
+    expect(tuketiciler).toEqual(["src/components/ModelsManager.jsx", "src/components/stock/MakinaStokTab.jsx", "src/lib/makinaStandartMaliyet.js", "src/lib/siparisIhtiyaci.js"]);
   });
   it("AC-32 / C2: components altında kit satırı için ad eşleştirme yazılmaz (defaultParcalar ile trLower aynı dosyada yok)", () => {
     const kotu = src("src/components").filter(f => { const t = kodsuz(oku(f)); return /defaultParcalar/.test(t) && /trLower\([^)]*\.ad\b/.test(t); });

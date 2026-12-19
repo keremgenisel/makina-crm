@@ -209,7 +209,9 @@ describe("Spec 0138: kaynak taramaları", () => {
   it("AC-40 / R11/2 Karar: set özetinin fiyat okuyucusu beşinci konumda; iki çağıran o konumu kullanır", () => {
     const u = kod("src/lib/urunAgaci.js");
     expect(u).toMatch(/export const setOzeti = \(icerik, katalog, tarih, malzemeKat, fiyatOku = null\) =>/);
-    expect(u).toMatch(/setOzeti\(p\.setIcerigi, katalog, tarih, malzemeKat\)\.maliyetK/);
+    // Spec 0187 ile (R6/2): tek okuma yolu özeti `maliyetCozumu`'nda bir kez alır, tutarı `maliyetK`'den; konum aynı.
+    expect(u).toMatch(/setOzeti\(p\.setIcerigi, katalog, tarih, malzemeKat\)/);
+    expect(u).toMatch(/kurus: oz\.maliyetK/);
     expect(kod("src/components/PartManager.jsx")).toMatch(/setOzeti\(icerik, katalog, undefined, malzemeKat, setFiyatOkuyucu\(fiyatBaglami\)\)/);
     const tum = dosyalar("src").map(f => [f, cagriArgSayilari(kod(f), "setOzeti")]).filter(([, a]) => a.length);
     expect(tum.flatMap(([, a]) => a).every(n => n <= 5)).toBe(true);

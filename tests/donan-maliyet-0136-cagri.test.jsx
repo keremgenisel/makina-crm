@@ -10,7 +10,9 @@ import { render, cleanup } from "@testing-library/react";
 const sayac = vi.hoisted(() => ({ parca: 0, malzeme: 0, sapma: 0 }));
 vi.mock("../src/lib/urunAgaci", async (orijinal) => {
   const m = await orijinal();
-  return { ...m, parcaMaliyetKurus: (...a) => { sayac.parca++; return m.parcaMaliyetKurus(...a); } };
+  // Spec 0187 ile (R6/2): motor kit satırında tek okuma yolunun neden taşıyan kardeşini (`maliyetCozumu`) çağırır; ikisi birlikte sayılır.
+  return { ...m, parcaMaliyetKurus: (...a) => { sayac.parca++; return m.parcaMaliyetKurus(...a); },
+    maliyetCozumu: (...a) => { sayac.parca++; return m.maliyetCozumu(...a); } };
 });
 vi.mock("../src/lib/malzeme", async (orijinal) => {
   const m = await orijinal();

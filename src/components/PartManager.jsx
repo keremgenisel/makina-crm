@@ -20,7 +20,7 @@ import { KIT_ADET_IPUCU, KITTEN_DUSECEK_IPUCU, maliyetGirildiMi,
   kitAdediDogrula, kitAdetMetni, parcaKitAdetleri, parcaKitPlani, kitleriGuncelle, isaretsizKitteMetni,
   parcaMaliyetKurus, elleMaliyetMetni, maliyetKaynagi, kalemKaynakMetni, maliyetMetniKurus, tedarikciAdiCoz,
   kalemlerDogrula, kalemleriFormu, formKalemOzeti, maliyetGecmisiYaz, gecmisliKayit, maliyetGecmisiSatirlari, GECERLILIK_ETIKETI, GECERLILIK_IPUCU, GECMIS_BASLIGI,
-  setKatalogu, setMi, setOzeti, parcaKullanimi, parcaKullanimMetni, setKullanimAdlari, setIcerigiDogrula, setIcerigiFormu, setBilesenAdi, setBilesenAdaylari, setEksikMetni, setFiyatsizMetni,
+  setKatalogu, setMi, setOzeti, parcaKullanimi, parcaKullanimMetni, setKullanimAdlari, setIcerigiDogrula, setIcerigiFormu, setBilesenAdi, setBilesenAdaylari, setEksikMetni, setEksikYokMetni, setFiyatsizMetni,
   SET_BOLUM_BASLIGI, SET_BOS_METNI, SET_IPUCU, SET_BILESEN_ARA, SET_TOPLAM_ETIKETI, SET_FIYAT_ETIKETI, SET_FIYAT_DUGMESI,
   SET_KALEM_PASIF_NEDENI, elleMaliyetDogrula, elleMaliyetNedeni, ELLE_PB_ANAHTARLARI, parcaMaliyetListeMetni, kipGecisi, MALIYET_KUR_EKSIK_NEDENI } from "../lib/urunAgaci";
 import { KUR_KAYNAK, kurGirdisi } from "../lib/doviz"; // bileşenler kur ilkellerini doviz.js üzerinden alır (0153 taraması)
@@ -189,7 +189,9 @@ const SetIcerigiAlani = ({ satirlar = [], setSatirlar, kendiId = null, parts = [
             <span style={{ fontWeight: 600 }}>{SET_TOPLAM_ETIKETI}</span>
             <b data-testid="set-toplam-maliyet" style={{ color: "var(--blu700, #1d4ed8)" }}>{maliyetMetniKurus(ozet.maliyetK)}</b>
           </div>
-          {ozet.eksik > 0 && <div data-testid="set-eksik" style={{ fontSize: 12, color: "var(--amb800, #92400e)" }}>{setEksikMetni(ozet.eksik)}</div>}
+          {/* Spec 0187 R4/5 (AC-24): sayaç nedene göre iki ibare. */}
+          {ozet.eksikYok > 0 && <div data-testid="set-eksik-yok" style={{ fontSize: 12, color: "var(--amb800, #92400e)" }}>{setEksikYokMetni(ozet.eksikYok)}</div>}
+          {ozet.eksikMaliyet > 0 && <div data-testid="set-eksik" style={{ fontSize: 12, color: "var(--amb800, #92400e)" }}>{setEksikMetni(ozet.eksikMaliyet)}</div>}
           <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
             <span>{SET_FIYAT_ETIKETI}: <b data-testid="set-fiyat-toplami">{fmtCur(ozet.fiyatToplam, "TRY")}</b></span>
             <Btn small variant="ghost" onClick={onFiyat} disabled={fiyatPasif || !(ozet.fiyatToplam > 0)}>{SET_FIYAT_DUGMESI}</Btn>

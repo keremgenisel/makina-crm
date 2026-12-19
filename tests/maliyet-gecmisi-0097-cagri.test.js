@@ -9,7 +9,9 @@ vi.mock("../src/lib/urunAgaci", async (orijinal) => {
   const m = await orijinal();
   // Spec 0121 ile (R33, AC-45): casus bütün argümanları iletir; eskisi üçüncü argümanı (katalog) yutardı ve zincir testte sessizce
   // katalogsuz çalışırdı. Beklenen çağrı sayısı değişmez.
-  return { ...m, parcaMaliyetKurus: (...a) => { if (a[1] !== undefined) sayac.tarihli++; return m.parcaMaliyetKurus(...a); } };
+  // Spec 0187 ile (R6/2): motor kit satırında `maliyetCozumu`'nu çağırır (maliyet ve neden tek geçişte); ikisi birlikte sayılır.
+  return { ...m, parcaMaliyetKurus: (...a) => { if (a[1] !== undefined) sayac.tarihli++; return m.parcaMaliyetKurus(...a); },
+    maliyetCozumu: (...a) => { if (a[1] !== undefined) sayac.tarihli++; return m.maliyetCozumu(...a); } };
 });
 const { partiHesabi, partiGenelPaylari, modelMaliyetleri } = await import("../src/lib/makinaStandartMaliyet");
 

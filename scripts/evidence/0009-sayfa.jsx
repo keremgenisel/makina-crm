@@ -63,6 +63,7 @@ import * as V160 from "../../tests/fixtures/0160-veri.js";
 import * as V161 from "../../tests/fixtures/0161-veri.js";
 import * as V162 from "../../tests/fixtures/0162-veri.js";
 import * as V163 from "../../tests/fixtures/0163-veri.js";
+import * as V187 from "../../tests/fixtures/0187-veri.js";
 import * as V167 from "../../tests/fixtures/0167-veri.js";
 import * as V169 from "../../tests/fixtures/0169-veri.js";
 import { KarVergi } from "../../src/components/karvergi/KarVergi";
@@ -1258,6 +1259,14 @@ function Stok0163() {
   const model = { model: "SWP140_DSC", defaultParcalar: [...V163.SWP_DSC.defaultParcalar, { partId: "9001", ad: "rulman yatağı", miktar: 2 }] };
   return <MakinaStokTab stock={stock} setStock={setStock} models={[model]} showToast={bos} parts={V163.CANLI} partStock={[]} setPartStock={bos} partStockLog={[]} setPartStockLog={bos} />;
 }
+// Spec 0187: maliyet eksiğinin nedeni. Veri tests/fixtures/0187-veri.js (motor ve ekran testleriyle aynı).
+function Maliyet0187() {
+  return <MakinaMaliyeti aktifKullanici="kerem" giderler={[]} giderTurleri={[]} setGiderTurleri={bos} tedarikciler={[]} stock={[]} customers={[]}
+    partStockLog={[]} parts={V187.PARCALAR} malzemeler={V187.MALZEMELER} standardModels={[V187.TAM]} customModels={[V187.SILINMIS, V187.MALIYETSIZ, V187.KARISIK]} setStandardModels={bos} setCustomModels={bos}
+    uretimPartileri={[]} setUretimPartileri={bos} appSettings={{}} setAppSettings={bos} rates={{}} tumMusteriler={[]} serverPermissions={null} showToast={bos} />;
+}
+const MODEL_0187 = { model: "AK_FORM", defaultParcalar: [{ partId: "1", ad: "Elle parça", miktar: 2 }, { partId: "3", ad: "Çöpteki parça", miktar: 1 },
+  { partId: "777", ad: "Elle parça", miktar: 4 }, { partId: "889", ad: "", miktar: 1 }, { partId: "4", ad: "Malzemeli", miktar: 3 }] };
 const EKRANLAR = {
   "giderler-rapor": [<GiderEkrani />, []],
   // Spec 0081: Dönem Raporu'nun beş yan kutusu kapalı başlar (giderler-rapor kapalı hâldir); bir kutu açık ve hepsi açık hâl.
@@ -2112,6 +2121,11 @@ const EKRANLAR = {
   "ayarlar-cinssira-bos": [ayarlar("cinssira"), []],
   "kilit-cins-sira": [ayarlar("cinssira"), []],
   "maliyet-0163-yetim": [<Maliyet0163 />, ["dugme:SWP140_DSC", "dugme:AK_TEK"]],
+  "maliyet-0187-ozet": [<Maliyet0187 />, []],
+  "maliyet-0187-dokum": [<Maliyet0187 />, ["dugme:AK_MAL"]],
+  "maliyet-0187-dokum-silinmis": [<Maliyet0187 />, ["dugme:AK_SIL"]],
+  "katalog-model-0187-olu": [ayarlar("models", { parts: V187.CANLI, rawParts: V187.PARCALAR, standardModels: [MODEL_0187] }), ["baslik:Düzenle", "kaydir:Makina Kiti"]],
+  "katalog-parca-0187-set": [ayarlar("yedekparca", { parts: [13, 2].map(id => V187.CANLI.find(p => p.id === id)), rawParts: V187.PARCALAR, malzemeler: V187.MALZEMELER }), ["baslik:Düzenle", "kaydir:Setin içeriği"]],
   "siparis-0163-yetim": [siparis0163(), []],
   "stok-0163-kiti-uygula": [<Stok0163 />, ["dugme:Stoğa Makina Ekle", "sec:Makina Modeli=SWP140_DSC", "dugme:Kiti Uygula"]],
   "parca-alt-satir-stok": [<Stock factory={{ name: "Altuntaş Makina" }} stock={[]} setStock={bos} customers={MUSTERILER} setCustomers={bos} parts={PARCA_ALT}

@@ -12,7 +12,7 @@ import { Settings } from "../../src/components/Settings";
 import { MakinaMaliyeti } from "../../src/components/MakinaMaliyeti";
 import {
   SET_BOS_METNI, SET_BOLUM_BASLIGI, SET_AYNI_PARCA, SET_ADET_HATASI, /* spec 0134 ile: set içeriğinin kendi sabiti (R6/2) */ SILINMIS_PARCA, BULUNAMAYAN_PARCA, KAYNAK_ICERIK, SET_PASIF_NEDENI,
-  setEksikMetni, setFiyatsizMetni, setBileseniHatasi, SET_FIYAT_DUGMESI, GECERLILIK_ETIKETI, GECMIS_BASLIGI, SET_BILESEN_ARA,
+  setEksikMetni, setEksikYokMetni, setFiyatsizMetni, setBileseniHatasi, SET_FIYAT_DUGMESI, GECERLILIK_ETIKETI, GECMIS_BASLIGI, SET_BILESEN_ARA,
 } from "../../src/lib/urunAgaci";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); delete window.crmLocks; });
@@ -115,7 +115,10 @@ describe("Spec 0121 A: setin içeriği bölümü (R2, R2/2)", () => {
     const satirlar = screen.getAllByTestId("set-bilesen-satiri").map(s => s.textContent);
     expect(satirlar[0]).toContain(`Eski Dişli (${SILINMIS_PARCA})`);
     expect(satirlar[1]).toContain(BULUNAMAYAN_PARCA);
-    expect(screen.getByTestId("set-eksik").textContent).toBe(setEksikMetni(2));
+    // Spec 0187 ile (R4/5, AC-24): iki bileşen de katalogda yok; sayaç nedene göre ayrı ibarede.
+    expect(screen.getByTestId("set-eksik-yok").textContent).toBe(setEksikYokMetni(2));
+    expect(screen.queryByTestId("set-eksik")).toBeNull();
+    expect(setEksikMetni(2)).toMatch(/maliyeti yok/);
   });
   it("AC-40: ham dizi verilmezse canlı diziye düşülür; çökmez, boş satır çizmez", () => {
     render(<Katalog ham={false} />);
@@ -278,7 +281,7 @@ describe("Spec 0121: kaynak taramaları (C1, R2/2, R2/3)", () => {
     // Spec 0124 ile (R9/2, Karar 31): içe aktarmanın geçmiş kapısı dosyadan gelen içeriği de sayar (`setOlacak`).
     expect(kod("src/lib/parcaAktarma.js")).toMatch(/set: setOlacak/);
     expect(kod("src/lib/parcaAktarma.js")).toMatch(/const setOlacak = setMi\(mevcut\) \|\| !!yeniIcerik;/);
-    expect(kod("src/lib/makinaStandartMaliyet.js")).toMatch(/parcaMaliyetKurus\(p, tarih, partMap, malzemeKat\)/);
+    expect(kod("src/lib/makinaStandartMaliyet.js")).toMatch(/maliyetCozumu\(p, tarih, partMap, malzemeKat\)/); // spec 0187 ile (R6/2)
     // Spec 0133 ile: dördüncü parametre fiyat ayarları (maliyete bağlı parçanın TL hücresi türetilmiş fiyat, R16).
     expect(kod("src/components/settings/SettingsExport.jsx")).toMatch(/parcaDisaAktarmaSatiri\(p, katalog, malzemeKat, appSettings\?\.fiyatAyarlari\)/);
   });

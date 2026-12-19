@@ -72,6 +72,8 @@ const ISTISNA = {
   "scripts/tests/server-security.cjs": "eski istemci gövdesi, ham SQL (AC-17)",
   "src/components/settings/SettingsGider.jsx": "R2/2: eski ayar anahtarı kayıtta düşürülür",
   "electron/db.cjs": "X1: ölü tablonun tanımı (CREATE TABLE IF NOT EXISTS) kalır",
+  // Spec 0187 ile (AC-22): db.cjs tablo listesinin anlık görüntüsü, ölü tablonun tanımı dahil (X1).
+  "tests/fixtures/0187-tarama-once.json": "spec 0187 AC-22: db.cjs CREATE TABLE listesinin anlık görüntüsü",
 };
 
 describe("Spec 0082: kaynak taramaları", () => {

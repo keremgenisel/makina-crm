@@ -1,0 +1,418 @@
+{
+ "modeller": [
+  {
+   "model": "AK_TAM",
+   "kit": [
+    {
+     "partId": "1",
+     "ad": "Elle parça",
+     "adet": 2,
+     "birimK": 5000,
+     "satirK": 10000,
+     "eksik": false,
+     "neden": null
+    },
+    {
+     "partId": "4",
+     "ad": "Malzemeli",
+     "adet": 1,
+     "birimK": 5549,
+     "satirK": 5549,
+     "eksik": false,
+     "neden": null
+    },
+    {
+     "partId": "14",
+     "ad": "Tam set",
+     "adet": 1,
+     "birimK": 15549,
+     "satirK": 15549,
+     "eksik": false,
+     "neden": null
+    }
+   ],
+   "ek": [
+    {
+     "ad": "Montaj",
+     "tutarK": 10000
+    }
+   ],
+   "setKesisimleri": [
+    {
+     "setAd": "Tam set",
+     "bilesenAd": "Elle parça"
+    },
+    {
+     "setAd": "Tam set",
+     "bilesenAd": "Malzemeli"
+    }
+   ],
+   "kitBos": false,
+   "eksikSayisi": 0,
+   "direktK": 41098,
+   "payK": 1000,
+   "toplamK": 42098,
+   "katsayi": null,
+   "oneriK": null,
+   "kalipListeK": null
+  },
+  {
+   "model": "AK_SIL",
+   "kit": [
+    {
+     "partId": "3",
+     "ad": "Çöpteki parça",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "parcaYok"
+    },
+    {
+     "partId": "888",
+     "ad": "Yok böyle",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "parcaYok"
+    },
+    {
+     "partId": "889",
+     "ad": "",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "parcaYok"
+    },
+    {
+     "partId": "1",
+     "ad": "Elle parça",
+     "adet": 1,
+     "birimK": 5000,
+     "satirK": 5000,
+     "eksik": false,
+     "neden": null
+    }
+   ],
+   "ek": [],
+   "kitBos": false,
+   "eksikSayisi": 3,
+   "direktK": 5000,
+   "payK": 1000,
+   "toplamK": 6000,
+   "katsayi": null,
+   "oneriK": null,
+   "kalipListeK": null
+  },
+  {
+   "model": "AK_MAL",
+   "kit": [
+    {
+     "partId": "2",
+     "ad": "Maliyetsiz",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "5",
+     "ad": "Çöpteki malzemeli",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "6",
+     "ad": "Fiyatsız malzemeli",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "7",
+     "ad": "Kursuz işlem",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "8",
+     "ad": "Eski kalemli",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "9",
+     "ad": "Kursuz elle döviz",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "10",
+     "ad": "Tutarsız kalemli",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "11",
+     "ad": "Bileşeni çöpte set",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "12",
+     "ad": "Bileşeni maliyetsiz set",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    }
+   ],
+   "ek": [],
+   "setKesisimleri": [
+    {
+     "setAd": "Bileşeni maliyetsiz set",
+     "bilesenAd": "Maliyetsiz"
+    },
+    {
+     "setAd": "Bileşeni maliyetsiz set",
+     "bilesenAd": "Bileşeni çöpte set"
+    }
+   ],
+   "kitBos": false,
+   "eksikSayisi": 9,
+   "direktK": 0,
+   "payK": 1000,
+   "toplamK": 1000,
+   "katsayi": null,
+   "oneriK": null,
+   "kalipListeK": null
+  },
+  {
+   "model": "AK_KAR",
+   "kit": [
+    {
+     "partId": "3",
+     "ad": "Çöpteki parça",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "parcaYok"
+    },
+    {
+     "partId": "888",
+     "ad": "Yok böyle",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "parcaYok"
+    },
+    {
+     "partId": "2",
+     "ad": "Maliyetsiz",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "13",
+     "ad": "Karışık set",
+     "adet": 1,
+     "birimK": null,
+     "satirK": 0,
+     "eksik": true,
+     "neden": "maliyetYok"
+    },
+    {
+     "partId": "1",
+     "ad": "Elle parça",
+     "adet": 1,
+     "birimK": 5000,
+     "satirK": 5000,
+     "eksik": false,
+     "neden": null
+    }
+   ],
+   "ek": [],
+   "setKesisimleri": [
+    {
+     "setAd": "Karışık set",
+     "bilesenAd": "3"
+    },
+    {
+     "setAd": "Karışık set",
+     "bilesenAd": "Maliyetsiz"
+    }
+   ],
+   "kitBos": false,
+   "eksikSayisi": 4,
+   "direktK": 5000,
+   "payK": 1000,
+   "toplamK": 6000,
+   "katsayi": null,
+   "oneriK": null,
+   "kalipListeK": null
+  }
+ ],
+ "parcalar": [
+  [
+   1,
+   5000,
+   5000,
+   5000
+  ],
+  [
+   2,
+   null,
+   null,
+   null
+  ],
+  [
+   3,
+   2000,
+   2000,
+   2000
+  ],
+  [
+   4,
+   5549,
+   5549,
+   5549
+  ],
+  [
+   5,
+   null,
+   null,
+   null
+  ],
+  [
+   6,
+   null,
+   null,
+   null
+  ],
+  [
+   7,
+   null,
+   null,
+   null
+  ],
+  [
+   8,
+   null,
+   null,
+   null
+  ],
+  [
+   9,
+   null,
+   null,
+   null
+  ],
+  [
+   10,
+   null,
+   null,
+   null
+  ],
+  [
+   11,
+   null,
+   null,
+   null
+  ],
+  [
+   12,
+   null,
+   null,
+   null
+  ],
+  [
+   13,
+   null,
+   null,
+   null
+  ],
+  [
+   14,
+   15549,
+   15549,
+   15549
+  ],
+  [
+   15,
+   3000,
+   null,
+   3000
+  ]
+ ],
+ "setler": [
+  [
+   11,
+   {
+    "maliyetK": null,
+    "eksik": 2,
+    "fiyatToplam": 0,
+    "fiyatsiz": 3,
+    "bilesen": 3
+   }
+  ],
+  [
+   12,
+   {
+    "maliyetK": null,
+    "eksik": 2,
+    "fiyatToplam": 0,
+    "fiyatsiz": 3,
+    "bilesen": 3
+   }
+  ],
+  [
+   13,
+   {
+    "maliyetK": null,
+    "eksik": 2,
+    "fiyatToplam": 0,
+    "fiyatsiz": 2,
+    "bilesen": 2
+   }
+  ],
+  [
+   14,
+   {
+    "maliyetK": 15549,
+    "eksik": 0,
+    "fiyatToplam": 0,
+    "fiyatsiz": 2,
+    "bilesen": 2
+   }
+  ]
+ ]
+}

@@ -13,6 +13,7 @@ import { hesaplaAylikRapor } from "../src/lib/aylikRapor";
 import { hesaplaAnaliz } from "../src/lib/analiz";
 import { partIdAyikla } from "./fixtures/0160-ayikla";
 import { finansOzetiHesapla } from "../src/components/settings/SettingsExport";
+import { ayikla0187 } from "./fixtures/0187-ayikla.js";
 
 const ONCE = "tests/fixtures/0121-once.json";
 // İçeriksiz parçalar: elle, sıfır, girilmemiş, kırılımlı, tarihli geçmişli, çöpte.
@@ -74,6 +75,6 @@ describe("Spec 0121: içeriksiz parçada ve set içeren veride çıktılar spec 
   it("AC-14 / AC-34: maliyet zinciri, dışa aktarma, model maliyeti, aylık rapor, Analiz ve Finans Özeti birebir", () => {
     const s = simdi();
     if (process.env.YAZ_0121 === "1") { fs.writeFileSync(ONCE, JSON.stringify(s, null, 1)); return; }
-    expect(s).toEqual(JSON.parse(fs.readFileSync(ONCE, "utf8")));
+    expect(ayikla0187(s)) /* spec 0187 ile: yeni neden anahtarları ayıklanır, altın yenilenmez */.toEqual(JSON.parse(fs.readFileSync(ONCE, "utf8")));
   });
 });

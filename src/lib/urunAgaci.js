@@ -147,11 +147,15 @@ export const maliyetKalemleriOzeti = (kalemler, malzemeKat, tarih) => {
 };
 // Set dışı parçanın bugünkü çözülmüş maliyeti (kalem listesi ya da elle). Spec 0157 R3, R7, R19: elle maliyet kendi para
 // birimindedir; dövizde lira karşılığı donmuş kurdan, kur ya da para birimi çözülemezse null.
-const bugunkuKurus = (p, malzemeKat) => {
+// Spec 0187 R4/2: aynı dal nedeniyle birlikte (`bugunkuCozum`); `bugunkuKurus` onun tutarıdır.
+const bugunkuCozum = (p, malzemeKat) => {
   const kalemler = maliyetKalemleriOf(p);
-  if (kalemler.length) return maliyetKalemleriOzeti(kalemler, malzemeKat).toplamK;
-  return !elleTutarVar(p) ? null : liraKurusu(p.maliyet, dovizBilgisi(p.maliyetParaBirimi, p.maliyetKuru));
+  if (kalemler.length) return kalemCozumu(maliyetKalemleriOzeti(kalemler, malzemeKat));
+  if (!elleTutarVar(p)) return { kurus: null, neden: { tur: MALIYET_EKSIK.TUTAR_YOK } };
+  const kurus = liraKurusu(p.maliyet, dovizBilgisi(p.maliyetParaBirimi, p.maliyetKuru));
+  return { kurus, neden: kurus == null ? { tur: MALIYET_EKSIK.ELLE_DOVIZ } : null };
 };
+const bugunkuKurus = (p, malzemeKat) => bugunkuCozum(p, malzemeKat).kurus;
 // Spec 0097 R2, R2/2, R2/4, R3/2: tarih aynı fonksiyonun ikinci parametresidir. Tarihsiz çağrı bugünkü çözülmüş maliyettir
 // (davranışı birebir eski, C4). Tarihli okuma `getKdvRateForDate` emsaliyle geçerlilik tarihi sorgu tarihinden büyük olmayan
 // EN SON kaydı uygular; boş tarih ("başlangıçtan beri") her tarihten küçüktür (tuzak 6). Emsalden iki bilinçli sapma: boş ya da
@@ -167,23 +171,46 @@ const bugunkuKurus = (p, malzemeKat) => {
 // Spec 0135 R27, R35, R35/4: öncelik set içeriği, kalem listesi, elle tutar. En az bir malzeme kalemi varsa parçanın kendi geçmişi
 // okunmaz; malzeme kalemleri o tarihin malzeme fiyatıyla, işlem kalemleri bugünkü tutarıyla girer (karma okuma). Yalnız işlem
 // kalemi olan parçada bugünkü kırılım davranışı sürer (geçmiş araması; 0097 R5/3).
-export const parcaMaliyetKurus = (p, tarih, katalog, malzemeKat) => {
-  if (!p) return null;
-  if (setMi(p)) return setOzeti(p.setIcerigi, katalog, tarih, malzemeKat).maliyetK;
-  return tekilMaliyetKurus(p, tarih, malzemeKat);
+// Spec 0187 R4/2, R5, R6/2 (plan turu Karar 16): maliyet ve çözülememe nedeni TEK geçişte. `parcaMaliyetKurus` bunun `kurus`'unu,
+// `maliyetEksikNedeni` `neden`'ini döndürür; dallanma sırası birebir (set → eski kalem → malzeme → işlem → elle). Neden yalnız
+// hazır özetten okunur, hiçbir özet ikinci kez koşmaz (AC-28). Hesap ve imza değişmez (AC-12).
+export const maliyetCozumu = (p, tarih, katalog, malzemeKat) => {
+  if (!p) return { kurus: null, neden: null };
+  if (setMi(p)) {
+    const oz = setOzeti(p.setIcerigi, katalog, tarih, malzemeKat);
+    return { kurus: oz.maliyetK, neden: oz.maliyetK != null ? null : setEksikNedeni(oz) };
+  }
+  return tekilCozum(p, tarih, malzemeKat);
 };
-const tekilMaliyetKurus = (p, tarih, malzemeKat) => {
+export const parcaMaliyetKurus = (p, tarih, katalog, malzemeKat) => maliyetCozumu(p, tarih, katalog, malzemeKat).kurus;
+export const maliyetEksikNedeni = (p, tarih, katalog, malzemeKat) => (p ? maliyetCozumu(p, tarih, katalog, malzemeKat).neden : null);
+const tekilMaliyetKurus = (p, tarih, malzemeKat) => tekilCozum(p, tarih, malzemeKat).kurus;
+const tekilCozum = (p, tarih, malzemeKat) => {
   const kalemler = maliyetKalemleriOf(p);
   // Spec 0138 plan turu Karar 28 (B2): eski biçimli kalemi olan parça her tarihte "girilmedi"dir; tarihli sorgu parçanın kendi
   // geçmişine düşüp eski bir rakam göstermez. Geçmiş YAZIM kapısı (`maliyetGecmisiYaz`: set || malzeme) değişmez (R12/2).
-  if (kalemler.some(eskiKatalogKalemi)) return null;
-  if (kalemler.some(k => k.tur === KALEM_TUR.MALZEME)) return maliyetKalemleriOzeti(kalemler, malzemeKat, tarih).toplamK;
-  const bugunku = bugunkuKurus(p, malzemeKat);
+  if (kalemler.some(eskiKatalogKalemi)) return { kurus: null, neden: { tur: MALIYET_EKSIK.ESKI_KALEM } };
+  if (kalemler.some(k => k.tur === KALEM_TUR.MALZEME)) return kalemCozumu(maliyetKalemleriOzeti(kalemler, malzemeKat, tarih));
+  const bugunku = bugunkuCozum(p, malzemeKat);
   if (tarih === undefined) return bugunku;
   const g = maliyetGecmisiOf(p);
   const i = tarihteGecerliIndeks(g, tarih); // 0132 Karar 24: kural ortak modülde
-  return i < 0 ? bugunku : g[i].kurus;
+  if (i < 0) return bugunku;
+  // R4/3: o tarihte geçerli kayıt boşaltma kaydıysa (0097) kova `tutarYok`.
+  return g[i].kurus == null ? { kurus: null, neden: { tur: MALIYET_EKSIK.TUTAR_YOK } } : { kurus: g[i].kurus, neden: null };
 };
+// Kalem özetinden neden (yeni hesap yok, R4/2): malzeme → işlem → tutar.
+const kalemCozumu = (oz) => {
+  if (oz.toplamK != null) return { kurus: oz.toplamK, neden: null };
+  const malz = oz.satirlar.find(r => r.tur === KALEM_TUR.MALZEME && !r.cozuldu);
+  if (malz) return { kurus: null, neden: { tur: MALIYET_EKSIK.MALZEME, neden: malz.ozet?.eksik?.[0] || MALZEME_ADET_NEDENI } };
+  const isl = oz.satirlar.find(r => r.tur === KALEM_TUR.ISLEM && !r.eski && !r.cozuldu);
+  if (isl) return { kurus: null, neden: { tur: MALIYET_EKSIK.ISLEM_KALEMI, neden: isl.neden } };
+  return { kurus: null, neden: { tur: MALIYET_EKSIK.TUTAR_YOK } };
+};
+// R4/5: setin bölünmüş sayacından kova; katalogda olmayan bileşen önce (silme asıl teşhis), sonra maliyeti çözülemeyen.
+const setEksikNedeni = (oz) => (oz.eksikYok ? { tur: MALIYET_EKSIK.BILESEN_YOK, n: oz.eksikYok }
+  : oz.eksikMaliyet ? { tur: MALIYET_EKSIK.BILESEN_MALIYET, n: oz.eksikMaliyet } : { tur: MALIYET_EKSIK.TUTAR_YOK });
 export const parcaMaliyetiVar = (p, tarih, katalog, malzemeKat) => parcaMaliyetKurus(p, tarih, katalog, malzemeKat) != null;
 
 // ── Spec 0121: setin içeriği (`parts[].setIcerigi = [{ partId, miktar }]`) ──────────────────────────────────────────────────
@@ -200,16 +227,19 @@ export const setKatalogu = (parts = []) => new Map((parts || []).filter(p => p &
 // TL fiyatı. Maliyet motoru fiyat kavramını bilmez, okuyucuyu parça kartı verir (`parcaFiyati.setFiyatOkuyucu`).
 export const setOzeti = (icerik, katalog, tarih, malzemeKat, fiyatOku = null) => {
   const satirlar = (Array.isArray(icerik) ? icerik : []).filter(r => r && r.partId != null && r.partId !== "");
-  let toplamK = 0, eksik = 0, fiyatToplam = 0, fiyatsiz = 0;
+  let toplamK = 0, eksik = 0, eksikYok = 0, fiyatToplam = 0, fiyatsiz = 0;
   for (const r of satirlar) {
     const adet = Number(r.miktar) || 0;
     const b = katalog instanceof Map ? katalog.get(String(r.partId)) : null;
     const birimK = b && !setMi(b) ? tekilMaliyetKurus(b, tarih, malzemeKat) : null; // 0132 AC-64
-    if (birimK == null) eksik++; else toplamK += birimK * adet;
+    if (birimK == null) { eksik++; if (!b) eksikYok++; } else toplamK += birimK * adet;
     const f = b ? parseMoney(fiyatOku ? fiyatOku(b) : partFiyatForCurrency(b, "TRY")) : 0;
     if (f > 0) fiyatToplam += f * adet; else fiyatsiz++;
   }
-  return { maliyetK: satirlar.length && !eksik ? toplamK : null, eksik, fiyatToplam: Math.round(fiyatToplam), fiyatsiz, bilesen: satirlar.length };
+  // Spec 0187 R4/5 (AC-24): sayaç nedene göre bölünür, anahtarlar yalnız sıfırdan büyükken; `eksik` toplam kalır.
+  const eksikMaliyet = eksik - eksikYok;
+  return { maliyetK: satirlar.length && !eksik ? toplamK : null, eksik, ...(eksikYok ? { eksikYok } : {}), ...(eksikMaliyet ? { eksikMaliyet } : {}),
+    fiyatToplam: Math.round(fiyatToplam), fiyatsiz, bilesen: satirlar.length };
 };
 
 // ── Spec 0097: maliyetin tarihli geçmişi ─────────────────────────────────────────────────────────────────────────────────
@@ -420,6 +450,28 @@ export const ISLEM_TUTAR_NEGATIF_HATASI = "Tutar negatif olamaz.";
 export const ISLEM_TUTAR_UYARISI = "Tutar girilmedi; bu kalem toplama girmez.";
 export const ISLEM_KUR_EKSIK = "Döviz kalemin kuru girilmemiş; parçanın maliyeti \"girilmedi\" sayılır.";
 export const ISLEM_PB_TANINMAYAN = "Kalemin para birimi tanınmıyor; parçanın maliyeti \"girilmedi\" sayılır.";
+// ── Spec 0187: maliyetin çözülememe nedeni ───────────────────────────────────────────────────────────────────────────────
+// R4, R4/6: yedi kova; ekran türü karşılaştırmaz, ibareyi `maliyetEksikIbaresi`'nden alır (0106 C4, 0091 R26/2).
+export const MALIYET_EKSIK = Object.freeze({
+  BILESEN_YOK: "bilesenYok", BILESEN_MALIYET: "bilesenMaliyet", MALZEME: "malzeme", ISLEM_KALEMI: "islemKalemi",
+  ESKI_KALEM: "eskiKalem", ELLE_DOVIZ: "elleDoviz", TUTAR_YOK: "tutarYok",
+});
+// Plan turu Karar 21: malzeme kalemi özeti tam ama adedi geçersizse (`kalemAdetiOf` null) `eksik` dizisi boştur; bu ifade taşınır.
+export const MALZEME_ADET_NEDENI = "kalem adedi geçersiz";
+export const MALIYET_GIRILMEDI_METNI = "maliyeti girilmedi";
+// Plan turu Karar 20: işlem kaleminin kendi nedeni uzun cümledir (kart için); dökümde kısa hâli yazılır, tanınmayan neden aynen.
+const ISLEM_KISA = new Map([[ISLEM_KUR_EKSIK, "kuru girilmemiş"], [ISLEM_PB_TANINMAYAN, "para birimi tanınmıyor"]]);
+const EKSIK_IBARE = {
+  bilesenYok: (x) => `${x.n} bileşeni silinmiş ya da yok`,
+  bilesenMaliyet: (x) => `${x.n} bileşeninin maliyeti yok`,
+  malzeme: (x) => `malzeme: ${x.neden}`,
+  islemKalemi: (x) => `alım / işlem kalemi: ${ISLEM_KISA.get(x.neden) || x.neden || "çözülemiyor"}`,
+  eskiKalem: () => "maliyet kalemi eski biçimde, yeniden girilmeli",
+  elleDoviz: () => "maliyet dövizde, kuru girilmemiş",
+  tutarYok: () => MALIYET_GIRILMEDI_METNI,
+};
+// R7, R7/2: tek ibare fonksiyonu; neden yoksa ya da tanınmıyorsa bugünkü "maliyeti girilmedi".
+export const maliyetEksikIbaresi = (neden) => (neden && EKSIK_IBARE[neden.tur] ? EKSIK_IBARE[neden.tur](neden) : MALIYET_GIRILMEDI_METNI);
 export const ISLEM_TUTAR_ETIKETI = "Tutar (KDV hariç)";
 // R13, R13/2 (AC-24, AC-25, AC-115): adedin ayrıştırıcısı setin içeriğindeki adetle aynı (yalnız rakam deseni, binlik ayracı yok);
 // iki ayrı metin: tam sayı olmayan değere setin metni, üst sınırı aşana kendi metni. Boş adet de tam sayı değildir.
@@ -768,6 +820,8 @@ export const KAYNAK_ICERIK = "Setin içeriğinden geliyor";
 export const SET_PASIF_NEDENI = "Maliyet setin içeriğinden geliyor; elle girilen maliyet ve maliyet kalemleri okunmaz (içerik boşalınca yeniden kullanılır).";
 export const SET_TOPLAM_ETIKETI = "Setin maliyeti (bileşenlerin toplamı)";
 export const setEksikMetni = (n) => `${n} bileşenin maliyeti yok; setin maliyeti "girilmedi" sayılır.`;
+// Spec 0187 R4/5: katalogda olmayan bileşenin ibaresi ayrı (aynı sayaç iki ekranda iki şey anlatmasın).
+export const setEksikYokMetni = (n) => `${n} bileşeni silinmiş ya da yok; setin maliyeti "girilmedi" sayılır.`;
 export const SET_FIYAT_ETIKETI = "Bileşenlerin TL fiyatı toplamı";
 // Spec 0133 R22/2 (AC-72): sayaç iki nedeni kapsar (fiyatı girilmemiş ya da maliyete bağlı olup fiyatı türetilemeyen bileşen).
 export const setFiyatsizMetni = (n) => `${n} bileşenin TL fiyatı yok (girilmemiş ya da maliyetten türetilemiyor), toplama girmedi.`;

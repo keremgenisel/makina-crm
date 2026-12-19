@@ -22,6 +22,7 @@ import { kalemMetniEski } from "./fixtures/0135-ayikla.js"; // spec 0135 ile: ka
 vi.mock("../src/lib/audit", async (orig) => ({ ...(await orig()), logAction: () => {} }));
 import { aramaAltSatirlariniSil } from "./fixtures/0160-ayikla";
 import { ayiklaMotor0158 } from "./fixtures/0158-ayikla.js"; // spec 0158 ile (C9/3, P11): Excel'in son beş sütunu ve motorun yeni anahtarları düşer
+import { ayikla0187 } from "./fixtures/0187-ayikla.js";
 beforeAll(() => { Element.prototype.scrollIntoView = vi.fn(); });
 afterEach(cleanup);
 const ALTIN = "tests/fixtures/0133-once.json";
@@ -119,7 +120,7 @@ describe("Spec 0133: kıyas (elle sabit veride yedi kalem spec öncesiyle birebi
     expect(simdi.evrak).toEqual(altin.evrak);
     expect(simdi.servis).toEqual(altin.servis);
     expect(simdi.yedek).toEqual(altin.yedek);
-    expect(simdi.setToplami).toEqual(altin.setToplami);
+    expect(ayikla0187(simdi.setToplami)).toEqual(altin.setToplami); // spec 0187 ile: setin bölünmüş sayaçları ayıklanır
     expect(simdi.disaAktarma).toEqual(altin.disaAktarma);
   }, 60000);
 });

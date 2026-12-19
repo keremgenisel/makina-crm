@@ -7,6 +7,7 @@ import fs from "node:fs";
 import { parcaDisaAktarmaSatiri, parcaSatirlariniCoz, PARCA_AKTARMA_BASLIKLARI } from "../src/lib/parcaAktarma";
 import { maliyetGirildiMi, parcaMaliyetMetni, parcaMaliyetKurus } from "../src/lib/urunAgaci";
 import { modelMaliyetleri } from "../src/lib/makinaStandartMaliyet";
+import { ayikla0187 } from "./fixtures/0187-ayikla.js";
 
 const ONCE = "tests/fixtures/0097-kiyas-once.json";
 const PARCALAR = [
@@ -46,6 +47,6 @@ describe("Spec 0097: geçmişi olmayan veride tarihsiz çağıranlar spec önces
   it("C4 / AC-4 / AC-25 / AC-31 / AC-32: dışa aktarma, liste hücresi, sayaç, model maliyetleri, değeri değişmeyen içe aktarma", () => {
     const s = simdi();
     if (process.env.YAZ_0097 === "1") { fs.writeFileSync(ONCE, JSON.stringify(s, null, 1)); return; }
-    expect(s).toEqual(JSON.parse(fs.readFileSync(ONCE, "utf8")));
+    expect(ayikla0187(s)) /* spec 0187 ile: yeni neden anahtarları ayıklanır, altın yenilenmez */.toEqual(JSON.parse(fs.readFileSync(ONCE, "utf8")));
   });
 });

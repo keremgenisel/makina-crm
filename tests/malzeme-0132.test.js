@@ -331,7 +331,7 @@ describe("Spec 0132: tek okuma yolu ve öncelik", () => {
   it("C1/2: on üç çağrı yeri malzeme listesini ya da kapısını geçirir", () => {
     const u = kod("src/lib/urunAgaci.js");
     expect(u).toMatch(/setOzeti\(p\.setIcerigi, katalog, tarih, malzemeKat\)/);
-    expect(u).toMatch(/tekilMaliyetKurus\(p, tarih, malzemeKat\)/);
+    expect(u).toMatch(/tekilCozum\(p, tarih, malzemeKat\)/); // spec 0187 ile: tek geçişli kardeş, aynı parametreler
     expect(u).toMatch(/tekilMaliyetKurus\(b, tarih, malzemeKat\)/);
     // Spec 0135 ile (R35, tuzak 5): geçmiş kapısı "en az bir malzeme kalemi var mı"; desen yeni kapıyı arar, iddia aynı.
     expect(u).toMatch(/malzeme: malzemeKalemiVarMiYerel\(temel\)/);
@@ -340,7 +340,7 @@ describe("Spec 0132: tek okuma yolu ve öncelik", () => {
     expect(pm).toMatch(/malzeme: maliyetKalemleriOf\(temel\)\.some\(x => x\.tur === KALEM_TUR\.MALZEME\), yeniKayit: temel \}\)\.hata/);
     expect(pm).toMatch(/parcaMaliyetListeMetni\(k, undefined, katalog, malzemeKat\)/ /* spec 0157 ile (R13, P3): liste hücresinin metin kapısı, aynı dört parametre */);
     expect(pm).toMatch(/maliyetKaynagi\(p, undefined, katalog, malzemeKat\)/);
-    expect(kod("src/lib/makinaStandartMaliyet.js")).toMatch(/parcaMaliyetKurus\(p, tarih, partMap, malzemeKat\)/);
+    expect(kod("src/lib/makinaStandartMaliyet.js")).toMatch(/maliyetCozumu\(p, tarih, partMap, malzemeKat\)/); // spec 0187 ile (R6/2)
     const a = kod("src/lib/parcaAktarma.js");
     // Spec 0157 ile (R18, P3): maliyet hücresi Excel kapısından (`excelMaliyetHucreleri`); kapı tek okuma yolunu aynı parametrelerle çağırır.
     expect(a).toMatch(/excelMaliyetHucreleri\(p, katalog, malzemeKat\)/);

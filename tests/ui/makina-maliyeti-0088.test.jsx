@@ -58,7 +58,8 @@ describe("Spec 0088: Model Maliyetleri", () => {
 
   it("AC-20, AC-20/2, AC-21: eksik işareti sayıyla; ürün ağacı boş modelde ibare; katsayısız modelde öneri \"—\"", () => {
     render(<H />);
-    expect(within(modelSatiri("AK120")).getByTestId("eksik-isareti").textContent).toBe("eksik · 3 parçanın maliyeti yok");
+    // Spec 0187 ile (R2, AC-3): özet satırı nedeni ayırır; AK120'nin kitindeki iki satırın parçası katalogda yok, biri maliyetsiz.
+    expect(within(modelSatiri("AK120")).getByTestId("eksik-isareti").textContent).toBe("eksik · 2 parça silinmiş ya da yok · 1 parçanın maliyeti yok");
     expect(within(modelSatiri("AK200")).getByTestId("urun-agaci-yok")).toBeTruthy();
     expect(hucreler(modelSatiri("AK200"))[6]).toBe("—"); // spec 0091 R13: bir sütun kaydı
   });

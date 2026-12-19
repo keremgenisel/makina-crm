@@ -10,6 +10,7 @@ import { kaynakEski } from "./fixtures/0135-ayikla.js"; // spec 0135 ile: kaynak
 import { modelMaliyetleri } from "../src/lib/makinaStandartMaliyet";
 import { MALZEMELER, PARCALAR, MODELLER, TARIHLER } from "./fixtures/0132-veri";
 import { ayiklaMotor0158 } from "./fixtures/0158-ayikla.js"; // spec 0158 ile (C9/3, P11): Excel'in son beş sütunu ve motorun yeni anahtarları düşer
+import { ayikla0187 } from "./fixtures/0187-ayikla.js";
 
 const DOSYA = "tests/fixtures/0132-once.json";
 const malzemeHaritasi = new Map(MALZEMELER.map(m => [String(m.id), m]));
@@ -29,6 +30,6 @@ describe("Spec 0132 C8: malzemesiz veride çıktılar spec öncesiyle aynı", ()
   it("AC-56 / AC-57 / AC-58: maliyet (tarihli), metin, kaynak, dışa aktarma, model maliyeti birebir", () => {
     const s = simdi();
     if (process.env.YAZ_0132 === "1") { fs.writeFileSync(DOSYA, JSON.stringify(s, null, 1) + "\n"); return; }
-    expect(s).toEqual(JSON.parse(fs.readFileSync(DOSYA, "utf8")));
+    expect(ayikla0187(s)) /* spec 0187 ile: yeni neden anahtarları ayıklanır, altın yenilenmez */.toEqual(JSON.parse(fs.readFileSync(DOSYA, "utf8")));
   });
 });
