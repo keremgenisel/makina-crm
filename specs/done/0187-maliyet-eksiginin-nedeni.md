@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Durum** | Uygulandı (commit bekliyor); plan `specs/0187-uygulama-plani.md` |
-| **Revizyon** | 2 (2026-12-19 QA turu) |
+| **Durum** | Tamamlandı: commit `6b3f5a22`; plan `specs/done/0187-uygulama-plani.md` |
+| **Revizyon** | 3 (2026-12-19 QA turu; plan turu Karar 16–23; triyaj AC-23 metni) |
 | **QA turu** | 2026-12-19: 15 bulgu (3 Bloklayıcı / 7 Önemli / 5 Küçük), hepsi onaylandı |
 | **Düzeltilen iddialar** | 3 (`setOzeti`'nin eksik sayacının yalnız katalogda olmayan bileşeni saydığı, maliyetin dört yoldan çözülemediği, `maliyetYok` dalında malzeme nedeninin "kataloğda yok" olduğu) |
 | **Sahip** | Analist yazdı; geliştirme atanmadı |
@@ -306,6 +306,8 @@ Takım Yöneticisi planın bütün önerilerini kabul etti.
 
 **AC-27.** `src/components` altında `nedenDetay.tur` karşılaştırması yoktur; ibare `urunAgaci.js`'in tek fonksiyonundan okunur (kaynak taraması, R4/6).
 
+**AC-28.** Neden tek okuma turunda hesaplanır: eksik kit satırı için setin ve maliyet kalemlerinin özeti ikinci kez koşmaz (katalog ve malzeme haritalarının okuma sayısı tek okuma yolunun bir çağrısı kadardır); donmuş partide tek okuma yolu ve kardeşi hiç çağrılmaz (R6/2).
+
 **AC-29.** Adı boş olan `parcaYok` satırının döküm hücresi kaydın kimliğini yazar (R7/3).
 
 ---
@@ -315,3 +317,27 @@ Takım Yöneticisi planın bütün önerilerini kabul etti.
 Göç yoktur; değişen tek şey ekrandaki anlatımdır. Güncellenmemiş bir bilgisayar eski cümleyi yazmaya devam eder, veri ayrışmaz, yayın sırası zorunlu değildir.
 
 Kullanıcıya iletilecek cümle: Makina Maliyeti'ndeki "eksik" uyarısı artık parçanın silinmiş mi olduğunu yoksa maliyetinin mi girilmediğini söylüyor, maliyet girilmemişse de nedenini yazıyor (malzemesi, kalemi ya da kuru); silinen bir parçanın kitte bıraktığı satırlar Ayarlar › Katalog › Makina Modelleri'nde modelin **Düzenle penceresi** açılıp "Silinmiş parçaların satırlarını kaldır" ile temizlenir.
+
+---
+
+## Definition of Done
+
+- [x] Tüm kabul kriterleri karşılandı; kriter → test eşlemesi `specs/done/0187-uygulama-plani.md` §3'te koşucu sütunuyla.
+- [x] Her kriterin testi var ve test adı `AC-<n>` taşıyor (`maliyet-eksik-0187`, `-kiyas`, `-cagri`, `ui/maliyet-eksik-0187`).
+- [x] Hesap değişmedi: motor çıktıları spec öncesi altınla (`tests/fixtures/0187-once.json`) yeni anahtarlar ayıklanınca birebir; eksiksiz modelde ayıklamasız.
+- [x] `CLAUDE.md`'ye bu işin bölümü eklendi (tek geçiş, yedi kova, setin bölünmüş sayacı, özet ve döküm, model formu rozeti).
+- [x] Görsel kanıt `docs/evidence/0187-piksel-raporu.json`; kapanışta taban `docs/evidence/0187-taban-piksel-raporu.json` (commit'li kodla, 0 fark), eşleme kayıtları `ayni`ye çevrildi.
+- [x] Sürüm notu yazıldı (göç yok, yayın sırası zorunlu değil).
+- [x] `npm test` yeşil, `npm run lint` hata sayısı sıfır.
+
+## SCORECARD
+
+| Ölçüt | Değer | Not |
+|---|---|---|
+| **Spec revizyon sayısı** | 3 | QA turu, plan turu (Karar 16–23), triyaj (AC-23 metni) |
+| **Düzeltme turu sayısı** | 1 | triyaj (1 bulgu) |
+| **Bulgu gerçek/gürültü oranı** | 1 / 0 | AC-23 "testleri dokunulmadan" diyordu, 0163 testinin tüketici listesi gerekçeyle güncellenmişti (spec ile plan çelişkisi) |
+| **Regresyon sayısı** | 0 | |
+| **Kaçan hata** | 0 | |
+
+**Bu spec'ten çıkarılan ders:** "Dokunulmadan kalır" diyen bir kriter, yeni kodun o modülü yeni bir yerden çağıracağı bilindiği anda daraltılmalı: çağrı yerlerini sayan bekçi testi mutlaka güncellenir. Kriter "modülün gövdesi aynı" diye yazılır ve gövde özetiyle sınanır; test dosyasının bayt bayt aynı kalacağını söylemez. İkinci ders: tek okuma yoluna yan bilgi (neden) eklerken ikinci bir okuyucu yazmak yerine tek geçişli kardeş (`maliyetCozumu`) açılır; aksi hâlde özetler iki kez koşar ve çağrı sayan eski casus testler sessizce eksik sayar.

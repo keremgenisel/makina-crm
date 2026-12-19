@@ -1,6 +1,6 @@
 # Spec 0187 uygulama planı: maliyet eksiğinin nedeni görünür olur
 
-Spec: `specs/0187-maliyet-eksiginin-nedeni.md` (revizyon 2, plan turu Karar 16–23). Taban `3956b25a`.
+Spec: `specs/done/0187-maliyet-eksiginin-nedeni.md` (revizyon 2, plan turu Karar 16–23). Taban `3956b25a`.
 
 ## 1. Dosyalar
 
@@ -43,3 +43,7 @@ Spec: `specs/0187-maliyet-eksiginin-nedeni.md` (revizyon 2, plan turu Karar 16�
 ## 4. Sürüm notu
 
 Göç yok, yayın sırası zorunlu değil. Makina Maliyeti'ndeki "eksik" uyarısı artık parçanın silinmiş mi olduğunu yoksa maliyetinin mi girilmediğini söylüyor, maliyet girilmemişse nedenini yazıyor; silinen parçanın kitte bıraktığı satırlar Ayarlar › Katalog › Makina Modelleri'nde modelin Düzenle penceresinde "Silinmiş parçaların satırlarını kaldır" ile temizlenir.
+
+## 5. Kapanış
+
+Uygulama commit `6b3f5a22`. Kanıt `docs/evidence/0187-piksel-raporu.json` (26 görüntü; Model Maliyetleri ekranları bilinçli değişti, katalog ekranları 0 piksel), taban `0187-taban-piksel-raporu.json` (commit'li kodla, değişen sekiz ekran, 0 fark); eşleme kayıtları `ayni`ye çevrildi. Triyaj: AC-23 metni daraltıldı (çözücü gövdesi özetle sınanır).

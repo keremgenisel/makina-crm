@@ -174,7 +174,7 @@ describe("Spec 0187: taramalar", () => {
     const a = u.indexOf("export const kitCozucuKur");
     expect(createHash("sha256").update(u.slice(a, u.indexOf("\n};", a) + 3)).digest("hex")).toBe("1eef547f5f93d859e31a2b331a3a43b7204536f1e0d54b3fd0c8e6c853f2765e");
     expect(oku("tests/kit-yetim-0163.test.js")).toMatch(/Spec 0187 ile \(R8\): model formunun ölü satır rozeti de aynı çözücüyü çağırır\./);
-    expect(oku("specs/0187-maliyet-eksiginin-nedeni.md")).toMatch(/\*\*AC-23\.\*\* 0163'ün kit çözücüsü \(`kitCozucuKur`\) dokunulmadan kalır/);
+    expect(oku("specs/done/0187-maliyet-eksiginin-nedeni.md")).toMatch(/\*\*AC-23\.\*\* 0163'ün kit çözücüsü \(`kitCozucuKur`\) dokunulmadan kalır/);
   });
   it("AC-22: yeni veri alanı, bölüm, izin, sunucu eşlemesi ve kilit alanı yok (spec öncesi listelerle birebir)", async () => {
     const olc = await taramaOlc();
