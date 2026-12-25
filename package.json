@@ -34,7 +34,7 @@
     "express-rate-limit": "^8.7.6",
     "fflate": "^0.8.4",
     "jsonwebtoken": "^9.0.2",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^11.1.0",
     "otplib": "^13.6.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
